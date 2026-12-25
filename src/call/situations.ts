@@ -1,3 +1,4 @@
+import type { SourceId } from "@/data/sources";
 import type { ActId, Age, DangerId, FactId, FactValues, Lang, ProblemId, Text } from "./types";
 import type { Form } from "./lines";
 
@@ -18,8 +19,8 @@ export interface Choice {
   text: Text;
   /** good: gives what is needed. weak: true, but not enough. bad: does not help, or is wrong. */
   worth: "good" | "weak" | "bad";
-  /** Shown afterwards: why. */
-  why: Text;
+  /** Shown afterwards: why. What it says about medicine or danger carries its sources. */
+  why: Text & { sources?: readonly SourceId[] };
 }
 
 export interface SituationChange {
@@ -56,9 +57,10 @@ export interface Situation {
 }
 
 const t = (en: string, vi: string): Text => ({ en, vi });
-const good = (en: string, vi: string, whyEn: string, whyVi: string): Choice => ({ text: t(en, vi), worth: "good", why: t(whyEn, whyVi) });
-const weak = (en: string, vi: string, whyEn: string, whyVi: string): Choice => ({ text: t(en, vi), worth: "weak", why: t(whyEn, whyVi) });
-const bad = (en: string, vi: string, whyEn: string, whyVi: string): Choice => ({ text: t(en, vi), worth: "bad", why: t(whyEn, whyVi) });
+const because = (en: string, vi: string, sources: SourceId[]): Choice["why"] => ({ en, vi, ...(sources.length ? { sources } : {}) });
+const good = (en: string, vi: string, whyEn: string, whyVi: string, ...sources: SourceId[]): Choice => ({ text: t(en, vi), worth: "good", why: because(whyEn, whyVi, sources) });
+const weak = (en: string, vi: string, whyEn: string, whyVi: string, ...sources: SourceId[]): Choice => ({ text: t(en, vi), worth: "weak", why: because(whyEn, whyVi, sources) });
+const bad = (en: string, vi: string, whyEn: string, whyVi: string, ...sources: SourceId[]): Choice => ({ text: t(en, vi), worth: "bad", why: because(whyEn, whyVi, sources) });
 
 const adult = (years: number): Age => ({ years, group: years < 65 ? "adult" : "old" });
 
@@ -84,7 +86,7 @@ export const SITUATIONS = [
         say: [
           good("My neighbour is here, he can help me", "Có anh hàng xóm qua phụ tôi rồi", "The dispatcher can now give two tasks: one pushes, one runs or takes over.", "Giờ điều phối viên có thể giao hai việc: một người ép, một người chạy đi hoặc thay phiên."),
           weak("Wait a moment", "Chờ chút", "The dispatcher does not know what is going on.", "Điều phối viên không biết chuyện gì đang xảy ra."),
-          bad("Then I can stop now", "Vậy tôi ngưng được rồi", "Nobody stops because help is near. You take turns.", "Có người tới phụ thì cũng không ngưng. Hai người thay phiên."),
+          bad("Then I can stop now", "Vậy tôi ngưng được rồi", "Nobody stops because help is near. You take turns.", "Có người tới phụ thì cũng không ngưng. Hai người thay phiên.", "sja-cpr", "skds-street"),
         ],
       },
     ],
@@ -102,14 +104,14 @@ export const SITUATIONS = [
       awake: [
         good("No, he does not react when I shake him", "Không, tôi lay mà ba không phản ứng gì", "You have tried it and tell what happened.", "Bạn đã thử và nói kết quả."),
         weak("His eyes are closed", "Ba tôi nhắm mắt", "Asleep, exhausted or unconscious? It stays open.", "Ngủ, mệt hay bất tỉnh? Vẫn chưa rõ."),
-        bad("I think he is asleep", "Chắc ba ngủ", "Somebody who cannot be woken up is not asleep.", "Lay không dậy thì không phải là ngủ."),
+        bad("I think he is asleep", "Chắc ba ngủ", "Somebody who cannot be woken up is not asleep.", "Lay không dậy thì không phải là ngủ.", "rcuk-bls"),
       ],
       breathing: [
-        good("Not normally, he only gasps now and then", "Không bình thường, lâu lâu ngáp một cái thôi", "This one word, gasps, tells the dispatcher that the heart has stopped.", "Chỉ một chữ ngáp là điều phối viên biết tim đã ngưng."),
+        good("Not normally, he only gasps now and then", "Không bình thường, lâu lâu ngáp một cái thôi", "This one word, gasps, tells the dispatcher that the heart may have stopped.", "Chỉ một chữ ngáp là điều phối viên hiểu có thể tim đã ngưng.", "rcuk-bls", "erc-everyone"),
         weak("He makes strange sounds", "Ba tôi kêu nghe lạ lắm", "Tell how often, and whether the chest moves.", "Nói rõ bao lâu một lần, và ngực có nhúc nhích không."),
-        bad("Yes, he is breathing", "Có, ba còn thở", "A gasp every ten seconds is not breathing. With this answer the help begins too late.", "Mười giây ngáp một cái thì không phải là thở. Trả lời vậy là cứu trễ."),
+        bad("Yes, he is breathing", "Có, ba còn thở", "A gasp every ten seconds is not breathing. With this answer the help begins too late.", "Mười giây ngáp một cái thì không phải là thở. Trả lời vậy là cứu trễ.", "erc-everyone", "rcuk-bls"),
       ],
-      age: [good("He is 62", "Ba tôi 62 tuổi", "Short and complete.", "Ngắn mà đủ."), weak("He is not young any more", "Ba tôi cũng lớn tuổi rồi", "A number helps more, even a guess.", "Nói con số thì dễ hơn, áng chừng cũng được."), bad("Does that matter now", "Giờ hỏi chi vậy", "It decides how the crew prepares.", "Nhờ vậy mà người trên xe chuẩn bị đúng.")],
+      age: [good("He is 62", "Ba tôi 62 tuổi", "Short and complete.", "Ngắn mà đủ."), weak("He is not young any more", "Ba tôi cũng lớn tuổi rồi", "A number helps more, even a guess.", "Nói con số thì dễ hơn, áng chừng cũng được."), bad("Does that matter now", "Giờ hỏi chi vậy", "It decides how the crew prepares.", "Nhờ vậy mà người trên xe chuẩn bị đúng.", "center-115")],
     },
     better: t("I am at {place}. My father, 62, has collapsed. He does not answer and only gasps now and then. You can reach me at this number.", "Tôi ở {place}. Ba tôi 62 tuổi bị ngã quỵ, gọi không trả lời, lâu lâu mới ngáp một cái. Gọi lại cho tôi số này."),
   },
@@ -134,7 +136,7 @@ export const SITUATIONS = [
         say: [
           good("The defibrillator is here", "Máy sốc tim tới rồi", "Now the dispatcher tells you what comes first.", "Giờ điều phối viên sẽ nói phải làm gì trước."),
           weak("Somebody has brought something", "Có người đem cái gì tới nè", "Say what it is.", "Nói rõ là cái gì."),
-          bad("I will wait for the ambulance with it", "Để đó chờ xe cấp cứu tới", "Each minute without a shock lowers the chance. Switch it on.", "Mỗi phút chưa sốc điện là bớt cơ hội sống. Bật máy lên."),
+          bad("I will wait for the ambulance with it", "Để đó chờ xe cấp cứu tới", "Each minute without a shock lowers the chance. Switch it on.", "Mỗi phút chưa sốc điện là bớt cơ hội sống. Bật máy lên.", "erc-everyone", "rcuk-bls"),
         ],
       },
     ],
@@ -156,12 +158,12 @@ export const SITUATIONS = [
       ],
       awake: [
         good("No, he does not react at all", "Không, không phản ứng gì hết", "Clear.", "Rõ ràng."),
-        weak("He just lies there", "Nằm im vậy đó", "Shake his shoulders and tell what happens.", "Lay vai rồi nói thấy sao."),
-        bad("I don't want to touch him", "Tôi không dám đụng vô", "Shaking his shoulders cannot hurt him.", "Lay vai thì không làm đau ai hết."),
+        weak("He just lies there", "Nằm im vậy đó", "Shake his shoulders and tell what happens.", "Lay vai rồi nói thấy sao.", "sja-cpr"),
+        bad("I don't want to touch him", "Tôi không dám đụng vô", "Shake his shoulders gently and ask loudly. Only so can you tell whether he answers.", "Lay nhẹ vai rồi hỏi to. Có vậy mới biết anh ấy còn trả lời không.", "sja-cpr"),
       ],
       breathing: [
-        good("No, his chest does not move", "Không, ngực không nhúc nhích", "You have looked at the chest. That is the way to see it.", "Bạn đã nhìn ngực. Vậy mới biết."),
-        weak("I don't know, it is dark", "Tôi không biết, tối quá", "Honest. Put your cheek close to his mouth and look along the chest.", "Nói thật là tốt. Kê má sát miệng rồi nhìn dọc theo ngực."),
+        good("No, his chest does not move", "Không, ngực không nhúc nhích", "You have looked at the chest. That is the way to see it.", "Bạn đã nhìn ngực. Vậy mới biết.", "sja-cpr"),
+        weak("I don't know, it is dark", "Tôi không biết, tối quá", "Honest. Put your cheek close to his mouth and look along the chest.", "Nói thật là tốt. Kê má sát miệng rồi nhìn dọc theo ngực.", "skds-street"),
         bad("He must be breathing", "Chắc là còn thở", "Look before you say it.", "Nhìn rồi hãy nói."),
       ],
       age: [good("About fifty", "Khoảng năm mươi tuổi", "A guess is enough.", "Áng chừng là đủ."), weak("I don't know him", "Tôi không quen", "Nobody asks for his birthday. Guess.", "Không ai hỏi ngày sinh. Cứ đoán."), bad("How should I know", "Sao tôi biết được", "Look at him and guess.", "Nhìn rồi đoán.")],
@@ -187,7 +189,7 @@ export const SITUATIONS = [
         truth: { awake: "no", breathing: "none" },
         tells: ["passed-out", "stopped-breathing"],
         say: [
-          good("She has passed out, she does not breathe", "Chị ấy ngất rồi, không thở nữa", "From this moment the blows end and the pushing on the chest begins.", "Từ lúc này không vỗ lưng nữa mà phải ép tim."),
+          good("She has passed out, she does not breathe", "Chị ấy ngất rồi, không thở nữa", "From this moment the blows end and the pushing on the chest begins.", "Từ lúc này không vỗ lưng nữa mà phải ép tim.", "rcuk-first-aid"),
           weak("It is getting worse", "Nặng hơn rồi", "What has changed? Awake, breathing?", "Khác ở chỗ nào? Còn tỉnh không, còn thở không?"),
           bad("She is calm now", "Chị ấy nằm yên rồi", "She is not calm. She is unconscious.", "Không phải nằm yên. Là bất tỉnh."),
         ],
@@ -201,18 +203,18 @@ export const SITUATIONS = [
       ],
       happened: [
         good("She is choking on food", "Chị ấy mắc nghẹn đồ ăn", "One word is enough: choking.", "Chỉ cần nói mắc nghẹn là đủ."),
-        weak("She cannot speak", "Chị ấy không nói được", "It could be a stroke as well.", "Đột quỵ cũng có thể như vậy."),
+        weak("She cannot speak", "Chị ấy không nói được", "It could be a stroke as well.", "Đột quỵ cũng có thể như vậy.", "sja-stroke"),
         bad("She feels sick from the soup", "Chắc ăn trúng gì", "Look at the hands at her throat.", "Nhìn hai tay đang ôm cổ kìa."),
       ],
       awake: [
-        good("Yes, she is standing and looking at me", "Còn, chị ấy đứng nhìn tôi", "So the blows on the back can begin.", "Vậy là vỗ lưng được."),
+        good("Yes, she is standing and looking at me", "Còn, chị ấy đứng nhìn tôi", "So the blows on the back can begin.", "Vậy là vỗ lưng được.", "rcuk-first-aid"),
         weak("Still", "Còn", "True. Say it as soon as it changes.", "Đúng. Hễ khác đi thì nói liền."),
         bad("I don't know", "Tôi không biết", "She looks at you.", "Chị ấy đang nhìn bạn mà."),
       ],
       breathing: [
-        good("No, she cannot get any air, she cannot even cough", "Không thở được, ho cũng không ra tiếng", "Whoever can still cough is left to cough. She cannot.", "Còn ho được thì để ho. Chị này thì không."),
+        good("No, she cannot get any air, she cannot even cough", "Không thở được, ho cũng không ra tiếng", "Whoever can still cough is left to cough. She cannot.", "Còn ho được thì để ho. Chị này thì không.", "msd-choking", "rcuk-first-aid"),
         weak("Badly", "Khó lắm", "Can she cough? That decides what to do.", "Ho được không? Nhờ đó mới biết phải làm gì."),
-        bad("Yes, she is awake", "Có, chị ấy còn tỉnh mà", "Awake and choking go together, for a short time.", "Còn tỉnh mà vẫn nghẹn, chỉ một lúc ngắn thôi."),
+        bad("Yes, she is awake", "Có, chị ấy còn tỉnh mà", "Somebody can be awake and get no air at all.", "Người còn tỉnh vẫn có thể không thở được chút nào.", "sja-choking"),
       ],
       age: [good("About thirty", "Khoảng ba mươi", "Good.", "Được rồi."), weak("A grown-up", "Người lớn", "Good enough for the blows, a number is better.", "Vỗ lưng thì vậy là đủ, có con số thì tốt hơn."), bad("I didn't ask her", "Tôi đâu có hỏi", "Guess.", "Cứ đoán.")],
     },
@@ -239,7 +241,7 @@ export const SITUATIONS = [
         say: [
           good("The blood comes through the cloth and he is getting pale and confused", "Máu thấm qua áo rồi, anh ấy tái mặt, nói lơ mơ", "Two changes in one sentence, both matter.", "Hai thay đổi trong một câu, cái nào cũng quan trọng."),
           weak("He does not look good", "Nhìn anh ấy không ổn", "What do you see?", "Bạn thấy gì?"),
-          bad("I lift the shirt to see", "Để tôi nhấc áo ra coi", "Each look costs blood. Press on.", "Mỗi lần nhấc ra coi là mất thêm máu. Cứ đè."),
+          bad("I lift the shirt to see", "Để tôi nhấc áo ra coi", "Each look takes the pressure away. Press on.", "Mỗi lần nhấc ra coi là mất lực đè. Cứ đè tiếp.", "skds-parents", "icrc-first-aid"),
         ],
       },
     ],
@@ -250,9 +252,9 @@ export const SITUATIONS = [
         bad("There is so much blood, oh God", "Máu nhiều quá trời ơi", "Breathe once. Then the place.", "Hít một hơi. Rồi nói địa chỉ."),
       ],
       people: [
-        good("Two, one of them badly", "Hai người, một người bị nặng", "Now they send enough people.", "Vậy là họ cử đủ người."),
+        good("Two, one of them badly", "Hai người, một người bị nặng", "Now they send enough people.", "Vậy là họ cử đủ người.", "nguyen-tri-phuong-115"),
         weak("Several", "Mấy người lận", "Count them.", "Đếm thử đi."),
-        bad("Just come", "Tới đi rồi biết", "The number decides how many crews are sent.", "Biết mấy người thì mới cử đủ xe."),
+        bad("Just come", "Tới đi rồi biết", "The number decides how many crews are sent.", "Biết mấy người thì mới cử đủ xe.", "nguyen-tri-phuong-115"),
       ],
       bleeding: [
         good("Yes, a lot, it pours out of his thigh", "Có, nhiều lắm, máu ở đùi tuôn ra", "How much and where.", "Nhiều hay ít, ở đâu."),
@@ -260,11 +262,11 @@ export const SITUATIONS = [
         bad("I cannot look at that", "Tôi không dám nhìn", "Say it, and ask somebody else to look.", "Cứ nói vậy, rồi nhờ người khác nhìn giùm."),
       ],
       danger: [
-        good("Yes, the cars are driving right past us", "Có, xe chạy sát bên tụi tôi", "Then the first task is to stop them.", "Vậy việc đầu tiên là chặn xe lại."),
+        good("Yes, the cars are driving right past us", "Có, xe chạy sát bên tụi tôi", "Then the first task is to stop them.", "Vậy việc đầu tiên là chặn xe lại.", "sja-traffic"),
         weak("It is a road", "Thì đang ở ngoài đường", "Do the cars stop, or do they drive past you?", "Xe có dừng lại không, hay vẫn chạy ngang?"),
         bad("No", "Không", "You kneel in the middle of a crossing.", "Bạn đang quỳ giữa ngã tư mà."),
       ],
-      awake: [good("Yes, he talks to me", "Còn, vẫn nói chuyện với tôi", "Whoever talks also breathes: two facts at once.", "Còn nói là còn thở: một câu hai điều."), weak("I think so", "Chắc còn", "Ask him his name.", "Hỏi tên thử đi."), bad("I am not a doctor", "Tôi đâu phải bác sĩ", "Everybody can see this.", "Cái này ai cũng thấy được.")],
+      awake: [good("Yes, he talks to me", "Còn, vẫn nói chuyện với tôi", "Whoever talks also breathes: two facts at once.", "Còn nói là còn thở: một câu hai điều.", "sja-choking"), weak("I think so", "Chắc còn", "Ask him his name.", "Hỏi tên thử đi."), bad("I am not a doctor", "Tôi đâu phải bác sĩ", "Everybody can see this.", "Cái này ai cũng thấy được.")],
       age: [good("About twenty-five", "Chừng hai mươi lăm", "Good.", "Được rồi."), weak("Young", "Còn trẻ", "A number is better.", "Có con số thì tốt hơn."), bad("No idea", "Không biết", "Guess.", "Cứ đoán.")],
     },
     better: t("I am at {place}. Two motorbikes have crashed, two people are hurt. One is awake and bleeding heavily from the thigh. Cars are still driving past us. My number is this one.", "Tôi ở {place}. Hai xe máy tông nhau, hai người bị thương. Một người còn tỉnh, máu ở đùi chảy nhiều lắm. Xe vẫn chạy sát bên. Số của tôi là số này."),
@@ -284,9 +286,9 @@ export const SITUATIONS = [
     changes: [],
     say: {
       first: [
-        good("At {place}, my grandmother is 78, her mouth hangs on one side and she cannot lift her left arm", "{place}, bà ngoại tôi 78 tuổi, miệng méo một bên, tay trái giơ không lên", "Whoever hears this thinks of a stroke at once.", "Nghe vậy là biết ngay đột quỵ."),
+        good("At {place}, my grandmother is 78, her mouth hangs on one side and she cannot lift her left arm", "{place}, bà ngoại tôi 78 tuổi, miệng méo một bên, tay trái giơ không lên", "Whoever hears this thinks of a stroke at once.", "Nghe vậy là nghĩ ngay tới đột quỵ.", "skds-stroke", "sja-stroke"),
         weak("My grandmother does not feel well", "Bà tôi không khoẻ", "What do you see in her face and her arm?", "Mặt với tay bà ra sao?"),
-        bad("She only needs some rest, but maybe you could come", "Chắc bà nghỉ chút là khoẻ, mà thôi cứ tới giùm", "With a stroke each quarter of an hour counts.", "Đột quỵ thì tính từng mười lăm phút."),
+        bad("She only needs some rest, but maybe you could come", "Chắc bà nghỉ chút là khoẻ, mà thôi cứ tới giùm", "With a stroke every minute counts.", "Đột quỵ thì phút nào cũng quý.", "skds-fingers", "skds-stroke"),
       ],
       happened: [
         good("Her mouth hangs on one side and she cannot lift her left arm", "Miệng bà méo một bên, tay trái không giơ lên được", "You need not know the word stroke. This is better.", "Không cần biết chữ đột quỵ. Nói vậy còn rõ hơn."),
@@ -317,9 +319,9 @@ export const SITUATIONS = [
         truth: { breathing: "normal" },
         tells: ["fit-over"],
         say: [
-          good("The shaking has stopped, he breathes evenly but does not wake up", "Hết giật rồi, bé thở đều mà chưa tỉnh", "Exactly the three things that decide what comes next.", "Đúng ba điều quyết định bước kế tiếp."),
+          good("The shaking has stopped, he breathes evenly but does not wake up", "Hết giật rồi, bé thở đều mà chưa tỉnh", "Exactly the three things that decide what comes next.", "Đúng ba điều quyết định bước kế tiếp.", "skds-seizure"),
           weak("It is over", "Hết rồi", "And the breathing?", "Còn thở thì sao?"),
-          bad("He is asleep now, thank you, bye", "Bé ngủ rồi, cám ơn, chào nha", "Unconscious is not asleep. Stay on the line.", "Bất tỉnh không phải là ngủ. Đừng cúp máy."),
+          bad("He is asleep now, thank you, bye", "Bé ngủ rồi, cám ơn, chào nha", "Unconscious is not asleep. Stay on the line.", "Bất tỉnh không phải là ngủ. Đừng cúp máy.", "skds-seizure", "skds-street"),
         ],
       },
     ],
@@ -327,14 +329,14 @@ export const SITUATIONS = [
       first: [
         good("At {place}, a boy of nine has a seizure, he shakes all over and does not hear me", "{place}, có bé trai chín tuổi bị co giật, tay chân giật liên hồi, gọi không nghe", "Place, age, what, awake.", "Địa chỉ, tuổi, chuyện gì, còn tỉnh không."),
         weak("A child is shaking", "Có đứa nhỏ bị giật", "Where, and since when?", "Ở đâu, từ lúc nào?"),
-        bad("Somebody hold his tongue", "Ai giữ lưỡi nó đi", "Nothing goes into the mouth.", "Không nhét gì vô miệng."),
+        bad("Somebody hold his tongue", "Ai giữ lưỡi nó đi", "Nothing goes into the mouth.", "Không nhét gì vô miệng.", "skds-seizure", "sja-seizure"),
       ],
       happened: [
         good("He has a seizure, his arms and legs are jerking", "Bé bị co giật, tay chân giật liên hồi", "What you see, in one sentence.", "Điều bạn thấy, gọn một câu."),
         weak("He fell off the chair", "Bé té khỏi ghế", "And now? The jerking is what matters.", "Rồi giờ sao? Quan trọng là đang giật."),
         bad("I think he is playing", "Chắc nó giỡn", "Nobody can play that for two minutes.", "Không ai giỡn vậy hai phút."),
       ],
-      age: [good("He is nine", "Chín tuổi", "Good.", "Tốt."), weak("A child", "Con nít", "The number decides about many things.", "Con số quan trọng lắm."), bad("Ask his mother", "Hỏi mẹ nó đi", "She is not here.", "Mẹ bé đâu có ở đây.")],
+      age: [good("He is nine", "Chín tuổi", "Good.", "Tốt."), weak("A child", "Con nít", "Some steps are different for a child, so the number helps.", "Trẻ em có vài bước làm khác, nên cần biết mấy tuổi.", "rcuk-children"), bad("Ask his mother", "Hỏi mẹ nó đi", "She is not here.", "Mẹ bé đâu có ở đây.")],
     },
     better: t("I am at {place}. A boy, nine, has been having a seizure for two minutes. He shakes all over and does not hear me. My number is this one.", "Tôi ở {place}. Một bé trai chín tuổi bị co giật hai phút rồi, giật toàn thân, gọi không nghe. Số của tôi là số này."),
   },
@@ -367,10 +369,10 @@ export const SITUATIONS = [
       first: [
         good("At {place}, my colleague is 54, she has strong pain in the chest and in the left arm", "{place}, chị đồng nghiệp 54 tuổi bị đau ngực dữ lắm, đau qua tay trái", "Place, age, what.", "Địa chỉ, tuổi, chuyện gì."),
         weak("Somebody here feels bad", "Ở đây có người mệt", "Chest pain is the word they need.", "Phải nói đau ngực thì họ mới biết gấp."),
-        bad("She does not want an ambulance, but what do you think", "Chị ấy không chịu đi cấp cứu, mà tôi hỏi thử", "Pain like this is always worth a call.", "Đau kiểu này thì luôn đáng gọi."),
+        bad("She does not want an ambulance, but what do you think", "Chị ấy không chịu đi cấp cứu, mà tôi hỏi thử", "Pain like this is always worth a call.", "Đau kiểu này thì luôn đáng gọi.", "rcuk-first-aid", "sja-heart-attack"),
       ],
       happened: [
-        good("She has strong pain in the chest, like a stone lying on it", "Chị ấy đau ngực dữ lắm, như có đá đè", "Her own words, and they are typical.", "Đúng lời chị ấy nói, và rất điển hình."),
+        good("She has strong pain in the chest, like a stone lying on it", "Chị ấy đau ngực dữ lắm, như có đá đè", "Her own words, and they are typical.", "Đúng lời chị ấy nói, và rất điển hình.", "erc-everyone", "sja-heart-attack"),
         weak("She is sweating and pale", "Chị ấy tái mặt, đổ mồ hôi", "And what does she feel?", "Còn chị ấy thấy sao?"),
         bad("Too much stress", "Chắc căng thẳng quá", "Tell what you see, not what you think.", "Kể điều bạn thấy, đừng đoán."),
       ],
@@ -410,36 +412,36 @@ export const GENERAL: Partial<Record<FactId | "doing" | "wait" | "confirm", Choi
   ],
   bleeding: [
     good("No blood anywhere", "Không chảy máu", "Clear.", "Rõ ràng."),
-    weak("I have not looked", "Tôi chưa coi", "Look under the body as well.", "Coi cả phía dưới lưng nữa."),
+    weak("I have not looked", "Tôi chưa coi", "Look the whole body over, from the head to the feet.", "Nhìn khắp người, từ đầu tới chân.", "erc-everyone"),
     bad("I cannot see blood", "Tôi sợ máu lắm", "Ask somebody else to look.", "Nhờ người khác nhìn giùm."),
   ],
   danger: [
     good("No, it is safe here", "Không, ở đây an toàn", "You have looked around first.", "Bạn đã nhìn quanh trước."),
     weak("I don't think so", "Chắc không", "Turn round once.", "Quay lại nhìn một vòng."),
-    bad("What do I care", "Kệ nó", "Two people on the ground are harder to save than one.", "Cứu hai người khó hơn cứu một."),
+    bad("What do I care", "Kệ nó", "Two people on the ground are harder to save than one.", "Cứu hai người khó hơn cứu một.", "sja-duties", "rcuk-bls"),
   ],
   phone: [
     good("This one, the phone in my hand", "Số này, máy tôi đang cầm", "Enough, when the line shows the number.", "Vậy là đủ, máy bên kia có hiện số."),
     weak("I don't know it by heart", "Tôi không nhớ số", "Then say: the number I am calling from.", "Vậy thì nói: số tôi đang gọi."),
-    bad("Why do you need that", "Hỏi chi vậy", "If the line breaks, they call you back.", "Lỡ rớt máy thì họ gọi lại."),
+    bad("Why do you need that", "Hỏi chi vậy", "If the line breaks, they call you back.", "Lỡ rớt máy thì họ gọi lại.", "nhs-call"),
   ],
   doing: [
     good("I am doing it", "Tôi đang làm", "The dispatcher hears that you are at work.", "Điều phối viên biết bạn đang làm."),
     weak("I am afraid to do harm", "Tôi sợ làm đau người ta", "Say it. The dispatcher will tell you why you can go on.", "Cứ nói ra. Điều phối viên sẽ giải thích vì sao cứ làm được."),
-    bad("I will wait for the ambulance", "Để tôi chờ xe tới", "These minutes count.", "Mấy phút này quan trọng lắm."),
+    bad("I will wait for the ambulance", "Để tôi chờ xe tới", "These minutes count.", "Mấy phút này quan trọng lắm.", "skds-street", "msd-cpr"),
   ],
 };
 
 const AWAKE: Record<Truth["awake"], Choice> = {
   yes: good("Yes, awake and answers me", "Còn tỉnh, gọi có trả lời", "Clear.", "Rõ ràng."),
   no: good("No, does not react when I shake", "Không, lay cũng không phản ứng", "Clear.", "Rõ ràng."),
-  dazed: good("Awake, but confused and very sleepy", "Còn tỉnh mà lơ mơ, lừ đừ", "Between yes and no there is this, and it matters.", "Giữa có và không còn có mức này, và nó quan trọng."),
+  dazed: good("Awake, but confused and very sleepy", "Còn tỉnh mà lơ mơ, lừ đừ", "Between yes and no there is this, and it matters.", "Giữa có và không còn có mức này, và nó quan trọng.", "who-first-aid"),
 };
 const BREATHING: Record<Truth["breathing"], Choice> = {
   normal: good("Yes, evenly", "Có, thở đều", "Clear.", "Rõ ràng."),
   yes: good("Yes, evenly", "Có, thở đều", "Clear.", "Rõ ràng."),
-  hard: good("Yes, but fast and with great effort", "Có, mà thở gấp và khó thở lắm", "Breathing and getting enough air are two things.", "Còn thở và thở đủ hơi là hai chuyện khác nhau."),
-  odd: good("Only a gasp now and then", "Lâu lâu mới ngáp một cái", "This word tells the dispatcher that the heart has stopped.", "Nghe chữ ngáp là điều phối viên biết tim đã ngưng."),
+  hard: good("Yes, but fast and with great effort", "Có, mà thở gấp và khó thở lắm", "Breathing and getting enough air are two things.", "Còn thở và thở đủ hơi là hai chuyện khác nhau.", "who-first-aid"),
+  odd: good("Only a gasp now and then", "Lâu lâu mới ngáp một cái", "This word tells the dispatcher that the heart may have stopped.", "Nghe chữ ngáp là điều phối viên hiểu có thể tim đã ngưng.", "rcuk-bls", "erc-everyone"),
   none: good("No, the chest does not move", "Không, ngực không nhúc nhích", "Clear.", "Rõ ràng."),
 };
 const WRONG = t("That is not what you see here.", "Vậy là không đúng với những gì bạn thấy.");
@@ -448,11 +450,11 @@ const WRONG = t("That is not what you see here.", "Vậy là không đúng với
 export function stateChoices(f: "awake" | "breathing", truth: Truth | null): Choice[] {
   if (f === "awake") {
     if (!truth) return [AWAKE.yes, AWAKE.no, AWAKE.dazed];
-    return [AWAKE[truth.awake], { ...AWAKE[truth.awake] === AWAKE.no ? AWAKE.yes : AWAKE.no, worth: "bad", why: WRONG }, weak("Eyes are closed", "Mắt nhắm", "Shake the shoulders and tell what happens.", "Lay vai rồi nói thấy sao.")];
+    return [AWAKE[truth.awake], { ...AWAKE[truth.awake] === AWAKE.no ? AWAKE.yes : AWAKE.no, worth: "bad", why: WRONG }, weak("Eyes are closed", "Mắt nhắm", "Shake the shoulders and tell what happens.", "Lay vai rồi nói thấy sao.", "sja-cpr")];
   }
   if (!truth) return [BREATHING.normal, BREATHING.odd, BREATHING.none];
   const fine = truth.breathing === "normal" || truth.breathing === "yes";
-  return [BREATHING[truth.breathing], { ...(fine || truth.breathing === "hard" ? BREATHING.none : BREATHING.normal), worth: "bad", why: WRONG }, weak("I am not sure", "Tôi không chắc", "Honest. Then you look together for ten seconds.", "Nói thật là tốt. Rồi hai bên cùng coi trong mười giây.")];
+  return [BREATHING[truth.breathing], { ...(fine || truth.breathing === "hard" ? BREATHING.none : BREATHING.normal), worth: "bad", why: WRONG }, weak("I am not sure", "Tôi không chắc", "Honest. Then you look together for ten seconds.", "Nói thật là tốt. Rồi hai bên cùng coi trong mười giây.", "sja-cpr")];
 }
 
 Object.assign(GENERAL, {
@@ -464,7 +466,7 @@ Object.assign(GENERAL, {
   wait: [
     good("Nothing has changed, I am staying", "Chưa có gì thay đổi, tôi vẫn ở đây", "The dispatcher knows where you stand.", "Điều phối viên nắm được tình hình."),
     weak("How long will it take", "Bao lâu nữa xe tới", "You may ask. The ambulance is driving already.", "Hỏi được chứ. Xe đang chạy rồi."),
-    bad("Bye, I hang up now", "Thôi tôi cúp máy nha", "Stay on the line until the dispatcher lets you go.", "Đừng cúp máy khi điều phối viên chưa cho."),
+    bad("Bye, I hang up now", "Thôi tôi cúp máy nha", "Stay on the line until the dispatcher lets you go.", "Đừng cúp máy khi điều phối viên chưa cho.", "nguyen-tri-phuong-115"),
   ],
 } satisfies typeof GENERAL);
 
