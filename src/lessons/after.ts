@@ -35,7 +35,7 @@ const COUNT: Record<"push" | "blow" | "pull", Lines> = {
   pull: {
     good: text("{n} pulls, each one by itself.", "Đủ {n} lần giật, lần nào ra lần đó."),
     low: text("{n} of {goal} pulls were counted. Let go of the cushion a little before the next one.", "Đếm được {n} trên {goal} lần giật. Nới tay ra một chút rồi mới giật lần kế."),
-    unsure: text("No pull was counted. Turn a little to the side, so that both fists can be seen.", "Chưa đếm được lần giật nào. Xoay người hơi nghiêng để thấy cả hai nắm tay."),
+    unsure: text("No pull was counted. Turn a little to the side, so that both fists can be seen.", "Chưa đếm được lần giật nào. Xoay người hơi nghiêng để thấy cả hai bàn tay."),
   },
 };
 

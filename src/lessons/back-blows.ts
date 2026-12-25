@@ -37,10 +37,10 @@ export const backBlows: Lesson = {
     {
       id: "cough",
       name: text("Cough", "Tiếng ho"),
-      title: text("When do you step in?", "Khi nào mới ra tay?"),
+      title: text("When do you step in?", "Khi nào thì giúp?"),
       line: said(
         "A strong cough often brings the food up by itself. Step in only when the cough does not work any more.",
-        "Ho mạnh thì nhiều khi tự tống được miếng đồ ăn ra. Chỉ ra tay khi ho không còn tác dụng.",
+        "Ho mạnh thì nhiều khi tự tống được miếng đồ ăn ra. Chỉ can thiệp khi ho không còn tác dụng.",
         "medline-choking",
         "rcuk-first-aid",
       ),
@@ -49,7 +49,7 @@ export const backBlows: Lesson = {
       picture: "choking-cough",
       task: {
         kind: "react",
-        act: text("Step in", "Ra tay"),
+        act: text("Step in", "Giúp liền"),
         rounds: [
           {
             show: "loud-cough",
@@ -61,7 +61,7 @@ export const backBlows: Lesson = {
             show: "silent-cough",
             press: true,
             right: said("Now. The chest works and no sound comes out.", "Đúng lúc. Ngực vẫn gồng ho mà không ra tiếng nào.", "sja-choking", "rcuk-first-aid"),
-            wrong: said("Her chest worked and no sound came out. That was the moment to act.", "Ngực chị ấy gồng ho mà không ra tiếng nào. Đó là lúc phải ra tay.", "sja-choking", "rcuk-first-aid"),
+            wrong: said("Her chest worked and no sound came out. That was the moment to act.", "Ngực chị ấy gồng ho mà không ra tiếng nào. Đó là lúc phải giúp liền.", "sja-choking", "rcuk-first-aid"),
           },
           {
             show: "speaks",
@@ -174,7 +174,7 @@ export const backBlows: Lesson = {
   others: [
     { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("The same, with less force for a small child. Kneel down so that you are at its height.", "Cũng vậy, trẻ nhỏ thì vỗ nhẹ tay hơn. Quỳ xuống cho ngang tầm bé.", "brc-choking", "medline-choking") },
     { who: text("A baby under one year", "Em bé dưới một tuổi"), text: said("Quite different: face down on your forearm, the head lower than the chest.", "Khác hẳn: để bé nằm sấp trên cẳng tay, đầu thấp hơn ngực.", "rcuk-children", "sja-baby-choking") },
-    { who: text("If you are choking and nobody is there", "Nếu chính bạn bị nghẹn mà không có ai"), text: said("Call and put the phone on speaker. Press your own fist sharply inwards and upwards above the belly button.", "Bấm gọi cấp cứu, bật loa ngoài. Tự lấy nắm tay ép mạnh vào trong và lên trên, ngay phía trên rốn.", "medline-choking", "rcuk-first-aid") },
+    { who: text("If you are choking and nobody is there", "Nếu chính bạn bị nghẹn mà không có ai"), text: said("Call and put the phone on speaker. Press your own fist sharply inwards and upwards above the belly button.", "Bấm gọi cấp cứu, bật loa ngoài. Tự lấy nắm đấm ép mạnh vào trong và lên trên, ngay phía trên rốn.", "medline-choking", "rcuk-first-aid") },
   ],
   stop: [
     said("As soon as she coughs, speaks or breathes, stop hitting.", "Hễ chị ấy ho được, nói được hay thở được thì ngưng vỗ.", "rcuk-first-aid", "rcuk-children"),

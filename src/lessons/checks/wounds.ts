@@ -96,7 +96,7 @@ export const WOUNDS: Check[] = [
       { text: text("Strong coffee", "Một ly cà phê đậm"), right: false, say: said("Somebody who does not react cannot swallow.", "Người không phản ứng thì không nuốt được.", "skds-seizure", "rcuk-first-aid") },
       { text: text("Onto the side, and an ambulance", "Cho nằm nghiêng và gọi cấp cứu"), right: true, say: said("Yes. On the side his airway stays open.", "Đúng. Nằm nghiêng thì đường thở được thông.", "sja-recovery", "rcuk-first-aid") },
     ],
-    then: { story: text("The operator asks you to turn him now.", "Điều phối viên kêu bạn lật ngay."), do: side("Turn somebody at home onto the side. Arm, cheek, knee, roll, head back.", "Lật một người trong nhà nằm nghiêng. Tay, má, gối, lật, ngửa đầu.") },
+    then: { story: text("The operator asks you to turn him now.", "Điều phối viên kêu bạn lật ngay."), do: side("Turn somebody at home onto the side. Arm, cheek, knee, roll, head back.", "Lật một người trong nhà nằm nghiêng. Tay, má, đầu gối, lật, ngửa đầu.") },
   },
   {
     id: "seizure-over",

@@ -209,7 +209,7 @@ const list = {
     "passer-by",
     ["He is choking, squeeze his belly at once!", "Mắc nghẹn rồi, ép bụng liền đi!"],
     ["He coughs strongly, and that works better. I stay beside him.", "Ảnh còn ho mạnh, vậy là tốt nhất. Em đứng canh bên cạnh."],
-    ["Somebody who coughs strongly or can speak is left to cough. You act when the cough gets weak or silent.", "Người còn ho mạnh hoặc còn nói được thì cứ để ho. Khi ho yếu đi hoặc không ra tiếng mới ra tay."],
+    ["Somebody who coughs strongly or can speak is left to cough. You act when the cough gets weak or silent.", "Người còn ho mạnh hoặc còn nói được thì cứ để ho. Khi ho yếu đi hoặc không ra tiếng mới can thiệp."],
     "msd-choking",
     "nhi-trung-uong",
   ),

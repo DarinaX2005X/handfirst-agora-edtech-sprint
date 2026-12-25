@@ -85,7 +85,7 @@ export const bleeding: Lesson = {
         "rcuk-first-aid",
         "sja-bleeding",
       ),
-      say: text("Send one person to call, or use the speaker.", "Chỉ một người gọi cấp cứu, hoặc bật loa ngoài."),
+      say: text("Send one person to call, or use the speaker.", "Chỉ tay vào một người nhờ gọi cấp cứu, hoặc bật loa ngoài."),
       picture: "wound-call",
       task: {
         kind: "choose",

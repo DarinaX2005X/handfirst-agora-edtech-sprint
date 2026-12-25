@@ -51,7 +51,7 @@ export const DIFFERENCES: readonly Difference[] = [
       "brc-not-breathing",
       "hsf-2025",
     ),
-    why: text("The British, European and Korean guidelines of 2025 all take the thumbs, because they reach the right depth better.", "Hướng dẫn năm 2025 của Anh, châu Âu và Hàn Quốc đều chọn ngón cái, vì ép đủ sâu dễ hơn."),
+    why: said("The British, European and Korean guidelines of 2025 all take the thumbs, because they reach the right depth better.", "Hướng dẫn năm 2025 của Anh, châu Âu và Hàn Quốc đều chọn ngón cái, vì ép đủ sâu dễ hơn.", "rcuk-children", "erc-everyone", "korea-children"),
     watch: "rcuk-children",
   },
   {
@@ -69,7 +69,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("A tourniquet that has been on for a while", "Ga rô đã cột một lúc"),
     taken: said("It stays closed until the hospital.", "Để nguyên tới khi vào bệnh viện.", "rcuk-first-aid", "who-first-aid", "sja-life-bleeding"),
     other: said("In Vietnam it is still taught, also by a public hospital, to open it for a few minutes every hour.", "Ở Việt Nam, kể cả bệnh viện công, vẫn còn hướng dẫn cứ một giờ thì nới ra vài phút.", "nguyen-tri-phuong-vessels"),
-    why: text("Opening it lets the bleeding start again, and nobody at the scene can replace the blood. The British guidelines and the World Health Organization are clear about it.", "Nới ra là máu chảy lại, mà ở hiện trường không ai bù máu được. Hướng dẫn của Anh và Tổ chức Y tế Thế giới đều nói rõ điều này."),
+    why: said("Opening it lets the bleeding start again, and nobody at the scene can replace the blood. The British guidelines and the World Health Organization are clear about it.", "Nới ra là máu chảy lại, mà ở hiện trường không ai bù máu được. Hướng dẫn của Anh và Tổ chức Y tế Thế giới đều nói rõ điều này.", "sja-life-bleeding", "rcuk-first-aid", "who-first-aid"),
     watch: "who-first-aid",
   },
   {

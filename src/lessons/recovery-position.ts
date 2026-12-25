@@ -81,16 +81,16 @@ export const recoveryPosition: Lesson = {
     // With the free hand the helper pulls the far knee up until the foot stands flat on the ground. The other hand stays at the cheek.
     {
       id: "knee",
-      name: text("Far knee", "Gối xa"),
-      title: text("The far knee goes up", "Co gối bên kia lên"),
+      name: text("Far knee", "Đầu gối xa"),
+      title: text("The far knee goes up", "Co đầu gối bên kia lên"),
       line: said(
         "With your free hand pull the far knee up until the foot stands flat on the ground. This leg is your lever.",
         "Tay còn lại kéo đầu gối bên kia lên tới khi bàn chân đặt bằng xuống sàn. Cái chân này là đòn bẩy của bạn.",
         "sja-recovery",
       ),
-      say: text("Pull the far knee up, foot flat on the ground.", "Co gối bên kia lên, bàn chân đặt bằng xuống sàn."),
+      say: text("Pull the far knee up, foot flat on the ground.", "Co đầu gối bên kia lên, bàn chân đặt bằng xuống sàn."),
       picture: "side-knee",
-      task: { kind: "act", act: text("Pull the knee up", "Co gối lên"), times: 1, done: said("Now you hold him at the cheek and at the knee.", "Giờ bạn đang giữ anh ấy ở má và ở gối.", "sja-recovery") },
+      task: { kind: "act", act: text("Pull the knee up", "Co đầu gối lên"), times: 1, done: said("Now you hold him at the cheek and at the knee.", "Giờ bạn đang giữ anh ấy ở má và ở đầu gối.", "sja-recovery") },
     },
     // The helper leans back and pulls at the knee. The man rolls towards her onto his side; the hand under the cheek goes with the head.
     {
@@ -102,7 +102,7 @@ export const recoveryPosition: Lesson = {
         "Kéo đầu gối về phía bạn, sức nặng của anh ấy sẽ tự lật người qua. Bàn tay vẫn ở dưới má. Rồi gập chân trên lại cho khỏi đổ sấp.",
         "sja-recovery",
       ),
-      say: text("Pull the knee towards you until he lies on his side.", "Kéo gối về phía bạn tới khi nằm nghiêng hẳn."),
+      say: text("Pull the knee towards you until he lies on his side.", "Kéo đầu gối về phía bạn tới khi nằm nghiêng hẳn."),
       why: said("With the knee as a lever a small person can turn a big one.", "Lấy đầu gối làm đòn bẩy thì người nhỏ cũng lật được người to.", "sja-recovery"),
       picture: "side-roll",
       task: { kind: "act", act: text("Roll him over", "Lật qua"), times: 1, done: said("He lies on his side. One thing is still missing.", "Nằm nghiêng rồi. Còn thiếu một việc.", "sja-recovery") },
@@ -159,15 +159,15 @@ export const recoveryPosition: Lesson = {
       name: text("Order", "Thứ tự"),
       title: text("Put it in order", "Xếp lại cho đúng"),
       line: said("In a moment you do it with a real person who plays along. What comes after what?", "Lát nữa bạn làm thử với một người chịu đóng vai. Cái gì trước, cái gì sau?", "sja-recovery"),
-      say: text("Arm out, hand to the cheek, knee up, roll, head back.", "Đưa tay ra, áp tay lên má, co gối, lật, ngửa đầu."),
+      say: text("Arm out, hand to the cheek, knee up, roll, head back.", "Đưa tay ra, áp tay lên má, co đầu gối, lật, ngửa đầu."),
       picture: "side-round",
       task: {
         kind: "order",
         items: [
           text("The near arm out to the side", "Tay gần đưa ngang ra"),
           text("The far hand to the near cheek", "Tay xa áp lên má phía bạn"),
-          text("The far knee up", "Co gối bên kia lên"),
-          text("Pull at the knee and roll him over", "Kéo gối, lật người qua"),
+          text("The far knee up", "Co đầu gối bên kia lên"),
+          text("Pull at the knee and roll him over", "Kéo đầu gối, lật người qua"),
           text("Tilt the head back", "Ngửa đầu ra sau"),
         ],
         slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
@@ -194,7 +194,7 @@ export const recoveryPosition: Lesson = {
   others: [
     { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Turn her onto her left side.", "Cho nằm nghiêng qua bên trái.", "who-first-aid") },
     { who: text("A baby", "Em bé dưới một tuổi"), text: said("Hold it in your arms with the head tilted downwards.", "Bế bé trên tay, để đầu chúc xuống.", "sja-baby-recovery") },
-    { who: text("Somebody who fell or was hit by a car", "Người té cao hoặc bị xe đụng"), text: said("Turn him only if he vomits or the airway closes. Keep the head, the neck and the back in one line, best with a second helper at the head.", "Chỉ lật khi bị ói hoặc đường thở bị nghẹt. Giữ đầu, cổ, lưng thẳng một đường, tốt nhất có thêm một người giữ đầu.", "sja-recovery", "brc-breathing", "rcuk-first-aid") },
+    { who: text("Somebody who fell or was hit by a car", "Người té từ trên cao hoặc bị xe đụng"), text: said("Turn him only if he vomits or the airway closes. Keep the head, the neck and the back in one line, best with a second helper at the head.", "Chỉ lật khi bị ói hoặc đường thở bị nghẹt. Giữ đầu, cổ, lưng thẳng một đường, tốt nhất có thêm một người giữ đầu.", "sja-recovery", "brc-breathing", "rcuk-first-aid") },
     { who: text("If the ambulance takes long", "Nếu chờ xe cấp cứu lâu"), text: said("After thirty minutes roll him onto the other side.", "Sau ba mươi phút thì lật qua bên kia.", "sja-recovery") },
   ],
   stop: [
@@ -203,7 +203,7 @@ export const recoveryPosition: Lesson = {
   ],
   home: {
     things: text("A friend who plays along, or a rolled blanket", "Một người bạn chịu đóng vai, hoặc cái mền cuộn lại"),
-    prepare: text("Your friend lies on the back on a soft floor and lets the body go limp.", "Bạn của bạn nằm ngửa trên sàn êm, thả lỏng cả người."),
+    prepare: text("Your friend lies on the back on a soft floor and lets the body go limp.", "Người đó nằm ngửa trên sàn êm, thả lỏng cả người."),
     safety: text("Roll slowly and hold the head. Do not practise with somebody whose back or neck hurts.", "Lật từ từ và đỡ đầu. Đừng tập với người đang đau lưng, đau cổ."),
   },
 };

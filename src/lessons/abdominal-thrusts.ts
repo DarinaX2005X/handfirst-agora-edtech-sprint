@@ -73,21 +73,21 @@ export const abdominalThrusts: Lesson = {
         kind: "act",
         act: text("Arms around his waist", "Vòng tay qua eo"),
         times: 1,
-        done: said("You stand firmly. Now the fist.", "Đứng vững rồi. Giờ tới nắm tay.", "sja-choking"),
+        done: said("You stand firmly. Now the fist.", "Đứng vững rồi. Giờ nắm bàn tay lại.", "sja-choking"),
       },
     },
     // From the front: the man's belly and lower ribs. The helper's fist moves over it; the belly button and the end of the breastbone can be seen under the thin shirt.
     {
       id: "fist",
-      name: text("Fist", "Nắm tay"),
-      title: text("Where does it go?", "Đặt nắm tay ở đâu?"),
+      name: text("Fist", "Nắm đấm"),
+      title: text("Where does it go?", "Đặt nắm đấm ở đâu?"),
       line: said(
         "Make a fist and pull it to the place between the belly button and the lower end of the breastbone. The other hand holds it.",
-        "Nắm tay lại rồi kéo tới chỗ giữa rốn và đầu dưới xương ức. Bàn tay kia nắm lấy nắm tay này.",
+        "Nắm bàn tay thành nắm đấm rồi kéo tới chỗ giữa rốn và đầu dưới xương ức. Tay kia nắm chặt bên ngoài.",
         "rcuk-children",
         "sja-choking",
       ),
-      say: text("Fist above the belly button. Hold it with the other hand.", "Nắm tay trên rốn. Tay kia nắm chặt lấy nó."),
+      say: text("Fist above the belly button. Hold it with the other hand.", "Nắm đấm đặt trên rốn. Tay kia nắm chặt bên ngoài."),
       picture: "thrust-fist",
       task: {
         kind: "place",
@@ -191,11 +191,11 @@ export const abdominalThrusts: Lesson = {
     { fact: "more", say: text("I have given five blows and five thrusts. It is still stuck.", "Tôi vỗ lưng năm cái, ép bụng năm cái rồi. Vẫn còn kẹt.") },
   ],
   others: [
-    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Put your arms around her chest, the fist on the middle of the breastbone, and pull straight back. Five times.", "Vòng tay quanh ngực, đặt nắm tay ở giữa xương ức rồi giật thẳng về phía sau. Năm cái.", "medline-choking", "korea-bls") },
+    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Put your arms around her chest, the fist on the middle of the breastbone, and pull straight back. Five times.", "Vòng tay quanh ngực, đặt nắm đấm ở giữa xương ức rồi giật thẳng về phía sau. Năm cái.", "medline-choking", "korea-bls") },
     { who: text("Somebody you cannot reach around", "Người to quá, ôm không hết"), text: said("The same as for a pregnant woman: on the middle of the breastbone.", "Làm như với phụ nữ mang thai: ở giữa xương ức.", "medline-choking", "korea-bls") },
     { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("Kneel behind the child and use less force.", "Quỳ sau lưng bé và nhẹ tay hơn.", "msd-choking", "rcuk-children") },
     { who: text("A baby", "Em bé dưới một tuổi"), text: said("Never on the belly. Five pushes on the chest with two thumbs.", "Không bao giờ ép bụng. Ấn ngực năm cái bằng hai ngón cái.", "rcuk-children", "skds-parents") },
-    { who: text("If it is you and nobody is there", "Nếu chính bạn bị nghẹn mà không có ai"), text: said("You can do it to yourself: fist above the belly button, the other hand on it, and pull sharply in and up.", "Bạn tự làm được: đặt nắm tay trên rốn, tay kia nắm lấy, giật mạnh vào trong và lên trên.", "medline-choking") },
+    { who: text("If it is you and nobody is there", "Nếu chính bạn bị nghẹn mà không có ai"), text: said("You can do it to yourself: fist above the belly button, the other hand on it, and pull sharply in and up.", "Bạn tự làm được: đặt nắm đấm trên rốn, tay kia nắm chặt bên ngoài, giật mạnh vào trong và lên trên.", "medline-choking") },
   ],
   stop: [
     said("As soon as he coughs, speaks or breathes, stop.", "Hễ anh ấy ho được, nói được hay thở được thì ngưng.", "rcuk-children", "rcuk-first-aid"),
@@ -203,7 +203,7 @@ export const abdominalThrusts: Lesson = {
   ],
   home: {
     things: text("A firm cushion", "Một cái gối cứng"),
-    prepare: text("Hold the cushion in front of your belly, the fist in the middle, the other hand around it.", "Ôm gối trước bụng, đặt nắm tay ở giữa, tay kia nắm lấy nắm tay."),
-    safety: text("Pull into the cushion only. On a healthy person this can cause injuries.", "Chỉ ép vào gối. Ép lên người khỏe mạnh có thể gây chấn thương."),
+    prepare: text("Hold the cushion in front of your belly, the fist in the middle, the other hand around it.", "Ôm gối trước bụng, đặt nắm đấm ở giữa, tay kia nắm chặt bên ngoài."),
+    safety: said("Pull into the cushion only. On a healthy person this can cause injuries.", "Chỉ ép vào gối. Ép lên người khỏe mạnh có thể gây chấn thương.", "rcuk-first-aid"),
   },
 };

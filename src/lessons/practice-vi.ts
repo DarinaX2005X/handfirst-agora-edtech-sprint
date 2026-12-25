@@ -60,7 +60,7 @@ export const sayVi: Same<typeof say> = {
   step: {
     compress: "Ép mạnh và nhanh ngay giữa gối",
     touch: "Đặt tay lên giữa gối",
-    fist: "Ôm gối sát bụng, đặt nắm tay lên gối, tay kia nắm lấy nắm tay",
+    fist: "Ôm gối sát bụng, đặt nắm đấm lên gối, tay kia nắm chặt bên ngoài",
     "pad-one": "Miếng thứ nhất: dưới xương đòn phải",
     "pad-two": "Miếng thứ hai: bên hông trái, dưới nách",
     clear: "Bỏ tay ra",
@@ -101,7 +101,7 @@ export const sayVi: Same<typeof say> = {
     "place-on-chest": "Tay có đặt đúng chỗ trên ngực người thật hay không",
     breaths: "Thổi ngạt",
     "place-on-back": "Có vỗ đúng chỗ trên lưng hay không",
-    "place-on-belly": "Nắm tay có đúng chỗ trên bụng hay không",
+    "place-on-belly": "Nắm đấm có đúng chỗ trên bụng hay không",
     arms: "Tay bạn có thẳng hay không",
     "hand-part": "Phần nào của bàn tay chạm trước",
     bleeding: "Máu có ngưng chảy hay không",

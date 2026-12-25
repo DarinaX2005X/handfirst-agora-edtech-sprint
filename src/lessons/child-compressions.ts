@@ -152,7 +152,7 @@ export const childCompressions: Lesson = {
       title: text("How deep on a child?", "Ép sâu bao nhiêu?"),
       line: said(
         "People are afraid to push hard on a child. How far does the chest have to go down?",
-        "Ai cũng sợ ép mạnh lên người trẻ. Vậy ngực bé phải lún xuống bao nhiêu mới đủ?",
+        "Ai cũng sợ ép mạnh lên ngực trẻ em. Vậy ngực bé phải lún xuống bao nhiêu mới đủ?",
         "rcuk-children",
         "rcuk-questions",
       ),
@@ -229,6 +229,6 @@ export const childCompressions: Lesson = {
   home: {
     things: text("A smaller cushion and room to kneel", "Một cái gối nhỏ hơn và chỗ để quỳ"),
     prepare: text("Lay the cushion on the floor. Try one hand first, then two.", "Để gối xuống sàn. Tập một tay trước, rồi tới hai tay."),
-    safety: text("Never practise on a child, and never press on a chest for fun.", "Tuyệt đối không tập trên người trẻ, cũng không ấn ngực bé để giỡn."),
+    safety: text("Never practise on a child, and never press on a chest for fun.", "Tuyệt đối không tập trên trẻ em, cũng không ấn ngực bé để giỡn."),
   },
 };
