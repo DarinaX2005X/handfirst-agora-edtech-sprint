@@ -66,6 +66,8 @@ function Act({ task, done }: Of<"act">) {
       <div className={styles.act}>
         <Action
           tone="floor"
+          size="large"
+          wide
           onClick={() => {
             room?.jolt();
             setTimes(times + 1);
@@ -106,12 +108,18 @@ function Dial({ task, done }: Of<"dial">) {
     addEventListener("keydown", press);
     return () => removeEventListener("keydown", press);
   }, [type]);
+  const known = places.length > 0;
   const list = places.length > 1 ? `${places.slice(0, -1).join(", ")} ${t.and} ${places[places.length - 1]}` : places[0];
   return (
     <>
-      <div className={styles.dial}>
+      <div className={styles.dial} data-known={known || undefined}>
         <output aria-live="polite">{number || " "}</output>
-        <div className={styles.keys}>
+        {known && (
+          <button type="button" className={styles.redial} onClick={() => type("<")}>
+            {t.erase}
+          </button>
+        )}
+        <div className={styles.keys} inert={known}>
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
             <button key={k} type="button" onClick={() => type(k)}>
               {k}
@@ -126,7 +134,7 @@ function Dial({ task, done }: Of<"dial">) {
           </button>
         </div>
       </div>
-      {places.length > 0 && (
+      {known && (
         <Said>
           {number} {t.ambulance} {list}. {say(task.done)}
         </Said>
@@ -154,7 +162,7 @@ function Tell({ task, done }: Of<"tell">) {
     return (
       <div className={styles.pair}>
         {task.choices.map((c, i) => (
-          <Action key={i} tone="floor" onClick={() => pick(i as 0 | 1)}>
+          <Action key={i} tone="floor" size="large" wide onClick={() => pick(i as 0 | 1)}>
             {say(c)}
           </Action>
         ))}
@@ -168,6 +176,8 @@ function Tell({ task, done }: Of<"tell">) {
         <div className={styles.act}>
           <Action
             tone="floor"
+            size="large"
+            wide
             onClick={() => {
               setRound(round + 1);
               setPicked(null);
@@ -332,6 +342,7 @@ function Speed({ task, done }: Of<"pace">) {
         </div>
         <Action
           tone="paper"
+          size="large"
           wide
           onPointerDown={down}
           onKeyDown={(e) => {

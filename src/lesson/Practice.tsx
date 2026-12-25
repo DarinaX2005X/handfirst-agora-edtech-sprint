@@ -74,7 +74,7 @@ function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: Pi
       </ul>
       <ul className={styles.ways}>
         <li>
-          <Action wide onClick={() => pick("camera")}>
+          <Action wide size="large" onClick={() => pick("camera")}>
             {t.camera}
           </Action>
           <p>
@@ -84,7 +84,7 @@ function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: Pi
         {info.ways.includes("phone") && (
           <li>
             {phone ? (
-              <Action wide tone="floor" onClick={() => pick("phone")}>
+              <Action wide size="large" tone="floor" onClick={() => pick("phone")}>
                 {t.phoneHere}
               </Action>
             ) : (

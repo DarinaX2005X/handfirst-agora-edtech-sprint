@@ -44,10 +44,10 @@ const ADULT: Build = { scale: 1, head: 1, limbs: 1 };
 const CHILD: Build = { scale: 0.7, head: 1.24, limbs: 0.94 };
 const BABY: Build = { scale: 0.4, head: 1.7, limbs: 0.72 };
 
-const KNEEL: View = { from: [1.25, 0.98, 2.45], at: [0.06, 0.45, 0], fov: 28 };
-const HIGH: View = { from: [-1.4, 1.02, 2.6], at: [0.12, 0.54, 0], fov: 28 };
-const CLOSE: View = { from: [-1.15, 0.96, 2.05], at: [0.05, 0.45, -0.1], fov: 28 };
-const STAND: View = { from: [-1.25, 1.25, 3.5], at: [0.05, 0.8, 0], fov: 29 };
+const KNEEL: View = { from: [1.25, 1.0, 2.6], at: [0.06, 0.48, 0], fov: 28 };
+const HIGH: View = { from: [-1.4, 1.08, 2.9], at: [0.1, 0.57, -0.1], fov: 29 };
+const CLOSE: View = { from: [-1.2, 1.02, 2.3], at: [0.05, 0.49, -0.12], fov: 28 };
+const STAND: View = { from: [-1.25, 1.25, 3.6], at: [0.05, 0.84, 0], fov: 30 };
 
 const push = (rate: number) => (t: number) => {
   const u = (t * rate) / 60 - Math.floor((t * rate) / 60);

@@ -47,35 +47,53 @@
   opacity: 1;
 }
 
+/* Three floors: what is asked, what one does, and at the foot what one may look up. */
 .part {
+  --big: clamp(1.1875rem, 2.85svh, 1.5625rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: var(--panel);
-  padding: 36px clamp(24px, 3vw, 52px) 28px var(--edge);
+  padding: clamp(24px, 4.6svh, 44px) clamp(24px, 3vw, 52px) 18px var(--edge);
   border-radius: 0 30px 30px 0;
   background: var(--paper);
   color: var(--ink);
+}
+
+.part h1 {
+  font-size: clamp(2.375rem, min(7svh, 4.3vw), 4.25rem);
 }
 
 .part h1:focus {
   outline: none;
 }
 
-.part h1 {
-  font-size: clamp(2.25rem, 3.5vw, 3.375rem);
-}
-
 .line {
-  margin-top: 16px;
-  font-size: 1.1875rem;
-  line-height: 1.42;
+  margin-top: clamp(10px, 1.8svh, 18px);
+  font-size: var(--big);
+  line-height: 1.38;
 }
 
-.why {
-  margin-top: 18px;
+.do {
+  display: grid;
+  align-content: center;
+  padding: clamp(12px, 2.4svh, 24px) 0;
+}
+
+.do:empty {
+  display: block;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 20px;
 }
 
 .why summary {
   width: fit-content;
-  padding: 6px 0;
+  padding: 8px 0;
   cursor: pointer;
   font-weight: 650;
   text-decoration: underline;
@@ -88,19 +106,25 @@
   display: none;
 }
 
+.why[open] {
+  flex-basis: 100%;
+}
+
 .why p {
-  margin-top: 8px;
+  margin-bottom: 8px;
   font-size: 1.0625rem;
-  line-height: 1.45;
+  line-height: 1.42;
 }
 
-.source {
-  width: fit-content;
-  margin-top: 16px;
-}
-
+/* Needed, and quiet: whoever wants it finds it always at the same place. */
 .source p {
   margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.72;
+}
+
+.source a {
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .way {
@@ -180,25 +204,6 @@
   font-weight: 700;
 }
 
-@media (max-height: 820px) and (min-width: 861px) {
-  .part {
-    padding-block: 24px 18px;
-  }
-
-  .line {
-    margin-top: 12px;
-    font-size: 1.125rem;
-  }
-
-  .why {
-    margin-top: 10px;
-  }
-
-  .source {
-    margin-top: 8px;
-  }
-}
-
 @media (max-width: 860px) {
   .top {
     height: 52px;
@@ -237,17 +242,16 @@
     z-index: 1;
     width: auto;
     margin-top: -26px;
-    padding: 26px var(--edge) 26px;
+    padding: 24px var(--edge) 18px;
     border-radius: 26px 26px 0 0;
   }
 
   .part h1 {
-    font-size: 2.125rem;
+    font-size: 2.25rem;
   }
 
-  .line {
-    margin-top: 10px;
-    font-size: 1.125rem;
+  .do {
+    align-content: start;
   }
 
   .way {

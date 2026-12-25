@@ -91,23 +91,31 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         />
         {step ? (
           <div className={styles.part} key={step.id}>
-            <h1 ref={title} tabIndex={-1}>
-              {say(step.title)}
-            </h1>
-            <p className={styles.line}>{say(step.line)}</p>
-            <Task task={step.task} done={finish} />
-            {(step.why || step.wrong) && (
-              <details className={styles.why}>
-                <summary>{t.why}</summary>
-                {step.why && <p>{say(step.why)}</p>}
-                {step.wrong && <p>{say(step.wrong)}</p>}
-              </details>
-            )}
-            {step.line.sources.length > 0 && (
-              <div className={styles.source}>
-                <SourceLine of={step.line.sources} />
-              </div>
-            )}
+            <div>
+              <h1 ref={title} tabIndex={-1}>
+                {say(step.title)}
+              </h1>
+              <p className={styles.line}>{say(step.line)}</p>
+            </div>
+            <div className={styles.do}>
+              <Task task={step.task} done={finish} />
+            </div>
+            <div className={styles.foot}>
+              {step.why || step.wrong ? (
+                <details className={styles.why}>
+                  <summary>{t.why}</summary>
+                  {step.why && <p>{say(step.why)}</p>}
+                  {step.wrong && <p>{say(step.wrong)}</p>}
+                </details>
+              ) : (
+                <span />
+              )}
+              {step.line.sources.length > 0 && (
+                <div className={styles.source}>
+                  <SourceLine of={step.line.sources} />
+                </div>
+              )}
+            </div>
           </div>
         ) : (
           practice && <Practice lesson={lesson} id={practice} onCover={setCovered} />

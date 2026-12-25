@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import styles from "./Action.module.css";
 
-type Look = { tone?: "shirt" | "paper" | "wall" | "floor"; small?: boolean; wide?: boolean };
+type Look = { tone?: "shirt" | "paper" | "wall" | "floor"; small?: boolean; wide?: boolean; size?: "large" };
 
-const look = ({ tone = "shirt", small, wide }: Look) =>
-  [styles.action, tone !== "shirt" && styles[tone], small && styles.small, wide && styles.wide].filter(Boolean).join(" ");
+const look = ({ tone = "shirt", small, wide, size }: Look) =>
+  [styles.action, tone !== "shirt" && styles[tone], small && styles.small, size === "large" && styles.large, wide && styles.wide].filter(Boolean).join(" ");
 
 export function ActionLink({ href, children, ...rest }: Look & { href: string; children: ReactNode }) {
   return (
@@ -15,6 +15,6 @@ export function ActionLink({ href, children, ...rest }: Look & { href: string; c
   );
 }
 
-export function Action({ tone, small, wide, ...rest }: Look & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" {...rest} className={look({ tone, small, wide })} />;
+export function Action({ tone, small, wide, size, ...rest }: Look & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" {...rest} className={look({ tone, small, wide, size })} />;
 }

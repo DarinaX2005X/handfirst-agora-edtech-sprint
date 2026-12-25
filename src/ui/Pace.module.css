@@ -38,6 +38,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Before the first pushes the place of the number holds the aim. */
+.number .aim {
+  font-size: clamp(1.7rem, 13.5cqi, 2.5rem);
+  line-height: 1.4;
+  opacity: 0.55;
+}
+
 .verdict {
   line-height: 1.15;
   font-weight: 650;

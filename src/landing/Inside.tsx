@@ -58,8 +58,9 @@ export function InsideView({ onDepth, lesson }: Props) {
         if (visitor || !spring.resting) {
           cm = Math.max(0, spring.step(g.held ? g.goal : 0, dt));
           phase = 0;
-          deepest = Math.max(deepest, cm);
-          if (!g.held && deepest > 0.5) {
+          // One pull is told once, at the moment the hand lets go, and not again on the way up.
+          if (g.held) deepest = Math.max(deepest, cm);
+          else if (deepest > 0.5) {
             told.current?.(deepest);
             deepest = 0;
           }

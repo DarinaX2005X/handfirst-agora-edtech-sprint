@@ -15,7 +15,13 @@ export function Pace({ rate, note }: { rate: number | null; note?: string }) {
     <div className={styles.pace} data-stand={where ?? "none"}>
       <div className={styles.top}>
         <p className={styles.number}>
-          <strong>{rate ?? "–"}</strong>
+          {rate === null ? (
+            <strong className={styles.aim}>
+              {RATE.min}–{RATE.max}
+            </strong>
+          ) : (
+            <strong>{rate}</strong>
+          )}
           <span>{t.unit}</span>
         </p>
         <p className={styles.verdict}>{note ?? (where ? t[where] : t.none)}</p>

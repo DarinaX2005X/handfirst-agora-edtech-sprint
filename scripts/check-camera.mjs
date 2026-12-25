@@ -15,12 +15,13 @@ const failed = [];
 
 const watch = () => {
   const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  window.camera = { asked: 0, tracks: [], wait: 0, refuse: false };
+  window.camera = { asked: 0, given: 0, tracks: [], wait: 0, refuse: false };
   navigator.mediaDevices.getUserMedia = async (wish) => {
     window.camera.asked++;
     if (window.camera.wait) await new Promise((done) => setTimeout(done, window.camera.wait));
     if (window.camera.refuse) throw new DOMException("refused", "NotAllowedError");
     const stream = await real(wish);
+    window.camera.given++;
     window.camera.tracks.push(...stream.getTracks());
     return stream;
   };
@@ -41,8 +42,9 @@ const on = (page) => page.waitForFunction(() => window.camera.tracks.some((t) =>
 
 async function check(name, asked, act) {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, permissions: ["camera"] });
+  let page;
   try {
-    const page = await open(context);
+    page = await open(context);
     const told = await act(page, context);
     // Long enough for anything that would switch the camera on again by itself.
     await page.waitForTimeout(1500);
@@ -51,7 +53,11 @@ async function check(name, asked, act) {
     if (!good) failed.push(`${name}: ${now.live} live, asked ${now.asked} of ${asked}`);
     console.log(`${good ? "ok  " : "FAIL"} ${name}: ${now.live} live, asked ${now.asked} of ${asked}`);
   } catch (error) {
-    failed.push(`${name}: ${error.message.split("\n")[0]}`);
+    // Did the page not ask, did the browser not answer, or did the page do nothing with the answer?
+    const how = await page
+      ?.evaluate(() => `asked ${window.camera.asked}, given ${window.camera.given}, the screen says: ${document.querySelector("main")?.innerText.replace(/\s+/g, " ").slice(0, 160)}`)
+      .catch(() => "");
+    failed.push(`${name}: ${error.message.split("\n")[0]} (${how})`);
     console.log(`FAIL ${name}: ${error.message.split("\n")[0]}`);
   }
   await context.close();

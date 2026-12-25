@@ -236,7 +236,7 @@ export const en = {
     phoneHere: "Lay this phone under the cushion",
     phoneHereLine: "It feels every push. You hear a soft knock for each one.",
     example: "Watch an example",
-    beat: "Practise to the beat, without a camera",
+    beat: "Push to the beat, without a camera",
     beatTitle: "To the beat",
     beatLine: "Push with every knock for one minute. Nothing is measured here, the site only keeps the time.",
     loads: "The first start loads about",
@@ -278,7 +278,7 @@ export const en = {
     below: "Push faster",
     inside: "Right speed",
     above: "A little slower",
-    none: "Keep pushing",
+    none: "Push to begin",
   },
 };
 
