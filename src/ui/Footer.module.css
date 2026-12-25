@@ -49,12 +49,9 @@
 .footer dd {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: 23px;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
-}
-
-.footer dd a {
-  text-decoration: none;
 }
 
 @media (max-width: 1000px) {

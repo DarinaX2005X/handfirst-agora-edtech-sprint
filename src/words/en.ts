@@ -29,7 +29,6 @@ export const en = {
     counts: "The site checks",
     cannot: "It cannot check",
     open: "Open the lesson",
-    closed: "You cannot open this one yet",
     of: {
       compressions: {
         name: "Chest compressions",
@@ -114,11 +113,25 @@ export const en = {
   },
   call: {
     title: "Say it aloud before it is real",
-    line: "The call to the ambulance is a practice as well. You speak, and the site listens for what the operator has to know.",
+    line: "The operator needs four things from you. Say them aloud once at home, and the words are there when you need them.",
     speaker: "Put the phone on speaker, and both hands stay free for the chest.",
     speakerOn: "Speaker on",
     where: "Where you are",
-    countries: { vn: "Vietnam", eu: "EU", uk: "UK", kz: "Kazakhstan" },
+    countries: {
+      vn: "Vietnam",
+      in: "India",
+      cn: "China",
+      us: "United States",
+      eu: "European Union",
+      id: "Indonesia",
+      pk: "Pakistan",
+      ng: "Nigeria",
+      br: "Brazil",
+      bd: "Bangladesh",
+      ru: "Russia",
+      mx: "Mexico",
+    },
+    vietnamese: "The operators in Vietnam speak only Vietnamese.",
     turns: [
       { fact: "The place", ask: "Where are you?", answer: "On Nguyễn Trãi Street, right in front of the market.", short: "Nguyễn Trãi Street, the market" },
       { fact: "What happened", ask: "What has happened?", answer: "My father has collapsed. He does not answer me.", short: "Collapsed, does not answer" },
@@ -128,7 +141,7 @@ export const en = {
   },
   again: {
     title: "Come back and see what is left",
-    line: "Short repetitions spread over days keep a skill better than one long lesson. So the site asks for it again, and your hands have to answer from memory.",
+    line: "Learning that is spread over time stays longer. So the site asks for the skill again after some days, and your hands have to answer from memory.",
     cushion: "A cushion that gives way where it is pushed",
     task: "Push ten times at the speed that keeps the blood moving. The number comes at the end.",
     left: "pushes left",
@@ -151,6 +164,7 @@ export const en = {
     },
     scene: "An evening street with small shops. A woman kneels at the side of a man on the ground, and people stand around them.",
   },
+  sourceLabel: "Source",
   sources: {
     title: "Where every step comes from",
     line: "Each step on the screen carries its source, so you can check it yourself. If a guideline changes, the lesson changes with it.",

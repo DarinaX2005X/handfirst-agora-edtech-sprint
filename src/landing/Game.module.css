@@ -34,12 +34,6 @@
   margin-top: 20px;
 }
 
-.level .closed {
-  margin-top: 12px;
-  font-weight: 600;
-  color: var(--paper-deep);
-}
-
 @media (max-width: 1000px) {
   .words {
     grid-template-columns: minmax(0, 1fr);

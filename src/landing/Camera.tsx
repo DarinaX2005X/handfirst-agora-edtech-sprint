@@ -16,7 +16,7 @@ export function Camera() {
     loadExample("compressions").then(setExample, (e) => console.error(e));
   }, []);
   return (
-    <section className={styles.camera} aria-labelledby="camera-title">
+    <section id="practice" className={styles.camera} aria-labelledby="camera-title">
       <div className={styles.words}>
         <h2 id="camera-title">{t.title}</h2>
         <div>

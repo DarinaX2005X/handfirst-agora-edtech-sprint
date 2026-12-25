@@ -4,7 +4,9 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { play } from "@/stage/play";
 import { DEEPEST, type Inside as Scene } from "@/stage/scenes/inside";
 import { Spring, stroke } from "@/stage/spring";
+import { CLAIMS } from "@/data/sources";
 import { Studio } from "@/stage/studio";
+import { SourceLine } from "@/ui/SourceLine";
 import { en } from "@/words/en";
 import { aimAt } from "./frame";
 import styles from "./Inside.module.css";
@@ -182,6 +184,7 @@ export function Inside() {
         <h2 id="inside-title">{t.title}</h2>
         <p>{t.line}</p>
         <p>{t.back}</p>
+        <SourceLine of={CLAIMS["inside.line"]} />
       </div>
     </section>
   );

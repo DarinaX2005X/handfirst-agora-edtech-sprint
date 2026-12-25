@@ -83,7 +83,6 @@ export function Game() {
             ]}
           />
           <p aria-live="polite">{t.of[level]}</p>
-          <p className={styles.closed}>{en.skills.closed}</p>
         </div>
       </div>
     </section>

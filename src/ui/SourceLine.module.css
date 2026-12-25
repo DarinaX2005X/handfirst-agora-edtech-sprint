@@ -1,0 +1,15 @@
+.source.source {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+  opacity: 0.86;
+}
+
+.source a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.source a:hover {
+  text-decoration-thickness: 2px;
+}

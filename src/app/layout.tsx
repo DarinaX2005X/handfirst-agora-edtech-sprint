@@ -6,6 +6,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: `${en.name}: ${en.tagline}`, template: `%s, ${en.name}` },
   description: en.hero.line,
+  // Emergency numbers are only text here: a tap must never dial one by accident.
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = { themeColor: "#15907f" };

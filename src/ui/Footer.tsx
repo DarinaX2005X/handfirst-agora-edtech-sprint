@@ -48,9 +48,7 @@ export function Footer() {
           {NUMBERS.map((n) => (
             <div key={n.id}>
               <dt>{en.call.countries[n.id]}</dt>
-              <dd>
-                <a href={`tel:${n.number}`}>{n.number}</a>
-              </dd>
+              <dd>{n.number}</dd>
             </div>
           ))}
         </dl>

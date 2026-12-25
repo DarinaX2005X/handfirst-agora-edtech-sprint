@@ -75,18 +75,12 @@ li[data-open] .more {
   overflow: hidden;
   display: grid;
   justify-items: start;
-  gap: 18px;
+  gap: 14px;
   padding: 0 22px;
 }
 
 li[data-open] .more > div {
   padding-bottom: 26px;
-}
-
-.closed {
-  font-weight: 600;
-  color: var(--paper-deep);
-  opacity: 0.85;
 }
 
 .stage {

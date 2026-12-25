@@ -54,18 +54,82 @@ export const SOURCES = {
     date: null,
     url: "https://digital-strategy.ec.europa.eu/en/policies/112",
   },
-  "gov-kazakhstan": {
-    title: "Getting help in Kazakhstan",
-    by: "UK Government travel advice",
-    date: null,
-    url: "https://www.gov.uk/foreign-travel-advice/kazakhstan/getting-help",
-  },
   "gov-vietnam": {
-    title: "Getting help in Vietnam",
-    by: "UK Government travel advice",
+    title: "Vietnam",
+    by: "UK Government, getting help abroad",
     date: null,
     url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help",
+  },
+  "gov-india": {
+    title: "India",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/india/getting-help",
+  },
+  "gov-china": {
+    title: "China",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/china/getting-help",
+  },
+  "gov-usa": {
+    title: "the United States",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/usa/getting-help",
+  },
+  "gov-indonesia": {
+    title: "Indonesia",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help",
+  },
+  "gov-pakistan": {
+    title: "Pakistan",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/pakistan/getting-help",
+  },
+  "gov-nigeria": {
+    title: "Nigeria",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/nigeria/getting-help",
+  },
+  "gov-brazil": {
+    title: "Brazil",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help",
+  },
+  "gov-bangladesh": {
+    title: "Bangladesh",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/bangladesh/getting-help",
+  },
+  "gov-russia": {
+    title: "Russia",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/russia/getting-help",
+  },
+  "gov-mexico": {
+    title: "Mexico",
+    by: "UK Government, getting help abroad",
+    date: null,
+    url: "https://www.gov.uk/foreign-travel-advice/mexico/getting-help",
   },
 } as const;
 
 export type SourceId = keyof typeof SOURCES;
+
+/** What a sentence on the page rests on. The key names the text in src/words. */
+export const CLAIMS = {
+  "inside.line": ["rcuk-bls", "brc-not-breathing"],
+  "inside.back": ["rcuk-bls"],
+  "pace.goal": ["rcuk-bls", "sja-cpr"],
+  "call.speaker": ["rcuk-bls"],
+  "call.facts": ["nhs-call", "rcuk-bls"],
+  "again.line": ["rcuk-education"],
+} as const satisfies Record<string, SourceId[]>;

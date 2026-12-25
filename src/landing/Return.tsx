@@ -6,7 +6,9 @@ import { play } from "@/stage/play";
 import type { Pad } from "@/stage/scenes/pad";
 import { Spring } from "@/stage/spring";
 import { Studio } from "@/stage/studio";
+import { CLAIMS } from "@/data/sources";
 import { Action } from "@/ui/Action";
+import { SourceLine } from "@/ui/SourceLine";
 import { Pace } from "@/ui/Pace";
 import { en } from "@/words/en";
 import { aimAt } from "./frame";
@@ -116,6 +118,7 @@ export function Return() {
       <div className={styles.words}>
         <h2 id="again-title">{t.title}</h2>
         <p>{t.line}</p>
+        <SourceLine of={CLAIMS["again.line"]} />
         <div className={styles.try} aria-live="polite">
           {rate === null ? (
             <>

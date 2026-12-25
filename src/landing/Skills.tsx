@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SKILLS } from "@/data/skills";
+import { PRACTICES } from "@/practice/info";
 import type { PracticeId } from "@/practice/types";
 import { play } from "@/stage/play";
 import type { Place, Skills as Stage } from "@/stage/scenes/skills";
 import { Studio } from "@/stage/studio";
 import { ActionLink } from "@/ui/Action";
+import { SourceLine } from "@/ui/SourceLine";
 import { Switch } from "@/ui/Switch";
 import { en } from "@/words/en";
 import { aimAt } from "./frame";
@@ -83,12 +85,11 @@ export function Skills() {
               <div className={styles.more} id={`skill-${s.id}`} inert={!open}>
                 <div>
                   <p>{words.what}</p>
-                  {s.lesson ? (
+                  <SourceLine of={s.sources} />
+                  {s.lesson && (
                     <ActionLink href={s.lesson} tone="paper" small>
                       {t.open}
                     </ActionLink>
-                  ) : (
-                    <p className={styles.closed}>{t.closed}</p>
                   )}
                 </div>
               </div>
@@ -113,14 +114,18 @@ export function Skills() {
           <dt>{t.home}</dt>
           <dd>{now.things}</dd>
         </div>
-        <div>
-          <dt>{t.counts}</dt>
-          <dd>{now.checks}</dd>
-        </div>
-        <div>
-          <dt>{t.cannot}</dt>
-          <dd>{now.cannot}</dd>
-        </div>
+        {PRACTICES[skill] && (
+          <>
+            <div>
+              <dt>{t.counts}</dt>
+              <dd>{now.checks}</dd>
+            </div>
+            <div>
+              <dt>{t.cannot}</dt>
+              <dd>{now.cannot}</dd>
+            </div>
+          </>
+        )}
       </dl>
     </section>
   );

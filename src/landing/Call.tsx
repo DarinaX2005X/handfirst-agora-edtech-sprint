@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NUMBERS, type Country } from "@/data/numbers";
-import { SOURCES } from "@/data/sources";
-import { Switch } from "@/ui/Switch";
+import { CLAIMS } from "@/data/sources";
+import { SourceLine } from "@/ui/SourceLine";
 import { en } from "@/words/en";
 import styles from "./Call.module.css";
 
@@ -74,15 +74,16 @@ export function Call() {
         <h2 id="call-title">{t.title}</h2>
         <p>{t.line}</p>
         <p>{t.speaker}</p>
-        <Switch
-          label={t.where}
-          value={country}
-          onChange={setCountry}
-          options={NUMBERS.map((n) => [n.id, t.countries[n.id]])}
-        />
-        <p className={styles.source}>
-          <a href={SOURCES[now.source].url}>{SOURCES[now.source].by}</a>
-        </p>
+        <SourceLine of={CLAIMS["call.facts"]} />
+        <div className={styles.countries} role="radiogroup" aria-label={t.where}>
+          {NUMBERS.map((n) => (
+            <button key={n.id} type="button" role="radio" aria-checked={n.id === country} onClick={() => setCountry(n.id)}>
+              <span>{t.countries[n.id]}</span>
+              <b>{n.number}</b>
+            </button>
+          ))}
+        </div>
+        <SourceLine of={[now.source]}>{country === "vn" ? t.vietnamese : null}</SourceLine>
       </div>
       <div className={styles.talk}>
         <div className={styles.phone}>
