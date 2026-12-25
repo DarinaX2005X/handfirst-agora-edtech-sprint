@@ -222,6 +222,12 @@ export const SOURCES = {
     date: "2024-12",
     url: "https://www.msdmanuals.com/home/heart-and-blood-vessel-disorders/cardiac-arrest-and-cpr/cardiac-arrest-and-cpr",
   },
+  "msd-cpr-doctors": {
+    title: "Hồi sinh tim phổi (CPR) ở người lớn",
+    by: "Cẩm nang MSD, bản dành cho chuyên gia",
+    date: null,
+    url: "https://www.msdmanuals.com/vi/professional/y-học-chăm-sóc-trọng-tâm/ngừng-tim-và-hồi-sức-tim-phổi-cpr/hồi-sinh-tim-phổi-cpr-ở-người-lớn",
+  },
   "skds-cardiac-arrest": {
     title: "Cách xử trí đúng khi gặp người đột ngột ngừng tim",
     by: "Sức khỏe & Đời sống, Bộ Y tế Việt Nam",

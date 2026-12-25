@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { SOURCES } from "@/data/sources";
+import { MARKS, texts, words } from "./texts";
 import type { Lesson } from "./types";
 
 /** Files of this folder that hold a lesson: each exports exactly one thing with steps. */
@@ -11,20 +12,6 @@ for (const file of files) {
   const exported = (await import(/* @vite-ignore */ path.join(import.meta.dirname, file))) as Record<string, unknown>;
   for (const value of Object.values(exported)) if (value && typeof value === "object" && "steps" in value && "slug" in value) lessons.push(value as Lesson);
 }
-
-type Found = { at: string; node: Record<string, unknown> };
-
-/** Every { en, vi } inside a lesson, with the way to it. */
-export function texts(value: unknown, at = ""): Found[] {
-  if (Array.isArray(value)) return value.flatMap((v, i) => texts(v, `${at}[${i}]`));
-  if (!value || typeof value !== "object") return [];
-  const node = value as Record<string, unknown>;
-  const here = "en" in node || "vi" in node ? [{ at, node }] : [];
-  return here.concat(Object.entries(node).flatMap(([k, v]) => texts(v, `${at}.${k}`)));
-}
-
-const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
-const MARKS = /[ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/i;
 
 describe.each(lessons.map((l) => [l.slug, l] as const))("%s", (_, lesson) => {
   const all = texts(lesson);
