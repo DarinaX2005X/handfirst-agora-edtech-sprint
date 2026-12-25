@@ -9,19 +9,30 @@
     "scene phone notes"
     "do phone notes";
   column-gap: clamp(28px, 4.4vw, 76px);
-  min-height: calc(var(--phone) + 118px);
+  min-height: calc(var(--phone) + 96px);
 }
 
 .scene {
   grid-area: scene;
 }
 
-.scene > p {
+.scene > p:last-child {
   max-width: 34rem;
   font-size: clamp(1.1875rem, 2.7svh, 1.4375rem);
   font-weight: 600;
   line-height: 1.38;
   animation: arrive 0.5s var(--spring) both;
+}
+
+/* While one chooses what has happened, the choice has the whole column. */
+@media (min-width: 861px) {
+  .calling[data-waiting] .scene {
+    grid-row: scene / do;
+  }
+}
+
+.calling[data-waiting] .do {
+  display: none;
 }
 
 .do {
@@ -44,6 +55,15 @@
 .small {
   margin-top: 20px;
   font-size: 1rem;
+}
+
+.small button {
+  min-height: 44px;
+  margin-left: 12px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 /* What you say: a bubble whose tail points at the phone. */
@@ -128,7 +148,8 @@
 }
 
 .typed button,
-.aloud button {
+.aloud button,
+.typed .microphone {
   min-height: 52px;
   padding: 0 20px;
   border-radius: 14px;
@@ -152,14 +173,18 @@
   margin: 14px 0 18px;
 }
 
-.aloud button[aria-pressed="true"] {
+.microphone[aria-pressed="true"] {
   background: var(--leaf);
   color: var(--ink);
 }
 
-.aloud p {
+.hears {
   font-size: 0.9375rem;
   line-height: 1.35;
+}
+
+.typed + .hears {
+  margin-top: 10px;
 }
 
 /* The phone and the hand around it: only as wide as the phone itself, so that the columns stand by the phone. */
@@ -192,6 +217,7 @@
 .face[data-call="ringing"] {
   align-content: center;
   grid-template-rows: auto auto;
+  grid-auto-rows: auto;
 }
 
 .number[data-small] {
@@ -387,8 +413,21 @@
     justify-self: center;
     width: calc(var(--held) * 0.377);
     height: calc(var(--phone) + 64px);
+    scroll-margin-top: 84px;
     margin: 0;
     clip-path: inset(-40px -200px 0 -200px);
+  }
+
+  .held[data-talking] {
+    height: calc(var(--phone) + 22px);
+  }
+
+  .typed {
+    flex-wrap: wrap;
+  }
+
+  .typed input {
+    flex-basis: 60%;
   }
 
   .held > div {
@@ -426,7 +465,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene > p,
+  .scene > p:last-child,
   .choices button {
     animation: none;
   }

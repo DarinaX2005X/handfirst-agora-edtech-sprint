@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { onArrival, type Progress } from "@/stage/arrival";
 import { useWords } from "@/words";
 import styles from "./Opening.module.css";
@@ -31,8 +31,10 @@ export function Opening({ home }: { home?: boolean }) {
       off?.();
     };
   }, []);
+  // The page opens once. Whatever is prepared later must not cover it again.
+  const over = useRef(false);
   useEffect(() => {
-    if (!progress.open) return;
+    if (!progress.open || over.current) return;
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
     // One more moment, so that the last words of the progress are seen to be complete.
     const fall = setTimeout(() => {
@@ -40,7 +42,10 @@ export function Opening({ home }: { home?: boolean }) {
       setPlain(!home || scrollY > 40);
       setStage("falling");
     }, 180);
-    const end = setTimeout(() => setStage("gone"), 180 + FALL);
+    const end = setTimeout(() => {
+      over.current = true;
+      setStage("gone");
+    }, 180 + FALL);
     return () => {
       clearTimeout(fall);
       clearTimeout(end);

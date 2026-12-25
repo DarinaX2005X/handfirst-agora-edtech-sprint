@@ -17,7 +17,7 @@ export function Call() {
   const now = NUMBERS.find((n) => n.id === country)!;
   return (
     <section id="call" className={styles.call} aria-labelledby="call-title">
-      <Calling key={round} situation="father" number={now.number} again={() => setRound(round + 1)}>
+      <Calling key={round} situation="father" country={country} again={() => setRound(round + 1)}>
         <h2 id="call-title">{t.title}</h2>
         <p className={styles.line}>{t.line}</p>
       </Calling>

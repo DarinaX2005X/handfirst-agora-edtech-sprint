@@ -7,16 +7,22 @@ import { useTalk } from "@/call/react";
 import { SITUATIONS } from "@/call/situations";
 import type { FactId } from "@/call/types";
 import { FACT_NAMES } from "@/call/words";
+import { type Country, NUMBERS } from "@/data/numbers";
 import { Action } from "@/ui/Action";
 import { useLang, useWords } from "@/words";
 import styles from "./Calling.module.css";
 import { Held } from "./Held";
+import { Where } from "./Where";
 
 type Props = {
   /** Null: the learner tells of whatever has happened. */
   situation: string | null;
-  /** The number of the place the learner has chosen. It is shown and never dialled. */
-  number: string;
+  /** Where the learner lives. The number of the ambulance there is shown and never dialled. */
+  country: Country;
+  /** Lets the learner choose another place on the phone. */
+  choose?: (country: Country) => void;
+  /** Nothing has been chosen yet: the children take the place of the scene and of the button. */
+  waiting?: boolean;
   /** With the microphone, the field for typing and the full review. */
   full?: boolean;
   /** Another call with the same or another situation. */
@@ -28,6 +34,7 @@ type Props = {
 
 const never = () => () => undefined;
 const FIRST: FactId[] = ["place", "happened"];
+const USUAL: FactId[] = ["place", "happened", "awake", "breathing", "age", "phone"];
 
 /** Browser and server know different things about microphones, so a call begins to exist in the browser. */
 export function Calling(props: Props) {
@@ -44,15 +51,17 @@ export function Calling(props: Props) {
   );
 }
 
-function OneCall({ situation, number, full, again, other, children }: Props) {
+function OneCall({ situation, country, choose, waiting, full, again, other, children }: Props) {
+  const { number } = NUMBERS.find((n) => n.id === country)!;
   const lang = useLang();
   const t = useWords().calling;
   const { talk, call, state } = useTalk({ lang, situation });
   const about = SITUATIONS.find((s) => s.id === situation);
   // Without a given emergency the operator decides what has to be known, and the notes grow with it.
-  const needs: FactId[] = about?.needs ?? [...new Set([...FIRST, ...call.facts.map((f) => f.fact), ...call.open])];
+  const needs: FactId[] = about?.needs ?? [...new Set([...(waiting ? USUAL : FIRST), ...call.facts.map((f) => f.fact), ...call.open])];
   const { stage } = call;
   const you = useRef<HTMLDivElement>(null);
+  const phone = useRef<HTMLDivElement>(null);
 
   // The buttons of a finished turn go away; whoever uses the keyboard goes on where the new ones are.
   const before = useRef(stage);
@@ -60,24 +69,39 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
     if (before.current === stage) return;
     before.current = stage;
     you.current?.focus({ preventScroll: true });
+    // On a small screen the phone stands above the answers: the first sentence has to be seen.
+    if (stage === "talking" && matchMedia("(max-width: 860px)").matches)
+      phone.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [stage]);
 
   const parts = call.now?.parts ?? [];
   const speaking = state.turn === "dispatcher";
   return (
-    <div className={styles.calling}>
+    <div className={styles.calling} data-waiting={waiting || undefined}>
       <div className={styles.scene}>
         {children}
-        <p key={call.scene ?? "before"}>{call.scene ?? about?.see[lang] ?? t.free}</p>
+        {!waiting && <p key={call.scene ?? "before"}>{call.scene ?? about?.see[lang] ?? t.free}</p>}
       </div>
       <div className={styles.do} ref={you} tabIndex={-1}>
-        {stage === "ringing" && (
+        {stage === "ringing" && !waiting && (
           <>
-            {full && <Aloud talk={talk} state={state} />}
+            {full && (
+              <div className={styles.aloud}>
+                <Microphone talk={talk} state={state} />
+                <Hears talk={talk} state={state} />
+              </div>
+            )}
             <Action size="large" wide onClick={() => talk.start()}>
               {t.start}
             </Action>
-            <p className={styles.small}>{t.practice}</p>
+            <p className={styles.small}>
+              {t.practice}{" "}
+              {other && (
+                <button type="button" onClick={other}>
+                  {t.other}
+                </button>
+              )}
+            </p>
           </>
         )}
         {stage === "talking" && (
@@ -94,8 +118,10 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
             </ul>
             {full && (
               <>
-                <Typed say={(text) => talk.say(text)} />
-                <Aloud talk={talk} state={state} />
+                <Typed say={(text) => talk.say(text)}>
+                  <Microphone talk={talk} state={state} />
+                </Typed>
+                <Hears talk={talk} state={state} />
               </>
             )}
           </>
@@ -104,13 +130,14 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
           <Told review={call.review} full={full} again={again} other={other} />
         )}
       </div>
-      <div className={styles.held}>
+      <div className={styles.held} ref={phone} data-talking={stage === "talking" || undefined}>
         <Held on={stage === "talking"}>
         <div className={styles.face} data-call={stage}>
           <p className={styles.number} data-small={stage !== "ringing" || undefined} data-long={number.length > 3 || undefined}>
             {number}
           </p>
           <p className={styles.state}>{stage === "ringing" ? t.notDialled : stage === "talking" ? t.speaker : t.over}</p>
+          {stage === "ringing" && choose && <Where country={country} choose={choose} />}
           {stage === "talking" && (
             <p className={styles.line} aria-live="polite" data-much={(call.now?.text.length ?? 0) > 120 || undefined}>
               {parts.map((p, i) => (
@@ -155,24 +182,28 @@ function Note({ fact, known, asked }: { fact: FactId; known?: { short: string; e
 
 type Talking = Pick<ReturnType<typeof useTalk>, "talk" | "state">;
 
-/** The microphone. To whom the browser sends the voice stands here before it is ever switched on. */
-function Aloud({ talk, state }: Talking) {
+function Microphone({ talk, state }: Talking) {
+  const t = useWords().calling;
+  return (
+    <button type="button" className={styles.microphone} aria-pressed={state.aloud} onClick={() => talk.speak(!state.aloud)}>
+      {state.aloud ? t.micOff : t.micOn}
+    </button>
+  );
+}
+
+/** What is heard right now. Before the microphone is ever switched on, it stands here to whom the browser sends the voice. */
+function Hears({ talk, state }: Talking) {
   const lang = useLang();
   const t = useWords().calling;
   const { ear, aloud, failure, turn } = state;
   return (
-    <div className={styles.aloud}>
-      <button type="button" aria-pressed={aloud} onClick={() => talk.speak(!aloud)}>
-        {aloud ? t.micOff : t.micOn}
-      </button>
-      <p role="status">
-        {failure ? FAILURE_WORDS[failure][lang] : aloud && turn === "learner" ? ear.words || (ear.stage === "asking" ? t.asking : t.listening) : talk.notice}
-      </p>
-    </div>
+    <p className={styles.hears} role="status">
+      {failure ? FAILURE_WORDS[failure][lang] : aloud && turn === "learner" ? ear.words || (ear.stage === "asking" ? t.asking : t.listening) : talk.notice}
+    </p>
   );
 }
 
-function Typed({ say }: { say: (text: string) => void }) {
+function Typed({ say, children }: { say: (text: string) => void; children: ReactNode }) {
   const t = useWords().calling;
   const [text, setText] = useState("");
   const send = (e: FormEvent) => {
@@ -185,6 +216,7 @@ function Typed({ say }: { say: (text: string) => void }) {
     <form className={styles.typed} onSubmit={send}>
       <input value={text} onChange={(e) => setText(e.target.value)} aria-label={t.own} placeholder={t.own} maxLength={300} autoComplete="off" />
       <button type="submit">{t.send}</button>
+      {children}
     </form>
   );
 }

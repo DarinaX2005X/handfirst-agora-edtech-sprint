@@ -5,10 +5,15 @@ import { warmSound } from "@/lib/sound";
 import { build } from "@/stage/arrival";
 import styles from "./Held.module.css";
 
+/** Another call shows the same hand again: it is made ready only once. */
+let ready = false;
+
 /** A phone in a hand. The hand is drawn from the same figure as everybody here; the screen is real and can be read and pressed. */
 export function Held({ children, on }: { children: ReactNode; on?: boolean }) {
   const hand = useRef<HTMLImageElement>(null);
   useEffect(() => {
+    if (ready) return;
+    ready = true;
     // The page opens with the hand already unpacked, so that it never appears late.
     build("call", async () => {
       await hand.current?.decode().catch(() => undefined);
