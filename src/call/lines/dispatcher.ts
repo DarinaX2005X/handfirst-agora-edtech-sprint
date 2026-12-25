@@ -36,6 +36,13 @@ export const DISPATCHER = {
   "ask.bleeding": say("calm", "{Is} {he} bleeding anywhere?", "Có chảy máu ở đâu không?", "who-first-aid", "sja-questions"),
   "ask.bleeding.much": say("calm", "How much blood is it? Does it spurt or run without stopping?", "Máu ra nhiều không? Có phun ra hay chảy hoài không ngưng?", "acs-bleeding", "sja-life-bleeding"),
   "ask.danger": say("calm", "Is anything dangerous near you? Traffic, fire, electricity, water?", "Quanh bạn có gì nguy hiểm không? Xe cộ, lửa, điện, nước?", "skds-seizure", "erc-everyone", "nguyen-tri-phuong-115"),
+  /** Before the first blow. A weak cough is a no: then the blows begin. */
+  "ask.cough": say("firm", "Can {he} speak, or cough loudly?", "Người bệnh còn nói được, hay còn ho to được không?", "msd-choking", "rcuk-first-aid"),
+  "ask.cough.baby": say("firm", "Can the baby cry, or cough loudly?", "Bé còn khóc to, hay còn ho to được không?", "sja-baby-choking", "rcuk-children"),
+  /** After safe.electricity. No hand on the patient before the answer is yes. */
+  "ask.power": say("firm", "Is the power switched off now? Do not touch {him} before it is.", "Cúp cầu dao điện chưa? Chưa cúp thì khoan đụng vô người bệnh.", "sja-electric"),
+  /** After any other safe line. No instruction for the hands before the answer is yes. */
+  "ask.safe": say("firm", "Are you in a safe place now, and the person who is hurt too?", "Bạn với người bị nạn đã ra chỗ an toàn hết chưa?", "sja-duties", "erc-everyone"),
   "ask.phone": say("calm", "Which number can I call if we are cut off?", "Nếu bị ngắt máy thì tôi gọi lại số nào?", "nhs-call", "center-115"),
   "ask.phone.again": say("calm", "The number was not complete. Tell me the digits once more, slowly.", "Số chưa đủ. Bạn đọc lại từng số, chậm thôi."),
   "ask.last-well": say("calm", "When did it begin? When was {he} still well?", "Bắt đầu từ lúc nào? Lần cuối thấy người bệnh còn bình thường là mấy giờ?", "skds-stroke"),
@@ -76,6 +83,8 @@ export const DISPATCHER = {
   "safe.electricity": say("urgent", "Do not touch {him} yet. First switch off the power at the main switch.", "Khoan đụng vô người bệnh. Cúp cầu dao điện trước đã.", "sja-electric"),
   "safe.water": say("urgent", "Do not go into the water. Stay on land and throw something that floats.", "Đừng xuống nước. Đứng trên bờ rồi quăng cho họ vật gì nổi được.", "rcuk-first-aid", "erc-everyone"),
   "safe.gas": say("urgent", "Go out into the fresh air at once, all of you.", "Tất cả ra ngoài chỗ thoáng ngay.", "sja-fumes"),
+  /** When ask.safe gets a no because somebody is still in the fire, the smoke or the gas. */
+  "safe.stay": say("urgent", "Stay outside and do not go back in. Tell the firefighters that {he} {is} still inside, and where.", "Bạn ở ngoài, đừng quay vô trong. Báo cho lính cứu hỏa biết còn người kẹt bên trong và kẹt ở chỗ nào.", "usfa-escape", "sja-fumes"),
   "safe.violence": say("urgent", "Go to a safe place first. Can you hear me from there?", "Bạn tránh tới chỗ an toàn trước. Tới đó còn nghe tôi không?", "sja-duties"),
   "safe.falling": say("urgent", "Move away from there. Go back only when nothing can fall any more.", "Tránh xa chỗ đó ra. Khi nào không còn gì rơi xuống nữa mới quay lại.", "sja-duties", "nguyen-tri-phuong-115"),
 
