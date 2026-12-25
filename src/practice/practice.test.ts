@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computedCompressions } from "./computed/compressions";
-import { computedBlows, computedHold, computedRound } from "./computed/round";
+import { computedBlows, computedHold, computedRound, computedThrusts } from "./computed/round";
 import { judgeRecording } from "./judges";
 import type { PracticeResult, Recording } from "./types";
 
@@ -107,6 +107,11 @@ describe("held pressure, calculated movements", () => {
     expect(value(result, "lifted").value).toBe(0);
   });
 
+  it("says that a hand was missing, and not that it could not be seen", () => {
+    const { result } = judgeRecording(computedHold({ seconds: 20, oneHand: true }), { length: 60000 });
+    expect(value(result, "hands")).toMatchObject({ verdict: "not-yet", value: 1 });
+  });
+
   it("notices every time the hands let go", () => {
     const { result } = judgeRecording(computedHold({ seconds: 80, lifts: [[15, 1.2], [32, 2.5], [50, 0.8]] }), { length: 60000 });
     expect(value(result, "lifted").value).toBe(3);
@@ -130,5 +135,21 @@ describe("back blows, calculated movements", () => {
     const { result } = judgeRecording(computedBlows({ blows: ["swing", "pat", "swing", "pat", "swing"] }));
     expect(result.reps.map((r) => r.quality)).toEqual(["good", "weak", "good", "weak", "good"]);
     expect(value(result, "swung").verdict).toBe("not-yet");
+  });
+});
+
+describe("abdominal thrusts, calculated movements", () => {
+  it.each([15, 20, 30])("counts five pulls at %i pictures a second", (fps) => {
+    for (let seed = 1; seed < 20; seed++) {
+      const { result } = judgeRecording(computedThrusts({ fps, seed }));
+      expect(result.reps).toHaveLength(5);
+      // With few pictures the speed of one short pull may be missed.
+      expect(value(result, "sharp").verdict).toBe("good");
+    }
+  });
+
+  it("tells a slow pull from a sharp one", () => {
+    const { result } = judgeRecording(computedThrusts({ pulls: ["sharp", "slow", "sharp", "slow", "sharp"], every: 1700 }));
+    expect(result.reps.map((r) => r.quality)).toEqual(["good", "weak", "good", "weak", "good"]);
   });
 });

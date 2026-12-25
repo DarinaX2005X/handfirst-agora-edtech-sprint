@@ -32,6 +32,8 @@ export class PressureJudge implements Judge {
   private looked = 0;
   private seen = 0;
   private both = 0;
+  /** Milliseconds in which both hands were seen and one of them was somewhere else. */
+  private apart = 0;
   private events: PracticeEvent[] = [];
   now: JudgeNow = { enough: false, trouble: ["nobody"], hint: null, readings: [], step: "hold", began: null, over: false, sight: null };
 
@@ -60,6 +62,7 @@ export class PressureJudge implements Judge {
       this.recent.push({ t: look.t, p: middle });
       while (look.t - this.recent[0].t > SETTLE) this.recent.shift();
     }
+    if (palms.length === 2 && !together) this.apart += dt;
     if (this.began !== null) {
       this.looked += dt;
       if (enough && middle) this.seen += dt;
@@ -116,7 +119,7 @@ export class PressureJudge implements Judge {
     const findings: Finding[] = [
       { id: "held-time", verdict: this.began === null ? "unsure" : held >= goal - 0.5 ? "good" : "not-yet", value: this.began === null ? null : Math.round(held), unit: "seconds", goal: { min: goal } },
       { id: "lifted", verdict: this.began === null ? "unsure" : this.let_go.length ? "not-yet" : "good", value: this.began === null ? null : this.let_go.length, unit: "times", goal: { max: 0 } },
-      { id: "hands", verdict: this.held ? (this.both / this.held > 0.8 ? "good" : "unsure") : "unsure", value: this.held ? (this.both / this.held > 0.8 ? 2 : 1) : null, unit: "times", goal: { min: 2 } },
+      this.hands(),
     ];
     return {
       practice: "wound-pressure",
@@ -129,6 +132,14 @@ export class PressureJudge implements Judge {
       seen: this.looked ? this.seen / this.looked : 0,
       next: this.let_go.length ? "keep-holding" : null,
     };
+  }
+
+  /** Two hands, one hand, or a second hand that could not be seen, which is not the same as a missing one. */
+  private hands(): Finding {
+    const finding = { id: "hands", unit: "times", goal: { min: 2 } } as const;
+    if (this.held && this.both / this.held > 0.8) return { ...finding, verdict: "good", value: 2 };
+    if (this.apart > Math.max(2000, this.held - this.both)) return { ...finding, verdict: "not-yet", value: 1 };
+    return { ...finding, verdict: "unsure", value: null };
   }
 
   private press(since: number): void {

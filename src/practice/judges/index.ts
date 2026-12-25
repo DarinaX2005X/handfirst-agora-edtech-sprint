@@ -7,6 +7,7 @@ import { DefibrillatorJudge } from "./defibrillator";
 import type { Judge, JudgeSettings } from "./judge";
 import { PhoneCompressionsJudge } from "./phone";
 import { PressureJudge } from "./pressure";
+import { ThrustsJudge } from "./thrusts";
 
 export function judgeFor(id: PracticeId, way: Way, settings: JudgeSettings): Judge {
   switch (id) {
@@ -15,6 +16,8 @@ export function judgeFor(id: PracticeId, way: Way, settings: JudgeSettings): Jud
       return way === "phone" ? new PhoneCompressionsJudge(settings, id) : new CompressionsJudge(settings, id);
     case "back-blows":
       return new BlowsJudge(settings);
+    case "abdominal-thrusts":
+      return new ThrustsJudge(settings);
     case "baby-compressions":
       return new BabyJudge(settings);
     case "defibrillator-round":

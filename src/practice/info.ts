@@ -8,6 +8,7 @@ export const PRACTICES: Partial<Record<PracticeId, PracticeInfo>> = {
   "defibrillator-round": practice("defibrillator-round", ["cushion", "two-sheets", "floor"], { tried: "close" }),
   "wound-pressure": practice("wound-pressure", ["towel", "cushion"], { length: 60000, tried: "calculated" }),
   "back-blows": practice("back-blows", ["cushion", "chair"], { target: 5, tried: "close" }),
+  "abdominal-thrusts": practice("abdominal-thrusts", ["cushion"], { target: 5, tried: "calculated" }),
 };
 
 function practice(id: PracticeId, things: ThingCode[], rest: Partial<PracticeInfo> & Pick<PracticeInfo, "tried">): PracticeInfo {

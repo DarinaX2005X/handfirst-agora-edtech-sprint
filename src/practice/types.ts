@@ -90,6 +90,7 @@ export type HintCode =
   | "straighten-arms"
   | "whole-body"
   | "swing-more"
+  | "sharper"
   | "press-again"
   | "both-hands"
   | "keep-holding"
@@ -138,7 +139,7 @@ export interface PracticeState {
   result: PracticeResult | null;
 }
 
-export type StepCode = "compress" | "touch" | "switch-on" | "pad-one" | "pad-two" | "clear" | "shock" | "hold" | "blows" | "thrusts";
+export type StepCode = "compress" | "touch" | "fist" | "switch-on" | "pad-one" | "pad-two" | "clear" | "shock" | "hold" | "blows" | "thrusts";
 
 /* ----------------------------------------------------------------- events */
 
@@ -175,6 +176,7 @@ export type FindingId =
   | "straight-arms"
   | "hands"
   | "swung"
+  | "sharp"
   | "heel"
   | "held-time"
   | "lifted"
@@ -185,7 +187,7 @@ export type FindingId =
   | "restart";
 
 /** Things that matter for a real person and that nothing here can measure. The screen names them. */
-export type NotMeasured = "depth" | "force" | "release" | "place-on-chest" | "breaths" | "place-on-back" | "arms" | "hand-part" | "bleeding" | "real-person";
+export type NotMeasured = "depth" | "force" | "release" | "place-on-chest" | "breaths" | "place-on-back" | "place-on-belly" | "arms" | "hand-part" | "bleeding" | "real-person";
 
 export interface Rep {
   at: number;

@@ -8,6 +8,8 @@ import { type Judge, type JudgeNow, type JudgeSettings, Pace, Steady, stand } fr
  */
 const MOVES = 3.2;
 const SWINGS = 7;
+/** No arm is so fast: the point has jumped to something else. */
+const JUMP = 24;
 /** After a strike the hand stands still within a moment; a hand that sweeps past does not. */
 const STOPPED = 2.2;
 const STOP_WITHIN = 200;
@@ -140,6 +142,10 @@ export class BlowsJudge implements Judge {
     const dt = last ? (t - last.t) / 1000 : 0;
     if (dt > 0.25) track.past = [];
     const v = last && dt > 0 && dt <= 0.25 ? far(p, last.p, aspect) / size / dt : 0;
+    if (v > JUMP) {
+      track.past = [{ t, p, v: 0 }];
+      return null;
+    }
     track.past.push({ t, p, v });
     while (t - track.past[0].t > 600) track.past.shift();
     return v;

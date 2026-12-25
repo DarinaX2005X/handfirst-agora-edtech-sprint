@@ -130,16 +130,24 @@ class Camera implements Source {
       hands: hands ? model : null,
       delegate,
     });
-    try {
-      // Some machines have no graphics that a worker may use. The processor does the same, slower.
-      this.eye = await wake(order("GPU")).catch(() => wake(order("CPU")));
-    } finally {
-      URL.revokeObjectURL(wasmUrl);
-    }
-    if (this.closed) return this.close();
-    this.took = [];
-    this.eye.onmessage = ({ data }: MessageEvent<EyeAnswer>) => this.heard?.(data);
+    // The graphics are twice as fast but need some seconds to get ready the first time. The
+    // processor sees at once, and hands over as soon as the graphics can take its place.
+    const processor = wake(order("CPU")).then((eye) => this.use(eye, false));
+    const graphics = wake(order("GPU")).then((eye) => this.use(eye, true));
+    void Promise.allSettled([processor, graphics]).then(() => URL.revokeObjectURL(wasmUrl));
+    await Promise.any([processor, graphics]);
     progress(1);
+  }
+
+  private use(eye: Worker, better: boolean): void {
+    if (this.closed || (this.eye && !better)) return eye.terminate();
+    this.eye?.terminate();
+    this.eye = eye;
+    this.busy = false;
+    this.took = [];
+    eye.onmessage = ({ data }: MessageEvent<EyeAnswer>) => {
+      if (eye === this.eye) this.heard?.(data);
+    };
   }
 
   private follow(run: number, tell: Tell): void {

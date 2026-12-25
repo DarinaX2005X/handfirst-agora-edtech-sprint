@@ -107,7 +107,7 @@ export interface HoldOptions extends ComputedOptions {
 
 /** Two hands that press on a folded towel, and sometimes look under it. Calculated. */
 export function computedHold(options: HoldOptions = {}): Recording {
-  const { fps = 30, noise = 0.0025, seed = 3, lifts = [], height = 0.08, seconds = 66, sway = 0.006 } = options;
+  const { fps = 30, noise = 0.0025, seed = 3, lifts = [], height = 0.08, seconds = 66, sway = 0.006, oneHand = false } = options;
   const chance = new Chance(seed);
   const looks: Look[] = [];
   for (let now = 0; now < seconds * 1000; now += 1000 / fps + chance.around(0, 1.5)) {
@@ -117,7 +117,7 @@ export function computedHold(options: HoldOptions = {}): Recording {
     const x = sway * Math.sin(s * 0.9);
     const y = 0.77 - 0.14 * (1 - down) - height * up;
     const apart = 0.12 * (1 - down);
-    looks.push(person(now, { left: [0.912 + x + apart, y - 0.012], right: [0.888 + x - apart, y], sink: 0.02 * down + sway * 0.5 * Math.sin(s * 0.7), bend: 168 }, chance, noise));
+    looks.push(person(now, { left: [0.912 + x + apart, y - 0.012], right: oneHand ? [0.7, 0.7] : [0.888 + x - apart, y], sink: 0.02 * down + sway * 0.5 * Math.sin(s * 0.7), bend: 168 }, chance, noise));
   }
   return { format: 1, practice: "wound-pressure", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { pauses: lifts.map(([a, l]) => [a * 1000, (a + l) * 1000]) } };
 }
@@ -169,4 +169,30 @@ export function computedBlows(options: BlowsOptions = {}): Recording {
     looks.push(person(now, { left: held, right, sink: 0, bend: 150 }, chance, noise));
   }
   return { format: 1, practice: "back-blows", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { reps } };
+}
+
+/** A fist and a hand on a cushion in front of the belly, pulled up sharply or slowly. Calculated. */
+export function computedThrusts(options: ComputedOptions & { pulls?: ("sharp" | "slow")[]; every?: number } = {}): Recording {
+  const { fps = 30, noise = 0.0025, seed = 13, pulls = ["sharp", "sharp", "sharp", "sharp", "sharp"], every = 1300 } = options;
+  const chance = new Chance(seed);
+  const beats: { at: number; up: number; high: number }[] = [];
+  let t = 2800;
+  for (const kind of pulls) {
+    t += chance.around(every, every * 0.06);
+    beats.push({ at: Math.round(t), up: kind === "sharp" ? 190 : 620, high: chance.around(0.075, 0.008) });
+  }
+  const looks: Look[] = [];
+  for (let now = 0; now < t + 1500; now += 1000 / fps + chance.around(0, 1.5)) {
+    const down = Math.min(1, Math.max(0, (now - 900) / 600));
+    let lift = 0;
+    for (const b of beats) {
+      const d = now - b.at;
+      if (d > -b.up && d <= 0) lift = Math.max(lift, b.high * (0.5 + 0.5 * Math.cos((Math.PI * d) / b.up)));
+      else if (d > 0 && d < 380) lift = Math.max(lift, b.high * (0.5 + 0.5 * Math.cos((Math.PI * d) / 380)));
+    }
+    const y = 0.56 - lift + (1 - down) * 0.14;
+    const apart = (1 - down) * 0.14;
+    looks.push(person(now, { left: [0.93 + apart, y], right: [0.88 - apart, y + 0.008], sink: -lift * 0.3, bend: 110 }, chance, noise));
+  }
+  return { format: 1, practice: "abdominal-thrusts", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { reps: beats.map((b) => b.at) } };
 }
