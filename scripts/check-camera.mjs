@@ -1,0 +1,146 @@
+/**
+ * Proves that the camera is on only while somebody practises, in a real browser with a stand-in camera.
+ * Start the site first, then: npm run check:camera -- http://localhost:3100
+ *
+ * Every track the page ever receives is kept in a list. After each way of ending a practice no track may
+ * be live, and the page may never have asked for the camera more often than somebody has pressed for it.
+ */
+import { chromium } from "playwright-core";
+
+const base = process.argv[2] ?? "http://localhost:3100";
+const browser = await chromium.launch({
+  args: ["--mute-audio", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+});
+let failed = 0;
+
+const watch = () => {
+  const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  window.camera = { asked: 0, tracks: [], wait: 0, refuse: false };
+  navigator.mediaDevices.getUserMedia = async (wish) => {
+    window.camera.asked++;
+    if (window.camera.wait) await new Promise((done) => setTimeout(done, window.camera.wait));
+    if (window.camera.refuse) throw new DOMException("refused", "NotAllowedError");
+    const stream = await real(wish);
+    window.camera.tracks.push(...stream.getTracks());
+    return stream;
+  };
+};
+const state = (page) => page.evaluate(() => ({ asked: window.camera.asked, live: window.camera.tracks.filter((t) => t.readyState === "live").length }));
+
+async function open(context) {
+  const page = await context.newPage();
+  await page.addInitScript(watch);
+  await page.goto(`${base}/lessons/cardiac-arrest`);
+  await page.waitForFunction(() => !document.querySelector("[data-stage]"), null, { timeout: 60000 });
+  await page.locator("main ~ nav ol button").last().click();
+  await page.getByRole("button", { name: "Use the camera" }).waitFor();
+  return page;
+}
+const press = (page) => page.getByRole("button", { name: "Use the camera" }).click();
+const on = (page) => page.waitForFunction(() => window.camera.tracks.some((t) => t.readyState === "live"), null, { timeout: 30000 });
+
+async function check(name, asked, act) {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, permissions: ["camera"] });
+  try {
+    const page = await open(context);
+    const told = await act(page, context);
+    // Long enough for anything that would switch the camera on again by itself.
+    await page.waitForTimeout(1500);
+    const now = await state(page);
+    const good = now.live === 0 && now.asked === asked && told !== false;
+    if (!good) failed++;
+    console.log(`${good ? "ok  " : "FAIL"} ${name}: ${now.live} live, asked ${now.asked} of ${asked}`);
+  } catch (error) {
+    failed++;
+    console.log(`FAIL ${name}: ${error.message.split("\n")[0]}`);
+  }
+  await context.close();
+}
+
+await check("nobody has pressed", 0, async () => {});
+
+await check("back to the choice", 1, async (page) => {
+  await press(page);
+  await on(page);
+  const said = await page.getByText("The camera is on", { exact: true }).isVisible();
+  await page.getByRole("button", { name: "Turn the camera off" }).click();
+  return said;
+});
+
+await check("another step of the lesson", 1, async (page) => {
+  await press(page);
+  await on(page);
+  await page.locator("main ~ nav ol button").first().click();
+  // And the step of the practice once more: it must not open the camera by being shown.
+  await page.locator("main ~ nav ol button").last().click();
+});
+
+await check("the tab is hidden", 1, async (page) => {
+  await press(page);
+  await on(page);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(300);
+  const off = (await state(page)).live === 0;
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  return off;
+});
+
+await check("the page is left", 1, async (page) => {
+  await press(page);
+  await on(page);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+});
+
+await check("a link inside the site", 1, async (page) => {
+  await press(page);
+  await on(page);
+  await page.locator("header a").first().click();
+  await page.waitForURL(`${base}/`);
+});
+
+await check("left while the browser still asks", 1, async (page) => {
+  await page.evaluate(() => (window.camera.wait = 1200));
+  await press(page);
+  await page.waitForTimeout(200);
+  await page.getByRole("button", { name: "Choose another way" }).click();
+  await page.waitForTimeout(1500);
+});
+
+await check("the camera is refused", 1, async (page) => {
+  await page.evaluate(() => (window.camera.refuse = true));
+  await press(page);
+  await page.getByRole("alert").getByRole("button", { name: "Try again" }).waitFor();
+});
+
+await check("refused, then allowed and turned off", 2, async (page) => {
+  await page.evaluate(() => (window.camera.refuse = true));
+  await press(page);
+  const again = page.getByRole("alert").getByRole("button", { name: "Try again" });
+  await again.waitFor();
+  await page.evaluate(() => (window.camera.refuse = false));
+  await again.click();
+  await on(page);
+  await page.getByRole("button", { name: "Turn the camera off" }).click();
+});
+
+await check("the camera is unplugged", 1, async (page) => {
+  await press(page);
+  await on(page);
+  await page.evaluate(() => {
+    for (const t of window.camera.tracks) {
+      t.stop();
+      t.dispatchEvent(new Event("ended"));
+    }
+  });
+  await page.getByRole("alert").waitFor();
+});
+
+await browser.close();
+console.log(failed ? `${failed} failed` : "The camera was off after every one of them.");
+process.exit(failed ? 1 : 0);

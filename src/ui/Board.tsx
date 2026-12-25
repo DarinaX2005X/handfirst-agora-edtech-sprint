@@ -1,15 +1,14 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { say } from "@/practice";
-import type { Practice, PracticeState, Rep } from "@/practice/types";
 import { knock } from "@/lib/sound";
+import type { Practice, PracticeState, Reading, Rep } from "@/practice/types";
 import { useWords } from "@/words";
+import { useSay } from "@/words/say";
 import { Beats } from "./Beats";
 import styles from "./Board.module.css";
 import { Pace } from "./Pace";
 
-/** The screen on which a practice is watched: the picture, the numbers beside it, every push below. */
 type Props = {
   practice: Practice;
   state: PracticeState;
@@ -21,69 +20,108 @@ type Props = {
   sound?: boolean;
   /** Lies over the picture. */
   cover?: ReactNode;
+  /** Stands on the picture for as long as the camera is on. */
+  live?: string;
+  /** The buttons that end the practice. */
+  foot?: ReactNode;
 };
 
-export function Board({ practice, state, picture, note, aspect, sound, cover }: Props) {
+/** The screen on which a practice is watched: the picture, the numbers beside it, every push below. */
+export function Board({ practice, state, picture, note, aspect, sound, cover, live, foot }: Props) {
   const words = useWords();
+  const say = useSay();
   const t = words.board;
   const [loud, setLoud] = useState(!!sound);
   const [reps, setReps] = useState<Rep[]>([]);
-  const count = useRef<HTMLElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const { id, target } = practice.info;
   useEffect(
     () =>
       practice.onEvent((e) => {
+        if (e.type === "step" && loud) knock(true);
         if (e.type !== "rep") return;
         setReps((all) => (e.n === 1 ? [e] : [...all, e]));
         if (loud) knock(e.quality === "good" || e.quality === "unsure");
-        count.current?.animate([{ transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+        main.current?.animate([{ transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
       }),
     [practice, loud],
   );
-  const reading = (id: string) => state.readings.find((r) => r.id === id);
-  const rate = reading("rate")?.value ?? null;
-  const pause = reading("pause")?.value;
-  const arms = reading("arms");
   const running = state.stage === "doing";
   const seen = running || state.stage === "placing" || state.stage === "ready";
+  const [first, ...others] = state.readings;
+  const rate = state.readings.find((r) => r.id === "rate");
+  const rows = others.filter((r) => r.id !== "rate");
+  const unit = first && first.id !== "count" ? say.reading[first.id] : t.counted[id];
+
+  // One line over the picture: what keeps the code from seeing, or else what to do now.
   const trouble = seen ? state.trouble[0] : undefined;
-  const hint = running && state.hint ? say.hint[state.hint] : state.stage === "ready" ? words.practice.ready : null;
-  const alert = trouble ? say.trouble[trouble] : hint;
-  const calm = !trouble && (state.hint === "good-rhythm" || state.stage === "ready");
+  const hint = running && state.hint ? say.hint[state.hint] : null;
+  const step = seen && state.step ? say.step[state.step] : state.stage === "ready" ? words.practice.ready : null;
+  const alert = trouble ? say.trouble[trouble] : (hint ?? step);
+  const calm = !trouble && (!hint || state.hint === "good-rhythm");
+
   return (
     <div className={styles.board}>
       <figure className={styles.picture} style={aspect ? { aspectRatio: aspect } : undefined}>
         {picture}
         {cover}
-        <p className={styles.hint} data-calm={calm || undefined} data-on={!!alert || undefined} aria-live="polite">
+        {live && (
+          <p className={styles.live} role="status">
+            {live}
+          </p>
+        )}
+        <p className={styles.hint} data-calm={calm || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
           {alert}
         </p>
       </figure>
       <div className={styles.numbers}>
         <p className={styles.count}>
-          <strong ref={count}>{reading("count")?.value ?? 0}</strong>
-          <span>{t.pushes}</span>
+          <strong ref={main}>{shown(first)}</strong>
+          <span>
+            {target !== null && first?.id === "count" && `${words.practice.result.of} ${target} `}
+            {unit}
+          </span>
         </p>
-        <Pace rate={rate === null ? null : Math.round(rate)} note={running ? undefined : t.waiting} />
+        {(rate || !first) && <Pace rate={rate?.value == null ? null : Math.round(rate.value)} note={running ? undefined : t.waiting} />}
         <dl>
-          <div data-stands={pause ? "off" : undefined}>
-            <dt>{t.pause}</dt>
-            <dd>{pause ? `${pause.toFixed(1)} s` : t.no}</dd>
-          </div>
-          <div data-stands={running && arms?.stands === "below" ? "off" : undefined}>
-            <dt>{t.arms}</dt>
-            <dd>{!running || arms?.value == null ? "–" : arms.stands === "below" ? t.bent : t.straight}</dd>
-          </div>
+          {rows.map((r) => (
+            <div key={r.id} data-stands={running && off(r) ? "off" : undefined}>
+              <dt>{say.reading[r.id]}</dt>
+              <dd>{running ? spoken(r, t) : t.later}</dd>
+            </div>
+          ))}
         </dl>
       </div>
       <div className={styles.beats}>
-        <Beats reps={reps} label={t.beats} />
+        {(!first || state.readings.some((r) => r.id === "count")) && <Beats reps={reps} label={t.beats} />}
         {note && <p>{note}</p>}
-        {sound && (
+        <div className={styles.foot}>
+          {foot}
+          {sound && (
           <button type="button" aria-pressed={loud} onClick={() => setLoud(!loud)}>
             {loud ? t.soundOff : t.soundOn}
           </button>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
+}
+
+function shown(r: Reading | undefined): string {
+  if (!r || r.value === null) return "0";
+  return `${Math.round(r.value)}`;
+}
+
+const off = (r: Reading) => (r.id === "pause" ? !!r.value : r.stands === "below" || r.stands === "above");
+
+/** A reading beside the main number, as a word where a word says more. */
+function spoken(r: Reading, t: ReturnType<typeof useWords>["board"]): string {
+  if (r.id === "pause") return r.value ? `${r.value.toFixed(1)} s` : t.no;
+  if (r.value === null) return t.unseen;
+  if (r.id === "arms") return r.stands === "below" ? t.bent : t.straight;
+  if (r.id === "swing") return r.stands === "below" ? t.pat : t.blow;
+  if (r.unit === "seconds") return `${Math.round(r.value)} s`;
+  if (r.unit === "share") return `${Math.round(r.value * 100)}%`;
+  return `${Math.round(r.value)}`;
 }

@@ -1,0 +1,52 @@
+.beat {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 28px var(--edge);
+  background: #a8143a;
+  text-align: center;
+}
+
+.beat h1 {
+  font-size: clamp(2.25rem, 3.5vw, 3.375rem);
+}
+
+.beat p {
+  max-width: 34em;
+  font-size: 1.1875rem;
+}
+
+.disc {
+  display: grid;
+  place-content: center;
+  width: min(420px, 78vw);
+  height: min(250px, 34svh);
+  margin: 18px 0 26px;
+  border-radius: 50% / 46%;
+  background: var(--fruit);
+  box-shadow: 0 18px 0 #d9642c;
+  color: var(--ink);
+  transform-origin: 50% 100%;
+}
+
+.disc strong {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(5rem, 9vw, 8rem);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.disc span {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.outs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}

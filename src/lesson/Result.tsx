@@ -1,129 +1,109 @@
 "use client";
 
-import type { Run } from "@/lib/runs";
-import { say } from "@/practice";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { after } from "@/lessons/after";
+import { finished, type Run, runs } from "@/lib/runs";
 import type { Finding, PracticeResult } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { Beats } from "@/ui/Beats";
-import { useWords } from "@/words";
+import { useText, useWords } from "@/words";
+import { useSay } from "@/words/say";
 import styles from "./Result.module.css";
 
-type Props = { result: PracticeResult; example?: boolean; earlier?: Run; again: () => void; back: () => void };
+type Props = { result: PracticeResult; example?: boolean; again: () => void; back: () => void };
 
-/** What was measured, what to change, and what nothing here can measure. */
-export function Result({ result, example, earlier, again, back }: Props) {
+/** Numbers a beginner can do something with. Everything else is told in a sentence. */
+const BIG = ["count", "rate", "held-time", "time-to-shock", "restart", "swung", "sharp"];
+
+/** What was measured, the one thing to change, and what nothing here can measure. */
+export function Result({ result, example, again, back }: Props) {
   const words = useWords();
+  const text = useText();
+  const say = useSay();
   const t = words.practice;
   const r = t.result;
-  const few = result.reps.length < 10;
-  const of = (verdict: Finding["verdict"]) => result.findings.filter((f) => f.verdict === verdict);
-  const rate = result.findings.find((f) => f.id === "rate")?.value ?? null;
-  const advice = (f: Finding) => {
-    const key = f.id === "rate" ? ((f.value ?? 0) < (f.goal?.min ?? 100) ? "rate-below" : "rate-above") : f.id;
-    return key in t.advice ? t.advice[key as keyof typeof t.advice] : null;
-  };
-  const good = of("good");
-  const change = of("not-yet");
-  const unsure = of("unsure");
+  const told = after(result);
+  const [before, setBefore] = useState<Run | null>(null);
+  useEffect(() => {
+    if (example) return;
+    // This run is the newest one when it was kept, so the one before it is the last time.
+    const show = setTimeout(() => {
+      const all = runs().filter((x) => x.practice === result.practice);
+      setBefore((finished(result) ? all.at(-2) : all.at(-1)) ?? null);
+    }, 0);
+    return () => clearTimeout(show);
+  }, [example, result]);
+  const group = (mood: "good" | "change" | "unknown") =>
+    told.all.filter((x) => x.mood === mood && x.id !== told.first.id).map((x) => text(x.text));
+  const change = group("change");
+  const good = group("good");
+  const numbers = result.findings.filter((f) => f.value !== null && BIG.includes(f.id)).slice(0, 3);
   return (
     <section className={styles.result} aria-labelledby="result-title">
-      <header>
-        <h1 id="result-title">{example ? r.exampleTitle : r.title}</h1>
-        {few ? (
-          <p>{r.few}</p>
-        ) : (
-          <p className={styles.main}>
-            <strong>{result.reps.length}</strong>
-            <span>{words.board.pushes}</span>
-            {rate !== null && (
-              <>
-                <strong>{Math.round(rate)}</strong>
-                <span>{words.pace.unit}</span>
-              </>
-            )}
-          </p>
-        )}
-        {earlier && !few && (
-          <p className={styles.last}>
-            {r.last}: {earlier.count} {words.board.pushes}
-            {earlier.rate !== null && `, ${Math.round(earlier.rate)} ${words.pace.unit}`}
-          </p>
-        )}
-      </header>
-      {!few && <Beats reps={result.reps} label={words.board.beats} />}
-      {!few && (
-        <div className={styles.columns}>
-          {change.length > 0 && (
-            <div className={styles.change}>
-              <h2>{r.change}</h2>
-              <ul>
-                {change.map((f) => (
-                  <li key={f.id}>
-                    <Row f={f} />
-                    <p>{advice(f)}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {good.length > 0 && (
-            <div className={styles.good}>
-              <h2>{r.good}</h2>
-              <ul>
-                {good.map((f) => (
-                  <li key={f.id}>
-                    <Row f={f} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className={styles.blind}>
-            {unsure.length > 0 && (
-              <>
-                <h2>{r.unsure}</h2>
-                <ul>
-                  {unsure.map((f) => (
-                    <li key={f.id}>{say.finding[f.id]}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <h2>{r.blind}</h2>
-            <ul>
-              {result.notMeasured.map((n) => (
-                <li key={n}>{say.notMeasured[n]}</li>
-              ))}
-            </ul>
-          </div>
+      <header data-mood={told.first.mood}>
+        <div>
+          <h1 id="result-title">{example ? r.exampleTitle : r.title}</h1>
+          <p className={styles.first}>{text(told.first.text)}</p>
+          {told.guess && <p>{text(told.guess)}</p>}
         </div>
-      )}
+        <dl className={styles.main}>
+          {numbers.map((f) => (
+            <div key={f.id}>
+              <dt>{f.id === "count" ? words.board.counted[result.practice] : f.id === "rate" ? words.pace.unit : say.finding[f.id]}</dt>
+              <dd>
+                <Value f={f} />
+              </dd>
+              {before?.values[f.id] != null && (
+                <dd className={styles.last}>
+                  {r.last}: <Value f={{ ...f, value: before.values[f.id]! }} />
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+      </header>
+      {result.reps.length > 5 && <Beats reps={result.reps} label={words.board.beats} />}
+      <div className={styles.columns}>
+        {change.length > 0 && <Sentences title={r.change} look={styles.change} items={change} />}
+        {good.length > 0 && <Sentences title={r.good} look={styles.good} items={good} />}
+        <Sentences title={r.blind} look={styles.blind} items={[...group("unknown"), ...told.notMeasured.map((x) => text(x.text))]} />
+      </div>
       <footer>
         <Action onClick={again}>{t.again}</Action>
         <Action tone="paper" onClick={back}>
           {t.other}
         </Action>
+        <Link href="/#skills" className={styles.on}>
+          {t.next}
+        </Link>
       </footer>
     </section>
   );
 }
 
-function Row({ f }: { f: Finding }) {
-  const v = f.value;
-  const shown =
-    v === null
-      ? "–"
-      : f.unit === "share"
-        ? `${Math.round(v * 100)}%`
-        : f.unit === "seconds"
-          ? <>{v.toFixed(1)} <small>s</small></>
-          : f.unit === "degrees"
-            ? `${Math.round(v)}°`
-            : `${Math.round(v)}`;
+function Sentences({ title, look, items }: { title: string; look: string; items: string[] }) {
   return (
-    <div className={styles.row}>
-      <span>{say.finding[f.id]}</span>
-      <b>{shown}</b>
+    <div className={look}>
+      <h2>{title}</h2>
+      <ul>
+        {items.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
     </div>
   );
+}
+
+function Value({ f }: { f: Pick<Finding, "value" | "unit"> }) {
+  const v = f.value;
+  if (v === null) return "0";
+  if (f.unit === "share") return `${Math.round(v * 100)}%`;
+  if (f.unit === "seconds")
+    return (
+      <>
+        {v < 30 ? v.toFixed(1) : Math.round(v)} <small>s</small>
+      </>
+    );
+  return `${Math.round(v)}`;
 }

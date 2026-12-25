@@ -1,19 +1,33 @@
-import type { PracticeId, PracticeResult } from "@/practice/types";
+import type { FindingId, PracticeId, PracticeResult, Way } from "@/practice/types";
 
 /** One practice that was really done. It stays in this browser and is sent nowhere. */
 export interface Run {
   practice: PracticeId;
   /** Milliseconds since 1970. */
   at: number;
-  count: number;
-  rate: number | null;
-  inRhythm: number | null;
-  longestPause: number | null;
-  /** Every finding that could be seen was good. */
+  way: Way;
+  /** Nothing had to be changed. */
   good: boolean;
+  /** What was measured, for the comparison with the next time. */
+  values: Partial<Record<FindingId, number | null>>;
 }
 
-const KEY = "handfirst.runs";
+const KEY = "handfirst.runs.2";
+
+/** What counts as a finished run. A few movements while trying the camera are not kept. */
+const ENOUGH: Record<PracticeId, (value: (id: FindingId) => number, result: PracticeResult) => boolean> = {
+  compressions: (v) => v("count") >= 30,
+  "child-compressions": (v) => v("count") >= 30,
+  "baby-compressions": (v) => v("count") >= 30,
+  "defibrillator-round": (v, r) => r.findings.some((f) => f.id === "time-to-shock" && f.value !== null),
+  "wound-pressure": (v) => v("held-time") >= 15,
+  "back-blows": (v) => v("count") >= 5,
+  "abdominal-thrusts": (v) => v("count") >= 5,
+};
+
+export function finished(result: PracticeResult): boolean {
+  return ENOUGH[result.practice]((id) => result.findings.find((f) => f.id === id)?.value ?? 0, result);
+}
 
 export function runs(): Run[] {
   try {
@@ -25,18 +39,16 @@ export function runs(): Run[] {
 }
 
 export function keep(result: PracticeResult): void {
-  const value = (id: string) => result.findings.find((f) => f.id === id)?.value ?? null;
   const run: Run = {
     practice: result.practice,
     at: Date.now(),
-    count: value("count") ?? 0,
-    rate: value("rate"),
-    inRhythm: value("in-rhythm"),
-    longestPause: value("longest-pause"),
+    way: result.way,
     good: result.findings.every((f) => f.verdict !== "not-yet"),
+    values: Object.fromEntries(result.findings.map((f) => [f.id, f.value])),
   };
   try {
     localStorage.setItem(KEY, JSON.stringify([...runs(), run].slice(-400)));
+    dispatchEvent(new Event("handfirst-runs"));
   } catch {
     // A private window may refuse to keep anything; the practice itself does not need it.
   }

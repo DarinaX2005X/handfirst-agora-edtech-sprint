@@ -55,6 +55,36 @@
   background: var(--leaf);
 }
 
+.live {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 3;
+  padding: 7px 16px 9px;
+  border-radius: 11px;
+  background: var(--leaf);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 26px;
+  min-height: 48px;
+  margin-top: 8px;
+}
+
+.foot > button:not([class]) {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
 .numbers {
   grid-area: numbers;
   display: flex;
@@ -113,15 +143,6 @@
 
 .beats {
   grid-area: beats;
-}
-
-.beats button {
-  margin-top: 6px;
-  min-height: 40px;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .beats p {

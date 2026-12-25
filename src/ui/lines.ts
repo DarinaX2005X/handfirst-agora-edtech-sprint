@@ -1,12 +1,24 @@
 type Spot = { x: number; y: number };
 export type Drawn = {
   arms: Spot[][];
+  /** Twenty-one points of each hand. */
+  hands?: Spot[][];
   thing: Spot[] | null;
   bent: boolean;
   flash: number;
   /** Where something has still to be put. */
   places?: { x: number; y: number; r: number; done: boolean }[];
 };
+
+/** The points of each finger from the wrist to the tip, in the order of MediaPipe. */
+const FINGERS = [
+  [0, 1, 2, 3, 4],
+  [0, 5, 6, 7, 8],
+  [9, 10, 11, 12],
+  [13, 14, 15, 16],
+  [0, 17, 18, 19, 20],
+  [5, 9, 13, 17],
+];
 
 /** Draws what the code sees over the picture: both arms and the outline of the cushion. */
 export function drawLines(canvas: HTMLCanvasElement, d: Drawn) {
@@ -39,6 +51,20 @@ export function drawLines(canvas: HTMLCanvasElement, d: Drawn) {
     pen.setLineDash(p.done ? [] : [unit * 2.4, unit * 2.2]);
     pen.stroke();
     pen.setLineDash([]);
+  }
+  for (const hand of d.hands ?? []) {
+    pen.strokeStyle = "#FFF6F0";
+    pen.lineWidth = unit * 0.7;
+    for (const finger of FINGERS) {
+      pen.beginPath();
+      finger.forEach((k, i) => {
+        const p = hand[k];
+        if (!p) return;
+        if (i) pen.lineTo(p.x * w, p.y * h);
+        else pen.moveTo(p.x * w, p.y * h);
+      });
+      pen.stroke();
+    }
   }
   const tone = d.bent ? "#FFB13D" : "#A6F2D9";
   for (const arm of d.arms) {

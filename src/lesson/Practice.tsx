@@ -1,25 +1,34 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Lesson } from "@/lessons/types";
-import { keep, runs } from "@/lib/runs";
+import { finished, keep } from "@/lib/runs";
 import { wakeSound } from "@/lib/sound";
-import { loadExample, say } from "@/practice";
+import { loadExample } from "@/practice";
 import { PRACTICES } from "@/practice/info";
 import { usePractice } from "@/practice/react";
-import type { Practice as Session, PracticeId, PracticeState, Recording, Way } from "@/practice/types";
+import type { FailureCode, Practice as Session, PracticeId, PracticeState, Recording } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { Board } from "@/ui/Board";
 import { ExamplePicture } from "@/ui/ExamplePicture";
 import { drawLines } from "@/ui/lines";
 import { useText, useWords } from "@/words";
+import { useSay } from "@/words/say";
+import { ByBeat } from "./ByBeat";
+import { CameraSession } from "./camera";
 import styles from "./Practice.module.css";
 import { Result } from "./Result";
+import { Square } from "./Square";
 
-type Mode = Way | "example";
+/** `beat` measures nothing: it keeps the time for somebody whose hands nothing here can see. */
+type Way = "camera" | "phone" | "example" | "beat";
+type Mode = { way: "camera"; session: CameraSession } | { way: Exclude<Way, "camera"> };
+type Pick = (way: Way) => void;
 
 const isPhone = () => matchMedia("(pointer: coarse)").matches;
 const never = () => () => undefined;
+const BEATS: PracticeId[] = ["compressions", "child-compressions", "baby-compressions"];
+const WITHOUT_EXAMPLE: PracticeId[] = ["baby-compressions"];
 
 /** The practice of a lesson, when code can check it. */
 export const practiceOf = (lesson: Lesson): PracticeId | null =>
@@ -32,56 +41,74 @@ export function Practice({ lesson, id, onCover }: { lesson: Lesson; id: Practice
     onCover(mode !== null);
     return () => onCover(false);
   }, [mode, onCover]);
-  const back = () => setMode(null);
-  if (!mode) return <Choice lesson={lesson} id={id} pick={setMode} />;
-  if (mode === "example") return <Example id={id} back={back} />;
-  if (mode === "phone") return <UnderCushion id={id} back={back} />;
-  return <Camera id={id} back={back} />;
+  const back = useCallback(() => setMode(null), []);
+  /** Only ever called by a press: this is where the camera goes on. */
+  const pick: Pick = (way) => {
+    if (way !== "example") wakeSound();
+    setMode(way === "camera" ? { way, session: CameraSession.open(id) } : { way });
+  };
+  if (!mode) return <Choice lesson={lesson} id={id} pick={pick} />;
+  if (mode.way === "camera") return <Camera id={id} session={mode.session} back={back} pick={pick} />;
+  if (mode.way === "example") return <Example id={id} back={back} />;
+  if (mode.way === "beat") return <ByBeat id={id} back={back} />;
+  return <UnderCushion id={id} back={back} pick={pick} />;
 }
 
-function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: (mode: Mode) => void }) {
+function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: Pick }) {
   const words = useWords();
   const text = useText();
+  const say = useSay();
   const t = words.practice;
   const phone = useSyncExternalStore(never, isPhone, () => false);
   const info = PRACTICES[id]!;
-  const start = (mode: Mode) => {
-    if (mode !== "example") wakeSound();
-    pick(mode);
-  };
   return (
     <div className={styles.choice}>
       <h1>{t.title}</h1>
       <p>
-        {text(lesson.home.prepare)} {t.line} {text(lesson.home.safety)}
+        {text(lesson.home.prepare)} {text(lesson.home.safety)}
       </p>
+      <ul className={styles.things}>
+        {info.things.map((thing) => (
+          <li key={thing}>{say.thing[thing]}</li>
+        ))}
+      </ul>
       <ul className={styles.ways}>
-        {info.ways.includes("camera") && (
-          <li>
-            <Action wide onClick={() => start("camera")}>
-              {t.camera}
-            </Action>
-            <p>
-              {t.cameraLine} {t.private} {t.loads} {info.loads} {t.mb}.
-            </p>
-          </li>
-        )}
+        <li>
+          <Action wide onClick={() => pick("camera")}>
+            {t.camera}
+          </Action>
+          <p>
+            {id === "baby-compressions" ? t.cameraClose : phone ? t.cameraPhone : t.cameraLine} {t.private} {t.loads} {info.loads} {t.mb}.
+          </p>
+        </li>
         {info.ways.includes("phone") && (
           <li>
             {phone ? (
-              <Action wide tone="floor" onClick={() => start("phone")}>
-                {t.phone}
+              <Action wide tone="floor" onClick={() => pick("phone")}>
+                {t.phoneHere}
               </Action>
             ) : (
-              <h2>{t.phone}</h2>
+              <>
+                <Square />
+                <h2>{t.phone}</h2>
+              </>
             )}
-            <p>{t.phoneLine}</p>
+            <p>{phone ? t.phoneHereLine : t.phoneLine}</p>
           </li>
         )}
       </ul>
-      <button type="button" className={styles.link} onClick={() => start("example")}>
-        {t.example}
-      </button>
+      <p className={styles.more}>
+        {!WITHOUT_EXAMPLE.includes(id) && (
+          <button type="button" className={styles.link} onClick={() => pick("example")}>
+            {t.example}
+          </button>
+        )}
+        {BEATS.includes(id) && (
+          <button type="button" className={styles.link} onClick={() => pick("beat")}>
+            {t.beat}
+          </button>
+        )}
+      </p>
     </div>
   );
 }
@@ -91,25 +118,30 @@ type Frame = {
   state: PracticeState;
   picture: ReactNode;
   back: () => void;
+  /** The press on "once more". */
+  again?: () => void;
+  /** The press on "finish". */
+  stop?: () => void;
   example?: boolean;
   aspect?: number;
   cover?: ReactNode;
+  /** Said for as long as the camera is on. */
+  live?: boolean;
 };
 
 /** Frame of every running practice: the board, the button that ends it, and the result afterwards. */
-function Running({ practice, state, picture, back, example, aspect, cover }: Frame) {
+function Running({ practice, state, picture, back, again, stop, example, aspect, cover, live }: Frame) {
   const words = useWords();
   const t = words.practice;
-  const [earlier] = useState(() => (example ? undefined : runs().filter((r) => r.practice === practice.info.id).at(-1)));
   const kept = useRef<unknown>(null);
   useEffect(() => {
     if (example || !state.result || kept.current === state.result) return;
     kept.current = state.result;
-    if (state.result.reps.length >= 10) keep(state.result);
+    if (finished(state.result)) keep(state.result);
   }, [state.result, example]);
 
   if (state.stage === "finished" && state.result)
-    return <Result result={state.result} example={example} earlier={earlier} again={() => void practice.again()} back={back} />;
+    return <Result result={state.result} example={example} again={again ?? (() => void practice.again())} back={back} />;
   return (
     <div className={styles.running}>
       <Board
@@ -120,17 +152,20 @@ function Running({ practice, state, picture, back, example, aspect, cover }: Fra
         aspect={aspect}
         sound={!example}
         cover={cover}
+        live={live ? t.live : undefined}
+        foot={
+          <>
+            {state.stage === "doing" && (
+              <Action tone="paper" small onClick={stop ?? (() => practice.stop())}>
+                {t.stop}
+              </Action>
+            )}
+            <button type="button" onClick={back}>
+              {live ? t.off : t.other}
+            </button>
+          </>
+        }
       />
-      <div className={styles.below}>
-        <button type="button" className={styles.link} onClick={back}>
-          {t.other}
-        </button>
-        {state.stage === "doing" && (
-          <Action tone="paper" onClick={() => practice.stop()}>
-            {t.stop}
-          </Action>
-        )}
-      </div>
     </div>
   );
 }
@@ -152,27 +187,36 @@ function Example({ id, back }: { id: PracticeId; back: () => void }) {
 
 function Played({ id, example, back }: { id: PracticeId; example: Recording; back: () => void }) {
   const { practice, state } = usePractice(id, { replay: example });
+  const lines = useSightLines(practice);
+  const drawn = id === "compressions";
+  // A recording asks for nothing and opens nothing, so it may begin by itself.
+  useEffect(() => {
+    if (!drawn) void practice.start();
+  }, [practice, drawn]);
   return (
     <Running
       practice={practice}
       state={state}
       back={back}
       example
-      picture={<ExamplePicture practice={practice} onNear={() => void practice.start()} />}
+      aspect={drawn ? undefined : example.aspect}
+      picture={
+        drawn ? (
+          <ExamplePicture practice={practice} onNear={() => void practice.start()} />
+        ) : (
+          <div className={styles.sight}>
+            <canvas ref={lines} aria-hidden="true" />
+          </div>
+        )
+      }
     />
   );
 }
 
-function Camera({ id, back }: { id: PracticeId; back: () => void }) {
-  const t = useWords().practice;
-  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
-  const options = useMemo(() => ({ way: "camera" as const, video }), [video]);
-  const { practice, state } = usePractice(id, options);
+/** Draws what the code sees: arms, hands, the thing and the places where something belongs. */
+function useSightLines(practice: Session, told?: (aspect: number) => void) {
   const lines = useRef<HTMLCanvasElement>(null);
-  const [aspect, setAspect] = useState(16 / 9);
-  useEffect(() => {
-    if (video) void practice.start();
-  }, [practice, video]);
+  const tell = useRef(told);
   useEffect(() => {
     let flash = 0;
     let before = 0;
@@ -185,12 +229,13 @@ function Camera({ id, back }: { id: PracticeId; back: () => void }) {
         bent = s.readings.find((r) => r.id === "arms")?.stands === "below";
       }),
       practice.onSight((s) => {
-        setAspect(s.aspect);
+        tell.current?.(s.aspect);
         flash = Math.max(0, flash - (s.at - before) / 250);
         before = s.at;
         if (!lines.current) return;
         drawLines(lines.current, {
           arms: s.arms.filter((a) => a.sure > 0.5).map((a) => a.points),
+          hands: s.hands.filter((h) => h.sure > 0.5).map((h) => h.points),
           thing: s.thing,
           places: s.places,
           bent,
@@ -200,27 +245,55 @@ function Camera({ id, back }: { id: PracticeId; back: () => void }) {
     ];
     return () => off.forEach((f) => f());
   }, [practice]);
-  const failed = state.stage === "failed";
-  const cover =
-    state.stage === "asking" ? t.asking : state.stage === "loading" ? t.loading : failed ? say.failure[state.failure ?? "broken"] : null;
+  return lines;
+}
+
+function useSessionState(practice: Session): PracticeState {
+  return useSyncExternalStore(
+    useCallback((changed: () => void) => practice.onState(changed), [practice]),
+    () => practice.state,
+    () => practice.state,
+  );
+}
+
+/** Shows a session that a press has opened. This screen never opens the camera by itself, and leaving it ends the session. */
+function Camera({ id, session, back, pick }: { id: PracticeId; session: CameraSession; back: () => void; pick: Pick }) {
+  const say = useSay();
+  const { practice, video } = session;
+  const state = useSessionState(practice);
+  const place = useRef<HTMLDivElement>(null);
+  const [aspect, setAspect] = useState(16 / 9);
+  const lines = useSightLines(practice, setAspect);
+  const { stage } = state;
+  const board = stage !== "finished";
+  useEffect(() => {
+    if (board) place.current?.prepend(video);
+  }, [video, board]);
+  useEffect(() => {
+    const off = session.onEnd(back);
+    return () => {
+      off();
+      session.end();
+    };
+  }, [session, back]);
   return (
     <Running
       practice={practice}
       state={state}
       back={back}
+      again={() => session.again()}
+      stop={() => session.stop()}
+      live={stage === "loading" || stage === "placing" || stage === "ready" || stage === "doing"}
       aspect={aspect}
       cover={
-        cover && (
-          <Cover
-            text={cover}
-            part={state.stage === "loading" ? state.loading : undefined}
-            act={failed ? { text: t.again, run: () => void practice.start() } : undefined}
-          />
-        )
+        stage === "failed" ? (
+          <Stuck text={say.failure[state.failure ?? "broken"]} why={state.failure} id={id} retry={() => session.again()} pick={pick} />
+        ) : stage === "asking" || stage === "loading" ? (
+          <GetReady id={id} asking={stage === "asking"} part={stage === "loading" ? state.loading : 0} />
+        ) : null
       }
       picture={
-        <div className={styles.mirror}>
-          <video ref={setVideo} muted playsInline />
+        <div className={styles.mirror} ref={place}>
           <canvas ref={lines} aria-hidden="true" />
         </div>
       }
@@ -228,13 +301,13 @@ function Camera({ id, back }: { id: PracticeId; back: () => void }) {
   );
 }
 
-function UnderCushion({ id, back }: { id: PracticeId; back: () => void }) {
+function UnderCushion({ id, back, pick }: { id: PracticeId; back: () => void; pick: Pick }) {
   const words = useWords();
+  const say = useSay();
   const t = words.practice;
   const options = useMemo(() => ({ way: "phone" as const }), []);
   const { practice, state } = usePractice(id, options);
   const idle = state.stage === "idle";
-  const failed = state.stage === "failed";
   return (
     <Running
       practice={practice}
@@ -242,33 +315,65 @@ function UnderCushion({ id, back }: { id: PracticeId; back: () => void }) {
       back={back}
       aspect={1}
       cover={
-        (idle || failed) && (
-          <Cover
-            text={idle ? t.under : say.failure[state.failure ?? "broken"]}
-            act={{ text: idle ? words.lesson.begin : t.again, run: () => void practice.start() }}
-          />
-        )
+        idle ? (
+          <div className={styles.cover}>
+            <p>{t.under}</p>
+            <Action tone="paper" onClick={() => void practice.start()}>
+              {words.lesson.begin}
+            </Action>
+          </div>
+        ) : state.stage === "failed" ? (
+          <Stuck text={say.failure[state.failure ?? "broken"]} why={state.failure} id={id} retry={() => void practice.start()} pick={pick} />
+        ) : null
       }
       picture={<div className={styles.under}>{state.stage !== "doing" && !idle && <p>{t.under}</p>}</div>}
     />
   );
 }
 
-/** Lies over the picture while there is nothing to see in it. */
-function Cover({ text, part, act }: { text: string; part?: number; act?: { text: string; run: () => void } }) {
+/** While the browser asks and the eyes of the site arrive: how to sit so that they will see enough. */
+function GetReady({ id, asking, part }: { id: PracticeId; asking: boolean; part: number }) {
+  const t = useWords().practice;
+  const tips = id === "baby-compressions" ? t.tipsClose : t.tips;
   return (
     <div className={styles.cover} role="status">
+      <h2>{asking ? t.asking : t.loading}</h2>
+      <ol>
+        {tips.map((tip) => (
+          <li key={tip}>{tip}</li>
+        ))}
+      </ol>
+      <div className={styles.part}>
+        <i style={{ transform: `scaleX(${Math.max(0.04, part)})` }} />
+      </div>
+    </div>
+  );
+}
+
+/** Something keeps the practice from starting. There is always another way on. */
+function Stuck({ text, why, id, retry, pick }: { text: string; why: FailureCode | null; id: PracticeId; retry: () => void; pick: Pick }) {
+  const t = useWords().practice;
+  const hopeless = why === "camera-missing" || why === "motion-missing";
+  return (
+    <div className={styles.cover} role="alert">
       <p>{text}</p>
-      {part !== undefined && (
-        <div className={styles.part}>
-          <i style={{ transform: `scaleX(${Math.max(0.03, part)})` }} />
-        </div>
-      )}
-      {act && (
-        <Action tone="paper" onClick={act.run}>
-          {act.text}
-        </Action>
-      )}
+      <div className={styles.outs}>
+        {!hopeless && (
+          <Action tone="paper" onClick={retry}>
+            {t.retry}
+          </Action>
+        )}
+        {BEATS.includes(id) && (
+          <Action tone={hopeless ? "paper" : "wall"} onClick={() => pick("beat")}>
+            {t.beat}
+          </Action>
+        )}
+        {!WITHOUT_EXAMPLE.includes(id) && (
+          <Action tone="wall" onClick={() => pick("example")}>
+            {t.example}
+          </Action>
+        )}
+      </div>
     </div>
   );
 }
