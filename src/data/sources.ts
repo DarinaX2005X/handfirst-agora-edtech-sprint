@@ -474,6 +474,18 @@ export const SOURCES = {
     date: null,
     url: "https://www.healthxchange.sg/how-to-manage/heart-attack/how-to-survive-a-heart-attack-when-alone",
   },
+  "arc-choking": {
+    title: "Choking: clearing the airway",
+    by: "American Red Cross",
+    date: null,
+    url: "https://www.gvsu.edu/cms5/asset/708e9274-3f35-495e-9a6f-61cbe5addf67/dadbed4e-52ca-430a-ba88-1dee0d0c2878/rm_manual-_choking.pdf",
+  },
+  "rcuk-handling": {
+    title: "Guidance for safer handling during CPR in healthcare settings",
+    by: "Resuscitation Council UK",
+    date: null,
+    url: "https://www.resus.org.uk/sites/default/files/2020-05/Guidance%20for%20safer%20handling.pdf",
+  },
   "eu-112": {
     title: "112, the EU's emergency phone number",
     by: "European Commission",
