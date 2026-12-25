@@ -270,6 +270,40 @@ export const POSES = {
       footR: { at: [-0.13, 0.075, -1.02], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
     };
   },
+  /** Leaning with straight arms on something low, an arm that lies on the ground. `d` is how much weight is on it. */
+  holding: (d: number): Pose => {
+    const y = 0.125 - d * 0.02;
+    return {
+      hips: [0, 0.42, -0.42],
+      turn: [0, 0.78 + d * 0.06, 0],
+      spine: [0, 0.18 + d * 0.03, 0],
+      chest: [0, 0.12, 0],
+      neck: [0, -0.24, 0],
+      head: [0, -0.2, 0],
+      shoulders: [0.1 - d * 0.05, 0.1 - d * 0.05],
+      handL: { at: [0.045, y + 0.06, -0.03], fingers: [-0.86, -0.12, 0.5], palm: [-0.05, -1, -0.12], elbow: [1, 0, -0.35], bend: [0.35, 0.5, 0.52, 0.52, 0.5], spread: 0.4 },
+      handR: { at: [-0.045, y + 0.03, -0.035], fingers: [0.8, -0.1, 0.6], palm: [0.05, -1, -0.1], elbow: [-1, 0, -0.35], bend: [0.2, 0.12, 0.12, 0.14, 0.16], spread: 0.4 },
+      footL: { at: [0.13, 0.075, -0.84], toe: [0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [0.12, -0.3, 1] },
+      footR: { at: [-0.13, 0.075, -0.84], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
+    };
+  },
+  /** The same for the own eyes, with the shoulders behind. */
+  gripping: (d: number): Pose => {
+    const y = 0.125 - d * 0.02;
+    return {
+      hips: [0, 0.36, -0.64 + d * 0.02],
+      turn: [0, 0.68 + d * 0.06, 0],
+      spine: [0, 0.18 + d * 0.03, 0],
+      chest: [0, 0.12, 0],
+      neck: [0, -0.2, 0],
+      head: [0, -0.2, 0],
+      shoulders: [0.12 - d * 0.06, 0.12 - d * 0.06],
+      handL: { at: [0.045, y + 0.06, -0.05], fingers: [-0.8, -0.12, 0.62], palm: [-0.05, -1, -0.12], elbow: [1, -0.2, -0.2], bend: [0.35, 0.5, 0.52, 0.52, 0.5], spread: 0.4 },
+      handR: { at: [-0.045, y + 0.03, -0.055], fingers: [0.72, -0.1, 0.7], palm: [0.05, -1, -0.1], elbow: [-1, -0.2, -0.2], bend: [0.2, 0.12, 0.12, 0.14, 0.16], spread: 0.4 },
+      footL: { at: [0.13, 0.075, -1.02], toe: [0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [0.12, -0.3, 1] },
+      footR: { at: [-0.13, 0.075, -1.02], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
+    };
+  },
   /** Kneeling back on the heels, hands on the own thighs. */
   kneeling: (t: number): Pose => ({
     hips: [0, 0.4, -0.66],
@@ -446,6 +480,59 @@ export const POSES = {
       handL: hand([0.15, 0.6, 0.16], [-0.1, -0.9, 0.35], [-0.1, -0.35, -1], [1, 0.1, -0.2], FLAT, 0.6),
       handR: hand([-0.15, 0.6, 0.16], [0.1, -0.9, 0.35], [0.1, -0.35, -1], [-1, 0.1, -0.2], FLAT, 0.6),
       footL: foot(0.15, 0.03), footR: foot(-0.15, 0.03),
+    }),
+
+  /* After an accident. The one on the ground lies as always, head towards -x, helper on -z. */
+
+  /** On the back, dazed, the wounded arm lying towards the helper. */
+  hurt: (t: number): Pose => ({
+    hips: [0.275, 0.12, 0],
+    turn: [Q, -Q + 0.04, 0],
+    spine: [0, 0.03, 0],
+    chest: [0, 0.06 + t * 0.02, 0],
+    neck: [0.1, 0.02, 0],
+    head: [0.35 - t * 0.25, 0.1 - t * 0.04, 0.05],
+    shoulders: [0.12, 0.05],
+    handL: { at: [-0.03, 0.05, -0.63], fingers: [0.35, 0, -1], palm: [0, 1, 0], elbow: [0.6, 0.1, -0.4], bend: [0.3, 0.42, 0.48, 0.54, 0.6], spread: 0.2 },
+    handR: { at: [0.2, 0.2, 0.16], fingers: [0.3, -0.2, -1], palm: [0, -1, 0], elbow: [-0.3, 0.2, 1], bend: [0.25, 0.28, 0.34, 0.4, 0.46], spread: 0.3 },
+    footL: { at: [0.98, 0.1, -0.13], toe: [0.6, 0.7, -0.3], sole: [0.8, -0.6, 0], knee: [0.1, 1, -0.2] },
+    footR: { at: [1.1, 0.1, 0.14], toe: [0.3, 0.9, 0.4], sole: [1, -0.25, 0.1], knee: [0, 1, 0.3] },
+  }),
+  /** Thrown through the air: arms and legs go where they want. */
+  flung: (): Pose => ({
+    hips: [0.2, 0.62, 0.1],
+    turn: [Q - 0.5, -0.9, 0.5],
+    spine: [0, 0.2, 0.1],
+    chest: [0, 0.16, 0.1],
+    neck: [0, 0.2, 0],
+    head: [0.1, 0.2, 0.1],
+    shoulders: [0.4, 0.4],
+    handL: hand([-0.2, 0.75, -0.42], [-0.4, 0.4, -0.9], [0.1, -0.9, 0.2], [0, 0.3, -1], FLAT, 0.9),
+    handR: hand([-0.15, 0.95, 0.5], [-0.3, 0.7, 0.8], [0.2, -0.7, 0.2], [0, 0.3, 1], FLAT, 0.9),
+    footL: { at: [0.85, 0.72, -0.15], toe: [0.5, 0.8, -0.2], sole: [0.8, -0.5, 0], knee: [0.3, 1, -0.4] },
+    footR: { at: [0.8, 0.42, 0.25], toe: [0.7, 0.5, 0.3], sole: [0.6, -0.8, 0], knee: [0.3, 1, 0.5] },
+  }),
+  /** Sitting on the ground and holding the own ankle, loud and in pain. It stands on the origin and looks to +z. */
+  ankle: (t: number): Pose => ({
+    hips: [0, 0.13, -0.1],
+    turn: [0, 0.16 + t * 0.1, 0],
+    spine: [0, 0.24, 0],
+    chest: [0, 0.2, 0],
+    neck: [0, -0.24 - t * 0.12, 0],
+    head: [0.1 - t * 0.2, -0.2, 0],
+    shoulders: [0.1, 0.1],
+    handL: hand([0.07, 0.32, 0.4], [-0.5, -0.5, 0.7], [-0.6, -0.6, -0.4], [1, 0.1, 0], HOLD),
+    handR: hand([-0.05, 0.36, 0.38], [0.6, -0.4, 0.6], [0.5, -0.7, -0.4], [-1, 0.1, 0], HOLD),
+    footL: { at: [0.03, 0.16, 0.56], toe: [0, 0.75, 0.6], sole: [0, -0.6, 0.8], knee: [0.3, 1, 0.2] },
+    footR: { at: [-0.2, 0.1, 0.78], toe: [-0.2, 0.9, 0.35], sole: [0, -0.3, 1], knee: [-0.3, 1, 0.1] },
+  }),
+  /** In the middle of the road, one palm against the traffic, the other arm waving it around. */
+  stopping: (t: number) =>
+    upright({
+      hips: [0, 0.9, 0], turn: [0, 0.03, 0], shoulders: [0.25, 0.15],
+      handR: hand([-0.24, 1.42, 0.42], [-0.1, 1, 0.1], [0, -0.1, 1], [-1, -0.7, 0], [0, 0.02, 0.02, 0.04, 0.06], 0.6),
+      handL: hand([0.42 + t * 0.14, 1.15 + t * 0.16, 0.24], [0.8, 0.3, 0.3], [0, -0.2, 1], [1, -0.5, -0.3], FLAT, 0.4),
+      footL: foot(0.18, 0.04), footR: foot(-0.18, -0.02),
     }),
 
   /** Bent over a head that lies on the ground, holding it from both sides. The head is the origin. */

@@ -23,6 +23,7 @@ import { defibrillator, OWN } from "../places/things";
 import { Traffic } from "../places/traffic";
 import { Eyes } from "./eyes";
 import { Film } from "./film";
+import { Loose } from "./loose";
 
 const FONTS = [
   ["800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn"],
@@ -73,9 +74,14 @@ export class Theatre {
   /** What somebody has coughed up. */
   crumb: readonly [number, number, number] | null = null;
   private readonly crumbs: Herd;
+  readonly loose: Loose;
+  /** How hard it rains, 0 to 1; the picture follows slowly. */
+  rainGoal = 0;
+  /** Whoever no longer carries what they came with. */
+  readonly dropped = new Set<string>();
   phoneAt: THREE.Matrix4 | null = null;
   /** The motorbike of the ambulance, and that of the driver when he is on the way. */
-  readonly visitors: { x: number; z: number; y: number; yaw: number; color: string; siren: boolean }[] = [];
+  readonly visitors: { x: number; z: number; y: number; yaw: number; roll?: number; color: string; siren: boolean }[] = [];
   driverGone = false;
   wide = true;
 
@@ -132,6 +138,8 @@ export class Theatre {
     meat.box(0, -0.008, 0, 0.026, 0.016, 0.034, 0.006);
     this.crumbs = this.paint.herd(this.scene, meat, 1);
 
+    this.loose = new Loose(this.scene, this.paint);
+
     this.shell = figures.get("bun")!;
     this.me = new Actor(this.crowd, figures.get("me")!, ME, { x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, { rest: hold("stand", 0.2) });
     this.me.attention = 0;
@@ -164,6 +172,10 @@ export class Theatre {
     this.padsOn = [];
     this.phoneAt = null;
     this.crumb = null;
+    this.loose.reset();
+    this.dropped.clear();
+    this.rainGoal = 0;
+    this.traffic.halt = null;
     this.visitors.length = 0;
     this.driverGone = false;
     this.traffic.stare = null;
@@ -193,6 +205,7 @@ export class Theatre {
 
   private readonly v = new THREE.Vector3();
   private readonly m = new THREE.Matrix4();
+  private readonly lean = new THREE.Euler();
   private readonly tones = {
     lamp: new THREE.Color("#FFD79A"), warm: new THREE.Color("#FFB45E"), mint: new THREE.Color("#7DFFE0"), smoke: new THREE.Color("#C9B6C9"), dust: new THREE.Color("#C8A79A"), red: new THREE.Color("#FF2A3C"), blue: new THREE.Color("#3C7BFF"), head: new THREE.Color("#FFE9BE"),
   };
@@ -203,7 +216,11 @@ export class Theatre {
     const { field, crowd, glows, eyes, tones } = this;
     this.air.uniforms.time.value = this.time;
     for (const r of this.air.uniforms.rings.value) r.z += dt;
-    this.rain.visible = this.air.uniforms.rain.value > 0.01;
+    const rain = this.air.uniforms.rain;
+    rain.value += (this.rainGoal - rain.value) * (1 - Math.exp(-dt / 2.5));
+    this.rain.visible = rain.value > 0.01;
+    this.loose.update(dt);
+    this.loose.draw();
     const cam = eyes.camera;
     const p = cam.position;
 
@@ -237,7 +254,7 @@ export class Theatre {
 
     this.traffic.draw(field, (herd) => {
       for (const v of this.visitors) {
-        herd.add(this.m.makeRotationY(v.yaw).setPosition(v.x, v.y, v.z), v.color);
+        herd.add(this.m.makeRotationFromEuler(this.lean.set(0, v.yaw, v.roll ?? 0, "YXZ")).setPosition(v.x, v.y, v.z), v.color);
         if (v.siren) {
           const beat = (this.time * 2.6) % 1;
           const c = beat < 0.5 ? tones.red : tones.blue;
@@ -302,6 +319,7 @@ export class Theatre {
   phoneInHand = false;
   /** Things that are only held while somebody does what they are for. */
   private wears(id: string, what: Worn) {
+    if (this.dropped.has(`${id} ${what}`)) return false;
     if (what !== "phone") return true;
     return this.holding.has(id);
   }
@@ -322,12 +340,13 @@ export class Theatre {
         eyes.ahead.set(Math.sin(yaw), -0.2, Math.cos(yaw));
         eyes.camera.lookAt(x + eyes.ahead.x, y - 0.2, z + eyes.ahead.z);
         Object.assign(f, deep ? { narrow: 0.6, rush: 0.5, blur: 0.8, swim: 0.3, flash: 0.1, pulse: 0.5 } : feel());
-        this.air.uniforms.rain.value = deep ? 1 : 0;
+        this.air.uniforms.rain.value = this.rainGoal = deep ? 1 : 0;
         this.aed = { x: 3, z: 2, yaw: 0 };
         this.padsOn = [new THREE.Matrix4().setPosition(3, 0.3, 2)];
         this.phoneAt = new THREE.Matrix4().setPosition(3, 0.1, 2.4);
         this.phoneInHand = true;
         this.crumb = [3, 0.5, 2.4];
+        this.loose.show();
         this.visitors.push({ x: 4, z: 5, y: 0, yaw: 0, color: "#FFFFFF", siren: true });
         this.puff("dust", 3, 0.2, 3);
         // Every figure in every fineness, whether it is needed in this corner or not.

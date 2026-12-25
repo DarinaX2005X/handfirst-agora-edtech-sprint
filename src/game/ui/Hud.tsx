@@ -3,8 +3,8 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useText } from "@/words";
 import type { Run } from "../play/run";
-import type { Option, PhoneView, View } from "../play/types";
-import { C, W } from "../play/words";
+import type { Option, PhoneView, Text, View } from "../play/types";
+import { A, C, W } from "../play/words";
 import { RATE } from "../sim/hands";
 import styles from "./Game.module.css";
 import { UI } from "./words";
@@ -85,15 +85,18 @@ function Rhythm({ push, easy, at, hung }: { push: NonNullable<View["push"]>; eas
   );
 }
 
+/** What is said when the hands do it right; everything else asks for a change. */
+const GOOD = new Set<Text>([C.firm, C.hit, C.pull, A.holds, A.lean]);
+
 /** Blows and pulls: how high the hand is, and how many of the five have been given. */
 function Strike({ strike, hung }: { strike: NonNullable<View["strike"]>; hung: RefObject<Hung> }) {
   const text = useText();
   const ref = useHung(hung, strike.at);
-  const good = strike.note === C.firm || strike.note === C.hit || strike.note === C.pull;
+  const good = GOOD.has(strike.note);
   return (
     <div ref={ref} className={styles.rhythm}>
       <div className={styles.fives}>
-        {[1, 2, 3, 4, 5].map((n) => (
+        {strike.kind !== "hold" && [1, 2, 3, 4, 5].map((n) => (
           <i key={n} data-on={n <= strike.n || undefined} />
         ))}
         <span style={{ "--power": strike.power } as React.CSSProperties} />

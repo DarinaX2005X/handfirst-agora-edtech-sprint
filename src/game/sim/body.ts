@@ -30,6 +30,8 @@ export class Body {
   wound = 0;
   /** How well somebody presses on the wound at this moment. */
   pressed = 0;
+  /** The share of the bleeding that hands can stop at all. A deep wound comes through any cloth. */
+  holds = 0.93;
   tourniquet = false;
   /** Seconds of firm pressure without letting go. */
   held = 0;
@@ -131,7 +133,7 @@ export class Body {
     this.pressure = this.byHand > 0.2 ? toward(this.pressure, clamp(this.byHand / 0.3), dt, 11) : toward(this.pressure, 0, dt, 5.5);
 
     if (this.wound > 0) {
-      const leak = this.tourniquet ? 0.02 : 1 - 0.93 * clamp(this.pressed);
+      const leak = this.tourniquet ? 0.02 : 1 - this.holds * clamp(this.pressed);
       this.blood = clamp(this.blood - this.wound * leak * (0.35 + 0.65 * clamp(this.flow * 1.4)) * dt);
       this.held = this.pressed > 0.6 ? this.held + dt : 0;
     }

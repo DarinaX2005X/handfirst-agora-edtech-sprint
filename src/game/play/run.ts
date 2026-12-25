@@ -11,7 +11,7 @@ import { Call } from "./call";
 import type { Theatre } from "./theatre";
 import type { Said } from "@/lessons/types";
 import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Text, View } from "./types";
-import { fill, NAMES, W } from "./words";
+import { fill, NAMES, W, WHY } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const dist = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
@@ -493,13 +493,25 @@ export abstract class Run {
     if (this.mode !== "free" && this.mode !== "going") return;
     this.mode = "going";
     this.stage.eyes.attend(this.spot(0, 0.3, 0), 2.4, 0.6);
-    this.stage.me.order({ go: this.at(0, -0.95), speed: 2.3 }, { run: () => this.kneel() });
+    const [x, z] = this.seat;
+    this.stage.me.order({ go: this.at(x, z - 0.95), speed: 2.3 }, { run: () => this.kneel() });
     this.touch();
+  }
+
+  /** Where one kneels, in his frame: beside the chest. */
+  protected get seat(): readonly [number, number] {
+    return [0, 0];
+  }
+
+  /** On the knees, at the place that belongs to what has to be done. */
+  protected sit(seconds: number) {
+    const [x, z] = this.at(...this.seat);
+    this.stage.me.enter({ x, z, yaw: this.frame.yaw }, hold("kneeling", 0.25), seconds);
   }
 
   protected kneel() {
     const s = this.stage;
-    s.me.enter(this.frame, hold("kneeling", 0.25), 0.8);
+    this.sit(0.8);
     s.eyes.bend(true);
     s.eyes.face(this.frame.yaw - 0.1, -0.96, 1.2);
     this.mode = "kneel";
@@ -551,6 +563,7 @@ export abstract class Run {
       this.doing = null;
       this.mode = "free";
       this.safe = true;
+      this.later(1.3, () => this.mode === "free" && e.attend([this.him.root.x, 0.5, this.him.root.z], 1.2, 0.8));
       found();
       this.touch();
     });
@@ -841,8 +854,17 @@ export abstract class Run {
       const wrong = this.level === "hard";
       a.order({ move: hold("calling", 0.4), for: 5 }, { run: () => this.speak(id, wrong ? W.callerWrong : W.callerRight, 5) }, { move: hold("calling", 0.4), for: 900, fade: 0.1 });
       this.later(9, () => {
-        if (wrong) this.misled = true;
-        else this.dispatch();
+        if (wrong) {
+          this.misled = true;
+          // Nobody put it right: the operator finds the place in the end, and it has cost time.
+          this.later(70, () => {
+            if (this.corrected || this.over) return;
+            this.corrected = true;
+            this.log.push({ act: "call-ambulance", at: this.clock, verdict: "missed", why: WHY.address, skill: "compressions", label: W.wrongNumber });
+            this.speak(id, W.callerLate, 5, "shout");
+            this.dispatch();
+          });
+        } else this.dispatch();
         this.touch();
       });
     } else if (what === "aed") {
@@ -1150,12 +1172,17 @@ export abstract class Run {
     const m = MATTERS[this.emergency].find((x) => x.met(log) === false && this.counts(x.id));
     if (m) return { what: m.what, missed: m.missed, skill: m.skill };
     const undone = this.log.find((e) => e.verdict === "missed" && e.why);
-    return undone ? { what: W.lookFirst, missed: undone.why!, skill: undone.skill } : null;
+    return undone ? { what: undone.label ?? W.lookFirst, missed: undone.why!, skill: undone.skill } : null;
   }
 
   /** Whether something could matter at all in this run. */
   protected counts(matter: string) {
     return matter !== "";
+  }
+
+  /** Sets the things of the scene to where they were at a moment, after the people stand there again. */
+  restage(at: number, vital: number) {
+    void [at, vital];
   }
 
   /** What the look back says about this run. */

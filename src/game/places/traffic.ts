@@ -20,6 +20,8 @@ export class Traffic {
   private readonly one = new THREE.Vector3(1, 1, 1);
   /** People on the road slow down here. */
   stare: { x: number; share: number } | null = null;
+  /** Somebody stands on the road: the near side stops in front of this point. */
+  halt: number | null = null;
   private readonly warm = new THREE.Color("#FFE2AE");
   private readonly red = new THREE.Color("#FF3040");
 
@@ -44,10 +46,14 @@ export class Traffic {
         const near = Math.exp(-(((a.x - this.stare.x) / 8) ** 2));
         wish *= 1 - near * this.stare.share * (a.dir < 0 ? 0.72 : 0.5);
       }
+      if (this.halt !== null && a.dir < 0) {
+        const gap = a.x - this.halt;
+        if (gap > -0.5 && gap < 14) wish = Math.min(wish, Math.max(0, gap - 2) * 0.9);
+      }
       for (const b of this.rides) {
         if (a === b || a.dir !== b.dir || Math.abs(a.z - b.z) > 0.8) continue;
         const gap = (b.x - a.x) * a.dir;
-        if (gap > 0 && gap < 6) wish = Math.min(wish, b.speed * (gap < 3 ? 0.7 : 0.96));
+        if (gap > 0 && gap < 6) wish = Math.min(wish, gap < 2.4 ? b.speed * 0.4 : gap < 3.4 ? b.speed * 0.8 : b.speed * 0.98 + 0.05);
       }
       a.speed += (wish - a.speed) * Math.min(1, dt * 1.4);
       a.x += a.speed * a.dir * dt;

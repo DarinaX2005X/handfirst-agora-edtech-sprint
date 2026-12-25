@@ -217,7 +217,7 @@ export class Herd {
     this.g.instanceCount = 0;
   }
 
-  add(m: THREE.Matrix4, color?: string) {
+  add(m: THREE.Matrix4, color?: THREE.ColorRepresentation) {
     const i = this.g.instanceCount++;
     const e = m.elements;
     for (let r = 0; r < 3; r++) this.rows[r].setXYZW(i, e[r], e[r + 4], e[r + 8], e[r + 12]);

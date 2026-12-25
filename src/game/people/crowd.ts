@@ -64,6 +64,7 @@ const vertex = /* glsl */ `
   flat out vec4 vState;
   flat out vec3 vSkinLit;
   flat out vec3 vSkinDark;
+  flat out float vStain;
 
   void main() {
     int mat = int(position.w * 65535.0 + 0.5);
@@ -115,6 +116,7 @@ const vertex = /* glsl */ `
     vWorld = world;
     vShade = normal.w;
     vMat = mat;
+    vStain = person(FACE + 5).w;
     vLit = person(COLORS + mat * 2).rgb;
     vDark = person(COLORS + mat * 2 + 1).rgb;
     vSkinLit = person(COLORS).rgb;
@@ -140,6 +142,7 @@ const fragment = /* glsl */ `
   flat in vec4 vState;
   flat in vec3 vSkinLit;
   flat in vec3 vSkinDark;
+  flat in float vStain;
   layout(location = 0) out vec4 color;
   ${AIR_GLSL}
 
@@ -210,6 +213,12 @@ const fragment = /* glsl */ `
         if (dot(m, m) < 1.0) { lit = vec3(0.09, 0.012, 0.022); dark = lit; skin = false; }
       }
     #endif
+    if (vStain > 0.0) {
+      // The left forearm. How far the cloth is soaked says how much is lost.
+      vec3 o = vRest - vec3(0.455, 1.075, 0.0);
+      float edge = vStain * (1.0 + 0.22 * sin(vRest.x * 90.0 + vRest.y * 60.0) + 0.16 * sin(vRest.y * 170.0));
+      if (length(o * vec3(1.0, 1.0, 0.8)) < edge) { lit = vec3(0.30, 0.012, 0.03); dark = vec3(0.12, 0.004, 0.022); skin = false; }
+    }
     if (skin) {
       float warm = exp(-dot(vec2(abs(vRest.x) - 0.043, vRest.y - 1.545) * 34.0, vec2(abs(vRest.x) - 0.043, vRest.y - 1.545) * 34.0)) * step(0.04, vRest.z) * step(1.5, vRest.y);
       lit = mix(lit, lit * vec3(1.05, 0.78, 0.74), warm * 0.55);
@@ -309,7 +318,7 @@ export class Crowd {
   }
 
   /** Writes one person for this frame. `chest` is where breath and pushes act. */
-  write(row: number, figure: Figure, s: Stance, root: Root, f: Face, keep: number, breath: number, dent: number, chest: readonly [number, number, number], bare = 0) {
+  write(row: number, figure: Figure, s: Stance, root: Root, f: Face, keep: number, breath: number, dent: number, chest: readonly [number, number, number], bare = 0, stain = 0) {
     const n = this.numbers;
     const o = row * WIDTH * 4;
     writeBones(figure.rest, s, root, n, o);
@@ -329,6 +338,7 @@ export class Crowd {
     n[e + 20] = chest[0];
     n[e + 21] = chest[1];
     n[e + 22] = chest[2];
+    n[e + 23] = stain;
   }
 
   /** The matrix that carries a point of the resting body to the world, for things worn or held. */

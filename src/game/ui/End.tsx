@@ -52,7 +52,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
     const seen = new Set<string>();
     return run.log.filter((e) => {
       const key = `${e.act} ${Math.round(e.at / 4)}`;
-      if (!DONE[e.act] || seen.has(key)) return false;
+      if ((!DONE[e.act] && !e.label) || seen.has(key)) return false;
       seen.add(key);
       return true;
     });
@@ -127,7 +127,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
         <div className={styles.caption} key={now} aria-live="polite">
           <h2>
             <b>{clock(c ? c.at : 0)}</b>
-            {text(c ? DONE[c.act]! : sum.opening)}
+            {text(c ? (c.label ?? DONE[c.act]!) : sum.opening)}
             {c && c.verdict !== "right" && <i>{text(VERDICT[c.verdict])}</i>}
           </h2>
           {c?.why && <p>{text(c.why)}</p>}
@@ -154,8 +154,8 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
                   type="button"
                   data-verdict={e.verdict}
                   aria-pressed={now === i}
-                  aria-label={`${clock(e.at)} ${text(DONE[e.act]!)}`}
-                  title={text(DONE[e.act]!)}
+                  aria-label={`${clock(e.at)} ${text(e.label ?? DONE[e.act]!)}`}
+                  title={text(e.label ?? DONE[e.act]!)}
                   style={{ left: `${part(e.at)}%` }}
                   onClick={() => see(e)}
                 />

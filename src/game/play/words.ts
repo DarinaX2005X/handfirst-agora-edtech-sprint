@@ -121,6 +121,8 @@ export const W = {
   yesSpace: t("Step back, everybody! Give him air!", "Lùi ra mọi người ơi! Chừa chỗ!"),
   yesSwap: t("I am here. Say when.", "Tui đây. Em nói là tui vào."),
   doctorAsk: t("Is there a doctor or a nurse here?", "Ở đây có ai là bác sĩ hay điều dưỡng không ạ?"),
+  wrongNumber: t("The right number for the ambulance", "Đọc đúng số nhà cho xe cấp cứu"),
+  callerLate: t("They cannot find us! What is the number? 86! Eighty-six!", "Họ kiếm không ra! Số mấy? 86! Tám mươi sáu!"),
   correct: t("No! Number 86!", "Không phải! Số 86!"),
   noDoctor: t("No doctor here. But I can help with my hands.", "Không có bác sĩ. Nhưng tui phụ được."),
   nurseIs: t("I am a nurse. I can help.", "Tôi là điều dưỡng. Để tôi phụ."),
@@ -197,6 +199,69 @@ export const C = {
   goingLine: t("They get the food out with their instruments and go on. Look at the way here once more.", "Họ dùng dụng cụ gắp đồ ăn ra và làm tiếp. Bạn coi lại từ đầu nha."),
 } as const;
 
+/** An accident in the rain, with two people on the ground. */
+export const A = {
+  goRider: t("Go to the quiet man", "Tới chỗ anh nằm im"),
+  goSeller: t("Go to the fruit seller", "Tới chỗ cô bán trái cây"),
+  press: t("Press on the wound", "Đè vết thương"),
+  askSeller: t("Ask her where it hurts", "Hỏi cô đau ở đâu"),
+  leaveSeller: t("She can wait. Go to the man", "Cô chờ được. Tới chỗ anh kia"),
+  talk: t("Speak to him", "Nói chuyện với anh ấy"),
+  more: t("Put gauze on top and press on", "Đắp thêm gạc rồi đè tiếp"),
+  band: t("Put the tourniquet above the wound", "Cột ga rô phía trên vết thương"),
+  time: t("Note the time", "Ghi lại giờ"),
+  letGo: t("Take your hands away", "Bỏ tay ra"),
+  askTraffic: t("Stop the traffic", "Chặn xe lại"),
+  askKit: t("Fetch gauze and a tourniquet from the pharmacy", "Chạy qua nhà thuốc lấy gạc và ga rô"),
+  askPress: t("Put your hands on mine and press", "Đè tay lên tay tôi, đè mạnh"),
+  askSeller2: t("Stay with the fruit seller", "Ở lại với cô bán trái cây"),
+
+  meTraffic: t("They come straight at us. Somebody has to stop the traffic.", "Xe chạy thẳng vô đây. Phải có người chặn xe lại."),
+  meSeller: t("Where does it hurt? Are you bleeding?", "Cô đau ở đâu? Có chảy máu không?"),
+  meTalk: t("I am here. I press on your arm. Look at me.", "Em đây. Em đè tay anh nha. Nhìn em nè."),
+  mePress: t("This will hurt. I press now.", "Sẽ đau đó. Em đè nha."),
+  meBand: t("Five centimetres above the wound, and tight until it stops.", "Trên vết thương năm phân, xoắn chặt tới khi ngưng chảy."),
+  meTime: t("Tourniquet at {time}. Nobody loosens it.", "Cột ga rô lúc {time}. Không ai được nới ra."),
+  mePull: t("I pull my hands out now. Keep pressing.", "Em rút tay ra đây. Cứ đè tiếp nha."),
+
+  sellerScream: t("Aaah! My foot! My foot! My fruit!", "Á! Chân tui! Chân tui! Trái cây của tui!"),
+  sellerAgain: t("Help me! It hurts so much! Somebody!", "Cứu tui với! Đau quá trời ơi! Có ai không!"),
+  sellerSays: t("My ankle, he hit my ankle! No, no blood. What is with him? He says nothing.", "Mắt cá chân tui, nó đụng trúng! Không, không có máu. Còn cậu kia sao im re vậy?"),
+  sellerCalm: t("Yes... somebody is with me. Go to him.", "Ừ... có người ở với tui rồi. Con lo cho cậu kia đi."),
+  riderWeak: t("It is... nothing. I am only... tired.", "Không... sao đâu. Chỉ hơi... mệt."),
+  riderCold: t("I am so cold...", "Lạnh quá..."),
+  riderThanks: t("I hear you...", "Tui nghe..."),
+  yesTraffic: t("I park across the road. Nobody gets past me!", "Để tui đứng chặn. Không ai qua được!"),
+  yesKit: t("The pharmacy! I am running!", "Nhà thuốc! Tui chạy liền!"),
+  kitHere: t("Gauze, and a real tourniquet!", "Gạc đây, có ga rô thiệt luôn!"),
+  pharmacyYes: t("Take the whole bag! The tourniquet is in the side pocket.", "Lấy nguyên cái túi đi! Ga rô ở ngăn bên hông."),
+  yesPress: t("My hands are on yours. Now?", "Tay tui trên tay em rồi. Giờ hả?"),
+  yesStay: t("I am with her. Look at me, auntie.", "Tui ở với cô đây. Cô nhìn con nè."),
+  nurseBand: t("I am a nurse. Is the time written down?", "Tôi là điều dưỡng. Có ghi giờ chưa?"),
+  crewTakes: t("Good. The band stays as it is. We take him now.", "Tốt lắm. Ga rô để nguyên. Tụi tôi đưa đi liền."),
+  crewTakes2: t("Keep pressing until I say so. Now. We have it.", "Cứ đè tới khi tôi nói. Rồi. Để tụi tôi."),
+  screech: t("Watch out!", "Coi chừng!"),
+
+  lean: t("Lean on it with straight arms", "Duỗi thẳng tay, dồn sức nặng xuống"),
+  sinks: t("Your arms give way. Press again.", "Tay lơi rồi. Đè lại đi."),
+  holds: t("It holds", "Cầm được rồi"),
+  through: t("The cloth is soaked. Pressing alone is not enough.", "Khăn ướt đẫm rồi. Chỉ đè thôi thì không đủ."),
+  turning: t("You turn the stick until it stops", "Bạn xoắn cây tới khi máu ngưng"),
+
+  since: t("since the accident", "từ lúc tai nạn"),
+  fPress: t("until hands were on the wound", "tới khi có tay đè vết thương"),
+  fBlood: t("of his blood kept", "lượng máu giữ được"),
+  fLetGo: t("times let go", "lần buông tay"),
+  fBand: t("until the tourniquet", "tới khi cột ga rô"),
+  bandLeft: t("Blood he has left, as the game calculates it", "Lượng máu còn lại, theo tính toán của trò chơi"),
+  crash: t("The motorbike skids", "Xe máy trượt ngã"),
+  held: t("The bleeding has stopped", "Máu đã cầm"),
+  heldLine: t("He is awake when they lift him into the ambulance. The fruit seller has a broken ankle, and she can tell everybody about it.", "Lúc lên xe cấp cứu anh ấy còn tỉnh. Cô bán trái cây bị gãy mắt cá, và cô kể được cho mọi người nghe."),
+  weak: t("He is alive, and very weak", "Anh ấy còn sống, nhưng rất yếu"),
+  weakLine: t("He lost much of his blood. The crew gives him fluid and drives at once.", "Anh ấy mất nhiều máu. Nhân viên cấp cứu truyền dịch và chạy ngay."),
+  loudFirst: t("Went to the one who screams", "Tới chỗ người la to trước"),
+} as const;
+
 /** Why something mattered that nobody did. */
 export const WHY = {
   motorbike: {
@@ -205,6 +270,27 @@ export const WHY = {
       "Không ai nhìn quanh. Khi kẹt xe, xe máy leo lên vỉa hè, và chiếc này suýt cán chân chú ấy.",
     ),
     sources: ["sja-cpr", "rcuk-bls"],
+  } satisfies Said,
+  address: {
+    ...t(
+      "The caller gave the wrong house number, and the ambulance searched for more than a minute. Listen while somebody else calls.",
+      "Người gọi đọc sai số nhà, xe cấp cứu phải tìm hơn một phút. Khi người khác gọi, bạn cũng nên lắng nghe.",
+    ),
+    sources: ["nhs-call", "rcuk-bls"],
+  } satisfies Said,
+  traffic: {
+    ...t(
+      "Nobody had stopped the traffic. On the wet road one motorbike nearly rode into the accident.",
+      "Không ai chặn xe. Đường ướt, một chiếc xe máy suýt lao vào chỗ tai nạn.",
+    ),
+    sources: ["sja-traffic"],
+  } satisfies Said,
+  loud: {
+    ...t(
+      "Help first where a life is in danger. Whoever screams has air; the quiet one may not.",
+      "Cứu người nguy tới tính mạng trước. Ai còn la được là còn thở được; người nằm im thì chưa chắc.",
+    ),
+    sources: ["sja-traffic"],
   } satisfies Said,
 };
 

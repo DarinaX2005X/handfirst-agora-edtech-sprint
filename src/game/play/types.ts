@@ -28,6 +28,8 @@ export type Entry = {
   verdict: Verdict | "missed";
   why: Said | null;
   skill: LessonId;
+  /** Other words for it on the line of time. */
+  label?: Text;
   /** Who did it, when it was not the player. */
   by?: string;
 };
@@ -49,8 +51,8 @@ export type View = {
   doing: { label: Text; from: number; seconds: number } | null;
   phone: PhoneView | null;
   push: { count: number; rate: number | null; note: Text | null; tired: boolean; other: boolean } | null;
-  /** Blows on a back or pulls into a belly, counted in fives. */
-  strike: { kind: "blows" | "thrusts"; n: number; power: number; at: readonly [number, number, number]; note: Text } | null;
+  /** Blows on a back or pulls into a belly, counted in fives, or weight held on a wound. */
+  strike: { kind: "blows" | "thrusts" | "hold"; n: number; power: number; at: readonly [number, number, number]; note: Text } | null;
   selected: string | null;
 };
 

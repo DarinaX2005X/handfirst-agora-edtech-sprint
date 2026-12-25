@@ -69,6 +69,8 @@ export class Actor {
   outside: Stance | null = null;
   /** For the body one looks out of: 1 leaves out the chest, 2 everything above the legs, 3 the left arm as well. */
   hidden = 0;
+  /** How far the wound on the left forearm has soaked the cloth, in metres. */
+  stain = 0;
   /** Laid over the pose after everything else. */
   over: ((s: Stance, dt: number) => void) | null = null;
   readonly row: number;
@@ -102,7 +104,7 @@ export class Actor {
     this.gazeYaw = this.gazePitch = 0;
     this.talking = this.fear = this.keep = this.breath = this.dent = this.eyesShut = this.anger = 0;
     this.mouth = -1;
-    this.face.pale = 0;
+    this.face.pale = this.stain = 0;
     this.over = null;
     this.cheer = cheer;
     this.visible = visible;
@@ -314,7 +316,7 @@ export class Actor {
   cheer = 0.25;
 
   write(crowd: Crowd) {
-    crowd.write(this.row, this.figure, this.pose, this.root, this.face, this.keep, this.breath, this.dent, this.chest, this.hidden);
+    crowd.write(this.row, this.figure, this.pose, this.root, this.face, this.keep, this.breath, this.dent, this.chest, this.hidden, this.stain);
   }
 
   /** Puts the person into the pictures of this frame, as fine as the distance asks for. */

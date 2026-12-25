@@ -47,7 +47,8 @@ export class LookBack {
     if (this.playing) this.at = Math.min(this.to, this.at + dt * 1.6);
     if (this.at >= this.to) this.playing = false;
     const film = stage.film;
-    film.show(film.find(this.at));
+    const picture = film.find(this.at);
+    film.show(picture);
 
     let now: Scenery = this.run.changes[0];
     for (const c of this.run.changes) if (c.at <= this.at) now = c;
@@ -61,6 +62,7 @@ export class LookBack {
     stage.visitors.length = 0;
     if (!Number.isNaN(film.now[0])) stage.visitors.push(Object.assign(this.ambulance, { x: film.now[0] }));
     if (!Number.isNaN(film.now[1])) stage.visitors.push(Object.assign(this.driver, { x: film.now[1] }));
+    this.run.restage(this.at, film.flow[Math.floor(picture)]);
     if (this.at > before) for (const p of hands.pushes) if (p.at > before && p.at <= this.at) stage.wave(him.chest[0], him.chest[2], 0.7);
 
     // The eyes rise from where the player knelt.

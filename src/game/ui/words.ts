@@ -39,7 +39,7 @@ export const UI = {
   seconds: t("s", "giây"),
   most: t("What would have helped most", "Điều giúp được nhiều nhất"),
   nothing: t("Nothing important was missing", "Không thiếu điều gì quan trọng"),
-  nothingLine: t("Everything that decides was done in time. Try it where nobody shows you the next step.", "Mọi việc quyết định đều kịp lúc. Thử mức không ai chỉ bước kế tiếp đi."),
+  nothingLine: t("Everything that decides was done in time.", "Mọi việc quyết định đều kịp lúc."),
   lesson: t("Practise this", "Luyện phần này"),
   again: t("Once more", "Làm lại"),
   harder: t("One level harder", "Khó hơn một mức"),

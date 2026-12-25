@@ -12,6 +12,7 @@ import { BONE } from "../people/rig";
 import { saigon } from "../places/saigon";
 import { CAST } from "../places/saigon.cast";
 import { LookBack } from "../play/lookback";
+import { Accident } from "../play/accident";
 import { Arrest } from "../play/arrest";
 import { Choking } from "../play/choking";
 import type { Run } from "../play/run";
@@ -29,7 +30,8 @@ const nothing = () => () => undefined;
 
 /** Every level is another emergency. What it is stands nowhere before it happens. */
 function open(stage: Theatre, level: Level): Run {
-  return level === "medium" ? new Choking(stage, level) : new Arrest(stage, level);
+  if (level === "medium") return new Choking(stage, level);
+  return level === "hard" ? new Accident(stage, level) : new Arrest(stage, level);
 }
 
 export function Game() {
@@ -356,8 +358,10 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
         const a = puts[i], b = puts[j];
         const ox = (a.w + b.w) / 2 + 10 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + 10 - Math.abs(a.y - b.y);
         if (ox <= 0 || oy <= 0) continue;
-        if (oy < ox) a.y += a.y < b.y && a.y - oy > a.h / 2 + 76 ? -oy : oy;
-        else a.x += a.x < b.x ? -ox : ox;
+        const side = a.x + (a.x < b.x ? -ox : ox);
+        const room = side > a.w / 2 + 8 && side < w - a.w / 2 - 8;
+        if (oy < ox || !room) a.y += a.y < b.y && a.y - oy > a.h / 2 + 76 ? -oy : oy;
+        else a.x = side;
       }
   for (const p of puts) p.el.style.transform = `translate(${(p.x - p.w / 2).toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px)`;
 }
