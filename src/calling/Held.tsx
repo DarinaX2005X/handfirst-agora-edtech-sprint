@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { warmSound } from "@/lib/sound";
 import { build } from "@/stage/arrival";
 import styles from "./Held.module.css";
 
@@ -11,6 +12,9 @@ export function Held({ children, on }: { children: ReactNode; on?: boolean }) {
     // The page opens with the hand already unpacked, so that it never appears late.
     build("call", async () => {
       await hand.current?.decode().catch(() => undefined);
+      // The addresses need letters that nothing else on the page has asked for.
+      await document.fonts.load("600 20px 'Signika Variable'", "ườỉắễ").catch(() => undefined);
+      await warmSound();
     });
   }, []);
   return (

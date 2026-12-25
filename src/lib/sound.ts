@@ -38,3 +38,17 @@ export function knock(good: boolean) {
   tap.connect(soft).connect(quiet).connect(audio.destination);
   tap.start(now);
 }
+
+let warmed: Promise<void> | null = null;
+
+/**
+ * The very first use of sound makes a browser start its whole sound system, and the page stands still for
+ * about a tenth of a second. This does it behind the loading screen, without a sound.
+ */
+export function warmSound(): Promise<void> {
+  warmed ??= (async () => {
+    if (typeof AudioContext === "undefined") return;
+    await new AudioContext().close();
+  })().catch(() => undefined);
+  return warmed;
+}
