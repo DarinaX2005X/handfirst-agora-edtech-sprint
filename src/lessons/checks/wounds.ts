@@ -11,7 +11,7 @@ export const WOUNDS: Check[] = [
     topic: "wound-pressure",
     story: text(
       "The knife has slipped. Your mother holds a napkin on her hand and lifts it every few seconds to look. Each time it runs again.",
-      "Con dao trượt tay. Mẹ bạn lấy khăn giấy đè lên bàn tay, cứ mấy giây lại nhấc ra coi. Lần nào nhấc ra máu cũng chảy tiếp.",
+      "Mẹ bạn trượt dao, cắt trúng bàn tay. Mẹ lấy khăn giấy đè lên, cứ mấy giây lại nhấc ra coi. Lần nào nhấc ra máu cũng chảy tiếp.",
     ),
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [
@@ -40,14 +40,14 @@ export const WOUNDS: Check[] = [
     id: "workshop-grinder",
     topic: "wound-pressure",
     story: text(
-      "In the workshop the grinder has caught an upper arm. You press with your whole weight, a second towel is on top, and still the blood pours between your fingers.",
+      "In the workshop a machine has cut deep into a man's upper arm. You press with your whole weight, a second towel is on top, and still the blood pours between your fingers.",
       "Trong xưởng, máy mài chém trúng cánh tay. Bạn đè bằng cả sức nặng của người, đã đắp thêm khăn thứ hai mà máu vẫn tuôn qua kẽ tay.",
     ),
-    question: text("What helps now?", "Giờ cách nào?"),
+    question: text("What helps now?", "Giờ làm cách nào?"),
     answers: [
-      { text: text("A band above the wound, turned until the bleeding stops", "Cột phía trên vết thương, xoắn tới khi ngưng chảy"), right: true, say: said("Yes. Five to seven centimetres above it, not on the joint, and write down the time.", "Đúng. Cách vết thương năm tới bảy xăng-ti-mét, không cột ngay khớp, và ghi lại giờ.", "rcuk-first-aid", "sja-life-bleeding") },
+      { text: text("A band above the wound, turned until the bleeding stops", "Cột dải vải phía trên vết thương, xoắn tới khi ngưng chảy"), right: true, say: said("Yes. Five to seven centimetres above it, not on the joint, and write down the time.", "Đúng. Cách vết thương năm tới bảy xăng-ti-mét, không cột ngay khớp, và ghi lại giờ.", "rcuk-first-aid", "sja-life-bleeding") },
       { text: text("A third and a fourth towel", "Đắp thêm khăn thứ ba, thứ tư"), right: false, say: said("Your pressure does not hold this one. On an arm a tourniquet comes now.", "Đè không cầm nổi vết này. Ở cánh tay thì tới lúc dùng ga rô.", "rcuk-first-aid", "who-first-aid") },
-      { text: text("Tobacco on the wound", "Đắp thuốc lào lên vết thương"), right: false, say: said("No. That brings dirt into the wound and stops nothing.", "Không. Vậy chỉ làm nhiễm trùng vết thương.", "skds-wounds") },
+      { text: text("Tobacco on the wound", "Đắp thuốc lá lên vết thương"), right: false, say: said("No. That brings dirt into the wound and stops nothing.", "Không. Vậy chỉ làm nhiễm trùng vết thương.", "skds-wounds") },
     ],
     then: { story: text("Until the band is ready, your hands are the only thing that holds the blood.", "Trong lúc người kia chuẩn bị dải vải, chỉ có tay bạn chặn máu."), do: press(30, "Press for thirty seconds as hard as you can.", "Đè hết sức trong ba mươi giây.") },
   },
@@ -55,7 +55,7 @@ export const WOUNDS: Check[] = [
     id: "belt-on-the-leg",
     topic: "wound-pressure",
     story: text(
-      "A tight belt holds the bleeding on a man's leg. After ten minutes his brother wants to open it for a moment, so that the leg does not die off. The ambulance is still on its way.",
+      "A tight belt holds the bleeding on a man's leg. After ten minutes his brother wants to open it for a moment, so that the leg does not die. The ambulance is still on its way.",
       "Dây nịt siết chặt đang cầm máu ở chân một anh. Được mười phút, người em đòi nới ra một chút cho chân khỏi chết. Xe cấp cứu vẫn đang trên đường.",
     ),
     question: text("What do you tell him?", "Bạn nói gì với người em?"),
@@ -75,7 +75,7 @@ export const WOUNDS: Check[] = [
     ),
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [
-      { text: text("Go on pressing, the wound is more important", "Cứ đè tiếp, vết thương quan trọng hơn"), right: false, say: said("Without a heartbeat nothing reaches the brain. Give the wound to somebody else and push on the chest.", "Tim không đập thì không có gì lên não. Giao vết thương cho người khác rồi ép tim.", "sja-bleeding", "rcuk-questions") },
+      { text: text("Go on pressing, the wound is more important", "Cứ đè tiếp, vết thương quan trọng hơn"), right: false, say: said("Without a heartbeat no blood reaches the brain. Let somebody else press on the wound, and push on the chest.", "Tim không đập thì máu không lên não. Nhờ người khác đè vết thương, còn bạn ép tim.", "sja-bleeding", "rcuk-questions") },
       { text: text("Lay him flat, begin compressions, let somebody else press", "Đặt nằm ngửa, ép tim, nhờ người khác đè"), right: true, say: said("Yes. One on the chest, one on the wound.", "Đúng. Một người ép tim, một người đè vết thương.", "sja-bleeding", "rcuk-bls") },
       { text: text("Turn him onto the side, so that he can rest", "Cho nằm nghiêng để nghỉ"), right: false, say: said("Gasping is not breathing. He has to lie on his back.", "Ngáp cá không phải là thở. Phải để nằm ngửa.", "rcuk-first-aid") },
     ],
@@ -102,7 +102,7 @@ export const WOUNDS: Check[] = [
     id: "seizure-over",
     topic: "recovery-position",
     story: text(
-      "On the bus platform a young woman has had a seizure. It is over now. She breathes evenly, but she does not wake up yet. Somebody holds a bottle of water to her lips.",
+      "At the bus stop a young woman fell, and her whole body shook. The seizure is over now. She breathes evenly, but she does not wake up yet. Somebody holds a bottle of water to her lips.",
       "Ở trạm xe buýt, một chị vừa lên cơn co giật. Giờ hết giật rồi. Chị thở đều nhưng chưa tỉnh. Có người kê chai nước vào miệng chị.",
     ),
     question: text("What is right?", "Làm gì mới đúng?"),
@@ -148,7 +148,7 @@ export const WOUNDS: Check[] = [
     topic: "recovery-position",
     story: text(
       "He lies on his side as you have learned it, and you look at his chest every minute. In the sixth minute it no longer moves. After a while comes one gasp.",
-      "Anh ấy nằm nghiêng đúng như bạn đã học, mỗi phút bạn coi ngực một lần. Tới phút thứ sáu thì ngực hết nhúc nhích. Một hồi mới ngáp một cái.",
+      "Anh ấy nằm nghiêng đúng như bạn đã học, mỗi phút bạn coi ngực một lần. Tới phút thứ sáu thì ngực hết nhúc nhích. Một hồi lâu mới há miệng hớp một hơi.",
     ),
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [

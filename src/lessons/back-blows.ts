@@ -8,7 +8,7 @@ export const backBlows: Lesson = {
   slug: "back-blows",
   title: text("Back blows for choking", "Vỗ lưng khi mắc nghẹn"),
   able: text(
-    "You can tell a harmless cough from real choking and give five blows that have enough force behind them.",
+    "You can see the difference between a harmless cough and real choking, and give five blows that are hard enough.",
     "Bạn phân biệt được ho sặc bình thường với mắc nghẹn thật, và vỗ được năm cái đủ mạnh.",
   ),
   steps: [
@@ -37,9 +37,9 @@ export const backBlows: Lesson = {
     {
       id: "cough",
       name: text("Cough", "Tiếng ho"),
-      title: text("When do you step in?", "Khi nào thì giúp?"),
+      title: text("When do you help?", "Khi nào thì giúp?"),
       line: said(
-        "A strong cough often brings the food up by itself. Step in only when the cough does not work any more.",
+        "A strong cough often brings the food up by itself. Help only when the cough does not work any more.",
         "Ho mạnh thì nhiều khi tự tống được miếng đồ ăn ra. Chỉ can thiệp khi ho không còn tác dụng.",
         "medline-choking",
         "rcuk-first-aid",
@@ -49,7 +49,7 @@ export const backBlows: Lesson = {
       picture: "choking-cough",
       task: {
         kind: "react",
-        act: text("Step in", "Giúp liền"),
+        act: text("Help now", "Giúp liền"),
         rounds: [
           {
             show: "loud-cough",
@@ -60,8 +60,8 @@ export const backBlows: Lesson = {
           {
             show: "silent-cough",
             press: true,
-            right: said("Now. The chest works and no sound comes out.", "Đúng lúc. Ngực vẫn gồng ho mà không ra tiếng nào.", "sja-choking", "rcuk-first-aid"),
-            wrong: said("Her chest worked and no sound came out. That was the moment to act.", "Ngực chị ấy gồng ho mà không ra tiếng nào. Đó là lúc phải giúp liền.", "sja-choking", "rcuk-first-aid"),
+            right: said("Now. The chest works and no sound comes out.", "Đúng lúc. Chị ấy gồng người lên ho mà không ra tiếng nào.", "sja-choking", "rcuk-first-aid"),
+            wrong: said("Her chest worked and no sound came out. That was the moment to act.", "Chị ấy gồng người lên ho mà không ra tiếng nào. Đó là lúc phải giúp liền.", "sja-choking", "rcuk-first-aid"),
           },
           {
             show: "speaks",
@@ -103,7 +103,7 @@ export const backBlows: Lesson = {
       id: "where",
       name: text("Place", "Chỗ vỗ"),
       title: text("Where do you hit?", "Vỗ vào đâu?"),
-      line: said("Pull the hand to the place between the two shoulder blades. You hit with the heel of the hand.", "Kéo bàn tay tới chỗ giữa hai xương bả vai. Vỗ bằng gót bàn tay.", "rcuk-first-aid", "sja-choking", "brc-choking"),
+      line: said("Pull the hand to the place between the two shoulder blades. You hit with the heel of the hand, the hard part next to the wrist.", "Kéo bàn tay tới chỗ giữa hai xương bả vai. Vỗ bằng gót bàn tay, tức là phần cứng sát cổ tay.", "rcuk-first-aid", "sja-choking", "brc-choking"),
       say: text("Heel of the hand, between the shoulder blades.", "Gót bàn tay, ngay giữa hai bả vai."),
       picture: "choking-place",
       task: {
@@ -125,7 +125,7 @@ export const backBlows: Lesson = {
       ),
       say: text("Five hard blows. Look after each one.", "Vỗ mạnh năm cái. Xong mỗi cái thì nhìn."),
       why: said("The blow shakes the airway and raises the pressure in it. Often this is enough to drive the thing out.", "Cú vỗ làm đường thở rung lên và tăng áp lực bên trong. Nhiều khi vậy là đủ đẩy vật đó ra.", "brc-choking"),
-      wrong: said("Most people only pat, out of politeness. Hit firmly.", "Nhiều người ngại nên chỉ vỗ nhẹ. Phải vỗ thật mạnh.", "brc-choking"),
+      wrong: said("Most people hit too lightly, because they want to be polite. Hit hard.", "Nhiều người ngại nên chỉ vỗ nhẹ. Phải vỗ thật mạnh.", "brc-choking"),
       picture: "choking-blows",
       task: {
         kind: "strike",
@@ -148,7 +148,7 @@ export const backBlows: Lesson = {
         options: [
           { text: text("He calls the ambulance", "Nhờ anh ấy gọi cấp cứu"), right: true, say: said("Yes. As soon as there are two of you, one calls. If you are alone, call after the first five blows and five thrusts.", "Đúng. Có hai người thì một người gọi liền. Có một mình thì vỗ năm, ép năm xong rồi gọi.", "msd-choking", "rcuk-first-aid") },
           { text: text("I go on with five thrusts on the belly", "Tôi chuyển qua ép bụng năm cái"), right: true, say: said("Yes. That is the next lesson. Five blows and five thrusts take turns. Only a baby and a pregnant woman get them on the breastbone and never on the belly.", "Đúng. Đó là bài kế tiếp. Vỗ năm cái, ép năm cái, cứ luân phiên. Riêng em bé và phụ nữ có bầu thì ấn ở xương ức, không bao giờ ép bụng.", "rcuk-first-aid", "sja-choking", "rcuk-questions") },
-          { text: text("I put a finger into her mouth", "Tôi thò ngón tay vào móc họng"), right: false, say: said("No. A blind finger can push it deeper. Take out only what you can see.", "Không. Móc mò có thể đẩy nó xuống sâu hơn. Thấy rõ mới lấy ra.", "rcuk-first-aid", "skds-longan") },
+          { text: text("I put a finger into her mouth", "Tôi thò ngón tay vào móc họng"), right: false, say: said("No. A blind finger can push it deeper. Take out only what you can see.", "Không. Không thấy mà móc đại thì có thể đẩy nó xuống sâu hơn. Thấy rõ mới lấy ra.", "rcuk-first-aid", "skds-longan") },
         ],
       },
     },
@@ -166,10 +166,10 @@ export const backBlows: Lesson = {
   ],
   advice: [ADVICE["drink-it-down"], ADVICE["swallow-rice"], ADVICE["finger-in-mouth"], ADVICE["stroke-the-chest"], ADVICE["pat-gently"], ADVICE["squeeze-while-coughing"]],
   call: [
-    { fact: "place", say: text("The hủ tiếu place at the corner of Lê Văn Sỹ and Trần Quang Diệu.", "Quán hủ tiếu ngay góc Lê Văn Sỹ với Trần Quang Diệu.") },
+    { fact: "place", say: text("The noodle shop at the corner of Lê Văn Sỹ and Trần Quang Diệu.", "Quán hủ tiếu ngay góc Lê Văn Sỹ với Trần Quang Diệu.") },
     { fact: "what", say: text("A woman is choking on food. She cannot speak and cannot cough.", "Có chị bị mắc nghẹn đồ ăn, không nói được, không ho được.") },
     { fact: "breathing", say: text("She gets no air, but she is still standing.", "Chị ấy không thở được, nhưng còn đứng.") },
-    { fact: "more", say: text("We give her five blows on the back and five thrusts on the belly, in turns.", "Tụi em đang vỗ lưng năm cái rồi ép bụng năm cái, luân phiên.") },
+    { fact: "more", say: text("We give her five blows on the back and five thrusts on the belly, in turns.", "Tụi tôi đang vỗ lưng năm cái rồi ép bụng năm cái, luân phiên.") },
   ],
   others: [
     { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("The same, with less force for a small child. Kneel down so that you are at its height.", "Cũng vậy, trẻ nhỏ thì vỗ nhẹ tay hơn. Quỳ xuống cho ngang tầm bé.", "brc-choking", "medline-choking") },
@@ -180,12 +180,12 @@ export const backBlows: Lesson = {
   stop: [
     said("As soon as she coughs, speaks or breathes, stop hitting.", "Hễ chị ấy ho được, nói được hay thở được thì ngưng vỗ.", "rcuk-first-aid", "rcuk-children"),
     said("If five blows do not help, change to five thrusts on the belly. For a baby and a pregnant woman they go on the breastbone.", "Vỗ năm cái không ra thì chuyển qua ép bụng năm cái. Với em bé và phụ nữ có bầu thì ấn ở xương ức.", "rcuk-first-aid", "rcuk-children", "rcuk-questions"),
-    said("If she goes limp, lower her to the ground, make sure the ambulance is called and begin compressions.", "Nếu chị ấy lả đi thì đỡ nằm xuống đất, chắc chắn đã gọi cấp cứu, rồi bắt đầu ép tim.", "rcuk-first-aid", "brc-choking"),
+    said("If she goes limp and no longer reacts, lower her to the ground, make sure the ambulance is called and begin compressions.", "Nếu chị ấy lả đi, không còn phản ứng, thì đỡ nằm xuống đất, coi lại đã gọi cấp cứu chưa, rồi bắt đầu ép tim.", "rcuk-first-aid", "brc-choking"),
     said("If she goes on coughing afterwards, swallows badly or still feels something in the throat, she has to see a doctor. A piece may still be inside.", "Ra rồi mà chị ấy còn ho hoài, nuốt khó hay thấy vướng trong cổ thì phải đi bác sĩ. Có thể còn sót một miếng bên trong.", "ifrc-first-aid", "skds-choking"),
   ],
   home: {
     things: text("A firm cushion and a chair with a back", "Một cái gối cứng và cái ghế có lưng dựa"),
-    prepare: text("Stand the cushion up against the back of the chair. That is the back you hit.", "Dựng gối đứng dựa vào lưng ghế. Coi đó là cái lưng để vỗ."),
+    prepare: text("Stand the cushion up against the back of the chair. That is the back you hit.", "Dựng cái gối đứng dựa vào lưng ghế. Coi đó là cái lưng để vỗ."),
     safety: text("Practise on the cushion only, never on a person who is not choking.", "Chỉ tập trên gối, tuyệt đối không tập trên người đang khỏe."),
   },
 };

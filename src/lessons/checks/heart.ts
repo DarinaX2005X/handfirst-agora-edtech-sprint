@@ -8,13 +8,13 @@ export const HEART: Check[] = [
     id: "football-pitch",
     topic: "compressions",
     story: text(
-      "Evening football. A player of twenty-five drops to the grass. His eyes are open and he pants fast, but he does not react when you shout his name.",
-      "Buổi tối đá banh. Một anh hai mươi lăm tuổi đổ gục xuống cỏ. Mắt mở, thở hồng hộc, nhưng bạn la tên mà anh ấy không phản ứng.",
+      "Evening football. A player of twenty-five drops to the grass. His eyes are open and he breathes hard and fast, but he does not react when you shout his name.",
+      "Buổi tối đá banh. Một anh hai mươi lăm tuổi đổ gục xuống cỏ. Mắt mở, thở hồng hộc, nhưng bạn kêu tên thật to mà anh ấy không phản ứng.",
     ),
     question: text("What is this?", "Chuyện gì đây?"),
     answers: [
-      { text: text("He is worn out and needs shade and water", "Anh ấy kiệt sức, cần bóng mát và nước"), right: false, say: said("Somebody who is only tired answers you.", "Người chỉ mệt thì gọi vẫn trả lời.", "rcuk-bls") },
-      { text: text("It may be cardiac arrest: call and push", "Có thể là ngưng tim: gọi cấp cứu và ép tim"), right: true, say: said("Yes. In athletes the breathing can look almost normal or like panting at first.", "Đúng. Người đang chơi thể thao lúc đầu nhìn giống như thở gần bình thường hoặc thở dốc.", "rcuk-bls", "erc-everyone") },
+      { text: text("He is very tired and needs shade and water", "Anh ấy kiệt sức, cần bóng mát và nước"), right: false, say: said("Somebody who is only tired answers you.", "Người chỉ mệt thì gọi vẫn trả lời.", "rcuk-bls") },
+      { text: text("It may be cardiac arrest: call and push", "Có thể là ngưng tim: gọi cấp cứu và ép tim"), right: true, say: said("Yes. When the heart of an athlete has just stopped, the breathing can still look almost normal, or hard and fast.", "Đúng. Người chơi thể thao mà tim vừa ngưng thì lúc đầu có khi nhìn vẫn như thở gần bình thường, hoặc thở dốc.", "rcuk-bls", "erc-everyone") },
       { text: text("Wait a minute until his breath calms down", "Chờ một phút cho anh ấy bớt thở dốc"), right: false, say: said("Do not wait. He does not react, and that is what counts.", "Đừng chờ. Anh ấy không phản ứng, đó mới là điều quan trọng.", "rcuk-bls") },
     ],
     then: { story: text("Your friend is on the phone with the ambulance.", "Bạn của bạn đang gọi cấp cứu."), do: push(30, "Push for thirty seconds.", "Ép tim ba mươi giây.") },
@@ -38,13 +38,13 @@ export const HEART: Check[] = [
     id: "soft-bed",
     topic: "compressions",
     story: text(
-      "Three in the morning. A strange gurgling wakes you. Your father lies in bed, does not answer and does not breathe normally. The ambulance has been called. The mattress is soft, and he is heavy.",
+      "Three in the morning. A strange bubbling sound wakes you. Your father lies in bed, does not answer and does not breathe normally. The ambulance has been called. The mattress is soft, and he is heavy.",
       "Ba giờ sáng. Bạn giật mình vì tiếng ọc ọc lạ. Ba bạn nằm trên giường, gọi không trả lời, thở không bình thường. Đã gọi cấp cứu. Nệm thì êm, mà ba lại nặng.",
     ),
     question: text("Where do you push?", "Bạn ép tim ở đâu?"),
     answers: [
       { text: text("Right here in the bed, only deeper", "Ngay trên giường, nhưng ép sâu hơn"), right: true, say: said("Yes. No time is lost, and the extra depth makes up for the soft mattress.", "Đúng. Không mất thời gian, và ép sâu thêm để bù cho nệm lún.", "rcuk-bls") },
-      { text: text("On the floor, as soon as a neighbour helps me to lift", "Dưới sàn, chờ hàng xóm qua khiêng phụ"), right: false, say: said("Waiting for the neighbour costs minutes. Begin where he lies.", "Chờ hàng xóm là mất mấy phút. Ông nằm đâu ép ở đó.", "rcuk-bls") },
+      { text: text("On the floor, as soon as a neighbour helps me to lift", "Dưới sàn, chờ hàng xóm qua khiêng phụ"), right: false, say: said("Waiting for the neighbour costs minutes. Begin where he lies.", "Chờ hàng xóm là mất mấy phút. Ba nằm đâu thì ép ở đó.", "rcuk-bls") },
       { text: text("Nowhere, on a mattress it is useless", "Khỏi ép, trên nệm thì vô ích"), right: false, say: said("It works less well than on a hard ground, and still much better than nothing.", "Không bằng trên nền cứng, nhưng vẫn tốt hơn nhiều so với không làm gì.", "erc-everyone", "rcuk-bls") },
     ],
     then: { story: text("You kneel beside him on the mattress.", "Bạn quỳ lên nệm, sát bên ba."), do: push(30, "Push for thirty seconds, deep.", "Ép tim ba mươi giây, ép cho sâu.") },
@@ -74,8 +74,8 @@ export const HEART: Check[] = [
     question: text("What do you say to him?", "Bạn nói gì với cậu ấy?"),
     answers: [
       { text: text("Nothing, I can still go on for a while", "Không nói gì, mình còn ráng được"), right: false, say: said("Pushes get weaker before you notice it.", "Tay yếu đi trước khi bạn kịp nhận ra.", "msd-cpr") },
-      { text: text("I rest for half a minute, watch him", "Em canh giùm, anh nghỉ nửa phút"), right: false, say: said("In half a minute without pushes no blood reaches the brain.", "Nửa phút không ép là nửa phút máu không lên não.", "rcuk-questions") },
-      { text: text("Kneel opposite me, you take over on three", "Quỳ xuống bên kia, anh đếm tới ba thì em vào thay"), right: true, say: said("Yes. Change every one to two minutes, almost without a gap.", "Đúng. Cứ một tới hai phút thì đổi người, gần như không để hở.", "sja-cpr", "msd-cpr") },
+      { text: text("I rest for half a minute, watch him", "Em canh giùm nha, mình nghỉ nửa phút đã"), right: false, say: said("In half a minute without pushes no blood reaches the brain.", "Nửa phút không ép là nửa phút máu không lên não.", "rcuk-questions") },
+      { text: text("Kneel opposite me, I count to three and you take over", "Em quỳ xuống bên kia, mình đếm tới ba thì em vào thay"), right: true, say: said("Yes. Change every one to two minutes, almost without a gap.", "Đúng. Cứ một tới hai phút thì đổi người, gần như không để hở.", "sja-cpr", "msd-cpr") },
     ],
     then: { story: text("Two minutes later it is your turn again.", "Hai phút sau lại tới lượt bạn."), do: push(60, "Push for a whole minute.", "Ép tim trọn một phút.") },
   },
@@ -100,7 +100,7 @@ export const HEART: Check[] = [
     id: "rain-at-the-stop",
     topic: "defibrillator-round",
     story: text(
-      "It pours. A man lies on the wet pavement in front of the metro entrance, and somebody has brought the defibrillator. His shirt is soaked.",
+      "It is raining hard. A man lies on the wet pavement in front of the metro entrance, and somebody has brought the defibrillator. His shirt is soaked.",
       "Mưa như trút. Một người đàn ông nằm trên vỉa hè ướt trước cửa ga metro, có người vừa đem máy sốc tim tới. Áo ông ướt sũng.",
     ),
     question: text("Can you use the machine?", "Dùng máy được không?"),
@@ -115,8 +115,8 @@ export const HEART: Check[] = [
     id: "fitness-studio",
     topic: "defibrillator-round",
     story: text(
-      "In the fitness studio a woman has collapsed beside the treadmill. The trainer pushes, you hold the pads. She wears a tight sports bra.",
-      "Trong phòng gym, một chị ngã xuống kế máy chạy bộ. Huấn luyện viên đang ép tim, bạn cầm hai miếng dán. Chị mặc áo ngực thể thao bó sát.",
+      "In the gym a woman has collapsed beside the running machine. The trainer pushes, you hold the pads. She wears a tight sports bra.",
+      "Trong phòng gym, một chị ngã quỵ kế máy chạy bộ. Huấn luyện viên đang ép tim, bạn cầm hai miếng dán. Chị mặc áo ngực thể thao bó sát.",
     ),
     question: text("What about the bra?", "Cái áo ngực thì sao?"),
     answers: [
@@ -130,7 +130,7 @@ export const HEART: Check[] = [
     id: "no-shock-cheer",
     topic: "defibrillator-round",
     story: text(
-      "The pads are on. The machine looks at the heart and says that no shock is advised. The people around you breathe out.",
+      "The pads are on. The machine looks at the heart and says that no shock is advised. The people around you are glad.",
       "Đã dán xong. Máy phân tích nhịp tim rồi báo không cần sốc điện. Mọi người xung quanh thở phào.",
     ),
     question: text("What does it mean for you?", "Với bạn thì nghĩa là gì?"),

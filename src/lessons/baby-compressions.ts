@@ -18,7 +18,7 @@ export const babyCompressions: Lesson = {
       name: text("Answer", "Gọi bé"),
       title: text("Does the baby react?", "Em bé có phản ứng không?"),
       line: said(
-        "The baby lies limp and silent. Tap the sole of the foot and call it by its name. Never shake a baby.",
+        "The baby lies silent and limp, without strength in its arms and legs. Tap the sole of the foot and call it by its name. Never shake a baby.",
         "Em bé nằm im, người mềm nhũn. Búng nhẹ vào lòng bàn chân và gọi tên bé. Đừng bao giờ lắc em bé.",
         "sja-baby-check",
         "rcuk-children",
@@ -40,8 +40,8 @@ export const babyCompressions: Lesson = {
       name: text("Call", "Gọi cấp cứu"),
       title: text("Call and stay with it", "Gọi mà không rời bé"),
       line: said(
-        "Call, put the phone on speaker and lay it beside the baby. Alone and no phone within reach: go on with the next steps, five breaths and one minute of pushes, and only then carry the baby with you to a phone.",
-        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Nếu có một mình mà không có điện thoại trong tầm tay thì làm tiếp các bước sau, thổi năm hơi, ép tim một phút, rồi mới bế bé theo đi tìm.",
+        "Call, put the phone on speaker and lay it beside the baby. If you are alone and no phone is within reach, go on with the next steps: five breaths and one minute of pushes. Only then carry the baby with you to a phone.",
+        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Nếu có một mình mà không có điện thoại trong tầm tay thì cứ làm tiếp các bước sau: thổi năm hơi, ép tim một phút. Xong mới bế bé theo đi tìm điện thoại.",
         "rcuk-children",
         "sja-baby-cpr",
       ),
@@ -67,7 +67,7 @@ export const babyCompressions: Lesson = {
         kind: "choose",
         options: [
           { text: text("The face looks flat at the ceiling", "Mặt bé ngửa thẳng lên trần nhà"), right: true, say: said("Yes. Only a slight tilt, much less than for an adult.", "Đúng. Chỉ ngửa nhẹ, ít hơn nhiều so với người lớn.", "rcuk-children", "sja-baby-check") },
-          { text: text("Far back, as for an adult", "Ngửa hết ra sau như người lớn"), right: false, say: said("Too far. Do not tip a baby's head beyond the point where the face is flat.", "Quá rồi. Đừng ngửa đầu em bé quá mức mặt nằm phẳng.", "sja-baby-check") },
+          { text: text("Far back, as for an adult", "Ngửa hết ra sau như người lớn"), right: false, say: said("Too far. Do not tip a baby's head beyond the point where the face is flat.", "Quá rồi. Mặt bé ngửa thẳng lên trần là đủ, đừng ngửa thêm nữa.", "sja-baby-check") },
           { text: text("The chin on the chest", "Cằm gập xuống ngực"), right: false, say: said("No. The head has to be tilted a little and the chin lifted, or no air gets through.", "Không. Phải ngửa nhẹ đầu và nâng cằm thì không khí mới vào được.", "rcuk-children") },
         ],
       },
@@ -94,8 +94,8 @@ export const babyCompressions: Lesson = {
           {
             show: "gasps",
             is: 1,
-            right: said("Yes. A single gasp does not fill the lungs.", "Đúng. Ngáp một cái không đưa đủ hơi vào phổi.", "rcuk-children", "erc-everyone"),
-            wrong: said("That was one gasp. It does not count as breathing.", "Bé chỉ ngáp một cái. Như vậy không tính là thở.", "rcuk-children", "erc-everyone"),
+            right: said("Yes. A single gasp, one short breath with the mouth open, does not fill the lungs.", "Đúng. Há miệng hớp một hơi rồi im thì không đủ hơi vào phổi.", "rcuk-children", "erc-everyone"),
+            wrong: said("That was one gasp. It does not count as breathing.", "Bé chỉ há miệng hớp một hơi. Như vậy không tính là thở.", "rcuk-children", "erc-everyone"),
           },
         ],
       },
@@ -112,8 +112,8 @@ export const babyCompressions: Lesson = {
         "sja-baby-cpr",
       ),
       say: text("Mouth over mouth and nose. Five small breaths.", "Miệng trùm kín miệng và mũi bé. Thổi nhẹ năm hơi."),
-      why: said("A baby's heart mostly stops because of a problem with breathing. Air is what it needs first. In some countries people give two breaths, or begin with the pushes. If the operator tells you so, do as the operator says.", "Tim em bé thường ngưng vì có chuyện ở đường thở. Bé cần không khí trước tiên. Có nơi hướng dẫn thổi hai hơi, có nơi ép tim trước. Nếu điều phối viên chỉ khác thì cứ làm theo điều phối viên.", "sja-baby-cpr", "rcuk-children", "nhi-trung-uong", "korea-children"),
-      wrong: said("If the chest does not rise, put the head right again and look into the mouth. Take out only what you can see, and never search with a finger. After five tries begin to push, even if no air went in.", "Nếu ngực không nhô lên, chỉnh lại đầu bé và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, đừng móc mò. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.", "rcuk-children", "sja-baby-cpr"),
+      why: said("A baby's heart mostly stops because of a problem with breathing. Air is what it needs first. In some countries people give two breaths, or begin with the pushes. If the operator tells you so, do as the operator says.", "Tim em bé ngưng thường là vì trước đó bé đã khó thở. Bé cần không khí trước tiên. Có nơi hướng dẫn thổi hai hơi, có nơi ép tim trước. Nếu điều phối viên chỉ khác thì cứ làm theo điều phối viên.", "sja-baby-cpr", "rcuk-children", "nhi-trung-uong", "korea-children"),
+      wrong: said("If the chest does not rise, put the head right again and look into the mouth. Take out only what you can see, and never search with a finger. After five tries begin to push, even if no air went in.", "Nếu ngực không nhô lên, chỉnh lại đầu bé và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, không thấy thì đừng thò tay móc. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.", "rcuk-children", "sja-baby-cpr"),
       picture: "baby-breaths",
       task: {
         kind: "act",
@@ -135,7 +135,7 @@ export const babyCompressions: Lesson = {
         "erc-everyone",
       ),
       say: text("Hands around the chest, two thumbs on the breastbone.", "Hai tay ôm quanh ngực, hai ngón cái trên xương ức."),
-      why: said("For years people were taught to use two fingers. Two thumbs reach the right depth better and tire later.", "Hồi trước người ta dạy ép bằng hai ngón tay. Hai ngón cái ép đủ sâu hơn và lâu mỏi hơn.", "korea-children", "rcuk-children"),
+      why: said("For years people were taught to use two fingers. Two thumbs reach the right depth better and tire later.", "Hồi trước người ta dạy ép bằng hai ngón tay. Hai ngón cái dễ ép đủ sâu hơn và lâu mỏi hơn.", "korea-children", "rcuk-children"),
       wrong: said("If your hands do not reach around the chest, use the heel of one hand.", "Nếu tay bạn không ôm hết ngực bé thì dùng gót một bàn tay.", "rcuk-children", "hsf-2025"),
       picture: "baby-thumbs",
       task: {
@@ -183,7 +183,7 @@ export const babyCompressions: Lesson = {
   signs: [
     { how: "ask", text: said("The baby does not react when you tap the sole of its foot and call it.", "Búng lòng bàn chân và gọi mà em bé không phản ứng.", "sja-baby-check") },
     { how: "see", text: said("It is limp, and its skin is blue, grey or very pale.", "Người bé mềm nhũn, da tím, xám hoặc tái nhợt.", "rcuk-children") },
-    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc chỉ ngáp từng cái.", "rcuk-children") },
+    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc lâu lâu mới ngáp cá một cái.", "rcuk-children") },
   ],
   advice: [
     // The usual answer names blows on the back, and those are for a baby that chokes and is awake.
@@ -204,8 +204,8 @@ export const babyCompressions: Lesson = {
     { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. But for a baby the breaths count most, so add them as soon as somebody can give them.", "Cứ ép liên tục. Nhưng với em bé, thổi ngạt là quan trọng nhất, nên hễ có ai thổi ngạt được thì thổi thêm ngay.", "rcuk-children", "korea-children") },
   ],
   stop: [
-    said("When the baby cries, coughs or opens its eyes and begins to breathe normally, stop. Hold it with the head a little lower than the body and watch the breathing. A gasp is no reason to stop.", "Khi bé khóc, ho hay mở mắt và thở lại bình thường thì ngưng ép. Bế bé, đầu hơi thấp hơn người, và canh nhịp thở. Bé chỉ ngáp thì đừng ngưng.", "sja-baby-cpr", "sja-baby-recovery", "rcuk-children"),
-    said("When the crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
+    said("When the baby cries, coughs or opens its eyes and begins to breathe normally, stop. Hold it with the head a little lower than the body and watch the breathing. A gasp is no reason to stop.", "Khi bé khóc, ho hay mở mắt và thở lại bình thường thì ngưng ép. Bế bé, đầu hơi thấp hơn người, và canh nhịp thở. Bé chỉ ngáp cá thì đừng ngưng.", "sja-baby-cpr", "sja-baby-recovery", "rcuk-children"),
+    said("When the ambulance crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
     said("When a defibrillator arrives, switch it on and do what it says, one pad in front and one on the back. Turn the child mode on. If there is none, use it all the same.", "Khi có máy sốc tim thì bật lên và làm theo lời máy, một miếng dán trước ngực, một miếng sau lưng. Bật chế độ trẻ em. Máy không có chế độ đó thì vẫn cứ dùng.", "rcuk-children", "sja-baby-cpr"),
   ],
   home: {

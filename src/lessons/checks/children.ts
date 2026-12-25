@@ -14,9 +14,9 @@ export const CHILDREN: Check[] = [
     ),
     question: text("What comes first?", "Việc gì trước?"),
     answers: [
-      { text: text("Five breaths, then pushing", "Thổi năm hơi, rồi ép tim"), right: true, say: said("Yes. What he lacks is oxygen.", "Đúng. Cái bé đang thiếu là oxy.", "rcuk-children", "erc-everyone") },
+      { text: text("Five breaths, then pushing", "Thổi năm hơi, rồi ép tim"), right: true, say: said("Yes. What he lacks is oxygen.", "Đúng. Bé đang thiếu oxy.", "rcuk-children", "erc-everyone") },
       { text: text("Over the shoulder, the water has to come out", "Xốc lên vai cho ra nước"), right: false, say: said("No. Getting water out only costs time and does not help.", "Không. Xốc nước chỉ mất thời gian chứ không giúp được gì.", "korea-children") },
-      { text: text("Rub him warm first", "Chà xát cho ấm người trước"), right: false, say: said("Dry and warm him later. Now he needs air.", "Lau khô, ủ ấm để sau. Giờ bé cần không khí.", "rcuk-children") },
+      { text: text("Rub him first to make him warm", "Chà xát cho ấm người trước"), right: false, say: said("Dry and warm him later. Now he needs air.", "Lau khô, ủ ấm để sau. Giờ bé cần không khí.", "rcuk-children") },
     ],
     then: { story: text("Your uncle is calling the ambulance on speaker. Five breaths are in, the chest rose each time.", "Ông chú đang gọi cấp cứu, bật loa ngoài. Đã thổi đủ năm hơi, hơi nào ngực cũng nhô lên."), do: child(30, "Now push for thirty seconds.", "Giờ ép tim ba mươi giây.") },
   },
@@ -24,8 +24,8 @@ export const CHILDREN: Check[] = [
     id: "afraid-to-hurt",
     topic: "child-compressions",
     story: text(
-      "The girl is six and thin. You push, and her aunt cries that you will break her. Her chest goes down barely a centimetre.",
-      "Bé gái sáu tuổi, ốm nhom. Bạn đang ép thì dì bé khóc, nói bạn làm gãy xương nó mất. Ngực bé lún chưa tới một xăng-ti-mét.",
+      "The girl is six and thin. You push, and her aunt cries that you will break her bones. Her chest goes down barely a centimetre.",
+      "Bé gái sáu tuổi, ốm nhom. Bạn đang ép thì dì bé khóc, nói ép vậy gãy xương nó bây giờ. Ngực bé lún chưa tới một xăng-ti-mét.",
     ),
     question: text("How do you go on?", "Bạn làm tiếp thế nào?"),
     answers: [
@@ -55,11 +55,11 @@ export const CHILDREN: Check[] = [
     topic: "child-compressions",
     story: text(
       "A girl of four lies in the grass at the playground. She does not answer. In ten seconds you see one gasp. Your phone is in your pocket, nobody else is there.",
-      "Bé gái bốn tuổi nằm trên cỏ trong sân chơi, gọi không trả lời. Trong mười giây bạn thấy bé ngáp một cái. Điện thoại trong túi bạn, xung quanh không có ai.",
+      "Bé gái bốn tuổi nằm trên cỏ trong sân chơi, gọi không trả lời. Trong mười giây bạn thấy bé há miệng hớp một hơi. Điện thoại trong túi bạn, xung quanh không có ai.",
     ),
     question: text("And now?", "Giờ sao?"),
     answers: [
-      { text: text("She breathes, so onto the side", "Bé còn thở, cho nằm nghiêng"), right: false, say: said("One gasp in ten seconds is not breathing.", "Mười giây ngáp một cái thì không phải là thở.", "erc-everyone", "rcuk-children") },
+      { text: text("She breathes, so onto the side", "Bé còn thở, cho nằm nghiêng"), right: false, say: said("One gasp in ten seconds is not breathing.", "Mười giây mới hớp một hơi thì không phải là thở.", "erc-everyone", "rcuk-children") },
       { text: text("Call on speaker, then five breaths", "Gọi cấp cứu bật loa ngoài, rồi thổi năm hơi"), right: true, say: said("Yes. With a phone the call comes first, and the operator helps you.", "Đúng. Có điện thoại thì gọi trước, điều phối viên sẽ giúp bạn.", "rcuk-children") },
       { text: text("Carry her to the clinic around the corner", "Bế bé chạy qua phòng khám gần đó"), right: false, say: said("While you run, nobody gives her air and nobody pushes.", "Bạn chạy thì không ai thổi ngạt, không ai ép tim cho bé.", "rcuk-children") },
     ],
@@ -85,7 +85,7 @@ export const CHILDREN: Check[] = [
   {
     id: "morning-cot",
     topic: "baby-compressions",
-    story: text("In the morning the baby of five months lies in the cot, pale and limp. Everything in you wants to shake it awake.", "Buổi sáng, em bé năm tháng tuổi nằm trong nôi, da tái, người mềm nhũn. Bạn chỉ muốn lắc cho bé tỉnh."),
+    story: text("In the morning the baby of five months lies in its bed, pale and limp. You want very much to shake it awake.", "Buổi sáng, em bé năm tháng tuổi nằm trong nôi, da tái, người mềm nhũn. Bạn chỉ muốn lắc cho bé tỉnh."),
     question: text("How do you find out whether it reacts?", "Làm sao biết bé có phản ứng không?"),
     answers: [
       { text: text("Shake it by the shoulders", "Nắm vai bé lắc"), right: false, say: said("Never shake a baby.", "Đừng bao giờ lắc em bé.", "skds-parents") },
@@ -101,8 +101,8 @@ export const CHILDREN: Check[] = [
     question: text("What do you change?", "Bạn chỉnh lại gì?"),
     answers: [
       { text: text("Blow much harder", "Thổi mạnh hơn nhiều"), right: false, say: said("Only as much as makes the chest rise. First comes the head.", "Chỉ thổi vừa đủ thấy ngực nhô lên. Chỉnh đầu trước đã.", "rcuk-children") },
-      { text: text("Search the throat with a finger", "Lấy ngón tay móc trong họng"), right: false, say: said("Never blindly. Take out only what you can see.", "Đừng móc mò. Thấy rõ mới lấy ra.", "rcuk-children") },
-      { text: text("Lay the face flat to the ceiling again and close the lips better", "Để mặt bé ngửa thẳng lên trần lại và áp miệng cho kín"), right: true, say: said("Yes. First the position of the head, then your lips, then a look into the mouth.", "Đúng. Chỉnh tư thế đầu trước, rồi áp miệng cho kín, rồi coi trong miệng.", "sja-baby-cpr", "rcuk-children") },
+      { text: text("Search the throat with a finger", "Lấy ngón tay móc trong họng"), right: false, say: said("Never blindly. Take out only what you can see.", "Không thấy thì đừng móc. Thấy rõ mới lấy ra.", "rcuk-children") },
+      { text: text("Lay the face flat to the ceiling again and close the lips better", "Chỉnh lại cho mặt bé ngửa thẳng lên trần và áp miệng cho kín"), right: true, say: said("Yes. First the position of the head, then your lips, then a look into the mouth.", "Đúng. Chỉnh tư thế đầu trước, rồi áp miệng cho kín, rồi coi trong miệng.", "sja-baby-cpr", "rcuk-children") },
     ],
     then: { story: text("Now the chest rises. Five breaths are done.", "Giờ ngực đã nhô lên. Đủ năm hơi."), do: baby(30, "Push for thirty seconds with two thumbs.", "Ép bằng hai ngón cái ba mươi giây.") },
   },
@@ -112,7 +112,7 @@ export const CHILDREN: Check[] = [
     story: text("Your mother took a course ten years ago. She says: with two fingers, that is how we learned it.", "Mẹ bạn từng học một lớp sơ cứu mười năm trước. Bà nói: hai ngón tay thôi, hồi đó người ta dạy vậy mà."),
     question: text("With what do you push?", "Bạn ép bằng gì?"),
     answers: [
-      { text: text("With two fingers", "Hai ngón tay"), right: false, say: said("That was taught for a long time. Two thumbs reach the depth better.", "Hồi trước dạy vậy thật. Nhưng hai ngón cái ép đủ sâu hơn.", "korea-children", "rcuk-children") },
+      { text: text("With two fingers", "Hai ngón tay"), right: false, say: said("That was taught for a long time. Two thumbs reach the depth better.", "Hồi trước dạy vậy thật. Nhưng hai ngón cái dễ ép đủ sâu hơn.", "korea-children", "rcuk-children") },
       { text: text("With two thumbs, the hands around the chest", "Hai ngón cái, hai bàn tay ôm quanh ngực"), right: true, say: said("Yes. This is what the guidelines of 2025 recommend.", "Đúng. Hướng dẫn năm 2025 khuyên làm như vậy.", "rcuk-children", "erc-everyone") },
       { text: text("With both hands as on an adult", "Hai bàn tay như ép người lớn"), right: false, say: said("No. If your thumbs cannot do it, take the heel of one hand.", "Không. Nếu ngón cái không làm nổi thì dùng gót một bàn tay.", "rcuk-children", "hsf-2025") },
     ],
@@ -133,12 +133,12 @@ export const CHILDREN: Check[] = [
   {
     id: "first-cry",
     topic: "baby-compressions",
-    story: text("After a minute of pushing the baby moves its arms and gives a thin cry.", "Ép được một phút thì em bé cử động tay và khóc một tiếng yếu ớt."),
+    story: text("After a minute of pushing the baby moves its arms and gives a weak cry.", "Ép được một phút thì em bé cử động tay và khóc một tiếng yếu ớt."),
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [
       { text: text("Stop, hold it with the head a little low and watch", "Ngưng, bế bé đầu hơi thấp và canh nhịp thở"), right: true, say: said("Yes. And stay with it until the crew is there.", "Đúng. Và ở bên bé tới khi xe cấp cứu tới.", "sja-baby-cpr", "sja-baby-recovery") },
-      { text: text("Go on pushing to be on the safe side", "Ép tiếp cho chắc"), right: false, say: said("It moves and cries. You may stop.", "Bé đã cử động và khóc. Được ngưng rồi.", "sja-baby-cpr") },
-      { text: text("Lay it back into the cot to sleep", "Đặt lại vào nôi cho bé ngủ"), right: false, say: said("Do not let it out of your sight. Watch every breath until help is there.", "Đừng rời mắt khỏi bé. Canh từng nhịp thở tới khi có người tới giúp.", "sja-baby-recovery") },
+      { text: text("Go on pushing, just to be sure", "Ép tiếp cho chắc"), right: false, say: said("It moves and cries. You may stop.", "Bé đã cử động và khóc. Được ngưng rồi.", "sja-baby-cpr") },
+      { text: text("Lay it back into its bed to sleep", "Đặt lại vào nôi cho bé ngủ"), right: false, say: said("Do not let it out of your sight. Watch every breath until help is there.", "Đừng rời mắt khỏi bé. Canh từng nhịp thở tới khi có người tới giúp.", "sja-baby-recovery") },
     ],
     then: { story: text("Two minutes later it goes limp again and does not breathe. You give five breaths.", "Hai phút sau bé lại lả đi và không thở. Bạn thổi năm hơi."), do: baby(30, "Now push for thirty seconds.", "Giờ ép ba mươi giây.") },
   },

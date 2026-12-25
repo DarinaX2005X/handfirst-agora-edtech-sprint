@@ -6,10 +6,10 @@ import type { Lesson } from "./types";
 export const defibrillator: Lesson = {
   id: "defibrillator-round",
   slug: "defibrillator",
-  title: text("Using a defibrillator", "Dùng máy sốc tim (AED)"),
+  title: text("Using a defibrillator (AED)", "Dùng máy sốc tim (AED)"),
   able: text(
-    "You can switch a defibrillator on, put the pads in the right places and lose almost no push while you do it.",
-    "Bạn biết bật máy sốc tim, dán đúng chỗ và gần như không để hụt lần ép nào.",
+    "You can switch a defibrillator on, put the pads in the right places and keep the pauses between the pushes short.",
+    "Bạn biết bật máy sốc tim, dán đúng chỗ và chỉ ngưng ép thật ngắn trong lúc làm.",
   ),
   steps: [
     // The man lies on his back. The first helper kneels at his side and pushes on the chest. The second helper comes running with the closed machine in her hand.
@@ -63,12 +63,12 @@ export const defibrillator: Lesson = {
       name: text("Bare chest", "Để trần ngực"),
       title: text("What about the shirt?", "Còn cái áo thì sao?"),
       line: said(
-        "The pads hold only on bare, dry skin. What do you ask the helper to do?",
+        "The pads stick only to bare, dry skin. What do you ask the helper to do?",
         "Miếng dán chỉ dính trên da trần và khô. Bạn nhờ người phụ làm gì?",
         "rcuk-bls",
         "sja-defibrillator",
       ),
-      say: text("Bare the chest and wipe it dry.", "Để trần ngực và lau cho khô."),
+      say: text("Take the clothes off the chest and wipe it dry.", "Để trần ngực và lau cho khô."),
       picture: "aed-bare-chest",
       task: {
         kind: "choose",
@@ -87,7 +87,7 @@ export const defibrillator: Lesson = {
       title: text("Two pads, two places", "Hai miếng, hai chỗ"),
       line: said(
         "One pad goes below his right collarbone, the other on his left side below the armpit. Right and left are his, and the drawing on each pad shows the place.",
-        "Một miếng dán dưới xương đòn phải, miếng kia dán bên sườn trái, ngay dưới nách. Phải trái là tính theo người nằm, và trên mỗi miếng đều có hình chỉ chỗ.",
+        "Một miếng dán dưới xương đòn phải, tức là xương quai xanh. Miếng kia dán bên sườn trái, ngay dưới nách. Phải trái là tính theo người nằm, và trên mỗi miếng đều có hình chỉ chỗ.",
         "rcuk-bls",
         "erc-everyone",
       ),
@@ -112,7 +112,7 @@ export const defibrillator: Lesson = {
       name: text("Hands off", "Tránh ra"),
       title: text("Is everybody away?", "Mọi người tránh ra hết chưa?"),
       line: said(
-        "The machine wants to give a shock, and some machines do it without a button. Look along his whole body and say loudly: stand clear. Press only when nobody touches him.",
+        "The machine wants to give a shock, and some machines do it without a button. Look along his whole body and say loudly: stand clear, do not touch him. Press only when nobody touches him.",
         "Máy báo cần sốc điện, và có loại máy tự sốc, không cần bấm nút. Nhìn hết từ đầu tới chân anh ấy rồi hô to: tránh ra. Chỉ bấm khi không còn ai chạm vào.",
         "rcuk-bls",
         "sja-defibrillator",
@@ -205,7 +205,7 @@ export const defibrillator: Lesson = {
         kind: "order",
         items: [
           text("Switch the machine on", "Bật máy"),
-          text("Bare the chest and dry it", "Để trần ngực, lau khô"),
+          text("Uncover the chest and dry it", "Để trần ngực, lau khô"),
           text("Stick both pads on", "Dán hai miếng"),
           text("Everybody away", "Mọi người tránh ra"),
           text("Give the shock", "Bấm sốc điện"),
@@ -224,14 +224,14 @@ export const defibrillator: Lesson = {
   signs: [
     { how: "see", text: said("Somebody does not answer and does not breathe normally. Compressions have begun.", "Có người gọi không trả lời, thở không bình thường, và đã có người ép tim.", "rcuk-bls") },
     { how: "ask", text: said("Ask the operator where the nearest defibrillator is, and send somebody else for it.", "Hỏi điều phối viên máy sốc tim gần nhất ở đâu, rồi nhờ người khác chạy đi lấy.", "sja-defibrillator", "rcuk-bls") },
-    { how: "see", text: said("Look for the sign at stations, airports and shopping centres. In Ho Chi Minh City, Metro line 1 has been given machines.", "Tìm bảng AED ở nhà ga, sân bay, trung tâm thương mại. Ở TP.HCM, tuyến Metro số 1 đã được trao máy.", "rcuk-bls", "metro-aed") },
+    { how: "see", text: said("Look for the letters AED at stations, airports and shopping centres. In Ho Chi Minh City, Metro line 1 has been given machines.", "Tìm bảng có chữ AED ở nhà ga, sân bay, trung tâm thương mại. Tên đầy đủ là máy khử rung tim tự động. Ở TP.HCM, tuyến Metro số 1 đã được trao máy.", "rcuk-bls", "metro-aed") },
   ],
   advice: [ADVICE["only-doctors"], ADVICE["wet-ground"], ADVICE["cover-her"]],
   call: [
-    { fact: "place", say: text("We are at Bến Thành metro station, on the lower floor next to the ticket gates.", "Tụi em đang ở ga metro Bến Thành, tầng dưới, kế cổng soát vé.") },
-    { fact: "what", say: text("A man of about fifty has collapsed. He does not answer.", "Có một chú khoảng năm mươi tuổi ngã xuống, kêu không trả lời.") },
-    { fact: "breathing", say: text("He does not breathe normally. We are pushing on his chest.", "Chú ấy thở không bình thường. Tụi em đang ép tim.") },
-    { fact: "more", say: text("We have a defibrillator here. It is switched on and the pads are on his chest.", "Ở đây có máy sốc tim. Tụi em bật máy và dán lên ngực rồi.") },
+    { fact: "place", say: text("We are at Bến Thành metro station, on the lower floor next to the ticket gates.", "Tụi tôi đang ở ga metro Bến Thành, tầng dưới, kế cổng soát vé.") },
+    { fact: "what", say: text("A man of about fifty has collapsed. He does not answer.", "Có một chú khoảng năm mươi tuổi ngã quỵ, kêu không trả lời.") },
+    { fact: "breathing", say: text("He does not breathe normally. We are pushing on his chest.", "Chú ấy thở không bình thường. Tụi tôi đang ép tim.") },
+    { fact: "more", say: text("We have a defibrillator here. It is switched on and the pads are on his chest.", "Ở đây có máy sốc tim. Tụi tôi bật máy và dán lên ngực rồi.") },
   ],
   others: [
     { who: text("A child under about eight years, or under 25 kilos", "Trẻ dưới khoảng tám tuổi, hoặc dưới 25 ký"), text: said("One pad in the middle of the chest, the other on the back between the shoulder blades. Switch the child mode on. If there is none, use it as it is.", "Một miếng dán giữa ngực, miếng kia dán sau lưng, giữa hai bả vai. Bật chế độ trẻ em. Máy không có chế độ đó thì cứ dùng như thường.", "rcuk-children", "sja-child-cpr") },
@@ -242,11 +242,11 @@ export const defibrillator: Lesson = {
   ],
   stop: [
     said("When he moves, opens his eyes and breathes normally, stop and turn him onto the side. The pads stay on.", "Khi anh ấy cử động, mở mắt và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn. Vẫn để nguyên miếng dán.", "sja-defibrillator"),
-    said("When the crew arrives, go on until their hands replace yours, and leave the machine on.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn, và đừng tắt máy.", "skds-street", "sja-defibrillator"),
+    said("When the ambulance crew arrives, go on until their hands replace yours, and leave the machine on.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn, và đừng tắt máy.", "skds-street", "sja-defibrillator"),
   ],
   home: {
     things: text("A firm cushion and two sheets of paper", "Một cái gối cứng và hai tờ giấy"),
-    prepare: text("Fold the two sheets in half and lay them beside the cushion. The phone speaks for the machine.", "Gấp đôi hai tờ giấy, để kế bên gối. Điện thoại sẽ nói thay cho máy."),
+    prepare: text("Fold the two sheets in half and lay them beside the cushion. The phone speaks for the machine.", "Gấp đôi hai tờ giấy, để kế bên cái gối. Điện thoại sẽ nói thay cho máy."),
     safety: text("Practise on the cushion only. A real machine on a wall stays there for an emergency.", "Chỉ tập trên gối. Máy thật gắn trên tường là để dành cho lúc cấp cứu."),
   },
 };

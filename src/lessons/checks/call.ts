@@ -11,7 +11,7 @@ export const CALL: Check[] = [
     question: text("What do you say?", "Bạn nói sao?"),
     answers: [
       { text: text("I don't know, somewhere in the park", "Tôi không biết, đâu đó trong công viên"), right: false, say: said("Then the ambulance searches. Say what can be seen from the street.", "Vậy xe phải đi kiếm. Hãy nói cái gì nhìn từ ngoài đường thấy được.", "nhs-call") },
-      { text: text("The name of the park, the nearest gate and what stands beside us", "Tên công viên, cổng gần nhất và cái gì ở kế bên"), right: true, say: said("Yes. A landmark is as good as a house number, and the gate is where they can stop.", "Đúng. Có điểm mốc thì cũng tốt như số nhà, còn cổng là chỗ xe dừng được.", "nhs-call", "nguyen-tri-phuong-115") },
+      { text: text("The name of the park, the nearest gate and what stands beside us", "Tên công viên, cổng gần nhất và cái gì ở kế bên"), right: true, say: said("Yes. Something that is easy to find is as good as a house number, and the gate is where they can stop.", "Đúng. Chỗ nào dễ nhận ra thì cũng tốt như số nhà, còn cổng là chỗ xe dừng được.", "nhs-call", "nguyen-tri-phuong-115") },
       { text: text("My home address", "Địa chỉ nhà tôi"), right: false, say: said("The ambulance goes to the place you name.", "Bạn nói chỗ nào thì xe tới chỗ đó.", "nhs-call", "center-115") },
     ],
     then: { story: text("Look around you, now.", "Nhìn quanh bạn ngay bây giờ."), do: aloud("Say aloud where you are, so that a stranger could find you.", "Nói lớn bạn đang ở đâu, sao cho người lạ cũng tìm ra.") },
@@ -36,7 +36,7 @@ export const CALL: Check[] = [
     answers: [
       { text: text("Where we are", "Chỗ mình đang ở"), right: true, say: said("Yes. With the place alone they can already set off.", "Đúng. Chỉ cần biết chỗ là xe đã đi được.", "nhs-call", "center-115") },
       { text: text("What he ate today", "Hôm nay ông ấy ăn gì"), right: false, say: said("That comes much later, if at all.", "Chuyện đó để sau, có khi không cần.", "sja-questions") },
-      { text: text("My name and since when I know him", "Tên tôi và quen ông ấy bao lâu"), right: false, say: said("Your number helps if the line breaks. The place comes first.", "Số điện thoại thì có ích nếu rớt mạng. Nhưng chỗ ở phải nói trước.", "nhs-call", "nguyen-tri-phuong-115") },
+      { text: text("My name and since when I know him", "Tên tôi và quen ông ấy bao lâu"), right: false, say: said("Your number helps if the line breaks. The place comes first.", "Số điện thoại thì có ích nếu rớt mạng. Nhưng phải nói mình đang ở đâu trước đã.", "nhs-call", "nguyen-tri-phuong-115") },
     ],
     then: { story: text("You have ten seconds.", "Bạn có mười giây."), do: aloud("Say aloud: the place, what happened, how he breathes.", "Nói lớn: ở đâu, bị gì, thở thế nào.") },
   },
@@ -50,7 +50,7 @@ export const CALL: Check[] = [
       { text: text("Yes, on speaker, while I look at his breathing", "Có, bật loa ngoài, vừa gọi vừa coi bác còn thở không"), right: true, say: said("Yes. Call again whenever his state changes.", "Đúng. Hễ tình trạng thay đổi là gọi lại.", "nhs-call", "rcuk-bls") },
       { text: text("Later, when I know more", "Để lát nữa biết rõ hơn rồi gọi"), right: false, say: said("You know enough: he does not answer.", "Biết vậy là đủ rồi: bác không trả lời.", "rcuk-bls") },
     ],
-    then: { story: text("He does not breathe normally. The line is open.", "Bác thở không bình thường. Máy đang mở."), do: { with: "compressions", seconds: 30, say: text("Say it aloud once, then push for thirty seconds.", "Nói lớn một lần, rồi ép tim ba mươi giây.") } },
+    then: { story: text("He does not breathe normally. The line is open.", "Bác thở không bình thường. Điều phối viên đang nghe máy."), do: { with: "compressions", seconds: 30, say: text("Say it aloud once, then push for thirty seconds.", "Nói lớn một lần, rồi ép tim ba mươi giây.") } },
   },
   {
     id: "deep-in-the-alley",

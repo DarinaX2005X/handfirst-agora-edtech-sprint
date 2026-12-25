@@ -38,8 +38,8 @@ export const abdominalThrusts: Lesson = {
           {
             show: "pregnant",
             is: 1,
-            right: said("Yes. She gets the thrusts on the middle of the breastbone.", "Đúng. Với chị ấy thì ấn ở giữa xương ức.", "medline-choking", "korea-bls"),
-            wrong: said("She is pregnant. The thrusts go on the middle of the breastbone.", "Chị ấy có bầu. Phải ấn ở giữa xương ức.", "medline-choking", "korea-bls"),
+            right: said("Yes. She gets the thrusts on the middle of the breastbone, the bone in the middle of the chest.", "Đúng. Với chị ấy thì ấn ở giữa xương ức, tức là ngay giữa ngực.", "medline-choking", "korea-bls"),
+            wrong: said("She is pregnant. The thrusts go on the middle of the breastbone, the bone in the middle of the chest.", "Chị ấy có bầu. Phải ấn ở giữa xương ức, tức là ngay giữa ngực.", "medline-choking", "korea-bls"),
           },
           {
             show: "boy",
@@ -152,9 +152,9 @@ export const abdominalThrusts: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Lower him to the ground and begin compressions", "Đỡ nằm xuống đất và bắt đầu ép tim"), right: true, say: said("Yes. From now on you do the same as for cardiac arrest. If you see the food in the mouth, take it out, but do not search for it.", "Đúng. Từ giờ làm y như với người ngưng tim. Thấy miếng đồ ăn trong miệng thì lấy ra, không thấy thì đừng móc mò.", "rcuk-first-aid", "erc-everyone", "msd-choking") },
+          { text: text("Lower him to the ground and begin compressions", "Đỡ nằm xuống đất và bắt đầu ép tim"), right: true, say: said("Yes. From now on you do the same as for cardiac arrest. If you see the food in the mouth, take it out, but do not search for it.", "Đúng. Từ giờ làm y như với người ngưng tim. Thấy miếng đồ ăn trong miệng thì lấy ra, không thấy thì đừng thò tay móc.", "rcuk-first-aid", "erc-everyone", "msd-choking") },
           { text: text("Hold him up and go on pulling", "Ráng giữ đứng và ép bụng tiếp"), right: false, say: said("No. Thrusts are for somebody who is awake.", "Không. Ép bụng chỉ dành cho người còn tỉnh.", "medline-choking", "rcuk-first-aid") },
-          { text: text("Make sure the ambulance has been called", "Coi chắc là đã gọi cấp cứu chưa"), right: true, say: said("Yes, at the latest now. Speaker on, phone beside you.", "Đúng, trễ nhất là lúc này. Bật loa ngoài, để máy kế bên.", "rcuk-first-aid") },
+          { text: text("Make sure the ambulance has been called", "Coi lại đã gọi cấp cứu chưa"), right: true, say: said("Yes, at the latest now. Speaker on, phone beside you.", "Đúng, trễ nhất là lúc này. Bật loa ngoài, để máy kế bên.", "rcuk-first-aid") },
         ],
       },
     },
@@ -200,11 +200,11 @@ export const abdominalThrusts: Lesson = {
   ],
   stop: [
     said("As soon as he coughs, speaks or breathes, stop.", "Hễ anh ấy ho được, nói được hay thở được thì ngưng.", "rcuk-children", "rcuk-first-aid"),
-    said("If he goes limp, lower him to the ground and begin compressions.", "Nếu anh ấy lả đi thì đỡ nằm xuống đất và bắt đầu ép tim.", "rcuk-first-aid"),
+    said("If he goes limp and no longer reacts, lower him to the ground and begin compressions.", "Nếu anh ấy lả đi, không còn phản ứng, thì đỡ nằm xuống đất và bắt đầu ép tim.", "rcuk-first-aid"),
   ],
   home: {
     things: text("A firm cushion", "Một cái gối cứng"),
-    prepare: text("Hold the cushion in front of your belly, the fist in the middle, the other hand around it.", "Ôm gối trước bụng, đặt nắm đấm ở giữa, tay kia nắm chặt bên ngoài."),
+    prepare: text("Hold the cushion in front of your belly, the fist in the middle, the other hand around it.", "Ôm cái gối trước bụng, đặt nắm đấm vào giữa gối, tay kia nắm chặt bên ngoài."),
     safety: said("Never practise on a person, because thrusts can cause injuries. Take a thick cushion that swallows the jerk before it reaches your own belly. Leave this practice out if you are pregnant or were operated on the belly not long ago.", "Tuyệt đối không tập trên người, vì ép bụng có thể gây chấn thương. Chọn cái gối dày để lực giật không dội vào bụng bạn. Đang có bầu hoặc mới mổ bụng thì bỏ qua bài tập này.", "rcuk-first-aid", "rcuk-questions"),
   },
 };

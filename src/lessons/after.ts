@@ -30,7 +30,7 @@ const COUNT: Record<"push" | "blow" | "pull", Lines> = {
   blow: {
     good: text("{n} blows, each one by itself.", "Đủ {n} cái vỗ, cái nào ra cái đó."),
     low: text("{n} of {goal} blows were counted. Take the hand all the way back before the next one.", "Đếm được {n} trên {goal} cái vỗ. Vung tay ra hết rồi mới vỗ cái kế."),
-    unsure: text("No blow was counted. Sit so that the whole arm can be seen, and hit the cushion.", "Chưa đếm được cái vỗ nào. Ngồi sao cho thấy cả cánh tay rồi vỗ vào gối."),
+    unsure: text("No blow was counted. Sit so that the whole arm can be seen, and hit the cushion.", "Chưa đếm được cái vỗ nào. Ngồi sao cho thấy cả cánh tay rồi vỗ vào cái gối."),
   },
   pull: {
     good: text("{n} pulls, each one by itself.", "Đủ {n} lần giật, lần nào ra lần đó."),
@@ -39,8 +39,8 @@ const COUNT: Record<"push" | "blow" | "pull", Lines> = {
   },
 };
 
-const BABY_COUNT: Line = text("Not one push was counted. Bring the camera close, so that it sees your hands and the towel, and push with both thumbs.", "Chưa đếm được lần ép nào. Để máy quay lại gần cho thấy hai bàn tay và cái khăn, rồi ép bằng hai ngón cái.");
-const PHONE_COUNT: Line = text("The phone felt no push. Lay it flat under the middle of the cushion and press right above it.", "Điện thoại chưa cảm nhận được lần ép nào. Đặt máy nằm phẳng dưới giữa gối rồi ép ngay phía trên.");
+const BABY_COUNT: Line = text("Not one push was counted. Bring the camera close, so that it sees your hands and the towel, and push with both thumbs.", "Chưa đếm được lần ép nào. Đưa camera lại gần cho thấy hai bàn tay và cái khăn, rồi ép bằng hai ngón cái.");
+const PHONE_COUNT: Line = text("The phone felt no push. Lay it flat under the middle of the cushion and press right above it.", "Điện thoại chưa cảm nhận được lần ép nào. Đặt máy nằm phẳng dưới cái gối, ngay chính giữa, rồi ép ngay phía trên.");
 
 const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
   rate: {
@@ -61,9 +61,9 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
     unsure: text("The pauses could not be measured.", "Chưa đo được các lần ngưng."),
   },
   "straight-arms": {
-    good: text("For most of the pushes your elbows were straight, so your weight could do the work.", "Hầu hết các lần ép khuỷu tay bạn đều thẳng, nên sức nặng của người làm việc thay cho tay."),
-    low: said("Your elbows were bent. Lock them and bring your shoulders right above your hands.", "Khuỷu tay bạn bị cong. Khóa thẳng khuỷu tay và đưa vai lên ngay phía trên bàn tay.", "rcuk-bls"),
-    unsure: text("It could not be seen whether your arms were straight. That works only from the front, so look straight at the camera.", "Chưa thấy rõ tay bạn có thẳng hay không. Chỉ nhìn từ phía trước mới thấy được, nên hãy quay mặt thẳng vào máy quay."),
+    good: text("For most of the pushes your elbows were straight, so your weight could do the work.", "Hầu hết các lần ép khuỷu tay bạn đều thẳng, nên bạn ép được bằng sức nặng của người."),
+    low: said("Your elbows were bent. Straighten them and bring your shoulders right above your hands.", "Khuỷu tay bạn bị cong. Duỗi thẳng khuỷu tay và đưa vai lên ngay phía trên bàn tay.", "rcuk-bls"),
+    unsure: text("It could not be seen whether your arms were straight. That works only from the front, so look straight at the camera.", "Chưa thấy rõ tay bạn có thẳng hay không. Chỉ nhìn từ phía trước mới thấy được, nên hãy nhìn thẳng vào camera."),
   },
   swung: {
     good: text("{n} blows came with a real swing.", "{n} cái vỗ có vung tay đàng hoàng."),
@@ -95,7 +95,7 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
   "pad-places": {
     good: said("Both pads are where they belong: below the right collarbone and on the left side below the armpit.", "Hai miếng dán nằm đúng chỗ: dưới xương đòn phải và bên sườn trái, dưới nách.", "rcuk-bls"),
     low: said("{n} of 2 pads were put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán {n} trên 2 miếng. Một miếng dưới xương đòn phải, miếng kia bên sườn trái, dưới nách.", "rcuk-bls"),
-    unsure: said("You put both pads down, but the camera did not see exactly where. Check it yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng, nhưng máy quay chưa thấy rõ dán ở đâu. Tự kiểm lại: dưới xương đòn phải, và bên sườn trái, dưới nách.", "rcuk-bls"),
+    unsure: said("You put both pads down, but the camera did not see exactly where. Check it yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng, nhưng camera chưa thấy rõ dán ở đâu. Tự kiểm lại: dưới xương đòn phải, và bên sườn trái, dưới nách.", "rcuk-bls"),
   },
   "time-to-shock": {
     good: said("{n} seconds lay between your last push and the shock. If you are two, one goes on pushing while the other puts the pads on.", "Từ lần ép cuối tới lúc sốc là {n} giây. Nếu có hai người thì một người dán, người kia vẫn ép.", "rcuk-bls"),
@@ -185,8 +185,8 @@ const WELL: Record<PracticeId, Text> = {
   "abdominal-thrusts": text("Five separate pulls, short and sharp.", "Đủ năm lần giật, lần nào cũng ngắn và dứt khoát."),
 };
 
-const NOTHING_SEEN = text("Not enough could be seen this time to say how it went. Check the light and the place of the camera, and try again.", "Lần này chưa thấy đủ rõ để nói bạn làm tốt hay chưa. Coi lại ánh sáng và chỗ đặt máy quay rồi thử lại.");
-const NOTHING_FELT = text("Not enough could be felt this time to say how it went. Lay the phone flat under the middle of the cushion and try again.", "Lần này chưa cảm nhận đủ rõ để nói bạn làm tốt hay chưa. Đặt điện thoại nằm phẳng dưới giữa gối rồi thử lại.");
+const NOTHING_SEEN = text("Not enough could be seen this time to say how it went. Check the light and the place of the camera, and try again.", "Lần này chưa thấy đủ rõ để nói bạn làm tốt hay chưa. Coi lại ánh sáng và chỗ đặt camera rồi thử lại.");
+const NOTHING_FELT = text("Not enough could be felt this time to say how it went. Lay the phone flat under the middle of the cushion and try again.", "Lần này chưa cảm nhận đủ rõ để nói bạn làm tốt hay chưa. Đặt điện thoại nằm phẳng dưới cái gối, ngay chính giữa, rồi thử lại.");
 
 export interface After {
   /** The one sentence that stands first: the one thing to change, or praise. */
@@ -266,7 +266,7 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
   count: { below: text("Go on.", "Làm tiếp đi."), inside: text("Go on.", "Làm tiếp đi."), above: text("That is enough.", "Đủ rồi."), unknown: text("Not counted yet.", "Chưa đếm được.") },
   rate: { below: text("Too slow. Faster.", "Chậm quá. Nhanh lên."), inside: text("That is the right speed.", "Đúng tốc độ rồi."), above: text("Too fast. A little slower.", "Nhanh quá. Chậm lại chút."), unknown: text("Keep pushing.", "Cứ ép tiếp.") },
   pause: { below: text("Go on.", "Ép tiếp đi."), inside: text("Your hands have stopped. Go on.", "Tay bạn đang ngưng. Ép tiếp đi."), above: text("That is too long. Push again now.", "Ngưng lâu quá rồi. Ép lại liền."), unknown: text("No pause.", "Không ngưng.") },
-  arms: { below: text("Straighten your elbows.", "Giữ thẳng khuỷu tay."), inside: text("Your arms are straight.", "Hai tay thẳng rồi."), above: text("Your arms are straight.", "Hai tay thẳng rồi."), unknown: text("Look straight at the camera.", "Quay mặt thẳng vào máy quay.") },
+  arms: { below: text("Straighten your elbows.", "Giữ thẳng khuỷu tay."), inside: text("Your arms are straight.", "Hai tay thẳng rồi."), above: text("Your arms are straight.", "Hai tay thẳng rồi."), unknown: text("Look straight at the camera.", "Nhìn thẳng vào camera.") },
   swing: { below: text("That was a pat. Swing back further.", "Vỗ nhẹ quá. Vung tay ra xa hơn."), inside: text("That was a real blow.", "Cú này được."), above: text("That was a real blow.", "Cú này được."), unknown: text("Hit when you are ready.", "Sẵn sàng thì vỗ.") },
   held: { below: text("Hold it.", "Giữ nguyên."), inside: text("Long enough for today.", "Hôm nay vậy là đủ."), above: text("Long enough for today.", "Hôm nay vậy là đủ."), unknown: text("Put both hands on the towel.", "Đặt hai tay lên khăn.") },
   left: { below: text("Hold it.", "Giữ nguyên."), inside: text("Hold it.", "Giữ nguyên."), above: text("Hold it.", "Giữ nguyên."), unknown: text("Not begun yet.", "Chưa bắt đầu.") },

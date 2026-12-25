@@ -1,8 +1,8 @@
 import { said, text } from "../say";
 import type { Check } from "./types";
 
-const blows = { with: "back-blows" as const, times: 5, say: text("Give five real blows on the cushion.", "Vỗ năm cái thật mạnh vào gối.") };
-const thrusts = { with: "abdominal-thrusts" as const, times: 5, say: text("Give five sharp pulls into the cushion.", "Giật mạnh năm cái vào gối.") };
+const blows = { with: "back-blows" as const, times: 5, say: text("Give five real blows on the cushion.", "Vỗ năm cái thật mạnh vào cái gối.") };
+const thrusts = { with: "abdominal-thrusts" as const, times: 5, say: text("Give five sharp pulls into the cushion.", "Ôm cái gối trước bụng, giật mạnh năm cái.") };
 const doll = (en: string, vi: string) => ({ with: "doll" as const, say: text(en, vi) });
 
 export const CHOKING: Check[] = [
@@ -11,7 +11,7 @@ export const CHOKING: Check[] = [
     topic: "back-blows",
     story: text(
       "At the wedding your uncle laughs with a full mouth and swallows the wrong way. He coughs so loudly that the whole table looks at him. His face is red.",
-      "Trong đám cưới, ông cậu cười lúc miệng còn đầy đồ ăn nên bị sặc. Ông ho lớn tới nỗi cả bàn quay lại nhìn. Mặt ông đỏ gay.",
+      "Trong đám cưới, cậu của bạn cười lúc miệng còn đầy đồ ăn nên bị sặc. Cậu ho lớn tới nỗi cả bàn quay lại nhìn. Mặt cậu đỏ gay.",
     ),
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [
@@ -19,7 +19,7 @@ export const CHOKING: Check[] = [
       { text: text("Stand beside him and tell him to go on coughing", "Đứng sát bên và kêu cậu ho tiếp"), right: true, say: said("Yes. And watch whether the cough gets weaker.", "Đúng. Và canh coi ho có yếu dần không.", "rcuk-first-aid", "medline-choking") },
       { text: text("Give him a glass of beer to rinse it down", "Đưa ly bia cho trôi xuống"), right: false, say: said("Drinking can push it deeper.", "Uống vào có thể đẩy nó xuống sâu hơn.", "skds-choking") },
     ],
-    then: { story: text("Suddenly he is silent. He grabs his throat and no sound comes.", "Bỗng ông im bặt, hai tay ôm cổ, không ra tiếng nào."), do: blows },
+    then: { story: text("Suddenly he is silent. He grabs his throat and no sound comes.", "Bỗng cậu im bặt, hai tay ôm cổ, không ra tiếng nào."), do: blows },
   },
   {
     id: "candy-at-work",
@@ -32,7 +32,7 @@ export const CHOKING: Check[] = [
     answers: [
       { text: text("Ask: are you choking? Then bend him forward and hit", "Hỏi: anh bị nghẹn hả? Rồi cho cúi xuống và vỗ lưng"), right: true, say: said("Yes. He nods, and you know everything you need.", "Đúng. Anh gật đầu là đủ biết rồi.", "rcuk-first-aid", "sja-choking") },
       { text: text("Lay him on the floor", "Cho anh nằm xuống sàn"), right: false, say: said("He is awake. Blows on the back work when he stands and leans forward.", "Anh còn tỉnh. Phải để đứng cúi người thì vỗ lưng mới được.", "sja-choking") },
-      { text: text("Run for the first aider on the second floor", "Chạy xuống lầu hai kiếm người biết sơ cứu"), right: false, say: said("He has no air for that. You can do it.", "Anh không thở được, không kịp đâu. Bạn làm được mà.", "rcuk-first-aid") },
+      { text: text("Run to the second floor for somebody who knows first aid", "Chạy xuống lầu hai kiếm người biết sơ cứu"), right: false, say: said("He has no air for that. You can do it.", "Anh không thở được, không kịp đâu. Bạn làm được mà.", "rcuk-first-aid") },
     ],
     then: { story: text("He bends forward and holds on to the desk.", "Anh cúi người, tay vịn vào bàn."), do: blows },
   },
@@ -40,7 +40,7 @@ export const CHOKING: Check[] = [
     id: "longan-seed",
     topic: "back-blows",
     story: text(
-      "A girl of six has a longan in her throat. She can neither cry nor speak. Her grandfather wants to hold her upside down by the feet.",
+      "A girl of six has a longan, a small round fruit, stuck in her throat. She can neither cry nor speak. Her grandfather wants to hold her upside down by the feet.",
       "Bé gái sáu tuổi bị hóc trái nhãn, không khóc cũng không nói được. Ông nội đòi nắm chân bé dốc ngược lên.",
     ),
     question: text("What do you do?", "Bạn làm gì?"),
@@ -73,7 +73,7 @@ export const CHOKING: Check[] = [
       "Your grandmother has a piece of sticky rice in her throat. She makes no sound, and her lips turn blue. Your aunt comes with water, your cousin strokes her chest downwards.",
       "Bà bị nghẹn miếng xôi, không ra tiếng, môi tím dần. Dì chạy lại đưa nước, đứa em họ thì vuốt ngực bà xuôi xuống.",
     ),
-    question: text("Whom do you follow?", "Bạn nghe ai?"),
+    question: text("Who do you listen to?", "Bạn nghe ai?"),
     answers: [
       { text: text("The aunt, water makes it slippery", "Nghe dì, uống nước cho trơn"), right: false, say: said("No. Water can push the rice deeper.", "Không. Nước có thể đẩy miếng xôi xuống sâu hơn.", "skds-choking", "skds-parents") },
       { text: text("Neither, I bend her forward and hit her back", "Không ai hết, tôi cho bà cúi xuống và vỗ lưng"), right: true, say: said("Yes. She has no voice and no cough, so it is time for you.", "Đúng. Bà không nói, không ho được, tới lượt bạn ra tay.", "rcuk-first-aid", "sja-choking") },
@@ -89,7 +89,7 @@ export const CHOKING: Check[] = [
     story: text("A colleague in the eighth month is choking on a dumpling. Five blows on the back have not helped.", "Chị đồng nghiệp có bầu tám tháng bị nghẹn miếng há cảo. Vỗ lưng năm cái rồi mà chưa ra."),
     question: text("What comes now?", "Giờ làm gì?"),
     answers: [
-      { text: text("Five thrusts on the belly, only gently", "Ép bụng năm cái, nhẹ thôi"), right: false, say: said("Never on this belly, not even gently.", "Tuyệt đối không ép bụng này, nhẹ cũng không.", "medline-choking") },
+      { text: text("Five thrusts on the belly, only gently", "Ép bụng năm cái, nhẹ thôi"), right: false, say: said("Never on this belly, not even gently.", "Tuyệt đối không ép bụng bầu, nhẹ cũng không.", "medline-choking") },
       { text: text("Five thrusts on the middle of the breastbone", "Ấn năm cái ở giữa xương ức"), right: true, say: said("Yes. Your arms go around her chest, and you pull straight back.", "Đúng. Vòng tay quanh ngực chị và giật thẳng về phía sau.", "medline-choking", "korea-bls") },
       { text: text("Only blows, nothing else is allowed", "Chỉ vỗ lưng, không được làm gì khác"), right: false, say: said("Thrusts are allowed, but in another place: on the breastbone.", "Vẫn được ấn, nhưng ở chỗ khác: trên xương ức.", "medline-choking", "korea-bls") },
     ],
@@ -139,7 +139,7 @@ export const CHOKING: Check[] = [
     answers: [
       { text: text("Drink a big glass of water", "Uống một ly nước đầy"), right: false, say: said("No. That can push it deeper.", "Không. Uống vào có thể đẩy nó xuống sâu hơn.", "skds-choking") },
       { text: text("Lie down and stay calm", "Nằm xuống và giữ bình tĩnh"), right: false, say: said("Staying calm alone brings no air.", "Chỉ bình tĩnh thôi thì không thở lại được.", "medline-choking") },
-      { text: text("Dial the ambulance on speaker and pull my fist into my belly", "Bấm gọi cấp cứu bật loa ngoài, rồi tự giật nắm đấm vào bụng"), right: true, say: said("Yes. Above the belly button, sharply in and up. Even without a voice the call is open.", "Đúng. Ngay trên rốn, giật mạnh vào trong và lên trên. Không nói được thì cứ để máy mở.", "medline-choking", "rcuk-first-aid") },
+      { text: text("Dial the ambulance on speaker and pull my fist into my belly", "Bấm gọi cấp cứu bật loa ngoài, rồi tự giật nắm đấm vào bụng"), right: true, say: said("Yes. Above the belly button, sharply in and up. Even without a voice the call is open.", "Đúng. Ngay trên rốn, giật mạnh vào trong và lên trên. Không nói được thì cứ để máy đó, đừng cúp.", "medline-choking", "rcuk-first-aid") },
     ],
     then: { story: text("Your fist lies above the belly button, the other hand holds it.", "Nắm đấm đặt trên rốn, tay kia nắm chặt bên ngoài."), do: thrusts },
   },
@@ -187,9 +187,9 @@ export const CHOKING: Check[] = [
     story: text("After five pushes on the chest a peanut lies on the blanket. The baby cries, and a few minutes later it laughs.", "Ấn ngực năm cái thì hạt đậu phộng rớt ra mền. Bé khóc, mấy phút sau đã cười."),
     question: text("What now?", "Giờ làm gì?"),
     answers: [
-      { text: text("To the hospital, although it laughs", "Đưa đi bệnh viện, dù bé đang cười"), right: true, say: said("Yes. Every baby that got pushes on the chest is seen there.", "Đúng. Bé nào bị ấn ngực cũng phải được khám.", "sja-baby-choking") },
-      { text: text("Put it to bed, it needs rest", "Cho bé đi ngủ, bé mệt rồi"), right: false, say: said("First somebody has to look at it.", "Phải cho bác sĩ khám trước đã.", "sja-baby-choking") },
-      { text: text("Look for a second peanut with the finger", "Lấy ngón tay kiếm coi còn hạt nào không"), right: false, say: said("Never search blindly in the mouth.", "Đừng bao giờ móc mò trong miệng bé.", "rcuk-children", "skds-longan") },
+      { text: text("To the hospital, although it laughs", "Đưa đi bệnh viện, dù bé đang cười"), right: true, say: said("Yes. Every baby that got pushes on the chest has to be checked there.", "Đúng. Bé nào bị ấn ngực cũng phải được khám.", "sja-baby-choking") },
+      { text: text("Put it to bed, it needs rest", "Cho bé đi ngủ, bé mệt rồi"), right: false, say: said("First a doctor has to look at it.", "Phải cho bác sĩ khám trước đã.", "sja-baby-choking") },
+      { text: text("Look for a second peanut with the finger", "Lấy ngón tay kiếm coi còn hạt nào không"), right: false, say: said("Never search blindly in the mouth.", "Không thấy gì thì đừng bao giờ thò tay móc trong miệng bé.", "rcuk-children", "skds-longan") },
     ],
     then: { story: text("In the taxi your sister asks how you did it.", "Trên taxi, em gái hỏi bạn làm cách nào."), do: doll("Show it on a doll: five blows, turn, five pushes.", "Làm lại trên búp bê: vỗ năm cái, lật, ấn năm cái.") },
   },

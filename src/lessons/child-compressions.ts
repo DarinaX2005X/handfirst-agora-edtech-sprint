@@ -46,8 +46,8 @@ export const childCompressions: Lesson = {
       ),
       say: text("Call the ambulance now. Put the phone on speaker.", "Gọi cấp cứu ngay. Bật loa ngoài."),
       why: said(
-        "Only if you are alone and have no phone is it the other way round: check the breathing, give five breaths and one minute of compressions, and then look for one. Take a small child with you.",
-        "Chỉ khi bạn có một mình và không có điện thoại thì mới làm ngược lại: coi nhịp thở, thổi năm hơi, ép tim một phút rồi mới đi tìm điện thoại. Trẻ nhỏ thì bế theo.",
+        "There is one exception. If you are alone and have no phone, first check the breathing, give five breaths and one minute of compressions, and then look for a phone. Take a small child with you.",
+        "Chỉ có một ngoại lệ: bạn có một mình và không có điện thoại. Khi đó coi nhịp thở, thổi năm hơi, ép tim một phút rồi mới đi tìm điện thoại. Trẻ nhỏ thì bế theo.",
         "sja-child-cpr",
         "rcuk-children",
       ),
@@ -74,8 +74,8 @@ export const childCompressions: Lesson = {
           {
             show: "gasps",
             is: 1,
-            right: said("Yes. One gasp is not breathing.", "Đúng. Ngáp một cái đâu phải là thở.", "rcuk-children", "erc-everyone"),
-            wrong: said("That was one gasp and then nothing. This is not breathing.", "Bé chỉ ngáp một cái rồi im. Như vậy không phải là thở.", "rcuk-children", "erc-everyone"),
+            right: said("Yes. One gasp, a single short breath with the mouth open, is not breathing.", "Đúng. Há miệng hớp một hơi rồi im thì đâu phải là thở.", "rcuk-children", "erc-everyone"),
+            wrong: said("That was one gasp and then nothing. This is not breathing.", "Bé chỉ há miệng hớp một hơi rồi im. Như vậy không phải là thở.", "rcuk-children", "erc-everyone"),
           },
           {
             show: "normal",
@@ -114,7 +114,7 @@ export const childCompressions: Lesson = {
       ),
       wrong: said(
         "If the chest does not rise, tilt the head a little more and look into the mouth. Take out only what you can see, and never search with a finger. After five tries begin to push, even if no air went in.",
-        "Nếu ngực không nhô lên, ngửa đầu thêm chút nữa và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, đừng móc mò. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.",
+        "Nếu ngực không nhô lên, ngửa đầu thêm chút nữa và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, không thấy thì đừng thò tay móc. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.",
         "rcuk-children",
         "sja-child-cpr",
       ),
@@ -142,7 +142,7 @@ export const childCompressions: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("With one hand, if that is deep enough", "Một tay, nếu ép đủ sâu"), right: true, say: said("Yes. For a small child the heel of one hand is often enough.", "Đúng. Với trẻ nhỏ, gót một bàn tay thường là đủ.", "rcuk-children", "erc-everyone") },
+          { text: text("With one hand, if that is deep enough", "Một tay, nếu ép đủ sâu"), right: true, say: said("Yes. For a small child the heel of one hand, the hard part next to the wrist, is often enough.", "Đúng. Với trẻ nhỏ, gót một bàn tay, tức là phần cứng sát cổ tay, thường là đủ.", "rcuk-children", "erc-everyone") },
           { text: text("With both hands, if one gets tired", "Hai tay, nếu một tay bị mỏi"), right: true, say: said("Yes. Two hands push better and tire later.", "Đúng. Hai tay ép tốt hơn và lâu mỏi hơn.", "erc-everyone") },
           { text: text("With two fingers, she is so small", "Hai ngón tay thôi, bé nhỏ xíu mà"), right: false, say: said("No. Over one year it is the heel of one hand, or both hands.", "Không. Trên một tuổi thì dùng gót một bàn tay, hoặc hai tay.", "rcuk-children") },
         ],
@@ -208,7 +208,7 @@ export const childCompressions: Lesson = {
   ],
   signs: [
     { how: "ask", text: said("The child does not react when you touch it and call its name.", "Chạm vào và gọi tên mà trẻ không phản ứng.", "rcuk-children") },
-    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc chỉ ngáp từng cái.", "rcuk-children") },
+    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc lâu lâu mới ngáp cá một cái.", "rcuk-children") },
     { how: "see", text: said("Skin that is blue, grey or very pale is an alarm. On dark skin look at the palms and the soles.", "Da tím, xám hay tái nhợt là dấu hiệu nguy hiểm. Da ngăm thì nhìn lòng bàn tay và lòng bàn chân.", "rcuk-children") },
   ],
   advice: [
@@ -230,13 +230,13 @@ export const childCompressions: Lesson = {
     { who: text("A child taken out of the water", "Trẻ vừa vớt dưới nước lên"), text: said("The same: five breaths first. Do not lose time with getting the water out.", "Cũng vậy: thổi năm hơi trước. Đừng mất thời gian xốc nước ra.", "rcuk-children", "korea-children") },
   ],
   stop: [
-    said("When the child coughs, opens its eyes or speaks and begins to breathe normally, stop, turn it onto the side and watch the breathing. A gasp is no reason to stop.", "Khi bé ho, mở mắt hay nói được và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở. Bé chỉ ngáp thì đừng ngưng.", "sja-child-cpr", "rcuk-children"),
-    said("When the crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
+    said("When the child coughs, opens its eyes or speaks and begins to breathe normally, stop, turn it onto the side and watch the breathing. A gasp is no reason to stop.", "Khi bé ho, mở mắt hay nói được và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở. Bé chỉ ngáp cá thì đừng ngưng.", "sja-child-cpr", "rcuk-children"),
+    said("When the ambulance crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
     said("When a defibrillator arrives, switch it on and do what it says.", "Khi có máy sốc tim thì bật lên và làm theo lời máy.", "rcuk-children"),
   ],
   home: {
     things: text("A smaller cushion and room to kneel", "Một cái gối nhỏ hơn và chỗ để quỳ"),
-    prepare: text("Lay the cushion on the floor. Try one hand first, then two.", "Để gối xuống sàn. Tập một tay trước, rồi tới hai tay."),
+    prepare: text("Lay the cushion on the floor. Try one hand first, then two.", "Để cái gối xuống sàn. Tập một tay trước, rồi tới hai tay."),
     safety: text("Never practise on a child, and never press on a chest for fun.", "Tuyệt đối không tập trên trẻ em, cũng không ấn ngực bé để giỡn."),
   },
 };

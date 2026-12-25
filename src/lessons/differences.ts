@@ -52,7 +52,7 @@ export const DIFFERENCES: readonly Difference[] = [
       "hsf-2025",
       "korea-children",
     ),
-    why: said("For compressions the British, European and Korean guidelines of 2025 all take the thumbs, because they reach the right depth better.", "Khi ép tim, hướng dẫn năm 2025 của Anh, châu Âu và Hàn Quốc đều chọn ngón cái, vì ép đủ sâu dễ hơn.", "rcuk-children", "erc-everyone", "korea-children"),
+    why: said("For compressions the British, European and Korean guidelines of 2025 all take the thumbs, because they reach the right depth better.", "Khi ép tim, hướng dẫn năm 2025 của Anh, châu Âu và Hàn Quốc đều chọn ngón cái, vì dễ ép đủ sâu hơn.", "rcuk-children", "erc-everyone", "korea-children"),
     watch: "rcuk-children",
   },
   {
@@ -142,7 +142,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("Breaths for an adult", "Thổi ngạt cho người lớn"),
     taken: said("Whoever has learned it gives two breaths after 30 pushes. Everybody else pushes without stopping.", "Ai đã học thì cứ 30 lần ép thổi hai hơi. Ai chưa học thì ép liên tục.", "rcuk-bls", "sja-cpr", "skds-cardiac-arrest"),
     other: said("The advice for the street in Vietnam says that breaths may be left out altogether.", "Hướng dẫn cấp cứu trên phố ở Việt Nam nói có thể bỏ hẳn thổi ngạt.", "skds-street"),
-    why: said("Both agree on the main thing: the hands must not stop. After drowning it is different: there five breaths come first, because oxygen is what is missing.", "Hai bên giống nhau ở điều chính: tay không được ngưng. Người đuối nước thì khác: phải thổi năm hơi trước, vì cái đang thiếu là oxy.", "rcuk-first-aid", "erc-everyone"),
+    why: said("Both agree on the main thing: the hands must not stop. After drowning it is different: there five breaths come first, because oxygen is what is missing.", "Hai bên giống nhau ở điều chính: tay không được ngưng. Người đuối nước thì khác: phải thổi năm hơi trước, vì họ đang thiếu oxy.", "rcuk-first-aid", "erc-everyone"),
     watch: "rcuk-bls",
   },
 ];

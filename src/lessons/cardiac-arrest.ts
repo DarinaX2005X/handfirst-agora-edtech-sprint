@@ -69,8 +69,8 @@ export const cardiacArrest: Lesson = {
       },
       say: { en: "Call the ambulance now. Put the phone on speaker.", vi: "Gọi cấp cứu ngay. Bật loa ngoài." },
       why: {
-        en: "In many places the operator helps you to judge the breathing and tells you what to do, while an ambulance is being sent. If nobody guides you, do not wait and go on to the next step.",
-        vi: "Ở nhiều nơi, điều phối viên giúp bạn coi nhịp thở và chỉ bạn phải làm gì, trong lúc xe cấp cứu được điều tới. Không ai hướng dẫn thì đừng chờ, cứ làm bước kế tiếp.",
+        en: "In many places the operator, the person who answers your call, helps you to judge the breathing and tells you what to do, while an ambulance is being sent. If nobody guides you, do not wait and go on to the next step.",
+        vi: "Ở nhiều nơi, điều phối viên, tức là người nghe máy, giúp bạn coi nhịp thở và chỉ bạn phải làm gì, trong lúc xe cấp cứu được điều tới. Không ai hướng dẫn thì đừng chờ, cứ làm bước kế tiếp.",
         sources: ["rcuk-bls", "erc-everyone", "center-115"],
       },
       wrong: {
@@ -104,8 +104,8 @@ export const cardiacArrest: Lesson = {
         sources: ["brc-not-breathing"],
       },
       wrong: {
-        en: "Many people take a gasp for breathing and wait, or they search for a pulse. If there is any doubt, start compressions.",
-        vi: "Nhiều người tưởng thở ngáp cá là còn thở nên cứ chờ, hoặc lo bắt mạch. Hễ còn nghi ngờ thì ép tim ngay.",
+        en: "Many people see a gasp, one short breath with the mouth open and then nothing, and think that he breathes. Others search for a pulse. If there is any doubt, start compressions.",
+        vi: "Nhiều người thấy thở ngáp cá, tức là lâu lâu mới há miệng hớp một hơi, thì tưởng còn thở nên cứ chờ. Có người lại lo bắt mạch. Hễ còn nghi ngờ thì ép tim ngay.",
         sources: ["rcuk-bls", "erc-everyone", "skds-cardiac-arrest"],
       },
       picture: "breath",
@@ -135,7 +135,7 @@ export const cardiacArrest: Lesson = {
             is: 1,
             right: {
               en: "Yes. One gasp and then nothing is not breathing. It is common when a heart has just stopped.",
-              vi: "Đúng rồi. Ngáp một cái rồi im luôn thì đâu phải là thở. Tim vừa ngưng thường hay như vậy.",
+              vi: "Đúng rồi. Ngáp cá một cái rồi im luôn thì đâu phải là thở. Tim vừa ngưng thường hay như vậy.",
               sources: ["sja-cpr", "rcuk-bls"],
             },
             wrong: {
@@ -185,8 +185,8 @@ export const cardiacArrest: Lesson = {
           side: { en: "cm away from the middle", vi: "cm lệch khỏi giữa ngực" },
         },
         done: {
-          en: "Here. The heel of one hand on the bone, the other hand on top. Lock your fingers, so that nothing presses on the ribs.",
-          vi: "Đúng chỗ rồi. Gót bàn tay này đặt lên xương ức, bàn tay kia chồng lên trên. Đan các ngón tay lại để không đè lên xương sườn.",
+          en: "Here. The heel of one hand, the hard part next to the wrist, lies on the bone, the other hand on top. Lock your fingers, so that nothing presses on the ribs.",
+          vi: "Đúng chỗ rồi. Gót bàn tay này, tức là phần cứng sát cổ tay, đặt lên xương ức, bàn tay kia chồng lên trên. Đan các ngón tay lại để không đè lên xương sườn.",
           sources: ["rcuk-bls"],
         },
       },
@@ -197,7 +197,7 @@ export const cardiacArrest: Lesson = {
       title: { en: "How deep?", vi: "Ép sâu bao nhiêu?" },
       line: {
         en: "Keep your arms straight and your shoulders above your hands. Pull the marker down to between 5 and 6 centimetres, and let go completely. Three good ones.",
-        vi: "Hai tay giữ thẳng, vai ở ngay phía trên bàn tay. Kéo cái mốc xuống khoảng 5 tới 6 xăng-ti-mét rồi thả ra hết. Làm đúng ba lần.",
+        vi: "Hai tay giữ thẳng, vai ở ngay phía trên bàn tay. Kéo nút trượt xuống mức 5 tới 6 xăng-ti-mét rồi thả ra hết. Làm đúng ba lần.",
         sources: ["rcuk-bls"],
       },
       say: { en: "Arms straight. Push deep, then let the chest come up.", vi: "Hai tay thẳng. Ép sâu, rồi để ngực nở lên hết." },
@@ -261,7 +261,7 @@ export const cardiacArrest: Lesson = {
         kind: "choose",
         options: [
           {
-            text: { en: "Find a defibrillator and bring it", vi: "Đi tìm máy sốc tim đem lại đây" },
+            text: { en: "Find a defibrillator (AED) and bring it", vi: "Đi tìm máy sốc tim (AED) đem lại đây" },
             right: true,
             say: {
               en: "Yes. As soon as it is here, switch it on and do what it says.",
@@ -355,7 +355,7 @@ export const cardiacArrest: Lesson = {
     {
       how: "hear",
       text: {
-        en: "Snoring, gurgling or groaning from somebody who does not answer is not normal breathing.",
+        en: "Snoring, groaning or a wet, bubbling sound from somebody who does not answer is not normal breathing.",
         vi: "Gọi không trả lời mà nghe tiếng ngáy, tiếng ọc ọc hay tiếng rên thì đó không phải là thở bình thường.",
         sources: ["erc-everyone", "skds-seizure"],
       },
@@ -363,7 +363,7 @@ export const cardiacArrest: Lesson = {
     {
       how: "see",
       text: {
-        en: "The body may jerk for a short time, as in a seizure. When the jerking stops, look at the breathing at once.",
+        en: "The arms and legs may shake hard for a short time, as in epilepsy. When the shaking stops, look at the breathing at once.",
         vi: "Người có thể giật giật một lúc ngắn giống động kinh. Hết giật thì coi nhịp thở liền.",
         sources: ["rcuk-bls", "skds-seizure"],
       },
@@ -403,7 +403,7 @@ export const cardiacArrest: Lesson = {
       },
     },
     {
-      who: { en: "A very large person", vi: "Người to béo" },
+      who: { en: "A very large person", vi: "Người to con, mập" },
       text: { en: "Everything stays the same.", vi: "Mọi thứ vẫn làm y như vậy.", sources: ["rcuk-special"] },
     },
     {
@@ -433,7 +433,7 @@ export const cardiacArrest: Lesson = {
   ],
   stop: [
     {
-      en: "When the crew arrives, go on until their hands replace yours.",
+      en: "When the ambulance crew arrives, go on until their hands replace yours.",
       vi: "Khi xe cấp cứu tới, cứ ép tiếp cho tới khi tay của họ thay tay bạn.",
       sources: ["skds-street"],
     },
@@ -455,7 +455,7 @@ export const cardiacArrest: Lesson = {
   ],
   home: {
     things: { en: "A firm cushion and room to kneel on the floor", vi: "Một cái gối cứng và chỗ để quỳ trên sàn" },
-    prepare: { en: "Lay the cushion on the floor and kneel beside it.", vi: "Để gối xuống sàn rồi quỳ sát bên." },
+    prepare: { en: "Lay the cushion on the floor and kneel beside it.", vi: "Để cái gối xuống sàn rồi quỳ sát bên." },
     safety: { en: "Never practise on a healthy person.", vi: "Tuyệt đối không tập trên người khỏe mạnh." },
   },
 };

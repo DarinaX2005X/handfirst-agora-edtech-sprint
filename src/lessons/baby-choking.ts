@@ -18,7 +18,7 @@ export const babyChoking: Lesson = {
       name: text("Sound", "Tiếng khóc"),
       title: text("Can the baby still cry?", "Bé còn khóc được không?"),
       line: said(
-        "Something went down the wrong way while eating. Listen and look: does the baby get air?",
+        "The baby was eating, and something went down the wrong way. Listen and look: does the baby get air?",
         "Bé đang ăn thì bị sặc. Lắng nghe và nhìn: bé còn thở được không?",
         "sja-baby-choking",
         "nhi-trung-uong",
@@ -95,8 +95,8 @@ export const babyChoking: Lesson = {
       name: text("Five blows", "Vỗ lưng"),
       title: text("Five blows on the back", "Vỗ lưng năm cái"),
       line: said(
-        "Hit with the heel of the hand between the shoulder blades. Firmly, one after another, up to five. Stop as soon as the baby cries or coughs.",
-        "Dùng gót bàn tay vỗ vào giữa hai bả vai. Vỗ dứt khoát, từng cái một, tối đa năm cái. Bé khóc hay ho được là ngưng.",
+        "Hit with the heel of the hand, the hard part next to the wrist, between the shoulder blades. Firmly, one after another, up to five. Stop as soon as the baby cries or coughs.",
+        "Dùng gót bàn tay, tức là phần cứng sát cổ tay, vỗ vào giữa hai bả vai. Vỗ dứt khoát, từng cái một, tối đa năm cái. Bé khóc hay ho được là ngưng.",
         "rcuk-children",
         "nhi-trung-uong",
         "msd-choking",
@@ -167,7 +167,7 @@ export const babyChoking: Lesson = {
       name: text("Limp or crying", "Khóc hay lả"),
       title: text("What do you do now?", "Giờ làm gì đây?"),
       line: said("In the middle of the third round the baby goes limp and no longer reacts. What now?", "Đang làm tới vòng thứ ba thì bé lả đi, không còn phản ứng. Giờ sao?", "rcuk-children", "sja-baby-choking"),
-      say: text("Limp: five breaths, then compressions. Crying: stop.", "Bé lả thì thổi năm hơi rồi ép tim. Bé khóc thì ngưng."),
+      say: text("No reaction: five breaths, then compressions. Crying: stop.", "Bé lả thì thổi năm hơi rồi ép tim. Bé khóc thì ngưng."),
       picture: "baby-limp",
       task: {
         kind: "choose",
@@ -196,7 +196,7 @@ export const babyChoking: Lesson = {
           text("Face down again", "Lật sấp trở lại"),
         ],
         slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
-        done: said("After pushes on the chest every baby is seen in a hospital, even when it laughs again.", "Bé nào đã bị ấn ngực cũng phải đưa đi bệnh viện khám, dù bé cười lại rồi.", "sja-baby-choking"),
+        done: said("After pushes on the chest every baby has to be checked in a hospital, even when it laughs again.", "Bé nào đã bị ấn ngực cũng phải đưa đi bệnh viện khám, dù bé cười lại rồi.", "sja-baby-choking"),
       },
     },
   ],
@@ -223,7 +223,7 @@ export const babyChoking: Lesson = {
   ],
   stop: [
     said("As soon as the baby cries, coughs or breathes loudly, stop at once.", "Hễ bé khóc, ho hay thở thành tiếng thì ngưng liền.", "rcuk-children"),
-    said("If the baby goes limp, begin with five breaths and compressions.", "Nếu bé lả đi thì thổi năm hơi rồi ép tim.", "rcuk-children"),
+    said("If the baby goes limp and no longer reacts, begin with five breaths and compressions.", "Nếu bé lả đi, không còn phản ứng, thì thổi năm hơi rồi ép tim.", "rcuk-children"),
     said("After pushes on the chest take the baby to a hospital, also when all seems well.", "Đã ấn ngực rồi thì đưa bé đi bệnh viện, dù thấy bé bình thường.", "sja-baby-choking"),
     said("Also without pushes on the chest let a doctor look at the baby. A piece can stay behind in the airway.", "Dù chưa phải ấn ngực thì cũng nên cho bác sĩ khám. Có thể còn một mẩu kẹt lại trong đường thở.", "nhi-trung-uong"),
   ],
