@@ -66,15 +66,19 @@ export interface Door extends About {
 
 /** What the trainer sees. */
 export interface LeadView extends About {
+  /** The end of the learners' link. It cannot be guessed, so it always works. */
+  invitation: string;
+  /** Eight letters and digits for the board. */
   code: string;
   people: Person[];
 }
 
 /** What somebody in the class sees: the class and only their own practices. In a family, everybody. */
 export interface MyView extends Door {
-  code: string;
+  /** Only in a family, where everybody may invite. */
+  invitation: string | null;
   me: Person;
-  /** Did this person make the family? */
+  /** Did this person make the family, or have they been in it the longest since that one left? */
   maker: boolean;
   /** Only in a family. */
   others: Person[];

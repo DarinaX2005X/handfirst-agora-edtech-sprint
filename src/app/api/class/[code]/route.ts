@@ -7,7 +7,8 @@ type Context = { params: Promise<{ code: string }> };
 export const GET = (request: Request, { params }: Context) =>
   answer(async () => {
     limitReading(request);
-    return guessing(request, async () => look((await params).code));
+    const { code } = await params;
+    return guessing(request, code, () => look(code));
   });
 
 /** Joins. */
@@ -15,5 +16,6 @@ export const POST = (request: Request, { params }: Context) =>
   answer(async () => {
     await limit(request, "join", 150, 600);
     const input = await body(request);
-    return guessing(request, async () => join((await params).code, input));
+    const { code } = await params;
+    return guessing(request, code, () => join(code, input));
   });

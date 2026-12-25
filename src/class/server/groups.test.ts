@@ -36,7 +36,8 @@ afterEach(async () => {
 describe("a class", () => {
   it("goes from the trainer to a learner and back", async () => {
     const made = (await make(aClass())) as LeadView;
-    expect(made.code).toMatch(/^[BCDFGHJKMNPQRTVWXYZ2346789]{6}$/);
+    expect(made.code).toMatch(/^[BCDFGHJKMNPQRTVWXYZ2346789]{8}$/);
+    expect(await look(made.invitation)).toMatchObject({ lead: "Hạnh" });
     expect(await look(made.code)).toMatchObject({ name: "Kitchen team, Tuesday", lead: "Hạnh", people: 0, practised: 0 });
     const { place, view } = await join(made.code, { key: key(7), name: "  Tuấn \u202e " });
     expect(view.me.name).toBe("Tuấn");
@@ -65,7 +66,7 @@ describe("a class", () => {
   it("makes one class of the same request sent twice, also at the same moment", async () => {
     const both = (await Promise.all([make(aClass()), make(aClass()), make(aClass())])) as LeadView[];
     expect(new Set(both.map((x) => x.code)).size).toBe(1);
-    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(1);
+    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(2);
   });
 
   it("loses nobody when a whole class joins and shows at once, and lets no more in than fit", async () => {
@@ -92,9 +93,9 @@ describe("a class", () => {
   });
 
   it("opens nothing for a guessed, a replaced or a foreign key", async () => {
-    const { code } = (await make(aClass())) as LeadView;
+    const { code, invitation } = (await make(aClass())) as LeadView;
     const { place } = await join(code, { key: key(7), name: "Tuấn" });
-    expect(await why(look("BBBBBB"))).toBe("nothing");
+    expect(await why(look("BBBBBBBB"))).toBe("nothing");
     expect(await why(look("../../x"))).toBe("nothing");
     expect(await why(lead(key(2)))).toBe("nothing");
     expect(await why(lead(key(7)))).toBe("nothing");
@@ -104,19 +105,21 @@ describe("a class", () => {
     const { code: fresh } = await leadChange(key(1), { renew: true });
     expect(fresh).not.toBe(code);
     expect(await why(look(code))).toBe("nothing");
+    expect(await why(look(invitation))).toBe("nothing");
     expect(await why(join(code, { key: key(9), name: "Late" }))).toBe("nothing");
     // Whoever was in it stays in it.
     expect((await me(`${place}.${key(7)}`)).me.name).toBe("Tuấn");
-    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(1);
+    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(2);
   });
 
   it("is gone twelve months after its day", async () => {
     vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
-    const { code } = (await make(aClass())) as LeadView;
+    const { code, invitation } = (await make(aClass())) as LeadView;
     vi.setSystemTime(Date.now() + 370 * 86_400_000);
     expect((await look(code)).name).toBe("Kitchen team, Tuesday");
     vi.setSystemTime(Date.now() + 10 * 86_400_000);
     expect(await why(look(code))).toBe("nothing");
+    expect(await why(look(invitation))).toBe("nothing");
     expect(await why(lead(key(1)))).toBe("nothing");
     expect(await readdir(folder)).toEqual([]);
   });
@@ -145,7 +148,7 @@ describe("a family", () => {
   it("shows that the others have practised, and nothing that was measured", async () => {
     const made = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
     expect(made.maker).toBe(true);
-    const { place } = await join(made.code, { key: key(2), name: "Minh" });
+    const { place } = await join(made.invitation!, { key: key(2), name: "Minh" });
     const [lan, minh] = [`${place}.${key(1)}`, `${place}.${key(2)}`];
     await myChange(minh, { show: [run()] });
     const seen = await me(lan);
@@ -162,8 +165,59 @@ describe("a family", () => {
   });
 
   it("has room for six", async () => {
-    const { code } = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
-    for (let i = 2; i <= 6; i++) await join(code, { key: key(i), name: `P${i}` });
-    expect(await why(join(code, { key: key(7), name: "P7" }))).toBe("full");
+    const { invitation } = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
+    for (let i = 2; i <= 6; i++) await join(invitation!, { key: key(i), name: `P${i}` });
+    expect(await why(join(invitation!, { key: key(7), name: "P7" }))).toBe("full");
+  });
+});
+
+describe("who is asking", () => {
+  const aFamily = { kind: "family", key: key(1), name: "Home", me: "Lan" };
+
+  it("answers a repeated request only to the one who made it", async () => {
+    const made = (await make(aFamily)) as MyView;
+    const { place } = await join(made.invitation!, { key: key(2), name: "Minh" });
+    expect(((await make(aFamily)) as MyView).me.name).toBe("Lan");
+    // The maker leaves. The same request again must not open the family through somebody else's eyes.
+    await leave(`${place}.${key(1)}`);
+    expect(await why(make(aFamily))).toBe("nothing");
+    expect((await me(`${place}.${key(2)}`)).me.name).toBe("Minh");
+  });
+
+  it("never answers with the other kind", async () => {
+    await make(aFamily);
+    expect(await why(make(aClass(1)))).toBe("nothing");
+    await make(aClass(3));
+    expect(await why(make({ ...aFamily, key: key(3) }))).toBe("nothing");
+  });
+
+  it("does not take the key of a family for a trainer's key, and leaves nothing behind when it is tried", async () => {
+    await make(aFamily);
+    const before = await readdir(folder);
+    expect(await why(lead(key(1)))).toBe("nothing");
+    expect(await why(leadChange(key(1), { renew: true, name: "Mine" }))).toBe("nothing");
+    expect(await why(leadEnd(key(1)))).toBe("nothing");
+    expect((await readdir(folder)).sort()).toEqual(before.sort());
+  });
+
+  it("lets a learner change only their own name and results", async () => {
+    const { code } = (await make(aClass())) as LeadView;
+    const { place } = await join(code, { key: key(7), name: "Tuấn" });
+    await join(code, { key: key(8), name: "Mai" });
+    const [tuan, mai] = [`${place}.${key(7)}`, `${place}.${key(8)}`];
+    const one = run();
+    await myChange(mai, { show: [one] });
+    const maiId = (await me(mai)).me.id;
+    await myChange(tuan, { name: "Tuấn Anh", hide: { p: one.p, at: one.at }, remove: maiId, renew: true });
+    const { people, code: still } = await lead(key(1));
+    expect(still).toBe(code);
+    expect(people.map((p) => p.name)).toEqual(["Tuấn Anh", "Mai"]);
+    expect(people[1].shown).toHaveLength(1);
+    expect(await me(tuan)).toMatchObject({ others: [], rounds: [], invitation: null });
+    // Taken out by the trainer: the own key opens nothing any more.
+    await leadChange(key(1), { remove: maiId });
+    expect(await why(me(mai))).toBe("nothing");
+    expect(await why(myChange(mai, { show: [run()] }))).toBe("nothing");
+    expect(await why(leave(mai))).toBe("nothing");
   });
 });

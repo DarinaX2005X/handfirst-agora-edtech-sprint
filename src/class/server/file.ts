@@ -53,7 +53,10 @@ export function fileStore(folder: string): Store {
   };
 
   return {
-    get: (key) => alone(key, () => read(key)),
+    get: (key) => {
+      void sweep();
+      return alone(key, () => read(key));
+    },
     put: (key, was, data, until) =>
       alone(key, async () => {
         const now = await read(key);
@@ -63,7 +66,6 @@ export function fileStore(folder: string): Store {
         const fresh = `${file(key)}.${process.pid}.new`;
         await writeFile(fresh, JSON.stringify({ version: was + 1, until, data } satisfies Line));
         await rename(fresh, file(key));
-        void sweep();
         return true;
       }),
     drop: (key) => alone(key, () => rm(file(key), { force: true })),

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Refusal } from "../types";
-import type { Input } from "./groups";
+import { CODE, type Input } from "./groups";
 import { Refused } from "./refused";
 import { Nowhere, theStore } from "./store";
 
@@ -8,27 +8,42 @@ const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, o
 /** The longest request that has a meaning here. */
 const LARGEST = 12_000;
 
-/** On Vercel the platform itself writes these headers and a visitor cannot. Only a fingerprint is kept, for minutes. */
-const from = (request: Request) => {
-  const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "here";
-  return createHash("sha256").update(`from:${ip}`).digest("base64url").slice(0, 16);
-};
+/**
+ * Who is asking, for the limits. Only Vercel overwrites these headers; anywhere else a visitor can write
+ * anything into them, so there everybody shares one count. A fingerprint is kept, and only for minutes.
+ */
+export function from(request: Request): string {
+  const ip = process.env.VERCEL ? (request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim()) : null;
+  return ip ? createHash("sha256").update(`from:${ip}`).digest("base64url").slice(0, 16) : "everybody";
+}
 
 /** Refuses when there have been more than `most` within `seconds`. A whole class may sit behind one address. */
 export async function limit(request: Request, what: string, most: number, seconds: number) {
   if ((await theStore().count(`r:${what}_${from(request)}`, seconds)) > most) throw new Refused("often");
 }
 
-/** Wrong codes one after another close the door for ten minutes. A classroom behind one address may mistype a few. */
-export async function guessing<T>(request: Request, work: () => Promise<T>): Promise<T> {
+/** Wrong codes within ten minutes: from one address, where a whole classroom may mistype, and from everywhere together. */
+const WRONG = { here: 40, all: 300, seconds: 600 };
+
+/**
+ * Stops whoever tries one code after another. The second count does not look at who is asking, so that many
+ * addresses together cannot do what one may not. It closes only the short codes for a while: a link is too
+ * long to be guessed, and it goes on working for everybody who was invited.
+ */
+export async function guessing<T>(request: Request, code: string, work: () => Promise<T>): Promise<T> {
   const store = theStore();
-  const block = `b:${from(request)}`;
-  if (await store.get(block)) throw new Refused("often");
+  const short = CODE.test(code);
+  const here = `b:here_${from(request)}`;
+  const all = "b:short_codes";
+  if ((await store.get(here)) || (short && (await store.get(all)))) throw new Refused("often");
   try {
     return await work();
   } catch (e) {
-    if (e instanceof Refused && e.why === "nothing" && (await store.count(`r:guess_${from(request)}`, 600)) > 40)
-      await store.put(block, 0, "1", Date.now() + 600_000);
+    if (e instanceof Refused && e.why === "nothing") {
+      const until = Date.now() + WRONG.seconds * 1000;
+      if ((await store.count(`r:guess_${from(request)}`, WRONG.seconds)) >= WRONG.here) await store.put(here, 0, "1", until);
+      if (short && (await store.count("r:guess_all", WRONG.seconds)) >= WRONG.all) await store.put(all, 0, "1", until);
+    }
     throw e;
   }
 }

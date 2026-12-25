@@ -15,7 +15,10 @@ interface Kept {
   next: string | null;
   made: number;
   ends: number;
-  code: string;
+  /** The end of the link: too long to be guessed. */
+  invitation: string;
+  /** The short code for the board. Only a class has one. */
+  code: string | null;
   people: (Person & { key: string })[];
   rounds: Round[];
 }
@@ -27,7 +30,7 @@ const ROUNDS = 60;
 
 /** Without vowels no word can come out by chance, and nothing in it can be taken for something else. */
 const LETTERS = "BCDFGHJKMNPQRTVWXYZ2346789";
-export const CODE = /^[BCDFGHJKMNPQRTVWXYZ2346789]{6}$/;
+export const CODE = /^[BCDFGHJKMNPQRTVWXYZ2346789]{8}$/;
 const INVITATION = /^[A-Za-z0-9_-]{22}$/;
 
 const print = (what: string, key: string) => createHash("sha256").update(`${what}:${key}`).digest("base64url");
@@ -71,15 +74,30 @@ async function change<T>(place: string, work: (group: Kept) => T | Promise<T>): 
   throw new Refused("busy");
 }
 
-/** Finds a free code and makes it lead to the class. */
-async function newCode(store: Store, kind: Kind, place: string, until: number): Promise<string> {
-  for (let i = 0; i < 6; i++) {
-    const code = kind === "class" ? Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("") : randomBytes(16).toString("base64url");
-    // A family lives longer with every practice, so its invitation is kept longer too.
-    if (await store.put(c(code), 0, place, kind === "class" ? until : until + 730 * DAY)) return code;
-  }
-  throw new Refused("busy");
+/** Makes a fresh invitation, and for a class a fresh code for the board, that lead to this place. */
+async function newDoor(store: Store, kind: Kind, place: string, until: number): Promise<Pick<Kept, "invitation" | "code">> {
+  // A family lives longer with every practice, so its invitation is kept longer too.
+  const end = kind === "class" ? until : until + 730 * DAY;
+  const lead = async (make: () => string) => {
+    for (let i = 0; i < 6; i++) {
+      const code = make();
+      if (await store.put(c(code), 0, place, end)) return code;
+    }
+    throw new Refused("busy");
+  };
+  return {
+    invitation: await lead(() => randomBytes(16).toString("base64url")),
+    code: kind === "class" ? await lead(() => Array.from({ length: 8 }, () => LETTERS[randomInt(LETTERS.length)]).join("")) : null,
+  };
 }
+
+async function closeDoor(store: Store, { invitation, code }: Pick<Kept, "invitation" | "code">) {
+  await store.drop(c(invitation));
+  if (code) await store.drop(c(code));
+}
+
+/** Whether this code or this link still belongs to the class it once led to. */
+const opens = (group: Kept, code: string) => group.invitation === code || group.code === code;
 
 async function placeOfCode(code: string): Promise<string> {
   if (!CODE.test(code) && !INVITATION.test(code)) throw new Refused("nothing");
@@ -100,13 +118,13 @@ const door = (group: Kept): Door => ({
   full: group.people.length >= MOST[group.kind],
 });
 
-const leadView = (group: Kept): LeadView => ({ ...about(group), code: group.code, people: group.people.map(open) });
+const leadView = (group: Kept): LeadView => ({ ...about(group), invitation: group.invitation, code: group.code ?? "", people: group.people.map(open) });
 
 function myView(group: Kept, me: Person): MyView {
   const family = group.kind === "family";
   return {
     ...door(group),
-    code: group.code,
+    invitation: family ? group.invitation : null,
     me: open(me),
     maker: family && group.people[0]?.id === me.id,
     // Of the others a family sees who has practised what and when, and nothing that was measured.
@@ -119,7 +137,10 @@ function myView(group: Kept, me: Person): MyView {
 
 export type Input = Record<string, unknown>;
 
-/** Makes a class or a family. The same request sent twice gives the same one. */
+/**
+ * Makes a class or a family. The same request sent twice gives the same one, but only to whoever made it:
+ * the kind has to be the same, and in a family the one who asks has to be in it with this very key.
+ */
 export async function make(input: Input): Promise<LeadView | MyView> {
   const now = Date.now();
   const key = clean.key(input.key);
@@ -130,7 +151,11 @@ export async function make(input: Input): Promise<LeadView | MyView> {
     if (e instanceof Refused && e.why === "nothing") return null;
     throw e;
   });
-  if (found) return kind === "class" ? leadView(found.group) : myView(found.group, found.group.people[0]);
+  if (found) {
+    const { group } = found;
+    if (group.kind !== kind) throw new Refused("nothing");
+    return kind === "class" ? leadView(group) : myView(group, whoHas(group, key));
+  }
   const fresh: Kept =
     kind === "class"
       ? {
@@ -143,7 +168,8 @@ export async function make(input: Input): Promise<LeadView | MyView> {
           next: null,
           made: now,
           ends: 0,
-          code: "",
+          invitation: "",
+          code: null,
           people: [],
           rounds: [],
         }
@@ -157,15 +183,16 @@ export async function make(input: Input): Promise<LeadView | MyView> {
           next: null,
           made: now,
           ends: 0,
-          code: "",
+          invitation: "",
+          code: null,
           people: [person(clean.line(input.me, 30), key, now)],
           rounds: [],
         };
   fresh.ends = yearAfter(fresh.day ? noon(fresh.day) : now);
-  fresh.code = await newCode(store, kind, place, fresh.ends);
+  Object.assign(fresh, await newDoor(store, kind, place, fresh.ends));
   if (!(await store.put(g(place), 0, JSON.stringify(fresh), fresh.ends))) {
     // The same request was here a moment ago.
-    await store.drop(c(fresh.code));
+    await closeDoor(store, fresh);
     return make(input);
   }
   return kind === "class" ? leadView(fresh) : myView(fresh, fresh.people[0]);
@@ -179,10 +206,18 @@ const person = (name: string, key: string, now: number): Kept["people"][number] 
   shown: [],
 });
 
+/** The person this key belongs to. Nobody else is ever answered for. */
+function whoHas(group: Kept, key: string): Kept["people"][number] {
+  const mark = print("key", key);
+  const me = group.people.find((p) => same(p.key, mark));
+  if (!me) throw new Refused("nothing");
+  return me;
+}
+
 export async function look(code: string): Promise<Door> {
   const { group } = await read(await placeOfCode(code));
   // A code that was replaced leads nowhere, even while it is still being deleted.
-  if (group.code !== code) throw new Refused("nothing");
+  if (!opens(group, code)) throw new Refused("nothing");
   return door(group);
 }
 
@@ -193,7 +228,7 @@ export async function join(code: string, input: Input): Promise<{ place: string;
   const place = await placeOfCode(code);
   const { group, out } = await change(place, (group) => {
     // The code may have been replaced since it was read.
-    if (group.code !== code) throw new Refused("nothing");
+    if (!opens(group, code)) throw new Refused("nothing");
     const known = group.people.find((p) => same(p.key, print("key", key)));
     if (known) return known;
     if (group.people.length >= MOST[group.kind]) throw new Refused("full");
@@ -206,9 +241,14 @@ export async function join(code: string, input: Input): Promise<{ place: string;
 
 /** The trainer's key opens the class, and nothing else does. */
 export async function lead(key: string): Promise<LeadView> {
-  const { group } = await read(placeOf(leadKey(key)));
-  if (group.kind !== "class") throw new Refused("nothing");
-  return leadView(group);
+  return leadView((await led(placeOf(leadKey(key)))).group);
+}
+
+/** A class at this place. The key of a family is no trainer's key. */
+async function led(place: string) {
+  const found = await read(place);
+  if (found.group.kind !== "class") throw new Refused("nothing");
+  return found;
 }
 
 const leadKey = (key: string) => {
@@ -221,10 +261,10 @@ export async function leadChange(key: string, input: Input): Promise<LeadView> {
   const now = Date.now();
   const place = placeOf(leadKey(key));
   const wish = input as LeadChange;
-  let old: string | null = null;
-  const code = wish.renew ? await newCode(theStore(), "class", place, (await read(place)).group.ends) : null;
+  const { ends } = (await led(place)).group;
+  const fresh = wish.renew ? await newDoor(theStore(), "class", place, ends) : null;
+  let old: Pick<Kept, "invitation" | "code"> | null = null;
   const { group } = await change(place, (group) => {
-    if (group.kind !== "class") throw new Refused("nothing");
     if (wish.name !== undefined) group.name = clean.line(wish.name, 60);
     if (wish.lead !== undefined) group.lead = clean.line(wish.lead, 40);
     if (wish.skills !== undefined) group.skills = clean.skills(wish.skills);
@@ -236,36 +276,27 @@ export async function leadChange(key: string, input: Input): Promise<LeadView> {
       group.ends = Math.min(yearAfter(noon(group.day)), yearAfter(group.made + 365 * DAY));
     }
     if (typeof wish.remove === "string") group.people = group.people.filter((p) => p.id !== wish.remove);
-    if (code) {
-      old = group.code;
-      group.code = code;
+    if (fresh) {
+      old = { invitation: group.invitation, code: group.code };
+      Object.assign(group, fresh);
     }
   });
-  if (old) await theStore().drop(c(old));
+  if (old) await closeDoor(theStore(), old);
   return leadView(group);
 }
 
 export async function leadEnd(key: string): Promise<void> {
   const place = placeOf(leadKey(key));
-  const { group } = await read(place);
-  if (group.kind !== "class") throw new Refused("nothing");
+  const { group } = await led(place);
   await theStore().drop(g(place));
-  await theStore().drop(c(group.code));
+  await closeDoor(theStore(), group);
 }
 
 /** The token of somebody in a class: where it is, and their own key. */
 function mine(token: string) {
   const [place = "", key = ""] = token.split(".");
   if (!INVITATION.test(place) || !INVITATION.test(key)) throw new Refused("nothing");
-  const mark = print("key", key);
-  return {
-    place,
-    find(group: Kept) {
-      const me = group.people.find((p) => same(p.key, mark));
-      if (!me) throw new Refused("nothing");
-      return me;
-    },
-  };
+  return { place, find: (group: Kept) => whoHas(group, key) };
 }
 
 export async function me(token: string): Promise<MyView> {
@@ -278,12 +309,12 @@ export async function myChange(token: string, input: Input): Promise<MyView> {
   const now = Date.now();
   const { place, find } = mine(token);
   const wish = input as MyChange;
-  let old: string | null = null;
-  let code: string | null = null;
+  let old: Pick<Kept, "invitation" | "code"> | null = null;
+  let fresh: Pick<Kept, "invitation" | "code"> | null = null;
   if (wish.renew) {
     const { group } = await read(place);
     find(group);
-    if (group.kind === "family") code = await newCode(theStore(), "family", place, group.ends);
+    if (group.kind === "family") fresh = await newDoor(theStore(), "family", place, group.ends);
   }
   const { group, out } = await change(place, (group) => {
     const me = find(group);
@@ -301,15 +332,15 @@ export async function myChange(token: string, input: Input): Promise<MyView> {
     }
     if (typeof wish.remove === "string" && family && group.people[0]?.id === me.id && wish.remove !== me.id)
       group.people = group.people.filter((p) => p.id !== wish.remove);
-    if (code) {
-      old = group.code;
-      group.code = code;
+    if (fresh) {
+      old = { invitation: group.invitation, code: group.code };
+      Object.assign(group, fresh);
     }
     // A family goes on for twelve months after the last time somebody practised.
     if (family && (wish.show || wish.round)) group.ends = Math.max(group.ends, Math.floor(yearAfter(now) / DAY) * DAY);
     return me;
   });
-  if (old) await theStore().drop(c(old));
+  if (old) await closeDoor(theStore(), old);
   return myView(group, out);
 }
 
@@ -323,6 +354,6 @@ export async function leave(token: string): Promise<void> {
   });
   if (group.kind === "family" && !group.people.length) {
     await theStore().drop(g(place));
-    await theStore().drop(c(group.code));
+    await closeDoor(theStore(), group);
   }
 }
