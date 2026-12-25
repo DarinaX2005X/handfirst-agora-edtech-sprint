@@ -1,5 +1,6 @@
 import type { ActId, Age, DangerId, FactId, FactValues, ProblemId, Said, Understanding, Who } from "../types";
 import { group, last, panic, phoneOf } from "./en";
+import { chairVi, grownVi, largeVi, pregnantVi } from "./person";
 import { placeVi } from "./place.vi";
 import type { Line, Mark } from "./text";
 import { after, before, inside, lineVi, v } from "./vi.words";
@@ -148,11 +149,12 @@ const UNSURE = "{not} (?:{adv} |thể |có |phải )*(?:biết|rõ|chắc|nhớ|
 const TURN = "lại|rồi|giờ|nhầm|khoan|à|bây giờ|nhưng|mà";
 
 export function understandVi(said: Said): Understanding {
-  const asked = said.asked === "confirm" ? null : (said.asked ?? null);
+  const asked = said.asked === "confirm" || said.asked === "pregnant" ? null : (said.asked ?? null);
   const line = lineVi(said.text, asked);
   const n = line.toks.length;
-  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, self: null, panic: 0 };
+  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null }, self: null, panic: 0 };
   if (!n) return out;
+  out.body = { pregnant: pregnantVi(line, said.asked === "pregnant"), large: largeVi(line), wheelchair: chairVi(line) };
   const acts = new Set<ActId>();
   const has = (s: string) => line.has(v(s));
   const quote = (m: { i: number; j: number }) => line.quote(m.i, m.j);
@@ -520,7 +522,7 @@ function whoVi(line: Line): { value: Who; i: number } | null {
   if (!x) return null;
   const male = after(line, x.i, "ông|ba|bố|cha|chồng|anh|chú|cậu|thằng|dượng") || inside(line, x.i, x.j, "trai|đàn ông");
   const female = after(line, x.i, "bà|mẹ|vợ|chị|dì|mợ|cô|thím") || inside(line, x.i, x.j, "gái|đàn bà|phụ nữ");
-  return { value: { says: line.quote(x.i, x.j), sex: inside(line, x.i, x.j, "gái") ? "female" : male ? "male" : female ? "female" : null }, i: x.i };
+  return { value: { says: line.quote(x.i, x.j), sex: inside(line, x.i, x.j, "gái") ? "female" : male ? "male" : female ? "female" : null, grown: grownVi(line, x.i) }, i: x.i };
 }
 
 export { lineVi };

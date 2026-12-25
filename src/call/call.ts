@@ -98,6 +98,8 @@ export function createCall(options: CallOptions): Call {
   return new OneCall(options);
 }
 
+const nothing = (): Understanding => ({ facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null }, self: null, panic: 0 });
+
 class OneCall implements Call {
   readonly lang: Lang;
   state: CallState = { stage: "ringing", log: [], now: null, scene: null, facts: [], asking: null, open: [], choices: [], helping: false, mayHangUp: false, review: null };
@@ -159,7 +161,7 @@ class OneCall implements Call {
   }
 
   async say(text: string, way: Way = "spoken", others: string[] = []): Promise<Understanding> {
-    const empty: Understanding = { facts: {}, unknown: [], acts: [], who: null, self: null, panic: 0 };
+    const empty = nothing();
     const clean = text.replace(/\s+/g, " ").trim();
     if (!clean || this.state.stage !== "talking") return empty;
     const ticket = ++this.ticket;
@@ -174,7 +176,7 @@ class OneCall implements Call {
   async choose(id: string): Promise<Understanding> {
     const n = Number(id.split("-")[1]);
     const choice = this.offered[n];
-    if (!choice) return { facts: {}, unknown: [], acts: [], who: null, self: null, panic: 0 };
+    if (!choice) return nothing();
     const text = this.words(choice.text[this.lang]);
     this.chosen.push({ choice, text });
     return this.say(text, "chosen");

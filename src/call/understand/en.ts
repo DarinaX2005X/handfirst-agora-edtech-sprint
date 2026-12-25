@@ -1,5 +1,6 @@
 import type { ActId, Age, DangerId, FactId, FactValues, Lang, ProblemId, Said, Understanding, Who } from "../types";
 import { numbersEn } from "./numbers";
+import { chairEn, grownEn, largeEn, pregnantEn } from "./person";
 import { placeEn } from "./place.en";
 import { REAL } from "./en.real";
 import { distance, Line, split, unstutter, words, type Mark, type Tok } from "./text";
@@ -341,11 +342,12 @@ const UNSURE =
   w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue");
 
 export function understandEn(said: Said): Understanding {
-  const asked = said.asked === "confirm" ? null : (said.asked ?? null);
+  const asked = said.asked === "confirm" || said.asked === "pregnant" ? null : (said.asked ?? null);
   const line = lineEn(said.text, asked);
   const n = line.toks.length;
-  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, self: null, panic: 0 };
+  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null }, self: null, panic: 0 };
   if (!n) return out;
+  out.body = { pregnant: pregnantEn(line, said.asked === "pregnant"), large: largeEn(line), wheelchair: chairEn(line) };
   const acts = new Set<ActId>();
   const quote = (m: { i: number; j: number }) => line.quote(m.i, m.j);
 
@@ -821,9 +823,9 @@ function whoEn(line: Line): Who | null {
   const x = good[0] ?? null;
   const he = line.has(w("he|him|his"));
   const she = line.has(w("she|her"));
-  if (!x) return he || she ? { says: he && !she ? "he" : she && !he ? "she" : "they", sex: he && !she ? "male" : she && !he ? "female" : null } : null;
+  if (!x) return he || she ? { says: he && !she ? "he" : she && !he ? "she" : "they", sex: he && !she ? "male" : she && !he ? "female" : null, grown: null } : null;
   const p = x.m.groups!.p;
   const male = /^(father|brother|husband|son|man|boy|guy|grandfather|uncle|boyfriend|nephew|mate|buddy|fellow)$/.test(p);
   const female = /^(mother|sister|wife|daughter|woman|lady|girl|grandmother|aunt|girlfriend|niece)$/.test(p);
-  return { says: line.quote(x.i, x.j).replace(/['’]s$/, ""), sex: male ? "male" : female ? "female" : he && !she ? "male" : she && !he ? "female" : null };
+  return { says: line.quote(x.i, x.j).replace(/['’]s$/, ""), sex: male ? "male" : female ? "female" : he && !she ? "male" : she && !he ? "female" : null, grown: grownEn(p) };
 }

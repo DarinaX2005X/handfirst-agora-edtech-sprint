@@ -118,6 +118,8 @@ export interface Heard<F extends FactId = FactId> {
 
 export type Facts = { [F in FactId]?: Heard<F> };
 
+export type Question = FactId | "confirm" | "pregnant";
+
 export interface Said {
   text: string;
   /** Other readings of the same sound. One is taken only when it answers the question and `text` does not. */
@@ -125,9 +127,9 @@ export interface Said {
   lang: Lang;
   /**
    * What the dispatcher has just asked. "Yes", "62" or "the big market" mean nothing without it.
-   * "confirm": whether the address is right.
+   * "confirm": whether the address is right. "pregnant": whether she is pregnant.
    */
-  asked?: FactId | "confirm" | null;
+  asked?: Question | null;
   /** Whether the caller is known to be the ill person. Null: not known yet. */
   self?: boolean | null;
 }
@@ -139,6 +141,8 @@ export interface Understanding {
   acts: ActId[];
   /** Who is ill, in the caller's words: "my father", "mẹ tôi". */
   who: Who | null;
+  /** What about this person forbids the usual instructions. */
+  body: Body;
   /** The caller speaks about himself. Null: cannot be told. */
   self: boolean | null;
   /** 0 to 1: how much of the sentence is only fear. */
@@ -151,6 +155,17 @@ export interface Who {
   /** "my father", "a customer", "ba tôi". */
   says: string;
   sex: "male" | "female" | null;
+  /** Certainly grown up, certainly a child. Null: "my son" may be four weeks or forty years old. */
+  grown: boolean | null;
+}
+
+/** True or false when the caller has said it, null when nobody has. */
+export interface Body {
+  /** Never press this belly. */
+  pregnant: boolean | null;
+  /** The arms do not reach around. */
+  large: boolean | null;
+  wheelchair: boolean | null;
 }
 
 /**

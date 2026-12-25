@@ -15,7 +15,7 @@ const confirmVi = (t: string) => (NO_VI.test(t) ? "no" : YES_VI.test(t) ? "yes" 
 /** Rules in the device of the learner: no server, no waiting. */
 export function understand(said: Said): Understanding {
   const first = read(said);
-  if (!said.others?.length || said.asked === "confirm") return first;
+  if (!said.others?.length || said.asked === "confirm" || said.asked === "pregnant") return first;
   const asked = said.asked ?? null;
   // "He is not briefing", "he is not breathing": the reading that answers what was asked wins.
   if (asked ? first.facts[asked] || first.unknown.includes(asked) : Object.keys(first.facts).length) return first;
