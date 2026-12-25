@@ -9,6 +9,9 @@ import { useLang, useWords } from "@/words";
 import { Calling } from "./Calling";
 import styles from "./Emergencies.module.css";
 
+/** After the given emergencies comes a call in which the learner tells of anything. */
+const ALL = [...SITUATIONS, null];
+
 /** All emergencies in which one can practise the call, one after another. */
 export function Emergencies() {
   const lang = useLang();
@@ -28,21 +31,21 @@ export function Emergencies() {
         <Calling
           key={round}
           full
-          situation={SITUATIONS[at].id}
+          situation={ALL[at]?.id ?? null}
           number={number.number}
           again={() => setRound(round + 1)}
-          other={() => open((at + 1) % SITUATIONS.length)}
+          other={() => open((at + 1) % ALL.length)}
         >
-          <h1>{SITUATIONS[at].title[lang]}</h1>
+          <h1>{ALL[at]?.title[lang] ?? t.free}</h1>
         </Calling>
       </div>
       <div className={styles.ground}>
         <h2 id="which">{t.which}</h2>
         <ul className={styles.list} aria-labelledby="which">
-          {SITUATIONS.map((s, i) => (
-            <li key={s.id}>
+          {ALL.map((s, i) => (
+            <li key={s?.id ?? "free"}>
               <button type="button" aria-current={i === at || undefined} onClick={() => open(i)}>
-                {s.title[lang]}
+                {s?.title[lang] ?? t.free}
               </button>
             </li>
           ))}

@@ -13,7 +13,8 @@ import styles from "./Calling.module.css";
 import { Held } from "./Held";
 
 type Props = {
-  situation: string;
+  /** Null: the learner tells of whatever has happened. */
+  situation: string | null;
   /** The number of the place the learner has chosen. It is shown and never dialled. */
   number: string;
   /** With the microphone, the field for typing and the full review. */
@@ -26,6 +27,7 @@ type Props = {
 };
 
 const never = () => () => undefined;
+const FIRST: FactId[] = ["place", "happened"];
 
 /** Browser and server know different things about microphones, so a call begins to exist in the browser. */
 export function Calling(props: Props) {
@@ -46,7 +48,9 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
   const lang = useLang();
   const t = useWords().calling;
   const { talk, call, state } = useTalk({ lang, situation });
-  const about = SITUATIONS.find((s) => s.id === situation)!;
+  const about = SITUATIONS.find((s) => s.id === situation);
+  // Without a given emergency the operator decides what has to be known, and the notes grow with it.
+  const needs: FactId[] = about?.needs ?? [...new Set([...FIRST, ...call.facts.map((f) => f.fact), ...call.open])];
   const { stage } = call;
   const you = useRef<HTMLDivElement>(null);
 
@@ -64,7 +68,7 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
     <div className={styles.calling}>
       <div className={styles.scene}>
         {children}
-        <p key={call.scene ?? "before"}>{call.scene ?? about.see[lang]}</p>
+        <p key={call.scene ?? "before"}>{call.scene ?? about?.see[lang] ?? t.free}</p>
       </div>
       <div className={styles.do} ref={you} tabIndex={-1}>
         {stage === "ringing" && (
@@ -131,7 +135,7 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
         </Held>
       </div>
       <ol className={styles.notes} aria-label={t.notes}>
-        {about.needs.map((fact) => (
+        {needs.map((fact) => (
           <Note key={fact} fact={fact} known={call.facts.find((f) => f.fact === fact)} asked={call.asking === fact} />
         ))}
       </ol>
