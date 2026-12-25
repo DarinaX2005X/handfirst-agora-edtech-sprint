@@ -232,7 +232,7 @@ export const bleeding: Lesson = {
     { fact: "more", say: text("I am pressing with both hands. It has slowed down but not stopped.", "Tôi đang đè bằng hai tay. Máu chảy chậm lại nhưng chưa ngưng.") },
   ],
   others: [
-    { who: text("A child", "Trẻ em"), text: said("The same: a clean cloth and steady pressure, without lifting it again and again.", "Cũng vậy: vải sạch và đè liên tục, không nhấc ra coi hoài.", "skds-parents") },
+    { who: text("A child", "Trẻ em"), text: said("The same: a clean cloth and steady pressure, without lifting it again and again. Under two years only press, without a tourniquet.", "Cũng vậy: vải sạch và đè liên tục, không nhấc ra coi hoài. Dưới hai tuổi thì chỉ đè, không cột ga rô.", "skds-parents", "brc-children-bleeding", "arc-child-tourniquet") },
     { who: text("A pregnant woman who turns pale", "Phụ nữ mang thai bị tái xanh"), text: said("Lay her on her left side.", "Cho nằm nghiêng qua bên trái.", "who-first-aid") },
     { who: text("A wound at the neck, the armpit or the groin, where the leg begins", "Vết thương ở cổ, nách hoặc bẹn"), text: said("No tourniquet fits there. Press with clean cloth right where the blood comes from. If the wound is deep, first push the cloth down to that spot, then press on it.", "Mấy chỗ đó không cột ga rô được. Lấy vải sạch đè ngay chỗ máu chảy ra. Vết thương sâu thì nhét vải xuống tận chỗ đó trước rồi mới đè lên.", "icrc-first-aid", "acs-bleeding") },
     { who: text("An open wound in the chest", "Vết thương hở ở ngực"), text: said("Do not cover it. Leave it open, press only where blood runs beside it, and call at once.", "Đừng bịt lại. Để hở, chỉ đè chỗ rìa đang chảy máu, và gọi cấp cứu ngay.", "rcuk-first-aid") },
