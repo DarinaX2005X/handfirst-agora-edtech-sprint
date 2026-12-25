@@ -1,0 +1,190 @@
+{"text": "ba em bất tỉnh rồi", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "gọi mãi mà bà không tỉnh", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "lay hoài không dậy", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó mê man rồi", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ông ấy còn biết còn nói", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chị ấy vẫn tỉnh táo trả lời được", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó ngủ mê gọi không dậy", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ổng ngồi dậy được rồi", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "mắt mở mà không phản ứng gì", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ còn", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "tỉnh", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không tỉnh", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ không gọi không thưa", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "dạ còn tỉnh nhưng mệt lắm", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "hổng biết gì hết trơn", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chưa tỉnh", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "gật đầu được", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "mơ mơ màng màng", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "co tinh", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "k", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "hình như không", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó bóp tay em được", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không thấy thở", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "thở thoi thóp", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "còn thở nhẹ", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "dạ thở đều ạ", "asked": "breathing", "expect": {"breathing": "normal"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "k tho", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "thở hổn hển", "asked": "breathing", "expect": {"breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "thở ra tiếng khò khè", "asked": "breathing", "expect": {"breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ có mà yếu lắm", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "hình như ngưng rồi", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chỉ còn chút hơi", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "khong thay hoi tho", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em không chắc nữa", "asked": "breathing", "expect": {}, "unknown": ["breathing"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "tho yeu lam", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bụng còn phập phồng", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ngáp ngáp mấy cái", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ vẫn thở", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "bố em không thở được mặt tím hết cả", "asked": null, "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "con em bị sặc sữa tím tái", "asked": null, "expect": {"happened": ["choking"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bé nhà em nuốt phải đồng xu", "asked": null, "expect": {"happened": ["choking"], "age": {"group": "child"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em bé 8 tháng hóc cháo không khóc được", "asked": null, "expect": {"happened": ["choking"], "age": {"years": 0.67}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ông em bị nghẹn cơm", "asked": null, "expect": {"happened": ["choking"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "mẹ tôi lên cơn đau tim", "asked": null, "expect": {"happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bố tôi kêu tức ngực vã mồ hôi", "asked": null, "expect": {"happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chồng em ôm ngực rồi gục xuống", "asked": null, "expect": {"happened": ["collapse"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "anh ấy ngã lăn ra đường", "asked": null, "expect": {"happened": ["collapse"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bà ngoại em tự nhiên quỵ xuống", "asked": null, "expect": {"happened": ["collapse"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó ngất đi mấy phút rồi giờ tỉnh rồi", "asked": null, "expect": {"happened": ["collapse"], "awake": "yes"}, "unknown": [], "acts": ["woke-up"], "from": "written by the builder"}
+{"text": "bà nội tôi bị tai biến", "asked": null, "expect": {"happened": ["stroke"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ông xã em nửa người không cử động được", "asked": null, "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "tự nhiên nói ngọng mồm méo", "asked": null, "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "con em sốt cao co giật", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó đang giật đùng đùng mắt trợn ngược", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em gái em bị động kinh đang lên cơn", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bé làm đổ nồi canh nóng vào chân", "asked": null, "expect": {"happened": ["burn"], "age": {"group": "child"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cháu bị bỏng bô xe máy", "asked": null, "expect": {"happened": ["burn"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em bị ong đốt sưng hết mặt", "asked": null, "expect": {"happened": ["allergy"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó ăn hải sản xong nổi mẩn khó thở", "asked": null, "expect": {"happened": ["allergy", "breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "có người rơi xuống sông", "asked": null, "expect": {"happened": ["drowning"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "con bé té xuống ao mới vớt lên", "asked": null, "expect": {"happened": ["drowning"], "age": {"group": "child"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "xe tải cán người", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ô tô đâm vào xe máy rồi bỏ chạy", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em bị té xe trầy chân", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ông cụ ngã cầu thang gãy chân", "asked": null, "expect": {"happened": ["fall", "injury"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bà té trong nhà tắm không ngồi dậy được", "asked": null, "expect": {"happened": ["fall"], "place": {"says": "trong nhà tắm", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "anh công nhân rơi từ tầng 5 xuống", "asked": null, "expect": {"happened": ["fall"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bị chém vào tay", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bị chó cắn vô chân", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bị rắn cắn", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em ấy uống thuốc ngủ tự tử", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "con tôi uống nhầm nước lau nhà", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nhậu say quá gọi không dậy", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bị say nắng ngoài đồng", "asked": null, "expect": {"happened": ["heat"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bố em bị tiểu đường đang run lẩy bẩy", "asked": null, "expect": {"happened": ["low-sugar"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó đau bụng dữ dội", "asked": null, "expect": {"happened": ["unwell"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bị ngất", "asked": "happened", "expect": {"happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "tai nạn xe máy", "asked": "happened", "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không thở được", "asked": "happened", "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "té từ trên mái nhà xuống", "asked": "happened", "expect": {"happened": ["fall"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "đột quỵ", "asked": "happened", "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bị dao đâm", "asked": "happened", "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em không biết em mới tới", "asked": "happened", "expect": {}, "unknown": ["happened"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "máu chảy không ngừng", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chảy máu cam", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "some"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "máu ra ướt hết áo", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không thấy chảy máu gì", "asked": null, "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "có", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "chảy nhiều lắm", "asked": "bleeding", "expect": {"bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nhiều", "asked": "bleeding", "expect": {"bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "một ít ở tay", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ không có", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "cầm máu rồi", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "trầy sơ sơ", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hai", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "một", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ hai người", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hai vợ chồng", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cả nhà bốn người", "asked": "people", "expect": {"people": 4}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nhiều lắm", "asked": "people", "expect": {"people": "many"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chỉ mình ba tôi", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "có một người bị nặng thôi", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ba nạn nhân", "asked": "people", "expect": {"people": 3}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "3 ng", "asked": "people", "expect": {"people": 3}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hai cha con bị điện giật", "asked": null, "expect": {"people": 2, "happened": ["electricity"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "có năm người bị thương", "asked": null, "expect": {"people": 5}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bảy mươi", "asked": "age", "expect": {"age": {"years": 70.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "45", "asked": "age", "expect": {"age": {"years": 45.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bốn lăm", "asked": "age", "expect": {"age": {"years": 45.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "tám hai tuổi", "asked": "age", "expect": {"age": {"years": 82.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em bé mới sinh", "asked": "age", "expect": {"age": {"group": "baby"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chín tháng", "asked": "age", "expect": {"age": {"years": 0.75}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cụ già", "asked": "age", "expect": {"age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "trên bảy chục", "asked": "age", "expect": {"age": {"years": 70.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hơn sáu mươi", "asked": "age", "expect": {"age": {"years": 60.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "con nít", "asked": "age", "expect": {"age": {"group": "child"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ mẹ em năm nay sáu lăm", "asked": "age", "expect": {"age": {"years": 65.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "3 tuoi", "asked": "age", "expect": {"age": {"years": 3.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ông nội em 90 tuổi bị ngã", "asked": null, "expect": {"age": {"years": 90.0}, "happened": ["fall"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cháu tôi 3 tuổi bị sốt", "asked": null, "expect": {"age": {"years": 3.0}, "happened": ["unwell"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không có gì", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "an toàn", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "có xe chạy qua lại", "asked": "danger", "expect": {"danger": ["traffic"]}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "đang cháy", "asked": "danger", "expect": {"danger": ["fire"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "khói mù mịt", "asked": "danger", "expect": {"danger": ["fire"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "còn dây điện", "asked": "danger", "expect": {"danger": ["electricity"]}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "mùi gas nồng lắm", "asked": "danger", "expect": {"danger": ["gas"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó cầm dao", "asked": "danger", "expect": {"danger": ["violence"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nước chảy xiết", "asked": "danger", "expect": {"danger": ["water"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nhà sắp sập", "asked": "danger", "expect": {"danger": ["falling"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ko", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "em cúp điện rồi", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "số em đang gọi nè", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không chín không ba một hai ba bốn năm sáu", "asked": "phone", "expect": {"phone": "0903123456"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "0 9 8 1 2 3 4 5 6 7", "asked": "phone", "expect": {"phone": "0981234567"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "số này", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cứ gọi số này", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dạ không tám bảy bảy không không không một một một", "asked": "phone", "expect": {"phone": "0877000111"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "0903", "asked": "phone", "expect": {}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em không nhớ số", "asked": "phone", "expect": {}, "unknown": ["phone"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "12 Lý Thường Kiệt", "asked": "place", "expect": {"place": {"says": "12 Lý Thường Kiệt", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "số 7 ngách 12 ngõ 45 Kim Mã", "asked": "place", "expect": {"place": {"says": "số 7 ngách 12 ngõ 45 Kim Mã", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chung cu hoang anh gia lai lau 5", "asked": "place", "expect": {"place": {"says": "chung cu hoang anh gia lai lau 5", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "gan cho ba chieu", "asked": "place", "expect": {"place": {"says": "gan cho ba chieu", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "trước cửa bệnh viện Từ Dũ", "asked": "place", "expect": {"place": {"says": "trước cửa bệnh viện Từ Dũ", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "đường Hai Bà Trưng", "asked": "place", "expect": {"place": {"says": "đường Hai Bà Trưng", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cầu vượt Hàng Xanh", "asked": "place", "expect": {"place": {"says": "cầu vượt Hàng Xanh", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "quán hủ tiếu cô ba góc lê văn sỹ với trần quang diệu", "asked": "place", "expect": {"place": {"says": "quán hủ tiếu cô ba góc lê văn sỹ với trần quang diệu", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cuối hẻm 72", "asked": "place", "expect": {"place": {"says": "cuối hẻm 72", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "công viên Gia Định cổng Hoàng Minh Giám", "asked": "place", "expect": {"place": {"says": "công viên Gia Định cổng Hoàng Minh Giám", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "xã tân phú huyện củ chi", "asked": "place", "expect": {"place": {"says": "xã tân phú huyện củ chi", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nhà em", "asked": "place", "expect": {"place": {"says": "nhà em", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ngoài biển", "asked": "place", "expect": {"place": {"says": "ngoài biển", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "khách sạn mường thanh phòng 805", "asked": "place", "expect": {"place": {"says": "khách sạn mường thanh phòng 805", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cao tốc trung lương km 40", "asked": "place", "expect": {"place": {"says": "cao tốc trung lương km 40", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không biết đường này đường gì", "asked": "place", "expect": {}, "unknown": ["place"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "56 à nhầm 65 cô giang", "asked": "place", "expect": {"place": {"says": "65 cô giang", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "em ở 123 cách mạng tháng tám quận 10 mẹ em ngất", "asked": null, "expect": {"place": {"says": "123 cách mạng tháng tám quận 10", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "cho xe tới 34 nguyễn văn trỗi giùm", "asked": null, "expect": {"place": {"says": "34 nguyễn văn trỗi", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "tôi gọi từ công ty may Phương Đông", "asked": null, "expect": {"place": {"says": "công ty may Phương Đông", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "bác ơi trước nhà thờ đức bà có người ngất", "asked": null, "expect": {"place": {"says": "trước nhà thờ đức bà", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nó thở lại rồi", "asked": null, "expect": {"breathing": "yes"}, "unknown": [], "acts": ["breathes-again"], "from": "written by the builder"}
+{"text": "ổng hết thở rồi", "asked": null, "expect": {"breathing": "none"}, "unknown": [], "acts": ["stopped-breathing"], "from": "written by the builder"}
+{"text": "nó ói ra rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["vomits"], "from": "written by the builder"}
+{"text": "yếu dần rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["got-worse"], "from": "written by the builder"}
+{"text": "em đang ép tim nè", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "written by the builder"}
+{"text": "em mỏi tay quá", "asked": null, "expect": {}, "unknown": [], "acts": ["tired"], "from": "written by the builder"}
+{"text": "em sợ lắm", "asked": null, "expect": {}, "unknown": [], "acts": ["afraid"], "from": "written by the builder"}
+{"text": "em không làm được", "asked": null, "expect": {}, "unknown": [], "acts": ["cannot"], "from": "written by the builder"}
+{"text": "ở đây có mình em thôi", "asked": null, "expect": {}, "unknown": [], "acts": ["alone"], "from": "written by the builder"}
+{"text": "có anh hàng xóm qua giúp", "asked": null, "expect": {}, "unknown": [], "acts": ["helper-here"], "from": "written by the builder"}
+{"text": "có chị y tá ở đây", "asked": null, "expect": {}, "unknown": [], "acts": ["doctor-here"], "from": "written by the builder"}
+{"text": "có máy sốc tim rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["aed-here"], "from": "written by the builder"}
+{"text": "ở đây không có máy đó", "asked": null, "expect": {}, "unknown": [], "acts": ["no-aed"], "from": "written by the builder"}
+{"text": "xe tới rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["crew-here"], "from": "written by the builder"}
+{"text": "xe tới chưa", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "written by the builder"}
+{"text": "bao lâu nữa mới tới", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "written by the builder"}
+{"text": "đợi em chút", "asked": null, "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "written by the builder"}
+{"text": "nói lại giùm em", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "written by the builder"}
+{"text": "hả chị nói gì", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "written by the builder"}
+{"text": "dạ được", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "written by the builder"}
+{"text": "dạ em hiểu rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "written by the builder"}
+{"text": "cảm ơn chị em cúp máy đây", "asked": null, "expect": {}, "unknown": [], "acts": ["bye"], "from": "written by the builder"}
+{"text": "trời ơi làm ơn tới nhanh đi", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "written by the builder"}
+{"text": "nhanh giùm em với chị ơi", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "written by the builder"}
+{"text": "không phải ba em là chú hàng xóm chú bị ngã xe", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "không té chỉ đau đầu chóng mặt thôi", "asked": null, "expect": {"happened": ["unwell"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "ảnh còn thở mà không trả lời", "asked": null, "expect": {"awake": "no", "breathing": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "lúc nãy còn nói chuyện giờ gọi không thưa nữa", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": ["passed-out"], "from": "written by the builder"}
+{"text": "tôi tưởng ông ngủ ai ngờ không thở nữa", "asked": null, "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}

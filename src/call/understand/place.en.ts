@@ -14,8 +14,9 @@ const set = (s: string) => new Set(s.split(/\s+/).filter(Boolean));
 /** Kinds of streets, kinds of places with a name of their own, parts of a building, parts of a country. */
 const STREET = set("street st road rd avenue ave lane drive boulevard blvd way close crescent court terrace highway motorway freeway expressway alley row parade quay square circus trail route");
 const LANDMARK = set(
-  "station hospital market school mall hotel hostel homestay restaurant park church mosque temple airport university college bridge beach centre center tower plaza stadium library store shop cafe pharmacy gate harbour port pier bakery supermarket cinema theatre museum factory office bank bar pub gym clinic playground kindergarten garage gym resort pool swimming farm garden zoo embassy junction roundabout tunnel overlook lobby lake river island hill village building stop terminal platform lounge pitch field club salon apartments residence dormitory camp campsite marina warehouse barracks",
+  "tesco lidl aldi walmart ikea mcdonalds starbucks station hospital market school mall hotel hostel homestay restaurant park church mosque temple airport university college bridge beach centre center tower plaza stadium library store shop cafe pharmacy gate harbour port pier bakery supermarket cinema theatre museum factory office bank bar pub gym clinic playground kindergarten garage gym resort pool swimming farm garden zoo embassy junction roundabout tunnel overlook lobby lake river island hill village building terminal platform lounge pitch field club salon apartments residence dormitory camp campsite marina warehouse barracks",
 );
+const BRAND = set("tesco lidl aldi walmart ikea mcdonalds starbucks sainsburys asda costco vinmart circle");
 const UNIT = set("floor flat unit apartment apt room block house building level suite number tower gate platform lot door entrance staircase blk phase sector plot");
 const AREA = set("district ward village barangay town city county province region suburb area quarter neighbourhood commune hamlet township estate colony nagar");
 const JOIN = set("on in near opposite corner of the and between after before past at by beside behind direction towards toward next to front outside inside crossing junction just from intersection with kilometre kilometer km mile kilometres exit across along off around under above");
@@ -41,7 +42,7 @@ function tag(k: Tok, named: boolean): Tag {
   if (k.t === "|") return "end";
   if (/^\d+$/.test(k.t)) return "num";
   if (STREET.has(k.t) && !(LOOSE.has(k.t) && !named)) return "street";
-  if (LANDMARK.has(k.t)) return "land";
+  if (LANDMARK.has(k.t) || (k.t === "stop" && named)) return "land";
   if (AREA.has(k.t)) return "area";
   if (UNIT.has(k.t)) return "unit";
   if (JOIN.has(k.t)) return "join";
@@ -133,10 +134,14 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
     }
     c.j = j;
     const beside = /(outside|opposite|behind|next to|in front of|corner|corner of|crossing of|junction of|near|beside|at|and)$/.test(line.words(Math.max(0, i - 3), i));
-    const bare = names > 0 && names <= 3 && !caps && !c.street && !c.land && !c.area && !c.number && beside && (j === n || tags[j] !== "stop" || asked === "place" || /corner|opposite|outside/.test(line.words(Math.max(0, i - 2), i))) && (!/(^| )(and|at|near)$/.test(line.words(Math.max(0, i - 1), i)) || /corner|crossing|junction/.test(line.words(Math.max(0, i - 6), i)));
-    c.named = bare || caps > 0 || (names > 0 && (c.street || c.land || c.area || c.number));
+    const bare = names > 0 && names <= 3 && !caps && !c.street && !c.land && !c.area && !c.number && beside && (j === n || tags[j] !== "stop" || asked === "place" || /corner|opposite|outside/.test(line.words(Math.max(0, i - 2), i))) && (!/(^| )(and|at)$/.test(line.words(Math.max(0, i - 1), i)) || /corner|crossing|junction/.test(line.words(Math.max(0, i - 6), i)));
+    // "Turned fifty", "at least twenty": a number and a word make an address only as an answer to where.
+    const paired = c.number && names > 0 && (asked === "place" || t.slice(i, j).some((k) => UNIT.has(k.t)));
+    // "Church Road", "High Street" are names, "the city hospital" and a brand as well.
+    const calls = t.slice(i, j).some((k, n) => BRAND.has(k.t) || (STREET.has(k.t) && n > 0 && /^(land|generic|area)$/.test(tags[i + n - 1]) && !/^(main|same|next|other|wrong|big|little|public|local)$/.test(t[i + n - 1].t))) || (c.area && c.land);
+    c.named = calls || bare || caps > 0 || (names > 0 && (c.street || c.land || c.area)) || paired;
     const onlyUnit = !c.street && !c.land && !c.area && !caps && !names;
-    const worth = bare || c.street || c.land || c.area || caps > 0 || (c.number && t.slice(i, j).some((k) => UNIT.has(k.t))) || (c.number && names > 0 && names <= 4);
+    const worth = bare || c.street || c.land || c.area || caps > 0 || (c.number && t.slice(i, j).some((k) => UNIT.has(k.t))) || (paired && names <= 4);
     if (worth && !(onlyUnit && !c.number)) chunks.push(c);
     i = Math.max(i, j - 1);
   }
@@ -144,7 +149,7 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
   // Names in the middle of a story: "Sandra has fallen" is not a place. A bare name needs a word before it that says where.
   const where = (i: number) => {
     const before = line.words(Math.max(0, i - 5), i);
-    return /(?:^| )(?:at|in|on|near|outside|opposite|behind|inside|beside|by|to|from|address is|address|here is|here|it is|this is|we are|i am|place is|name is|is called|front of|corner of|crossing of|junction of|past|after|not|no|sorry|said|have here|of)(?: the| a| an| my| our| just| this| village| maybe| at| in| on| near| called)*$/.test(before);
+    return /(?:^| )(?:corner|at|in|on|near|outside|opposite|behind|inside|beside|by|to|from|address is|address|here is|here|it is|this is|we are|i am|place is|name is|is called|front of|corner of|crossing of|junction of|past|after|not|no|sorry|said|have here|of)(?: the| a| an| my| our| just| this| village| maybe| at| in| on| near| called)*$/.test(before);
   };
   const strong = (c: Chunk) => (c.street && (c.named || c.number)) || (c.land && c.named) || c.road || (c.area && c.named) || (c.number && t.slice(c.i, c.j).some((k) => UNIT.has(k.t)) && c.j - c.i >= 2) || (c.number && c.named);
   let good = chunks.filter((c) => {
@@ -160,7 +165,11 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
 
   /* Something about the place that is only a word: "at home", "on the beach". */
   if (!good.length) {
-    const re = /(?<= )(?:at|in|on|outside|inside|near|by|behind|in the middle of|in front of|next to)(?: (?:the|a|my|our|his|her|this))? (?:[^ |]+ ){0,2}?(?:home|house|garden|kitchen|bathroom|bedroom|road|street|work|school|office|beach|park|shop|driveway|car|train|toilet|village|town|market|restaurant|hotel|building|pool|river|lake|field|yard|pitch|church|station|staircase|garage|playground|football pitch|supermarket|forest|mountain|bus stop|gym|class)(?= )/dg;
+    const re = /(?<= )(?:at|in|on|outside|inside|near|by|behind|in the middle of|in front of|next to)(?: (?:the|a|my|our|his|her|this))? (?:[^ |]+ ){0,2}?(?:home|house|garden|zebra crossing|crossing|crossroads|kitchen|bathroom|bedroom|road|street|work|school|office|beach|park|shop|driveway|car|train|toilet|village|town|market|restaurant|hotel|building|pool|river|lake|field|yard|pitch|church|station|staircase|garage|playground|football pitch|supermarket|forest|mountain|bus stop|gym|class)(?= )/dg;
+    if (asked === "place") {
+      const mine = line.all(/(?<= )(?:my|our|his|her|the) (?:own )?(?:house|home|flat|apartment|place|garden|office|school)(?= )/dg)[0];
+      if (mine) return found(line, mine.i, mine.j, { says: "", enough: false, lacks: "all" });
+    }
     const f = line.all(re).filter((x) => !away(line, x.i)).filter((x) => !/(works|work|dad is|father is|brother is|sister is|mother is|is|worked all day|went) *$/.test(line.words(Math.max(0, x.i - 2), x.i)) || /(he|she|we|they|i|it|who|here|father|mother) (is|are|am) *$/.test(line.words(Math.max(0, x.i - 2), x.i)))
       .filter((x) => !/^(by|in|on|behind|outside|inside) (a |the |his |her )?(car|bus|train)$/.test(x.m[0]) && !/^(pull|get|got|took|take|taken|out of|from)/.test(line.words(Math.max(0, x.i - 1), x.i)));
     const x = f[0];
@@ -208,7 +217,8 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
   const streets = g.filter((c) => c.street && c.named).length;
   const crossing = /(corner|crossing|junction|intersection)/.test(line.words(Math.max(0, i - 1), j)) && (g.length >= 2 || / and /.test(line.words(i, j)) || /corner \w+/.test(line.words(i, j)));
   const beside = g.some((c, k) => k > 0 && c.street) && g.some((c) => c.named && !c.street && !c.land);
-  const own = beside || g.some((c) => c.land && c.named) || g.some((c) => c.named && !c.street && !c.area && !c.land && t.slice(c.i, c.j).some((k) => k.cap) && c.j - c.i >= 2 && /(outside|opposite|the|at|front of)( the)?$/.test(line.words(Math.max(0, c.i - 2), c.i)));
+  const generic = g.filter((c) => c.land && !c.named);
+  const own = beside || (generic.length > 0 && g.some((c) => c.named)) || (generic.length > 1 && number) || g.some((c) => c.land && c.named) || g.some((c) => c.named && !c.street && !c.area && !c.land && t.slice(c.i, c.j).some((k) => k.cap) && c.j - c.i >= 2 && /(outside|opposite|the|at|front of)( the)?$/.test(line.words(Math.max(0, c.i - 2), c.i)));
   const onRoad = g.some((c) => c.road) && /(km|kilometre|kilometer|mile|junction|exit|near|after|past|bridge|direction)/.test(line.words(i, Math.min(n, j + 1)));
   const enough = crossing || own || onRoad || (number && (streets > 0 || g.some((c) => c.named && c.number))) || (streets > 0 && g.some((c) => c.land));
   const lacks = enough ? null : streets > 0 ? "number" : g.some((c) => c.land || c.street) ? "name" : "all";

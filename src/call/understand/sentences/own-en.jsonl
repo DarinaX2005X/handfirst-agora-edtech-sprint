@@ -1,0 +1,232 @@
+{"text": "he's out cold", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i can't rouse her", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's not coming round", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's sort of awake but not really there", "asked": null, "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i slapped his face and he doesn't feel it", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's lying completely still", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she opened her eyes when i called her name", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she is conscious but very weak", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's groaning", "asked": null, "expect": {}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's in a daze", "asked": null, "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "sort of", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yes sir he is talking to us", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "no madam he is not talking", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "he's asleep i think i can't wake him", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's drunk he's mumbling", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she moves a little bit but no answer", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she nods when i ask her", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "of course he's awake he's shouting at me", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hardly", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "let me check no he is not", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he stopped", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i don't think so", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i think so yes", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "only a little", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "very shallow", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yes but it sounds horrible like water in the throat", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "she takes a breath every ten seconds or so", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "there's no breath on the mirror", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "his stomach goes up and down", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i see his chest moving", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's puffing and panting", "asked": "breathing", "expect": {"breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yes she is breathing fine", "asked": "breathing", "expect": {"breathing": "normal"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "no nothing", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "he's making a kind of snorting noise", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yes he breath but slow", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "she is breathing like after running", "asked": "breathing", "expect": {"breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's turning blue he can't get his breath", "asked": null, "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": ["got-worse"], "from": "written by the builder"}
+{"text": "my daughter's having an asthma attack her inhaler isn't working", "asked": null, "expect": {"happened": ["breathing-trouble"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's gasping for air", "asked": null, "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's wheezing really bad", "asked": null, "expect": {"breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "no pulse no breathing nothing", "asked": null, "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i think he's dead", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he looks dead he's grey", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my brother has been stabbed in the stomach", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "somebody's been shot outside the club", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he cut his wrist and there's blood spurting out", "asked": null, "expect": {"happened": ["injury", "bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's lost a lot of blood", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the bleeding has stopped now", "asked": null, "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nosebleed that won't stop for an hour", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's coughing up blood", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "some"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "there's a puddle of blood", "asked": null, "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "not much", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "only a scratch on the elbow", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yes from the back of his head", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "it's gushing", "asked": "bleeding", "expect": {"bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "no i don't see any", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "no blood that i can see", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "tons of it", "asked": "bleeding", "expect": {"bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "it's soaking through everything", "asked": "bleeding", "expect": {"bleeding": "heavy"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yeah his knee's bleeding a bit", "asked": "bleeding", "expect": {"bleeding": "some", "happened": ["bleeding"]}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "grandad's had a stroke i think his speech is all slurred", "asked": null, "expect": {"happened": ["stroke"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "one side of her face has gone droopy", "asked": null, "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she can't move her right side", "asked": null, "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he can't talk and his arm is paralyzed", "asked": null, "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's convulsing on the floor", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's foaming at the mouth and shaking", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my son has epilepsy and he's having a big one now it's been six minutes", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "her eyes rolled back and she's twitching", "asked": null, "expect": {"happened": ["seizure"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the baby swallowed a coin and he can't breathe", "asked": null, "expect": {"happened": ["choking"], "age": {"group": "baby"}, "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "a piece of steak went down the wrong way he can't speak", "asked": null, "expect": {"happened": ["choking"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "grandma has something stuck in her throat she's coughing", "asked": null, "expect": {"happened": ["choking"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's got a fish bone in the throat", "asked": null, "expect": {"happened": ["choking"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he spilled boiling water on his legs", "asked": null, "expect": {"happened": ["burn"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the pan caught fire and her arms are burnt", "asked": null, "expect": {"happened": ["burn"], "danger": ["fire"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the kid pulled a cup of hot tea over herself", "asked": null, "expect": {"happened": ["burn"], "age": {"group": "child"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "acid splashed on his face", "asked": null, "expect": {"happened": ["burn"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he has crushing pain in the chest and he's sweating", "asked": null, "expect": {"happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my heart's racing and my chest feels tight", "asked": null, "expect": {"happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she had a heart attack last year and now it's the same", "asked": null, "expect": {"happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she ate peanuts and her tongue is swelling", "asked": null, "expect": {"happened": ["allergy"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "wasp stung him in the mouth he's allergic", "asked": null, "expect": {"happened": ["allergy"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's gone into anaphylactic shock", "asked": null, "expect": {"happened": ["allergy"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "they pulled a boy out of the sea he's not breathing", "asked": null, "expect": {"happened": ["drowning"], "age": {"group": "child"}, "breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my niece fell in the pool we got her out she's coughing", "asked": null, "expect": {"happened": ["drowning"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he touched the power line and got thrown", "asked": null, "expect": {"happened": ["electricity"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the workers got electrocuted on the roof", "asked": null, "expect": {"happened": ["electricity"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "motorcycle versus truck the rider is on the ground", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "a cyclist's been knocked over by a van", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "our car rolled over into the ditch", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "a pedestrian got run over at the zebra crossing", "asked": null, "expect": {"happened": ["traffic"], "place": {"says": "at the zebra crossing", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "scooter crash he came off without a helmet", "asked": null, "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he fell from the third floor", "asked": null, "expect": {"happened": ["fall"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she fell down the stairs and hit her head", "asked": null, "expect": {"happened": ["fall", "injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "dad fell off the ladder he can't move his legs", "asked": null, "expect": {"happened": ["fall"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nan's had a fall and she can't get up", "asked": null, "expect": {"happened": ["fall"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "a brick fell on his head", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "his finger's been cut off by the machine", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the dog bit her badly", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i think her arm is fractured", "asked": null, "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he drank bleach", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she took all her sleeping pills", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "they inhaled the smoke", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "snake bit him on the foot", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my son ate some berries and he's throwing up", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": ["vomits"], "from": "written by the builder"}
+{"text": "he's diabetic and he's shaking and sweating", "asked": null, "expect": {"happened": ["low-sugar"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "his blood sugar is thirty five", "asked": null, "expect": {"happened": ["low-sugar"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's been working in the field all day and passed out from the heat", "asked": null, "expect": {"happened": ["heat", "collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's burning up he's got a fever of forty one", "asked": null, "expect": {"happened": ["unwell"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's got terrible stomach cramps and she's vomiting", "asked": null, "expect": {"happened": ["unwell"]}, "unknown": [], "acts": ["vomits"], "from": "written by the builder"}
+{"text": "he collapsed while jogging", "asked": null, "expect": {"happened": ["collapse"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she just keeled over at the till", "asked": null, "expect": {"happened": ["collapse"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he blacked out for a minute but he's ok now", "asked": null, "expect": {"happened": ["collapse"], "awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he went down like a tree and he's not moving", "asked": null, "expect": {"happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my mother dropped to the floor suddenly", "asked": null, "expect": {"happened": ["collapse"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the man in front of me fell to the ground and isn't responding", "asked": null, "expect": {"happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she fainted", "asked": "happened", "expect": {"happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i don't know i wasn't here", "asked": "happened", "expect": {}, "unknown": ["happened"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "can't breathe", "asked": "happened", "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "chest pains", "asked": "happened", "expect": {"happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "car accident", "asked": "happened", "expect": {"happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's been in a fight and his nose is broken", "asked": "happened", "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "three", "asked": "people", "expect": {"people": 3}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "it's just me", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "me and my son", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "only my husband", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "two of them are unconscious", "asked": "people", "expect": {"people": 2, "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "four people in the car two are hurt", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "about ten", "asked": "people", "expect": {"people": 10}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i see five people lying on the road", "asked": "people", "expect": {"people": 5}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "one adult and two children", "asked": "people", "expect": {"people": 3}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i can't count them", "asked": "people", "expect": {"people": "many"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "nobody else just him", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "two men are lying unconscious in the lift", "asked": null, "expect": {"people": 2, "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "there are at least twenty injured", "asked": null, "expect": {"people": 20}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "everybody in the bus is hurt", "asked": null, "expect": {"people": "many"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "early thirties", "asked": "age", "expect": {"age": {"years": 33.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "in his sixties i'd say", "asked": "age", "expect": {"age": {"years": 65.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's 6 months", "asked": "age", "expect": {"age": {"years": 0.5}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "two and a half", "asked": "age", "expect": {"age": {"years": 2.5}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "newborn", "asked": "age", "expect": {"age": {"group": "baby"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "elderly", "asked": "age", "expect": {"age": {"group": "old"}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she's about my age forty five", "asked": "age", "expect": {"age": {"years": 45.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "eleven years", "asked": "age", "expect": {"age": {"years": 11.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "not sure maybe seventy", "asked": "age", "expect": {"age": {"years": 70.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he just turned fifty", "asked": "age", "expect": {"age": {"years": 50.0}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i have no clue", "asked": "age", "expect": {}, "unknown": ["age"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "an eight year old girl was hit by a car", "asked": null, "expect": {"age": {"years": 8.0}, "happened": ["traffic"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my 80 year old dad has fallen", "asked": null, "expect": {"age": {"years": 80.0}, "happened": ["fall"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "a man in his forties is having chest pain", "asked": null, "expect": {"age": {"years": 45.0}, "happened": ["chest-pain"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "no nothing", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": ["no"], "from": "written by the builder"}
+{"text": "i don't think so", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "yes there's petrol on the road", "asked": "danger", "expect": {"danger": ["gas"]}, "unknown": [], "acts": ["yes"], "from": "written by the builder"}
+{"text": "the building might collapse", "asked": "danger", "expect": {"danger": ["falling"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's got a knife", "asked": "danger", "expect": {"danger": ["violence"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the power is still on", "asked": "danger", "expect": {"danger": ["electricity"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "there's a live wire on the ground", "asked": "danger", "expect": {"danger": ["electricity"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "it's on fire", "asked": "danger", "expect": {"danger": ["fire"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "everything is ok around us", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the river is getting higher", "asked": "danger", "expect": {"danger": ["water"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "it smells of gas in here", "asked": "danger", "expect": {"danger": ["gas"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "no danger", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the house is on fire and my mother's inside", "asked": null, "expect": {"danger": ["fire"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "there's a gas leak i can smell it", "asked": null, "expect": {"danger": ["gas"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "double oh four four seven seven double oh nine double oh one two three", "asked": "phone", "expect": {"phone": "00447700900123"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "it's the number i'm calling from", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "you can see it on your screen", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "zero nine one two three four five six seven eight", "asked": "phone", "expect": {"phone": "0912345678"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my number is 98200 12345", "asked": "phone", "expect": {"phone": "9820012345"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "same number", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "no idea it's not my phone", "asked": "phone", "expect": {}, "unknown": ["phone"], "acts": ["dont-know"], "from": "written by the builder"}
+{"text": "0803 555", "asked": "phone", "expect": {}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "221b baker street", "asked": "place", "expect": {"place": {"says": "221b baker street", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "flat 4 rose court mill lane", "asked": "place", "expect": {"place": {"says": "flat 4 rose court mill lane", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "the big tesco on the high street", "asked": "place", "expect": {"place": {"says": "the big tesco on the high street", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "in front of the city hospital", "asked": "place", "expect": {"place": {"says": "in front of the city hospital", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "near the river", "asked": "place", "expect": {"place": {"says": "near the river", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "in the park", "asked": "place", "expect": {"place": {"says": "in the park", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hyde park near the boathouse", "asked": "place", "expect": {"place": {"says": "hyde park near the boathouse", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "5th avenue and 34th street", "asked": "place", "expect": {"place": {"says": "5th avenue and 34th street", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "pham ngu lao street number 40 district 1", "asked": "place", "expect": {"place": {"says": "pham ngu lao street number 40 district 1", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hotel continental room 305", "asked": "place", "expect": {"place": {"says": "hotel continental room 305", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my house", "asked": "place", "expect": {"place": {"says": "my house", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "mumbai", "asked": "place", "expect": {"place": {"says": "mumbai", "enough": false}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hoan kiem lake next to the bridge", "asked": "place", "expect": {"place": {"says": "hoan kiem lake next to the bridge", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "we're on the A40 near exit 7", "asked": "place", "expect": {"place": {"says": "A40 near exit 7", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "victoria station platform 9", "asked": "place", "expect": {"place": {"says": "victoria station platform 9", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "number seven church road", "asked": "place", "expect": {"place": {"says": "number seven church road", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "we are at the swimming pool of the Grand Hotel", "asked": null, "expect": {"place": {"says": "the swimming pool of the Grand Hotel", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "i'm calling from the primary school in Whitby", "asked": null, "expect": {"place": {"says": "the primary school in Whitby", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "come to 12 Nguyen Hue street quickly my friend fainted", "asked": null, "expect": {"place": {"says": "12 Nguyen Hue street", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "send an ambulance to 45 oak drive please", "asked": null, "expect": {"place": {"says": "45 oak drive", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "there's a man lying in front of the bank on king street", "asked": null, "expect": {"place": {"says": "in front of the bank on king street", "enough": true}}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "hello yes i'm at gate 22 at the airport a passenger collapsed", "asked": null, "expect": {"place": {"says": "gate 22 at the airport", "enough": true}, "happened": ["collapse"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's breathing now he started breathing", "asked": null, "expect": {"breathing": "yes"}, "unknown": [], "acts": ["breathes-again"], "from": "written by the builder"}
+{"text": "she's come round she's looking at me", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": ["woke-up"], "from": "written by the builder"}
+{"text": "he stopped shaking", "asked": null, "expect": {}, "unknown": [], "acts": ["fit-over"], "from": "written by the builder"}
+{"text": "she's shaking again", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he spat it out he can breathe", "asked": null, "expect": {"breathing": "yes"}, "unknown": [], "acts": ["thing-out"], "from": "written by the builder"}
+{"text": "he's being sick", "asked": null, "expect": {}, "unknown": [], "acts": ["vomits"], "from": "written by the builder"}
+{"text": "now she's unconscious", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": ["passed-out"], "from": "written by the builder"}
+{"text": "he's getting paler and paler", "asked": null, "expect": {}, "unknown": [], "acts": ["got-worse"], "from": "written by the builder"}
+{"text": "i think she's a bit better", "asked": null, "expect": {}, "unknown": [], "acts": ["got-better"], "from": "written by the builder"}
+{"text": "i'm doing compressions", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "written by the builder"}
+{"text": "i'm pressing on it with a towel", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "written by the builder"}
+{"text": "i can't do that i'm too scared", "asked": null, "expect": {}, "unknown": [], "acts": ["cannot", "afraid"], "from": "written by the builder"}
+{"text": "i can't turn him over he's too heavy", "asked": null, "expect": {}, "unknown": [], "acts": ["cannot"], "from": "written by the builder"}
+{"text": "nobody's here i'm all alone", "asked": null, "expect": {}, "unknown": [], "acts": ["alone"], "from": "written by the builder"}
+{"text": "my husband's here he'll help", "asked": null, "expect": {}, "unknown": [], "acts": ["helper-here"], "from": "written by the builder"}
+{"text": "there's a nurse here", "asked": null, "expect": {}, "unknown": [], "acts": ["doctor-here"], "from": "written by the builder"}
+{"text": "someone brought the defibrillator", "asked": null, "expect": {}, "unknown": [], "acts": ["aed-here"], "from": "written by the builder"}
+{"text": "there is no such machine here", "asked": null, "expect": {}, "unknown": [], "acts": ["no-aed"], "from": "written by the builder"}
+{"text": "they're here the ambulance is here", "asked": null, "expect": {}, "unknown": [], "acts": ["crew-here"], "from": "written by the builder"}
+{"text": "i'm going to hang up", "asked": null, "expect": {}, "unknown": [], "acts": ["bye"], "from": "written by the builder"}
+{"text": "can you say that again", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "written by the builder"}
+{"text": "pardon", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "written by the builder"}
+{"text": "where are you why aren't you here yet", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "written by the builder"}
+{"text": "when is the ambulance coming", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "written by the builder"}
+{"text": "one moment i'm opening the door", "asked": null, "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "written by the builder"}
+{"text": "alright", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "written by the builder"}
+{"text": "right i'll do that", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "written by the builder"}
+{"text": "i'm exhausted i can't go on", "asked": null, "expect": {}, "unknown": [], "acts": ["tired", "cannot"], "from": "written by the builder"}
+{"text": "send someone now please hurry", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "written by the builder"}
+{"text": "oh my god oh my god please", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "written by the builder"}
+{"text": "is anyone there", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "written by the builder"}
+{"text": "i was sleeping and then i heard a noise and found my roommate on the floor not breathing", "asked": null, "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "my friend took some pills and he's sleepy", "asked": null, "expect": {"happened": ["poison"], "awake": "dazed"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she isn't bleeding but her leg looks weird", "asked": null, "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "she has no fever no pain she just can't breathe properly", "asked": null, "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "not a stroke a seizure", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's not choking he's having an asthma attack", "asked": null, "expect": {"happened": ["breathing-trouble"]}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "wait he moved he's awake", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "written by the builder"}
+{"text": "he's awake wait no he's gone again", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": ["passed-out"], "from": "written by the builder"}

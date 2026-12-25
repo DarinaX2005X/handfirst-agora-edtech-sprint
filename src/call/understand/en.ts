@@ -1,6 +1,7 @@
 import type { ActId, Age, DangerId, FactId, FactValues, Lang, ProblemId, Said, Understanding, Who } from "../types";
 import { numbersEn } from "./numbers";
 import { placeEn } from "./place.en";
+import { REAL } from "./en.real";
 import { distance, Line, split, unstutter, words, type Mark, type Tok } from "./text";
 
 export const LANG: Lang = "en";
@@ -24,11 +25,6 @@ const OPEN: Record<string, string> = {
 /** Words that decide something. A misspelt word that is close to one of them becomes that word. */
 const KEYS =
   "breathing breathe breath unconscious conscious bleeding collapsed collapse choking responding response fainted seizure convulsions ambulance accident electricity electrocuted allergic asthma swallowed confused chest pain heart stroke burned burning drowned drowning drooping defibrillator awake swelling poison fighting coming pushing getting talking dying dizzy fever quickly please hurry emergency broken touched something properly everywhere throat blood stopped years sorry teenager trousers vomiting unresponsive ankle".split(" ");
-/** Real words that lie close to a key and are left alone. */
-const LEAVE = new Set(
-  "breeding breading briefing bleeding breathing breathed breathes breather breath beating bearing hearing heating eating chess chests chase cheat paint pains paid rain gain main chain stop stops shopped topped dropped popped stepped strike stokes strode strokes burns turned turning learned burnt buried earned yearned bored floor blood bloody brood flood broad board years tears bears year fever never ever lever fewer father feather mother brother other quick quiet quite please places plead pleased plate lease seizures season allergy allergies allergens confuse contused infused chest crest heart hearts hearth heard hear earth head heat death awake wake awoken aware away coming combing cooking becoming running punching rushing pushed pulling getting letting sitting setting betting hitting talking taking walking tanking dying lying trying crying drying buying tying dizzy busy lizzy sorry worry story lorry sort ankle uncle angle ankles responded response respond responds fighting lighting fitting sighting right poisoned poisons poisoning prison person throat threat through chocking joking checking shocking smoking cooking choke hoping coping closing collapses collapsing drooped dropping dripping troop swallow swallows swallowing wallowed followed allowed something everything someone everyone property hurry curry furry hurt hurts accidents incident consciousness faint feinted painted tainted sainted fated emergencies vomited stoppen stroke strokes".split(" "),
-);
-
 /** What recognition makes of a word that decides something. Only where the words around it allow no doubt. */
 const HEARD: [string, string][] = [
   ["(?:not|no|stopped|is|she|he|still) (?<x>briefing|breeding|breading|braiding|breezing|brething|breething|breathin|reading)", "breathing"],
@@ -59,7 +55,7 @@ function open(list: Tok[]): Tok[] {
       else if (b === "ll") w = `${a} will`;
       else if (b === "d") w = `${a} had`;
       else w = `${a}${b}`;
-    } else if (w === k.t && !LEAVE.has(w) && w.length >= 5) {
+    } else if (w === k.t && !REAL.has(w) && w.length >= 5) {
       if (/in$/.test(w) && KEYS.includes(`${w}g`)) w = `${w}g`;
       else if (!KEYS.includes(w)) {
         const max = w.length >= 8 ? 2 : 1;
@@ -122,7 +118,7 @@ function subject(line: Line, i: number): "self" | "other" | null {
   for (let k = i - 1; k >= 0 && k > i - 12; k--) {
     const t = line.toks[k].t;
     if (t === "|") return null;
-    if ((t === "me" || t === "my") && k + 1 < i && BODY.test(line.toks[k + 1].t)) return "self";
+    if ((t === "me" || t === "my") && k + 1 < i && i - k <= 4 && BODY.test(line.toks[k + 1].t)) return "self";
     if (t === "me" && /^(i|my)$/.test(line.toks[k + 1]?.t ?? "")) return "self";
     if (t === "i") {
       // "I can not breathe" against "I can not see if he breathes": the verb decides.
@@ -152,28 +148,32 @@ function stranger(line: Line, i: number): boolean {
 type Rule<V> = [string, V, "weak"?];
 
 const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
-  ["unconscious|unresponsive|lifeless|(?:out cold)", "no"],
-  ["not (?:{adv} )*(?:conscious|awake|responsive|responding|respond|react|reacting|answering|answer|waking|moving|move)", "no"],
+  ["unconscious|unresponsive", "no"],
+  ["not (?:{adv} )*(?:conscious|awake|responsive|responding|respond|react|reacting|answering|answer|waking|moving(?! (?:his|her|the|my|one))|move(?! (?:his|her|the|my|one)))", "no"],
   ["(?:no|not any|without|zero) (?:response|reaction|reactions|answer|sign of life|signs of life|consciousness)", "no"],
-  ["(?:does|do|did|will|can|would|is|are|has|have|she|he|they) not (?:{adv} )*(?:wake|answer|answering|respond|responding|react|open (?:{poss} )?eyes|come round|come to|move|moving|say (?:a |any )?(?:thing|word|anything)|speak to me|talk to me|hear me|waking)", "no"],
+  ["(?:does|do|did|will|can|would|is|are|has|have|she|he|they) not (?:{adv} )*(?:wake|answer|answering|respond|responding|react|open (?:{poss} )?eyes|come round|come to|move(?! (?:his|her|the|my|one|properly))|moving(?! (?:his|her|the|my|one))|say (?:a |any )?(?:thing|word|anything)|speak to me|talk to me|hear me|waking)", "no"],
   ["(?:{he}) (?:no|not) (?:wake|answer|move|react|talk|speak|open eyes|respond)", "no"],
-  ["(?:can not|could not) (?:be )?(?:wake|woken|get (?:him|her) to wake|get an answer|get any response|get a reaction)", "no"],
+  ["(?:not|never) (?:{adv} )*(?:coming|come|came) (?:round|to|around)", "no"],
+  ["(?:does|did|can|could) not (?:{adv} )*(?:feel|hear|notice) (?:it|me|anything|a thing|us)", "no"],
+  ["(?:lying|lies|laying|lay|lie) (?:there )?(?:{adv} |perfectly |absolutely )*(?:still|motionless|lifeless)|motionless|(?:he|she|they|father|mother|man|woman) (?:is |looks |look |seems |may be |might be |looks like |s )*(?:dead|gone again)|(?:out cold|out for the count)", "no"],
+  ["(?:can not|could not) (?:be )?(?:wake|woken|rouse|get (?:him|her) to wake|get an answer|get any response|get a reaction)", "no"],
   ["(?:fainted|faint|faints|fainting|passed out|pass out|passing out|blacked out|knocked out|lost consciousness|lost his consciousness|lost her consciousness) (?! on| wall)", "no"],
   ["(?:nothing|no reply) (?:he |she )?(?:gives|give) (?:me )?nothing", "no"],
   ["(?:poked|shook|shaking|shouted|shout|shouting|call|called|calling|pinched|pinching) ~5 (?:and )?(?:nothing|no answer)", "no"],
   ["did not say a thing|nobody answers when i shake", "no"],
   ["(?:closed|close|shut) them again", "no", "weak"],
   ["eyes (?:just )?(?:rolled|are closed|is closed|closed|rolling)", "no", "weak"],
-  ["(?:confused|confuse|drowsy|dazed|disoriented|disorientated|incoherent|delirious|groggy|half awake|half conscious|semi conscious|half asleep|sleepy|sleepily)", "dazed"],
-  ["(?:in and out|drifting off|drifts off|keeps drifting|not making (?:any )?sense|makes no sense|does not make sense|talking nonsense|talks nonsense|talking rubbish|does not know where (?:he|she) is|ask me who are you|asks me who i am)", "dazed"],
+  ["(?:confused|confuse|drowsy|dazed|disoriented|disorientated|incoherent|delirious|groggy|half awake|half conscious|semi conscious|mumbling|mumbles|mumble|muttering|(?:sort|kind) of awake|partly awake|half asleep|sleepy|sleepily)", "dazed"],
+  ["(?:in a daze|out of it|not (?:(?:really |all |quite |fully )+there|(?:really |all |quite |fully )*(?:with it|with us|himself|herself))|in and out|drifting off|drifts off|keeps drifting|not making (?:any )?sense|makes no sense|does not make sense|talking nonsense|talks nonsense|talking rubbish|does not know where (?:he|she) is|ask me who are you|asks me who i am)", "dazed"],
   ["(?:barely|hardly|not really|only just|slightly) (?:conscious|awake|responding|responsive|responds|respond|answering|reacting|answers)", "dazed"],
   ["(?:opens|open|opened) (?:{poss} )?eyes ~6 (?:back to sleep|sleeps again|closes them again|falls asleep)", "dazed"],
-  ["(?<!not )(?<!not really )(?<!not {adv} )(?<!half )(?<!barely )(?:awake|conscious|responsive|alert)", "yes"],
-  ["(?:{he}) (?:is |are |can |s )?(?:{adv} )*(?:talk|talking|talks|answers|answering|crying|cries|cry|screaming|screams|scream|speaking|responding|moaning|yelling|groaning|joking)", "yes"],
+  ["(?<!not )(?<!not really )(?<!not {adv} )(?<!half )(?<!barely )(?<!of )(?<!partly )(?:awake|conscious|responsive|alert)", "yes"],
+  ["(?:{he}) (?:is |are |can |s )?(?:{adv} )*(?:talk|talking|talks|answers|answering|crying|cries|cry|screaming|screams|scream|speaking|responding|yelling|shouting|shouts|joking|nodding|nods|nodded|laughing|complaining)", "yes"],
   ["(?<!not )(?<!nobody )(?:woke|wakes|waking|came) (?:up|round|to|around)(?: again)?", "yes"],
   ["(?:opened|opens|opening) (?:{poss} )?eyes", "yes", "weak"],
   ["eyes (?:are |is )?(?:{adv} )?open", "yes", "weak"],
   ["(?:he|she) (?:wake|awake)", "yes"],
+  ["(?:he|she|they) (?:is |are )?(?:okay|fine|alright|better|normal) (?:now|again)", "yes"],
   ["(?:he|she) (?:says|tells me|told me|asks|looks at me|is looking at me|knows)", "yes", "weak"],
 ];
 
@@ -188,8 +188,8 @@ const BREATHING: Rule<FactValues["breathing"]>[] = [
   ["(?:struggling|struggle|struggles|fighting|fights|fight|battling) (?:for|to|with) (?:{poss} )?(?:{breath}|air)", "hard"],
   ["(?:trouble|difficulty|difficulties|problem|problems|difficult|hard|hardly) (?:with |to |in |of |for him to |for her to )?(?:{poss} )?(?:{breath})", "hard"],
   ["(?:{breath}) (?:is |s )?(?:{adv} |with )*(?:fast|hard|heavily|heavy|quickly|quick|difficult|difficulty|trouble|badly|rapidly|laboured|problem|problems)", "hard"],
-  ["(?:short|shortness|out) of breath|wheezing|wheezes|wheeze|wheezy|panting|hyperventilating|gasping for (?:air|breath)|suffocating", "hard"],
-  ["(?:gasp|gasps|gasping|snoring|snores|snore|gurgling|gurgles|gurgle|gurgly|rattling|rattles|agonal|grunting)", "odd"],
+  ["(?:short|shortness|out) of breath|wheezing|wheezes|wheeze|wheezy|panting|hyperventilating|gasping for (?:air|breath)|suffocating|(?:{breath}) like (?:after|he ran|she ran|a dog|he has run|she has run|he had)", "hard"],
+  ["(?:snorting|snorts|snort|gargling|gargles|bubbling|bubbles|croaking|(?:strange|weird|funny|horrible|terrible|awful|odd|scary) (?:noise|noises|sound|sounds|breathing|way)|sounds (?:{adv} )*(?:horrible|terrible|awful|strange|weird|like water|bad)|like a fish|gasp|gasps|gasping|snoring|snores|snore|gurgling|gurgles|gurgle|gurgly|rattling|rattles|agonal|grunting)", "odd"],
   ["(?:barely|hardly|scarcely|weakly|shallow|slowly|slow|strangely|irregular|irregularly) (?:{breath})", "odd"],
   ["(?:{breath}) (?:is |are |s |but |it is |sounds |very |{adv} )*(?:slowly|slow|weird|weirdly|strange|strangely|funny|weak|weakly|shallow|irregular|irregularly|not normal|not normally|not right|noisy|badly wrong|wrong|once|now and then|sometimes|from time to time|only sometimes)", "odd"],
   ["(?:normal|normally|ok|okay|good) (?:well )?not (?:{adv} )?(?:normal|normally|ok|okay|good)", "odd"],
@@ -203,6 +203,9 @@ const BREATHING: Rule<FactValues["breathing"]>[] = [
 ];
 
 const BLEEDING: Rule<"none" | "some" | "heavy">[] = [
+  ["(?:not|isn t) (?:{adv} )*(?:much|a lot|too much|so much|bad|heavily|heavy)(?: of)?(?: blood| bleeding)?", "some"],
+  ["(?:nosebleed|nose bleed|bleeding nose)", "some"],
+  ["(?:nosebleed|nose bleed) (?:that |which |it |and |has |{adv} )*(?:will|does|is|can) not (?:{adv} )*(?:stop|stopping)|(?:soaking|soaked|coming|running|pouring) (?:right )?through|(?:puddle|river|lot|lots|loss) of blood|(?:lost|losing) (?:{adv} |a |so )*(?:lot|much|lots|litres?|liters?)", "heavy"],
   ["(?:no|not any|without|zero) (?:{adv} |more |visible )*(?:blood|bleeding|bleed)", "none"],
   ["not (?:{adv} )*(?:bleeding|bleed|blood)", "none"],
   ["(?:bleeding|blood) (?:has |have |is |s )?(?:{adv} )*(?:stopped|over|gone)", "none"],
@@ -215,6 +218,23 @@ const BLEEDING: Rule<"none" | "some" | "heavy">[] = [
 ];
 
 const PROBLEM: Rule<ProblemId>[] = [
+  ["(?:swallowed|swallow|swallows|inhaled) (?:a |an |some |the )*(?:coin|marble|toy|button|bead|lego|bone|fish bone|peanut|grape|nut|sweet|magnet|ball|stone|key|ring)|(?:went|gone|go|goes) down the wrong (?:way|pipe|hole)|(?:fish )?bone in (?:the |{poss} )?throat|marble in (?:the |{poss} )?mouth", "choking"],
+  ["(?:nosebleed|nose bleed)", "bleeding", "weak"],
+  ["side of (?:{poss} )?(?:face|mouth|body) (?:is |has |s |are |gone |went |looks |all |{adv} )*(?:droopy|drooping|drooped|down|numb|weak|dead|hanging|paralysed|paralyzed|limp|slack|falling)|(?:{body}|side) (?:is |are |has |s |gone |went |{adv} )*(?:paralysed|paralyzed|numb|weak|limp|useless)|paralysed|paralyzed|can not (?:move|feel|use|lift) (?:{poss} |the )*(?:left|right|one|whole) (?:side|arm|hand|leg)", "stroke"],
+  ["foam(?:ing)? (?:at|from|in|out|coming|on)|eyes (?:have |has |are |{adv} )*(?:rolled|rolling|turned|gone) (?:back|up|white|into)|twitching|(?:she|he) is shaking (?:again|uncontrollably|violently|badly|like crazy)|shaking uncontrollably", "seizure"],
+  ["(?:acid|chemical|chemicals|bleach|oven cleaner) (?:has |was |is |got |went |{adv} )*(?:splashed|spilled|spilt|thrown|on|in|into|over)", "burn"],
+  ["chest (?:feels|felt|feeling|gets|got|is getting) (?:{adv} |like |really |a bit )*(?:tight|heavy|bad|painful|funny|crushed|pressure|something)", "chest-pain"],
+  ["(?:tongue|lips|lip|face|throat|eyes|neck|mouth) (?:is |are |s |has |have |{adv} |all |getting |whole )*(?:swelling|swollen|puffed|swells|puffy|blown up)|swollen (?:face|tongue|lips|throat|eyes)|hives|rash all over", "allergy"],
+  ["(?:pulled|pull|took|dragged|got|fished|brought) (?:a |the |my |him |her |them |this |little |young |[^ |]+ )*(?:out of|from) (?:the )?(?:river|sea|lake|pool|water|pond|canal|swimming pool|well|bath|bathtub)|(?:fell|fallen|fall|falls|jumped|slipped|went) (?:in|into|in to) (?:the |a )*(?:river|sea|lake|pool|water|pond|canal|swimming pool|well|bath|bathtub|drain)", "drowning"],
+  ["(?:touched|touching|touch|hit|grabbed|holding) (?:a |the |an |some )*(?:power line|power cable|live wire|high voltage|electric fence|transformer)|high voltage|(?:got|was|were|been) (?:a |badly )?(?:zapped|shocked)", "electricity"],
+  ["(?:car|bus|truck|lorry|train|van|taxi|motorbike|motorcycle|scooter|bike|bicycle|cyclist|pedestrian) (?:versus|vs|against|into|has gone into|went into)|(?:car|bus|truck|lorry|van|taxi|minibus|jeep|tractor) (?:has |have |just |{adv} )*(?:rolled|flipped|turned|tipped|went|gone) (?:over|upside)|(?:got|been|was|were|is|he|she|just) (?:run|ran|knocked) (?:over|down)(?: by| at| on| and|$)|crashed into|crashed (?:his|her|the|my|our) (?:car|bike|scooter|motorbike)|hit and run|head on", "traffic"],
+  ["(?:cyclist|pedestrian|biker|motorcyclist|motorcycle|motorbike|scooter|bike|car|bus) (?:crash|crashed|accident|s been|has been|got|was) ?(?:hit|knocked|run|struck|crushed)?", "traffic"],
+  ["(?:brick|bricks|stone|rock|tree|branch|beam|tile|box|boxes|shelf|something|glass|wall|ceiling|metal|pipe|tv|wardrobe|machine|ladder) (?:has |have |just |{adv} )*(?:fell|fallen|falls|fall|dropped|collapsed|came down) (?:down )?(?:on|onto|over)", "injury"],
+  ["(?:{body}) (?:has |have |is |are |got |s |been |was |were |{adv} |nearly |almost )*(?:cut off|chopped off|sliced|torn off|ripped|missing|amputated|caught in|stuck in|trapped)", "injury"],
+  ["(?:dog|dogs|cat|monkey|horse|cow|animal|pig|shark) (?:has |have |just |{adv} )*(?:bit|bitten|bites|bite|attacked|kicked|mauled)|(?:bitten|bit|kicked|attacked) by (?:a |the |my |his |some )*(?:[^ |]+ )?(?:dog|cat|monkey|horse|cow|animal)|dog bite", "injury"],
+  ["(?:snake|scorpion|spider|jellyfish) (?:has |just |{adv} )*(?:bit|bitten|bites|bite|stung|sting)|(?:bitten|bit|stung) by (?:a |the |some )*(?:[^ |]+ )?(?:snake|scorpion|spider|jellyfish)|(?:snake|scorpion|spider) ?bite|snakebite", "poison"],
+  ["(?:inhaled|inhaling|inhale|breathed in|breathing in) (?:the |some |a lot of |too much |all |that )*(?:smoke|gas|fumes|chemical|chemicals|chlorine)|(?:ate|eaten|eat|eats|swallowed) (?:some |a |the |poisonous |wild |red |{adv} )*(?:berries|mushrooms|mushroom|plant|leaves|rat poison|soap)", "poison"],
+  ["(?:from|in|because of|by) the (?:{adv} )?heat|(?:working|standing|walking|been) (?:out )?in the (?:hot )?(?:sun|heat)", "heat"],
   ["(?:choking|chokes|choked|choke)", "choking"],
   ["(?:stuck|lodged|something|coin|food|meat|sweet|bone|grape|toy|piece|caught) (?:in|down) (?:{poss} |baby |babys |s |{he} )*throat", "choking"],
   ["(?:can not|could not) swallow ~3 stuck", "choking"],
@@ -255,7 +275,7 @@ const PROBLEM: Rule<ProblemId>[] = [
   ["(?:fell|fallen|falls|falling|had a (?:little |bad )?fall|slipped|slips|slip|tripped|tumbled)", "fall"],
   ["fall (?:down|over|and|in|on)|(?:he|she|they) fall", "fall"],
   ["(?:collapsed|collapse|collapses|collapsing|fainted|faint|faints|fainting|passed out|pass out|blacked out|keeled over)", "collapse"],
-  ["(?:dropped|drops|drop|went) (?:down|to the (?:floor|ground))", "collapse"],
+  ["(?:dropped|drops|drop|went) (?:down(?! the)|to the (?:floor|ground))", "collapse"],
   ["(?:broken|broke|break|fractured|fracture|dislocated|twisted|snapped) (?:{poss} |left |right )*(?:{body})", "injury"],
   ["(?:{body}) (?:is |are |s |{adv} |may be |might be |looks |has )*(?:broken|broke|fractured|dislocated|cut|crushed|smashed|cut off)", "injury"],
   ["(?:bone|bones) (?:is |are |s )?(?:{adv} )*(?:outside|out|visible|sticking|coming)", "injury"],
@@ -265,11 +285,11 @@ const PROBLEM: Rule<ProblemId>[] = [
   ["(?:stabbed|stab|shot|stabbing|wound|wounded|gunshot|crushed|head injury)", "injury"],
   ["go in (?:{poss} )?(?:{body})", "injury"],
   ["(?:poison|poisoned|poisoning|overdose|overdosed|fumes|monoxide)", "poison"],
-  ["(?:took|taken|take|swallowed|swallow|drank|drunk|drink|ate|eaten|eat) (?:{adv} |some |too many |a lot of |lots of |all |{poss} |many |the |a |of |bottle )*(?:wrong |sleeping )?(?:pill|pills|tablet|tablets|medicine|medicines|bleach|chemical|chemicals|battery|cleaner|pesticide|something at a party|drugs|mushrooms|detergent)", "poison"],
+  ["(?:took|taken|take|swallowed|swallow|drank|drunk|drink|ate|eaten|eat) (?:{adv} |some |all of |a bottle of |a whole |whole |box |packet |full |entire |extra |too much |too many |a lot of |lots of |all |{poss} |many |the |a |of |bottle )*(?:wrong |sleeping )?(?:pill|pills|tablet|tablets|medicine|medicines|bleach|chemical|chemicals|battery|cleaner|pesticide|something at a party|drugs|mushrooms|detergent)", "poison"],
   ["(?:took|taken) something", "poison"],
   ["(?:gas|gases) (?:smell|leak|leaking) ~9 (?:dizzy|sick|sleepy|unconscious|vomiting|faint|headache)", "poison"],
   ["(?:sugar|glucose) (?:is |was |went |has |gone |got |are |dropped |{adv} |too |very )*(?:low|down|dropped)|low (?:blood )?sugar|hypoglycemia|hypoglycaemia|a hypo|diabetic hypo", "low-sugar"],
-  ["(?:diabetes|diabetic|insulin)", "low-sugar"],
+  ["(?:diabetes|diabetic|insulin)|sugar (?:is |of |at |level |reading |was |only |{adv} )*(?:[23456]\\d)", "low-sugar"],
   ["(?:heat ?stroke|heatstroke|sun ?stroke|sunstroke|heat exhaustion|overheated|too much sun|too much heat)", "heat"],
   ["(?:all day |hours |whole day )?in the (?:hot )?sun ~9 (?:hot|dizzy|confused|faint|sick)", "heat"],
   ["(?:fever|temperature|vomiting|diarrhoea|diarrhea|sick|ill|dizzy|dizziness|flu|migraine|weak|high blood pressure|bp)", "unwell"],
@@ -290,7 +310,7 @@ const DANGER: Rule<DangerId>[] = [
   ["(?:fighting|fight|fights) (?:with|each|again|outside|near|here|everyone|there)|(?:is|are|still) fighting(?! for)|(?:has|have|with|holding) (?:a |an |the |got a )*(?:knife|gun|weapon|machete|bat)|shooting|gunman|attacker|attacking|robbers?|threatening", "violence"],
   ["(?:going to|gonna|about to|may|might|could|can|will) (?:also )?(?:fall|collapse|come down|crash down)|(?:falling|loose) (?:bricks|stones|rocks|glass|tiles|debris)|(?:bricks|stones|rocks|debris|tiles|glass) (?:are |is )?(?:{adv} )?falling", "falling"],
 ];
-const SAFE = w("(?:is |are |all |now |feel |we |totally |quite )*safe|no danger|nothing dangerous|not dangerous|no (?:more )?(?:fire|smoke|traffic|gas|danger)|(?:nobody|no one is|no one|not) (?:{adv} )?fighting|out of danger|nothing (?:around|here|near)");
+const SAFE = w("(?:everything|it|we|all) (?:is |are )?(?:all )?(?:ok|okay|fine|good|clear|quiet) (?:around|here)|(?:is |are |all |now |feel |we |totally |quite )*safe|no danger|nothing dangerous|not dangerous|no (?:more )?(?:fire|smoke|traffic|gas|danger)|(?:nobody|no one is|no one|not) (?:{adv} )?fighting|out of danger|nothing (?:around|here|near)");
 const OFF = w("(?:turned|turn|switched|switch|closed|cut|shut) (?:off |down )?(?:the )?(?:electricity|power|gas|current|main|mains|engine)(?: off)?");
 
 const compiled = new Map<unknown, { re: RegExp; value: unknown; strong: boolean }[]>();
@@ -338,6 +358,8 @@ export function understandEn(said: Said): Understanding {
   /** Words about the caller do not count when somebody else is ill. */
   const about = <V,>(list: Mark<V>[]) =>
     list.filter((m) => {
+      // "I can not wake him" is about him.
+      if (/(?:^| )(?:wake|woken|rouse|get him|get her)(?: |$)/.test(line.words(m.i, m.j)) || /^(him|her|them)$/.test(line.words(m.j, m.j + 1))) return true;
       const s = subject(line, m.i + (/^(i|he|she|they)$/.test(line.toks[m.i].t) ? 1 : 0));
       return patientSelf ? true : s !== "self" || !(others || asked || said.self === false);
     });
@@ -369,10 +391,13 @@ export function understandEn(said: Said): Understanding {
   /* Short answers. */
   const first = line.toks[0].t;
   const yes = /^(yes|okay yes|correct|right|exactly|sure|yeah)$/.test(first) || line.has(w("^ yes"));
-  const no = (first === "no" && !line.has(w("^ no (?:one|body|ones|puls)"))) || (first === "not" && n <= 3);
-  const answersNo = no && asked !== null && !line.has(/^ no (?:wait|idea|sorry) /);
-  if (yes && asked) acts.add("yes");
-  if (answersNo && asked !== "place" && asked !== "happened" && !line.has(/^ no idea /)) acts.add("no");
+  const no = (first === "no" && !line.has(w("^ no (?:one|body|ones|pulse|blood|bleeding|danger|fire|smoke|traffic|breath|air|more|answer|reaction|response|other|water|gas)"))) || (first === "not" && n <= 3);
+  /** "I don't think so", "let me check, no he is not": a no that does not stand at the beginning. */
+  const lateNo = asked !== null && line.has(w("i do not think so|i do not believe so|no (?:he|she|it|they|there) (?:is|does|has|are) not$|(?:he|she|it|they|there) (?:is|does|are) not$"));
+  const lateYes = asked !== null && line.has(w("(?:i think|i believe) so(?: yes)?|yes$"));
+  const answersNo = (no || (lateNo && !yes)) && asked !== null && !line.has(/^ no (?:wait|idea|sorry) /);
+  if ((yes || (lateYes && !no)) && asked) acts.add("yes");
+  if (answersNo && asked !== "place" && asked !== "happened" && !line.has(/^ no idea /) && no) acts.add("no");
 
   /* Awake. */
   let awake = about(outer(marks(line, AWAKE))).filter((m) => !doubt(m));
@@ -420,23 +445,24 @@ export function understandEn(said: Said): Understanding {
 
   /* An answer that has only a yes, a no or a measure in it. */
   if (asked === "awake" && !awakeNow && !out.unknown.includes("awake")) {
-    if (answersNo || line.has(w("nothing|not at all|not really"))) awakeNow = { value: line.has(w("not really")) ? "dazed" : "no", i: 0, j: Math.min(n, 3), strong: true };
-    else if (yes || line.has(/^ (?:i think so|he is|she is|kind of) /)) awakeNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
-    else if (line.has(w("sometimes|a little|a bit|half|sort of"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
+    if (!answersNo && line.has(w("sort of|kind of|half|hardly|barely|partly|not fully"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
+    else if (answersNo || line.has(w("nothing|not at all|not really"))) awakeNow = { value: line.has(w("not really")) ? "dazed" : "no", i: 0, j: Math.min(n, 3), strong: true };
+    else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is) /)) awakeNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
+    else if (line.has(w("sometimes|a little|a bit|half|sort of|kind of|hardly|barely|partly|not fully"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
   }
   if (asked === "breathing" && !out.unknown.includes("breathing")) {
     if (!breathNow) {
-      if (answersNo || line.has(w("nothing|not at all|not any ?more"))) breathNow = { value: "none", i: 0, j: Math.min(n, 3), strong: true };
-      else if (line.has(w("sometimes|now and then|from time to time|very slowly|very slow|slowly|strange|weird|barely|hardly|a little|every ~3 (?:seconds|secs|minutes?)"))) breathNow = { value: "odd", i: 0, j: n, strong: true };
+      if (answersNo || line.has(w("nothing|not at all|not any ?more|(?:he|she|it) (?:has |just )*stopped|^ stopped"))) breathNow = { value: "none", i: 0, j: Math.min(n, 3), strong: true };
+      else if (line.has(w("sometimes|now and then|from time to time|very slowly|very slow|slowly|strange|weird|barely|hardly|a little|shallow|weak|weakly|noisy|faint|irregular|not normal|not normally|rattling|every ~3 (?:seconds|secs|minutes?)"))) breathNow = { value: "odd", i: 0, j: n, strong: true };
       else if (line.has(w("normal|normally|fine|regular|regularly|okay|evenly|even|calmly|calm|steady|steadily|quietly|well"))) breathNow = { value: "normal", i: 0, j: n, strong: true };
-      else if (yes || line.has(/^ (?:i think so|he is|she is|he does|she does) /)) breathNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
+      else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|he does|she does) /)) breathNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
       else if (line.has(w("(?:very )?(?:fast|heavy|hard|heavily)"))) breathNow = { value: "hard", i: 0, j: n, strong: true };
     }
   }
   if (asked === "bleeding" && !bloodNow && !out.unknown.includes("bleeding")) {
-    if (line.has(w("(?:{lot}|alot|pumping)")) && !answersNo) bloodNow = { value: "heavy", i: 0, j: n, strong: true };
+    if (line.has(w("(?:{lot}|alot|pumping|tons|flowing|soaking|spraying|quickly|fast)")) && !answersNo && !line.has(w("not (?:{adv} )*(?:much|a lot|too much|so much|bad)"))) bloodNow = { value: "heavy", i: 0, j: n, strong: true };
     else if (answersNo || line.has(w("none|nothing"))) bloodNow = { value: "none", i: 0, j: Math.min(n, 3), strong: true };
-    else if (yes || line.has(w("(?:a )?(?:little|few|drops|bit|small)|from (?:the |{poss} )?(?:{body}|mouth|nose)|scratch"))) bloodNow = { value: "some", i: 0, j: n, strong: true };
+    else if (yes || line.has(w("(?:a )?(?:little|few|drops|bit|small)|from (?:the |{poss} )?(?:{body}|mouth|nose)|scratch|not (?:{adv} )*(?:much|a lot|too much|so much|bad)"))) bloodNow = { value: "some", i: 0, j: n, strong: true };
   }
   if (bloodNow && bloodNow.value === "some" && line.has(w("(?:loads|lots) of it|(?:it is |its |is )?(?:pouring|spurting|gushing|everywhere|all over)(?! the fire)"))) bloodNow = { ...bloodNow, value: "heavy" };
   if (bloodNow && bloodNow.value === "some" && !bloodNow.strong && /(donat|pressure|sugar|type)/.test(line.words(bloodNow.j, bloodNow.j + 1))) bloodNow = null;
@@ -464,6 +490,12 @@ export function understandEn(said: Said): Understanding {
   else if (bloodNow && !seen.has("bleeding") && line.has(w("(?:blood|bleeding|bleeds|bleed|bled)"))) seen.set("bleeding", { ...bloodNow, value: "bleeding" });
   if (seen.has("unwell") && line.has(w("(?:gas|petrol|fumes) (?:smell|leak|leaking)|smells? (?:of |like )?(?:strong )?gas"))) seen.set("poison", { ...seen.get("unwell")!, value: "poison" });
   if (seen.has("bleeding") && !bloodNow) seen.delete("bleeding");
+  // "A brick fell on his head": it is not the person who fell.
+  if (seen.has("fall") && line.has(w("(?:brick|bricks|stone|rock|tree|branch|beam|tile|box|boxes|shelf|something|glass|wall|ceiling|metal|pipe|tv|wardrobe|machine|ladder) (?:has |have |just |{adv} )*(?:fell|fallen|falls|fall)"))) seen.delete("fall");
+  if (seen.has("fall") && seen.has("drowning")) seen.delete("fall");
+  if (seen.has("choking")) seen.delete("breathing-trouble");
+  if (seen.has("traffic") && seen.has("stroke") && !line.has(w("stroke"))) seen.delete("stroke");
+  if ((seen.has("fall") || seen.has("injury")) && seen.has("stroke") && !line.has(w("stroke|face|mouth|speech|slurred"))) seen.delete("stroke");
   if (seen.has("bleeding") && /(meat|donat)/.test(line.norm)) seen.delete("bleeding");
   const fall = seen.get("fall");
   if (fall && awakeNow?.value === "no" && !line.has(w("(?:fell|fallen|falls|fall|falling|felt) (?:{adv} )*(?:off|of|from|out|between|into|down (?:the |a |an |some )*(?:stairs|stair|steps|escalator|ladder|well|hole|staircase))|slipped|tripped|slip|tumbled|(?:hit|hits) (?:{poss} )?head|head hit")) && !seen.has("traffic")) {
@@ -475,6 +507,7 @@ export function understandEn(said: Said): Understanding {
   if (seen.has("collapse") && seen.has("drowning")) seen.delete("collapse");
   if (seen.has("electricity") && /\bin shock\b/.test(line.norm)) seen.delete("electricity");
   if (seen.has("heat")) seen.delete("stroke");
+  if (seen.has("unwell") && line.has(w("(?:{adv} )*(?:weak|sick)")) && !line.has(w("fever|temperature|pain|ache|vomiting|diarrhoea|diarrhea|dizzy|ill|flu|(?:feels?|feeling|is|very) sick(?! {he})")) && !line.has(w("so (?:weak|sick)"))) seen.delete("unwell");
   if (seen.has("unwell") && (seen.size > 1 || (awakeNow?.value === "no" && !line.has(w("fever|sick|ill"))))) seen.delete("unwell");
   if (seen.has("chest-pain") && seen.has("breathing-trouble") && seen.get("breathing-trouble")!.i === breathNow?.i && breathNow.value !== "hard") seen.delete("breathing-trouble");
   if (seen.size && !(asked === null && false)) {
@@ -488,6 +521,7 @@ export function understandEn(said: Said): Understanding {
     const before = line.words(Math.max(0, m.i - 4), m.i);
     if (/(?:^| )(no|not|no more|without)$/.test(before)) return false;
     if (m.value === "falling" && !line.has(w("wall|roof|building|house|bridge|ceiling|scaffolding|bricks|stones|rocks|debris|glass|tree|pole|tiles|balcony|things|something|shelf"))) return false;
+    if (m.value === "fire" && /(?:inhaled|inhaling|inhale|breathed in)(?: [^ ]+)*$/.test(before)) return false;
     if (m.value === "violence" && /(attack)/.test(line.words(m.i, m.j)) && line.has(w("heart|asthma|panic"))) return false;
     return !doubt(m);
   });
@@ -515,7 +549,7 @@ export function understandEn(said: Said): Understanding {
   const taken = (i: number) => (phone && i >= phone.i && i < phone.j) || (place && line.toks[i].from >= place.from && line.toks[i].from < place.to);
 
   const age = ageEn(line, asked, patientSelf, taken);
-  if (age) out.facts.age = { value: age.value, quote: quote(age) };
+  if (age && !(asked === "people" && age.value.years === null)) out.facts.age = { value: age.value, quote: quote(age) };
   const people = peopleEn(line, asked, taken);
   if (people) out.facts.people = { value: people.value, quote: quote(people) };
 
@@ -567,7 +601,7 @@ export function panic(line: Line, cries: RegExp, raw: string, facts: number): nu
 
 const CORRECT = /^(sorry|wait|no|nham|mean|actually|khoan)$/;
 
-export function phoneOf(line: Line, asked: FactId | null, w: (s: string) => RegExp, own = "(?:this|the same|same|my own) (?:one|number|phone|mobile)|the (?:number|one|phone) (?:i am|that i am|i|you see) (?:calling|call|using|see)?|number i am calling from|use this number|from this number|this is my number|calling from it"): Mark<string> | null {
+export function phoneOf(line: Line, asked: FactId | null, w: (s: string) => RegExp, own = "(?:this|the same|same|my own) (?:one|number|phone|mobile)|the (?:number|one|phone) (?:i am|that i am|i|you see) (?:calling|call|using|see)?|number i am calling from|use this number|from this number|this is my number|calling from it|(?:see|shows?|have|got) (?:it |my number |the number )*(?:on|in) (?:your|the) (?:screen|display|phone)|^ same(?: number| one)?|number (?:is )?(?:on|in) (?:your|the) (?:screen|display)"): Mark<string> | null {
   let best: Mark<string> | null = null;
   const t = line.toks;
   for (let i = 0; i < t.length; i++) {
@@ -581,8 +615,8 @@ export function phoneOf(line: Line, asked: FactId | null, w: (s: string) => RegE
       continue;
     }
     // "0803 555 01 no sorry 0803 555 0199": the last long one counts.
-    if (digits.length >= 7 && digits.length <= 15) best = { value: digits, i, j, strong: true };
-    else if (best && digits.length >= 7) best = { value: digits, i, j, strong: true };
+    if (digits.length >= 8 && digits.length <= 15) best = { value: digits, i, j, strong: true };
+    else if (digits.length === 7 && (best || j - i > 2 || /^555/.test(digits))) best = { value: digits, i, j, strong: true };
     i = j;
   }
   if (best && asked !== "phone" && /^(19|20)\d\d/.test(best.value) && best.value.length === 8) return null;
@@ -616,11 +650,12 @@ function ageEn(line: Line, asked: FactId | null, self: boolean, taken: (i: numbe
   }
   for (const f of line.all(w("(?:he|she|who|father|mother|wife|husband|son|daughter|brother|sister|grandfather|grandmother|patient|man|woman|baby|i) (?:is |am |s |are |was |turned |just |about |around |maybe |like |probably |nearly |almost |only |over |already |think |must be |looks |i think |i guess |roughly )*(?<n>\\d+)(?! (?:minutes?|hours?|seconds?|secs?|times?|days?|weeks?|months?|metres?|meters?|kilos?|kg|people|of|per|degrees|street|road|km|kilometres?|pieces?))"))) add(f, num(f));
   for (const f of line.all(w("(?:aged|age|age is) (?:about |around )?(?<n>\\d+)"))) add(f, num(f));
-  for (const f of line.all(w("(?:in )?(?:his|her|my) (?:early |mid |late )?(?<n>\\w+(?:ties|0 s))"))) {
+  for (const f of line.all(w("(?:in )?(?:(?:his|her|my|the) )?(?:early |mid |late |around |about )*(?<n>(?:twen|thir|for|fif|six|seven|eigh|nine)ties|\\d0 s)"))) {
     const tens: Record<string, number> = { twenties: 25, thirties: 35, forties: 45, fifties: 55, sixties: 65, seventies: 75, eighties: 85, nineties: 92 };
     const v = tens[f.m.groups!.n] ?? Number.parseInt(f.m.groups!.n) + 5;
-    if (v) add(f, v);
+    if (v) add(f, v - (/early/.test(f.m[0]) ? 2 : 0) + (/late/.test(f.m[0]) ? 3 : 0));
   }
+  if (asked === "age") for (const f of line.all(w("(?<n>\\d+) and a half"))) add(f, num(f) + 0.5);
   // "he 85 no 86", "sixteen no sorry sixty"
   for (const f of line.all(w("(?<!street )(?<!number )(?:no|sorry|mean|not) (?:no |sorry |she is |he is |actually )*(?<n>\\d+)"))) if (found.length || asked === "age") add(f, num(f));
   if (asked === "age" && !found.length) for (const f of line.all(w("(?<n>\\d+)(?! (?:minutes?|hours?|seconds?|times?|people))"))) add(f, num(f), false);
@@ -633,17 +668,22 @@ function ageEn(line: Line, asked: FactId | null, self: boolean, taken: (i: numbe
   });
   if (real.length) {
     real.sort((a, b) => a.j - b.j || b.i - a.i);
-    return real[real.length - 1];
+    const half = real.find((m) => (m.value.years ?? 0) % 1 !== 0);
+    return half && asked === "age" ? half : real[real.length - 1];
   }
   const words: [string, Age["group"]][] = [
     ["(?:baby|newborn|infant)", "baby"],
-    ["(?:toddler|child|kid|little (?:boy|girl|one)|small (?:boy|girl)|schoolboy|schoolgirl|young (?:boy|girl))", "child"],
+    ["(?:toddler|child|kid|little (?:boy|girl|one)|small (?:boy|girl)|schoolboy|schoolgirl|young (?:boy|girl)|boy|girl|pupil|(?:primary|elementary) school (?:boy|girl|student))", "child"],
     ["(?:teenager|teenage|teen|teenage (?:boy|girl))", "teen"],
     ["(?:an? )?(?:adult|grown up|middle aged)", "adult"],
     ["(?:old|elderly|older|very old) (?:man|woman|lady|guy|gentleman|person|people|fellow|couple)|(?:grandfather|grandmother|great grandmother|pensioner|elderly|senior)", "old"],
   ];
   const hits = words.flatMap(([s, g]) => line.all(w(s)).map((f) => ({ value: { years: null, group: g } as Age, i: f.i, j: f.j, strong: false })));
-  const good = hits.filter((m) => !/(not|is fine|are fine)/.test(line.words(Math.max(0, m.i - 2), m.i) + line.words(m.j, m.j + 2)) && !/^s$/.test(line.words(m.j, m.j + 1) === "s" && !/(face|arm|throat|heart|head|chest|leg|hand)/.test(line.words(m.j, m.j + 3)) ? "s" : ""));
+  const good = hits.filter((m) => {
+    // "My grandmother's flat" says nothing about who is ill.
+    if (/^s (?:house|flat|place|phone|street|neighbour|neighbor|car|room|garden|friend|birthday)/.test(line.words(m.j, m.j + 2))) return false;
+    return !/(?:^| )not$/.test(line.words(Math.max(0, m.i - 1), m.i)) && !/^(?:is|are) (?:fine|ok|okay)/.test(line.words(m.j, m.j + 2));
+  });
   return good.sort((a, b) => a.i - b.i)[0] ?? null;
 }
 
@@ -656,11 +696,13 @@ function peopleEn(line: Line, asked: FactId | null, taken: (i: number) => boolea
   for (const f of line.all(w(`(?<n>\\d+|one|a|many many|many|several|lots of|a lot of|some|dozens of|both|all) (?:more |other |old |young |{adv} )*(?:${MEN}) (?:here |there |who |that |and |they |on the (?:road|ground|floor) |{be} |{adv} |all |badly |seriously |have been |got )*(?:${HURT})`))) {
     const n = f.m.groups!.n;
     if (n === "all" || n === "some") continue;
-    add(f, /^\d+$/.test(n) ? Number(n) : n === "one" || n === "a" ? 1 : n === "both" ? 2 : "many", n !== "a");
+    if (n !== "a") add(f, /^\d+$/.test(n) ? Number(n) : n === "one" ? 1 : n === "both" ? 2 : "many");
   }
   for (const f of line.all(w("(?<n>\\d+) (?:people|persons|victims|patients|casualties|injured|ppl)"))) if (!around(f) && !taken(f.i)) add(f, Number(f.m.groups!.n), false);
   for (const f of line.all(w(`(?:${HURT.replace("down|", "")}) (?:people|{be} )*(?<n>\\d+) (?:people|persons|of them|men|women)`))) add(f, Number(f.m.groups!.n));
   for (const f of line.all(w("(?<n>\\d+) (?:of (?:them|us)) (?:{be} )*"))) add(f, Number(f.m.groups!.n), false);
+  for (const f of line.all(w("(?:at least|about|around|maybe|over|more than|almost|nearly) (?<n>\\d+) (?:are )?(?:injured|hurt|wounded|dead|victims|casualties)"))) add(f, Number(f.m.groups!.n));
+  for (const f of line.all(w("(?:everybody|everyone|all) (?:in|on) (?:the |our )?(?:bus|car|train|boat|house|room|van) ~2 (?:hurt|injured|sick|ill|unconscious)"))) add(f, "many");
   for (const f of line.all(w("both of them|both are (?:hurt|injured)|(?:me|him|her) and (?:my |his |her )?\\w+ are (?:hurt|injured)"))) add(f, 2);
   for (const f of line.all(w("many (?:injured|hurt|wounded|victims|casualties)|too many(?: to count)?|the whole bus|everybody is (?:hurt|injured)|lots of people"))) if (!around(f)) add(f, "many");
   for (const f of line.all(w("(?:only|just) (?:the |my |this |that |one |old |little )*(?:him|her|me|he|she|one|man|woman|wife|husband|father|mother|child|girl|boy|driver|rider|1|person)(?: is| s| was)?(?: who is)?(?: hurt| injured| ill| sick)?"))) {
@@ -670,6 +712,13 @@ function peopleEn(line: Line, asked: FactId | null, taken: (i: number) => boolea
   for (const f of line.all(w("(?:one|1) (?:is |person |man |woman |child |of them )*(?:hurt|injured|is hurt)|(?:only|just) (?:one|1)(?: person| man)?|nobody else(?: is hurt)?|(?:he|she) is the only one"))) add(f, 1);
   if (asked === "people" || line.has(w("no \\d+ people"))) {
     for (const f of line.all(w("(?<n>\\d+)(?! (?:years?|minutes?|hours?|street))"))) if (!around({ i: f.i, j: f.j + 1 }) && !around(f)) add(f, Number(f.m.groups!.n), false);
+    for (const f of line.all(w("(?:me|him|her|myself|my \\w+) and (?:my |his |her |a |the |\\w+ )*(?:son|daughter|wife|husband|friend|girlfriend|boyfriend|brother|sister|mother|father|baby|child|partner|gf|bf|him|her|me|girl)"))) add(f, 2, false);
+    for (const f of line.all(w("can not count|can not say how many|lost count"))) add(f, "many", false);
+    const sum = line.all(w("(?<a>\\d+|one|a|an) (?:adult|adults|man|men|woman|women|boy|girl|child|children|kid|kids|baby) and (?<b>\\d+|one|a|an) (?:adult|adults|man|men|woman|women|boy|girl|boys|girls|child|children|kid|kids|baby|babies)"))[0];
+    if (sum) {
+      const n = (x: string) => (/^\d+$/.test(x) ? Number(x) : 1);
+      return { value: n(sum.m.groups!.a) + n(sum.m.groups!.b), i: sum.i, j: sum.j, strong: true };
+    }
     for (const f of line.all(w("many|a lot|lots|several|plenty|everyone|everybody|all of them"))) add(f, "many", false);
     for (const f of line.all(w("(?:he|she) is alone|alone|a couple"))) add(f, /couple/.test(f.m[0]) ? 2 : 1, false);
   }
@@ -687,17 +736,17 @@ function peopleEn(line: Line, asked: FactId | null, taken: (i: number) => boolea
 
 const ACTS: [ActId, string][] = [
   ["repeat", "(?:say|repeat) (?:that |it |this )*again|what did you say|(?:what|srry what) was that|can not (?:hear|understand) you|did not (?:hear|understand|catch|get)(?: that| you)?|pardon|come again|speak (?:louder|slower|slowly)|again please|repeat please|^ (?:what|sorry what|huh|excuse me|sorry)$"],
-  ["how-long", "how (?:long|much time|far|many minutes)|when (?:are|is|will|do) (?:they|you|the ambulance|it|somebody|someone|the doctor)|where is the ambulance|are they (?:coming|on the way|close)|is (?:it|the ambulance|anybody|somebody) (?:coming|on the way)"],
+  ["how-long", "where are you$|where are they$|why (?:are|is) (?:you|they|it|nobody|the ambulance) (?:not )?(?:not )?(?:here|coming)|where are you why|why (?:are|is) ~3 (?:yet|so long)|taking (?:so|too) long|how (?:long|much time|far|many minutes)|when (?:are|is|will|do) (?:they|you|the ambulance|it|somebody|someone|the doctor)|where is the ambulance|are they (?:coming|on the way|close)|is (?:it|the ambulance|anybody|somebody) (?:coming|on the way)"],
   ["hold-on", "hold on|(?:wait|just) (?:a |one )?(?:moment|minute|second|sec)|^ (?:wait|hang on)(?! no| he| she)|let me (?:ask|check|look|see|put)|one (?:moment|second|sec|minute)|i (?:put|am putting) you on (?:the )?speaker|hang on"],
   ["ok", "^ (?:okay|alright|all right|understood|got it|fine|right|sure)|i (?:will|can|am going to) (?:do|try)(?: it| that| this)?|understood|i understand|got it"],
   ["doing", "i (?:am |have |just |already |now |m )*(?:pushing|pressing|doing|holding|counting|turned (?:him|her)|put (?:him|her|a (?:towel|cloth|cushion|pillow)|the (?:towel|cloth|pads|cushion|pillow)|my hands?) (?:on|under)|giving|hitting|cooling|started|starting|put pressure|keep pushing|keep pressing)|i (?:turn|press|push|hold) (?:the |now |him|her|it|with|on)|i (?:do|did|started) (?:the |now )?(?:cpr|it now|compressions|pushing)|^ (?:pushing|pressing|doing it|counting)|1 2 3 4|cpr now|we (?:are|have) (?:pushing|pressing|doing|turned)"],
   ["cannot", "i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|get|hold|roll|find)?(?: it| this| that| him| her)?|(?:he|she) is too (?:big|heavy|fat)|i do not want to"],
   ["tired", "(?:i am|i m|getting|so|very|too|dead|really|my arms are|arms are) (?:{adv} |getting |dead )*(?:tired|exhausted|worn out)|(?:my )?arms (?:are |hurt|hurts|ache|{adv} )+(?:dead|tired|too much|so much|burning|heavy|hurting)?|exhausted|no (?:more )?(?:strength|power)|i (?:can not|need to) (?:rest|stop)|out of breath"],
-  ["afraid", "what if i (?:break|hurt|kill|harm|do)|(?:afraid|scared|frightened|worried|fear) (?:to|of|that|i|about|it)|i am (?:{adv} )*(?:afraid|scared|frightened)|i (?:might|will|do not want to) (?:break|hurt|harm|kill)"],
+  ["afraid", "(?:too|so|very|really) (?:scared|afraid|frightened|nervous)|what if i (?:break|hurt|kill|harm|do)|(?:afraid|scared|frightened|worried|fear) (?:to|of|that|i|about|it)|i am (?:{adv} )*(?:afraid|scared|frightened)|i (?:might|will|do not want to) (?:break|hurt|harm|kill)"],
   ["alone", "(?:i am|we are|am|living|live|i m) (?:{adv} |here |all )*(?:alone|by myself|on my own)|nobody (?:else )?(?:is )?(?:here|with me|around)|no one (?:else )?(?:is )?(?:here|with me|around)|there is (?:nobody|no one)|(?:alone with|only me here|just me here)"],
-  ["helper-here", "(?:somebody|someone|a man|a woman|neighbour|neighbor|friend|brother|sister|people|ladies|men|they|she|he|we|son|husband|wife|\\w+) (?:is |are |has |have |can |will |got |now |here |came |come |just |to |and |{adv} )*(?:helping|help) (?:me|him|her|us|already|now|with)(?! please)|got people helping|(?:neighbour|friend|someone|somebody|brother|sister) (?:has |is |just )*(?:come|came|arrived|here)|(?:swapped|taking turns|take turns|took over|takes over|taken over)"],
+  ["helper-here", "(?:he|she|they|who|and) (?:will|can|is going to|wants to|want to) help(?: me| us)?$|(?:husband|wife|neighbour|neighbor|friend|brother|sister|son|daughter|colleague|somebody|someone|man|woman) (?:s |is |has |now |just )*(?:here|with me)(?: now| and| he| she| to| who| too)|(?:somebody|someone|a man|a woman|neighbour|neighbor|friend|brother|sister|people|ladies|men|they|she|he|we|son|husband|wife|\\w+) (?:is |are |has |have |can |will |got |now |here |came |come |just |to |and |{adv} )*(?:helping|help) (?:me|him|her|us|already|now|with)(?! please)|got people helping|(?:neighbour|friend|someone|somebody|brother|sister) (?:has |is |just )*(?:come|came|arrived|here)|(?:swapped|taking turns|take turns|took over|takes over|taken over)"],
   ["doctor-here", "(?:there is |here is |we have |i found |a |the |found |got )+(?:doctor|nurse|medic|paramedic|medical student|midwife)(?: is)?(?: here| with| came| has| just| who| arrived| next| on)?|(?:he|she|i) (?:is|am) a (?:doctor|nurse|medic)|(?:doctor|nurse) (?:is |has )?(?:here|come|arrived)"],
-  ["aed-here", "defibrillator (?:is |has |s |just |now |{adv} )*(?:here|arrived|come|there|open|on|ready)|(?:have|got|brought|brings|bring|found|with|has|open|opened) (?:me |us |a |an |the |it )*defibrillator"],
+  ["aed-here", "(?:brought|brings|bringing|found|got|fetched|has|have|with|here is) (?:me |us |a |an |the |it |one |to )*defibrillator|defibrillator (?:is |has |s |just |now |{adv} )*(?:here|arrived|come|there|open|on|ready)|(?:have|got|brought|brings|bring|found|with|has|open|opened) (?:me |us |a |an |the |it )*defibrillator"],
   ["no-aed", "(?:no|not (?:a|any)|without|not have (?:a|an|any)|not find (?:a|an|any|the)) (?:such |machine like |{adv} )*(?:defibrillator|machine|such machine)|(?:do|does|did|have|has|is|are) not (?:have |find |see |got |any |a |an |the |here )*(?:defibrillator|machine)"],
   ["crew-here", "(?:ambulance|paramedics|crew|they|medics|firemen|help) (?:is|are|has|have|s|just|now|{adv} )*(?: )?(?:here|arrived|arriving|outside|at the door|coming (?:in|up|down|through)|come in|turning in|parking)|see the (?:blue lights|ambulance|crew|paramedics)|they have come"],
   ["bye", "(?:bye|goodbye|bye bye|hang up|hanging up|end the call|have to go|must go|got to go|need to go now|put the phone down)"],
@@ -706,10 +755,10 @@ const ACTS: [ActId, string][] = [
 const CHANGES: [ActId, string][] = [
   ["stopped-breathing", "(?:(?:has |have |just |now |suddenly )*(?:stopped|stop|quit) (?:{breath}))|(?:{breath}) (?:has |just |have )*stopped|(?:not|no longer) (?:{breath}) (?:any ?more|now)|(?:now|suddenly) (?:he|she|they|it) (?:is |has |does )*(?:not|stopped) (?:{breath})|(?:was|were) (?:{adv} )*(?:{breath}) ~8 (?:now (?:nothing|not|he is not|she is not)|not now|not any ?more)"],
   ["breathes-again", "(?:{breath}) again|(?:started|start|starts) (?:to )?(?:{breath})|(?:is|s) (?:{breath}) now|now (?:he|she) (?:is )?(?:{breath})"],
-  ["woke-up", "(?:woke|waking|wakes|woken) up|came (?:round|to|around)|(?:awake|conscious|talking) (?:again|now)|(?:opened|opening|opens) (?:{poss} )?eyes(?: now| again)?|(?:he|she) is back"],
-  ["passed-out", "(?:passed|passes|pass|passing|blacked) out (?:again|now)?|(?:lost|losing) consciousness|(?:now|suddenly|and) (?:he|she) (?:is |does |has |can )*not (?:{adv} )*(?:answer|answering|respond|responding|awake|react|reacting|talk|talking|wake) (?:me )?(?:any ?more)?|(?:not|no longer) (?:{adv} )*(?:answering|responding|awake|talking|conscious) (?:me )?any ?more|(?:just )?fainted again|(?:is )?unconscious now|(?:now|suddenly) (?:he |she )?(?:is )?unconscious|(?:was|were) (?:{adv} )*(?:talking|awake|answering|conscious) ~7 now ~3 (?:not|nothing|unconscious)"],
-  ["vomits", "(?:vomit|vomits|vomited|vomiting|throwing up|threw up|puking|puked|throws up|being sick|been sick)"],
-  ["got-worse", "(?:worse|worsening|getting bad|not (?:getting )?better|turning (?:blue|grey|gray|white)|going (?:blue|grey|gray|white))"],
+  ["woke-up", "(?:is |has )?(?:come|coming) (?:round|to|around)|(?:woke|waking|wakes|woken) up|came (?:round|to|around)|(?:awake|conscious|talking) (?:again|now)|(?:opened|opening|opens) (?:{poss} )?eyes(?: now| again)?|(?:he|she) is back"],
+  ["passed-out", "gone again|(?:passed|passes|pass|passing|blacked) out (?:again|now)?|(?:lost|losing) consciousness|(?:now|suddenly|and) (?:he|she) (?:is |does |has |can )*not (?:{adv} )*(?:answer|answering|respond|responding|awake|react|reacting|talk|talking|wake) (?:me )?(?:any ?more)?|(?:not|no longer) (?:{adv} )*(?:answering|responding|awake|talking|conscious) (?:me )?any ?more|(?:just )?fainted again|(?:is )?unconscious now|(?:now|suddenly) (?:he |she )?(?:is )?unconscious|(?:was|were) (?:{adv} )*(?:talking|awake|answering|conscious) ~7 now ~3 (?:not|nothing|unconscious)"],
+  ["vomits", "(?:vomit|vomits|vomited|vomiting|(?:he|she) is being sick|throwing up|threw up|puking|puked|throws up|being sick|been sick)"],
+  ["got-worse", "(?:worse|worsening|getting bad|not (?:getting )?better|turning (?:blue|grey|gray|white|purple)|(?:paler|weaker|slower|colder|bluer)|going (?:blue|grey|gray|white))"],
   ["got-better", "(?:better|improving|recovering|recovered|looks good now)"],
   ["thing-out", "(?:it|he|she|sweet|piece|meat|coin|food|bone|grape|apple|toy|thing|that|candy|something) (?:just |has |have |finally |now )*(?:came|come|comes|popped|flew|fell|is|spat|spit|coughed) (?:it |something )*out|(?:spat|coughed|spit|threw) (?:it|something|the \\w+) (?:out|up)|(?:out of|left) (?:his|her) throat"],
   ["fit-over", "(?:not|no) (?:{adv} )*(?:jerking|shaking|fitting|convulsing|twitching|seizing) (?:any ?more|now)?|(?:stopped|stop|finished) (?:shaking|jerking|fitting|convulsing|twitching|the seizure)|(?:seizure|fit|convulsion|convulsions|shaking|jerking|it) (?:has |have |is |was |s |just )*(?:stopped|over|finished|ended|gone)"],
@@ -726,7 +775,7 @@ function actsEn(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   if (acts.has("repeat") && facts > 0) acts.delete("repeat");
   if (acts.has("cannot") && (acts.has("repeat") || !!asked && acts.has("dont-know") || out.self === true || line.has(w("i can not (?:{breath}|think|remember|see|tell|say|hear|believe|understand)")))) acts.delete("cannot");
   if (acts.has("cannot") && !line.has(w("i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|hold|roll|any ?more)|(?:he|she) is too (?:big|heavy|fat)|i do not want to|i can not$")) && !/ can not $/.test(line.norm)) acts.delete("cannot");
-  if (acts.has("woke-up") && (out.facts.awake?.value !== "yes" || !line.has(w("now|again|just|oh|look|finally|she opened|he opened")) || (out.facts.happened && !line.has(w("woke up|came round|came to"))))) acts.delete("woke-up");
+  if (acts.has("woke-up") && (out.facts.awake?.value !== "yes" || !line.has(w("(?:come|came|coming|woke) (?:round|to|around|up)|now|again|just|oh|look|finally|she opened|he opened")) || (out.facts.happened && !line.has(w("woke up|c[oa]me round|c[oa]me to"))))) acts.delete("woke-up");
   if (acts.has("woke-up") && line.has(w("(?:woke|wakes|wake) up (?:this|in the|at|with)"))) acts.delete("woke-up");
   if (acts.has("breathes-again") && !["yes", "normal"].includes(out.facts.breathing?.value ?? "")) acts.delete("breathes-again");
   if (acts.has("stopped-breathing") && out.facts.breathing?.value !== "none") acts.delete("stopped-breathing");
@@ -737,7 +786,7 @@ function actsEn(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   if (acts.has("got-better") && line.has(w("(?:not|no|hurry|you) (?:{adv} )*better|better (?:come|hurry)"))) acts.delete("got-better");
   if (acts.has("tired") && !line.has(w("i|my|we|getting|exhausted")) && facts) acts.delete("tired");
   if (acts.has("tired") && line.has(w("(?:he|she) is (?:{adv} )*tired"))) acts.delete("tired");
-  if (acts.has("afraid") && !line.has(w("what if|afraid|scared to|break|hurt (?:him|her)|harm|kill"))) acts.delete("afraid");
+  if (acts.has("afraid") && (facts > 1 || line.has(w("(?:he|she|they) (?:is|are|looks) (?:{adv} |too )*(?:scared|afraid|frightened)")))) acts.delete("afraid");
   if (acts.has("ok") && (facts || acts.has("repeat") || acts.has("cannot"))) acts.delete("ok");
   if (acts.has("ok") && acts.has("yes")) acts.delete("yes");
   if (acts.has("hold-on") && (facts > 0 || line.has(w("wait no|no wait")))) acts.delete("hold-on");
@@ -748,14 +797,14 @@ function actsEn(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   if (acts.has("helper-here") && (acts.has("crew-here") || acts.has("doctor-here"))) acts.delete("helper-here");
   if (acts.has("doctor-here") && line.has(w("(?:need|want|get|send|is there|any|call) (?:a |the |me )*(?:doctor|nurse)|no (?:doctor|nurse)"))) acts.delete("doctor-here");
   if (acts.has("crew-here") && line.has(w("(?:when|where|not|are they|is the ambulance)")) && !line.has(w("see the|arrived"))) acts.delete("crew-here");
-  if (acts.has("vomits") && out.facts.happened && !line.has(w("now|again|started|just"))) acts.delete("vomits");
   if (acts.has("bye") && line.has(w("do not hang up|not hanging up"))) acts.delete("bye");
+  if (acts.has("doing") && out.facts.phone) acts.delete("doing");
   if (acts.has("doing") && line.has(w("(?:he|she|they|it) (?:is |are )?(?:pushing|pressing)"))) acts.delete("doing");
   if (acts.has("fit-over") && out.facts.happened) out.facts.happened.value = out.facts.happened.value.filter((p) => p !== "seizure" || line.has(w("seizure|convulsions")));
   if (out.facts.happened && !out.facts.happened.value.length) delete out.facts.happened;
   const silent = new Set(["yes", "no"]);
   const other = [...acts].filter((a) => !silent.has(a));
-  if (!facts && !other.length && !out.unknown.length && line.has(w("help|quickly|quick|fast|hurry|emergency|ambulance|come|please|oh my god|save|somebody|sos")) && n < 25) acts.add("help");
+  if (!facts && !other.length && !out.unknown.length && line.has(w("help|quickly|quick|fast|hurry|emergency|ambulance|come|please|oh my god|save|somebody|sos|anyone there|anybody there|hello")) && n < 25) acts.add("help");
 }
 
 const cache = new Map<string, RegExp>();

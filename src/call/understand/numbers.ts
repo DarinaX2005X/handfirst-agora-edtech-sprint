@@ -18,8 +18,9 @@ export function numbersEn(list: Tok[], asked: FactId | null): Tok[] {
   const digit = (k: number) => list[k] && (/^\d+$/.test(list[k].t) || (list[k].t in EN && EN[list[k].t] < 10));
   for (let i = 0; i < list.length; ) {
     const w = list[i].t;
-    if ((w === "double" || w === "triple") && digit(i + 1)) {
-      const d = EN[list[i + 1].t] ?? Number(list[i + 1].t);
+    const zero = /^(oh|o)$/.test(list[i + 1]?.t ?? "");
+    if ((w === "double" || w === "triple") && (digit(i + 1) || zero)) {
+      const d = zero ? 0 : (EN[list[i + 1].t] ?? Number(list[i + 1].t));
       if (d < 10) {
         for (let k = 0; k < (w === "double" ? 2 : 3); k++) out.push(join(list, i, i + 2, d));
         i += 2;
