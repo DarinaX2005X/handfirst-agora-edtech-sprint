@@ -67,7 +67,7 @@ export class Actor {
   visible = true;
   /** How the own body looks to the others, when it holds itself differently for the own eyes. */
   outside: Stance | null = null;
-  /** For the body one looks out of: 1 leaves out the chest. */
+  /** For the body one looks out of: 1 leaves out the chest, 2 everything above the legs, 3 the left arm as well. */
   hidden = 0;
   /** Laid over the pose after everything else. */
   over: ((s: Stance, dt: number) => void) | null = null;

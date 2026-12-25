@@ -13,6 +13,7 @@ import { saigon } from "../places/saigon";
 import { CAST } from "../places/saigon.cast";
 import { LookBack } from "../play/lookback";
 import { Arrest } from "../play/arrest";
+import { Choking } from "../play/choking";
 import type { Run } from "../play/run";
 import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
@@ -25,6 +26,11 @@ import { UI } from "./words";
 const BUDGET = 1_400_000;
 const LEVELS = ["easy", "medium", "hard"] as const;
 const nothing = () => () => undefined;
+
+/** Every level is another emergency. What it is stands nowhere before it happens. */
+function open(stage: Theatre, level: Level): Run {
+  return level === "medium" ? new Choking(stage, level) : new Arrest(stage, level);
+}
 
 export function Game() {
   const text = useText();
@@ -118,7 +124,7 @@ export function Game() {
       seen.current = null;
       setBack(null);
       setLevel(at);
-      const next: Run = new Arrest(stage, at);
+      const next = open(stage, at);
       live.current = next;
       setRun(next);
       frame.current?.focus();
@@ -142,7 +148,7 @@ export function Game() {
 
   /* Looking, walking and pushing with the mouse, the finger and the keys. */
   const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
-  const pushing = view?.push && !view.push.other;
+  const pushing = (view?.push && !view.push.other) || view?.strike;
 
   const down = (e: React.PointerEvent) => {
     const r = live.current;
@@ -324,7 +330,8 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
     const p = stage.project(at[0], at[1], at[2]);
     const ew = el.offsetWidth, eh = el.offsetHeight;
     let x: number, y: number;
-    const inside = p && p[0] > -0.02 && p[0] < 1.02 && p[1] > -0.1 && p[1] < 1.05;
+    // Above or below the picture is still in sight: only its height is held at the edge.
+    const inside = p && p[0] > -0.02 && p[0] < 1.02;
     if (p && inside) {
       x = p[0] * w;
       y = p[1] * h - eh / 2 - (t.who ? eh / 2 + 14 : 0);

@@ -35,8 +35,9 @@ export type Entry = {
 /** What the interface draws. It is replaced as a whole when something changes. */
 export type View = {
   phase: "before" | "down" | "crew" | "over";
-  /** Seconds since it happened. */
-  clock: number;
+  /** Seconds since it happened; null as long as the player has not noticed anything. */
+  clock: number | null;
+  since: Text;
   /** Seconds of play: bars and bubbles count by it. */
   now: number;
   options: Option[];
@@ -48,7 +49,21 @@ export type View = {
   doing: { label: Text; from: number; seconds: number } | null;
   phone: PhoneView | null;
   push: { count: number; rate: number | null; note: Text | null; tired: boolean; other: boolean } | null;
+  /** Blows on a back or pulls into a belly, counted in fives. */
+  strike: { kind: "blows" | "thrusts"; n: number; power: number; at: readonly [number, number, number]; note: Text } | null;
   selected: string | null;
+};
+
+/** How a run ended, in words and numbers. */
+export type Account = {
+  title: Text;
+  line: Text;
+  figures: { value: string; label: Text }[];
+  most: { what: Text; missed: Said; skill: LessonId } | null;
+  /** What the band at the bottom shows. */
+  band: Text;
+  /** The first line of the film. */
+  opening: Text;
 };
 
 export type PhoneView = {

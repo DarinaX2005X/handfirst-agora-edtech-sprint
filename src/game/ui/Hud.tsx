@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useText } from "@/words";
 import type { Run } from "../play/run";
 import type { Option, PhoneView, View } from "../play/types";
-import { W } from "../play/words";
+import { C, W } from "../play/words";
 import { RATE } from "../sim/hands";
 import styles from "./Game.module.css";
 import { UI } from "./words";
@@ -85,6 +85,24 @@ function Rhythm({ push, easy, at, hung }: { push: NonNullable<View["push"]>; eas
   );
 }
 
+/** Blows and pulls: how high the hand is, and how many of the five have been given. */
+function Strike({ strike, hung }: { strike: NonNullable<View["strike"]>; hung: RefObject<Hung> }) {
+  const text = useText();
+  const ref = useHung(hung, strike.at);
+  const good = strike.note === C.firm || strike.note === C.hit || strike.note === C.pull;
+  return (
+    <div ref={ref} className={styles.rhythm}>
+      <div className={styles.fives}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <i key={n} data-on={n <= strike.n || undefined} />
+        ))}
+        <span style={{ "--power": strike.power } as React.CSSProperties} />
+      </div>
+      <p data-good={good || undefined} aria-live="polite">{text(strike.note)}</p>
+    </div>
+  );
+}
+
 function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
   const text = useText();
   const call = run.call!;
@@ -154,17 +172,18 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
   const { groups, tray, all } = inOrder(view.options);
   const digit = (o: Option) => all.indexOf(o) + 1;
   const mine = view.bubbles.find((b) => b.who === "me");
-  const pushing = !!view.push && !view.push.other;
+  const pushing = (!!view.push && !view.push.other) || !!view.strike;
   const { x, z, yaw } = run.frame;
   // Just beyond the hands, over the far side of the chest.
   const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
   return (
     <div className={styles.over} data-pushing={pushing || undefined}>
       {view.push && <Rhythm push={view.push} easy={run.level === "easy"} at={over} hung={hung} />}
-      {view.phase !== "before" && (
+      {view.strike && <Strike strike={view.strike} hung={hung} />}
+      {view.clock !== null && (
         <p className={styles.time} style={{ position: "absolute", right: "var(--edge)", top: 18 }}>
           <strong>{clock(view.clock)}</strong>
-          {text(UI.since)}
+          {text(view.since)}
         </p>
       )}
       <div className={styles.head}>

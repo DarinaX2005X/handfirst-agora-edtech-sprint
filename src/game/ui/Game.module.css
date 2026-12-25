@@ -471,6 +471,37 @@
   background: var(--leaf);
 }
 
+/* Five marks, and below them how far the hand is raised. */
+.fives {
+  display: grid;
+  grid-template-columns: repeat(5, 26px);
+  gap: 9px 10px;
+  padding: 13px 18px 14px;
+  border-radius: 18px;
+  background: rgb(13 20 48 / 84%);
+}
+
+.fives i {
+  height: 26px;
+  border-radius: 8px;
+  background: #33448a;
+  transition:
+    background-color 0.12s,
+    transform 0.3s var(--spring);
+}
+
+.fives i[data-on] {
+  background: var(--leaf);
+  transform: scale(1.12);
+}
+
+.fives span {
+  grid-column: 1 / -1;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(var(--fruit), var(--fruit)) 0 0 / calc(var(--power) * 100%) 100% no-repeat #33448a;
+}
+
 /* While the hands work, everything else steps back to the edge. */
 .over[data-pushing] .tray {
   transform: scale(0.86);

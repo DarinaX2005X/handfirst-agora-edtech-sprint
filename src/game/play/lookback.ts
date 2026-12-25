@@ -54,8 +54,8 @@ export class LookBack {
     stage.aed = now.aed;
     stage.padsOn = now.pads;
     stage.phoneAt = now.phone;
-    const him = stage.actors.get("father")!;
-    him.figure = stage.figures.get(now.bare ? "man-bare" : "man")!;
+    const him = this.run.him;
+    him.figure = now.figure;
     him.dent = film.now[2] * 0.055;
     him.keep = 0;
     stage.visitors.length = 0;
@@ -73,7 +73,7 @@ export class LookBack {
     const [x, , z] = him.chest;
     cam.position.set(x + Math.sin(a) * r, h, z + Math.cos(a) * r);
     // He lies a little above the middle, where nothing covers him.
-    const low = stage.wide ? -0.55 : -1.5;
+    const low = (stage.wide ? -0.55 : -1.5) + Math.max(0, him.pose[1] - 0.2) * 0.9;
     stage.eyes.ahead.set(x - cam.position.x, low - h, z - 0.1 - cam.position.z).normalize();
     cam.lookAt(x, low, z - 0.1);
     cam.fov = stage.wide ? 50 : 62;

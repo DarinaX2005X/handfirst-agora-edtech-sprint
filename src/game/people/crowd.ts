@@ -172,13 +172,14 @@ const fragment = /* glsl */ `
       // Bent over somebody one sees the own arms, but not the own chest right below the eyes.
       if (distance(cameraPosition, vWorld) < 0.27) discard;
       if (vState.x > 0.5 && vRest.y > 0.5 && abs(vRest.x) < 0.2) discard;
+      if (vState.x > 1.5 && vRest.y > 0.8 && (vState.x < 2.5 || vRest.x > 0.0)) discard;
     #endif
     vec3 n = normalize(vNormalW);
     vec3 v = normalize(cameraPosition - vWorld);
     #ifdef SELF
       // Where the sleeve is cut off one looks at plain cloth, not into an empty arm.
       if (!gl_FrontFacing) {
-        color = vec4((vMat == 0 ? vDark * 1.3 : vec3(0.62, 0.05, 0.1)) * (skyLight * 0.7 + keyColor * 0.5), 1.0);
+        color = vec4((vMat == 0 ? vDark * 1.3 : vec3(0.9, 0.09, 0.1)) * (skyLight * 0.5 + keyColor * 0.42), 1.0);
         return;
       }
     #endif

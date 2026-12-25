@@ -374,6 +374,80 @@ export const POSES = {
     footR: { at: [-0.88, 0.09, -0.94], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
   }),
 
+  /* Somebody who chokes stands on the origin and looks to +z; whoever helps stands in the same frame. */
+
+  /** Both hands at the throat: the sign everybody makes without knowing it. */
+  clutching: (t: number) =>
+    upright({
+      hips: [0.01 - t * 0.02, 0.905, -0.02], turn: [t * 0.12 - 0.06, 0.1, 0], spine: [0, 0.08, 0], chest: [0, 0.08, 0], neck: [0, -0.04, 0], head: [0.08 - t * 0.16, -0.02, 0], shoulders: [0.2, 0.2],
+      handL: hand([0.075, 1.375, 0.165], [-0.75, 0.6, -0.25], [-0.35, 0.1, -1], [0.6, -1, 0.1], [0.2, 0.34, 0.36, 0.38, 0.42], 0.4),
+      handR: hand([-0.075, 1.355, 0.165], [0.75, 0.6, -0.25], [0.35, 0.1, -1], [-0.6, -1, 0.1], [0.2, 0.34, 0.36, 0.38, 0.42], 0.4),
+      footL: foot(0.13, 0.05), footR: foot(-0.12, -0.05, 0.3),
+    }),
+  /** A cough that still gets out: bent forward, the fist before the mouth. */
+  coughing: (t: number) =>
+    upright({
+      hips: [0, 0.89, -0.06], turn: [0, 0.24 + t * 0.2, 0], spine: [0, 0.12 + t * 0.08, 0], chest: [0, 0.1 + t * 0.08, 0], neck: [0, 0.06, 0], head: [0, 0.06 + t * 0.12, 0], shoulders: [0.12 + t * 0.1, 0.12 + t * 0.1],
+      handR: hand([-0.05, 1.36 - t * 0.08, 0.3 + t * 0.1], [0.55, 0.7, -0.3], [0.2, 0, -1], [-1, -0.8, 0], FIST),
+      handL: hand([0.1, 1.08, 0.24], [-0.8, 0.2, 0.2], [0, 0, -1], [1, -0.6, 0], EASY),
+      footL: foot(0.13, 0.05), footR: foot(-0.12, -0.05, 0.3),
+    }),
+  /** Bent far forward. `t` is the jolt of a blow between the shoulder blades. */
+  bent: (t: number) =>
+    upright({
+      hips: [0, 0.88, -0.1 - t * 0.01], turn: [0, 0.72 + t * 0.07, 0], spine: [0, 0.2 + t * 0.05, 0], chest: [0, 0.16 + t * 0.07, 0], neck: [0, -0.06 - t * 0.12, 0], head: [0, -0.02 - t * 0.14, 0], shoulders: [0.1, 0.1],
+      handR: hand([-0.05, 1.06, 0.44], [0.6, 0.55, -0.4], [0.3, 0.3, -1], [-0.9, -0.5, 0.2], [0.2, 0.34, 0.36, 0.38, 0.42], 0.3),
+      handL: hand([0.15, 0.66, 0.16], [-0.1, -0.9, 0.35], [-0.1, -0.35, -1], [1, 0.1, -0.2], FLAT, 0.6),
+      footL: foot(0.15, 0.06), footR: foot(-0.14, -0.02),
+    }),
+  /** Upright and held from behind. `t` is the jolt of a pull into the belly. */
+  held: (t: number) =>
+    upright({
+      hips: [0, 0.91 + t * 0.02, 0.03 - t * 0.03], turn: [0, 0.2 + t * 0.1, 0], spine: [0, 0.12 + t * 0.1, 0], chest: [0, 0.06 + t * 0.05, 0], neck: [0, -0.02 - t * 0.14, 0], head: [0, 0.02 - t * 0.14, 0], shoulders: [0.22, 0.22],
+      handL: hand([0.32, 1.12 + t * 0.06, 0.34], [0.3, 0.25, 0.8], [0.1, -1, 0.1], [1, -0.4, -0.3], EASY, 0.9),
+      handR: hand([-0.32, 1.12 + t * 0.06, 0.34], [-0.3, 0.25, 0.8], [-0.1, -1, 0.1], [-1, -0.4, -0.3], EASY, 0.9),
+      footL: foot(0.13, 0.05), footR: foot(-0.13, 0),
+    }),
+  /** Beside and a little behind somebody who is bent forward: one hand holds the chest, the other one is raised (0) or lands (1). */
+  striking: (t: number): Pose => {
+    const u = 1 - t;
+    return {
+      hips: [0.36 - t * 0.02, 0.92, 0.0],
+      turn: [-Q + 0.42 + u * 0.2, 0.14 + t * 0.14, 0],
+      spine: [u * 0.1, 0.05 + t * 0.06, 0],
+      chest: [u * 0.14, 0.04 + t * 0.06, 0],
+      neck: [0, 0.1, 0],
+      head: [0, 0.14, 0],
+      shoulders: [0.05, 0.06 + u * 0.3],
+      handR: hand([0.02 + u * 0.44, 1.27 + u * 0.46, 0.15 - u * 0.4], [-0.1 * u, -0.42 * t + u, 0.9 * t + 0.2 * u], [-0.5 * u, -0.89 * t - 0.3 * u, 0.45 * t + 0.7 * u], [0.9, 0.1 + u * 0.3, -0.8], [0.1, 0.06, 0.06, 0.08, 0.1], 0.4),
+      handL: hand([0.1, 1.0, 0.4], [-1, 0.05, 0.05], [0, 0.6, -0.8], [0.5, -1, 0.4], [0.1, 0.12, 0.14, 0.16, 0.2], 0.4),
+      footL: { at: [0.36, 0.085, 0.18], toe: [-1, 0, 0.35], sole: [0, -1, 0], knee: [-1, 0, 0.3] },
+      footR: { at: [0.44, 0.085, -0.2], toe: [-1, 0, 0.1], sole: [0, -1, 0], knee: [-1, 0, 0.1] },
+    };
+  },
+  /** Behind somebody, both arms around the belly, the fist held by the other hand. `t` is the pull. */
+  pulling: (t: number): Pose => ({
+    hips: [0, 0.88 - t * 0.01, -0.25 - t * 0.015],
+    turn: [0, 0.2 - t * 0.07, 0],
+    spine: [0, 0.12 - t * 0.03, 0],
+    chest: [0, 0.1, 0],
+    neck: [-0.15, 0.05, 0],
+    head: [-0.2, 0.1, 0],
+    shoulders: [0.04, 0.04],
+    handR: hand([-0.07, 1.05 + t * 0.05, 0.19 - t * 0.05], [1, 0.05, 0.1], [0, 0, -1], [-1, -0.55, 0.3], FIST),
+    handL: hand([0.075, 1.055 + t * 0.05, 0.215 - t * 0.05], [-1, 0.05, 0.05], [0, 0, -1], [1, -0.55, 0.3], [0.5, 0.72, 0.74, 0.76, 0.8]),
+    footL: { at: [0.17, 0.085, -0.22], toe: [0.2, 0, 1], sole: [0, -1, 0], knee: [0.15, 0, 1] },
+    footR: { at: [-0.17, 0.085, -0.32], toe: [-0.25, 0, 1], sole: [0, -1, 0], knee: [-0.15, 0, 1] },
+  }),
+  /** Air again: bent forward, the hands on the knees, breathing hard. */
+  relieved: (t: number) =>
+    upright({
+      hips: [0, 0.84, -0.12], turn: [0, 0.56 - t * 0.06, 0], spine: [0, 0.16, 0], chest: [0, 0.14 - t * 0.08, 0], neck: [0, -0.1, 0], head: [0, -0.06 - t * 0.06, 0], shoulders: [0.08 + t * 0.12, 0.08 + t * 0.12],
+      handL: hand([0.15, 0.6, 0.16], [-0.1, -0.9, 0.35], [-0.1, -0.35, -1], [1, 0.1, -0.2], FLAT, 0.6),
+      handR: hand([-0.15, 0.6, 0.16], [0.1, -0.9, 0.35], [0.1, -0.35, -1], [-1, 0.1, -0.2], FLAT, 0.6),
+      footL: foot(0.15, 0.03), footR: foot(-0.15, 0.03),
+    }),
+
   /** Bent over a head that lies on the ground, holding it from both sides. The head is the origin. */
   cradling: (t: number): Pose => ({
     hips: [0, 0.4, -0.82],

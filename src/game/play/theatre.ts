@@ -50,6 +50,8 @@ export class Theatre {
   readonly eyes = new Eyes();
   readonly actors = new Map<string, Actor>();
   readonly everyone: Actor[] = [];
+  /** The people of the place and the player among them. */
+  readonly all: Actor[];
   readonly film: Film;
   /** The scene is looked at from outside, so the player is a whole person in it. */
   outside = false;
@@ -68,6 +70,9 @@ export class Theatre {
   aed: { x: number; z: number; yaw: number; y?: number } | null = null;
   /** Pads on the chest of the patient, in the frame of the breast bone. */
   padsOn: THREE.Matrix4[] = [];
+  /** What somebody has coughed up. */
+  crumb: readonly [number, number, number] | null = null;
+  private readonly crumbs: Herd;
   phoneAt: THREE.Matrix4 | null = null;
   /** The motorbike of the ambulance, and that of the driver when he is on the way. */
   readonly visitors: { x: number; z: number; y: number; yaw: number; color: string; siren: boolean }[] = [];
@@ -122,6 +127,11 @@ export class Theatre {
     pad.tube([[0.05, 0.004, 0], [0.12, 0.02, 0.05], [0.2, 0.0, 0.16]], 0.003, 5);
     this.pads = this.paint.herd(this.scene, pad, 4);
 
+    const meat = new Mason(128);
+    meat.use({ color: "#A6452E" });
+    meat.box(0, -0.008, 0, 0.026, 0.016, 0.034, 0.006);
+    this.crumbs = this.paint.herd(this.scene, meat, 1);
+
     this.shell = figures.get("bun")!;
     this.me = new Actor(this.crowd, figures.get("me")!, ME, { x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, { rest: hold("stand", 0.2) });
     this.me.attention = 0;
@@ -131,7 +141,8 @@ export class Theatre {
       a.pose.set(ends("riding")[0]);
       this.riders.push(a);
     }
-    this.film = new Film([...this.everyone, this.me]);
+    this.all = [...this.everyone, this.me];
+    this.film = new Film(this.all);
   }
 
   private put(p: Part) {
@@ -144,6 +155,7 @@ export class Theatre {
 
   /** Everybody back to where the evening began. */
   reset() {
+    for (const p of this.cast) this.actors.get(p.id)!.figure = this.figures.get(p.figure)!;
     for (const p of this.cast) this.actors.get(p.id)!.reset(p.at, p.rest?.(), p.cheer ?? 0.2, !p.waits);
     this.me.reset({ x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, hold("stand", 0.2), 0, true);
     this.puffs.length = 0;
@@ -151,6 +163,7 @@ export class Theatre {
     this.aed = null;
     this.padsOn = [];
     this.phoneAt = null;
+    this.crumb = null;
     this.visitors.length = 0;
     this.driverGone = false;
     this.traffic.stare = null;
@@ -245,6 +258,9 @@ export class Theatre {
     for (const m of this.padsOn) this.pads.add(m, "#8A93B4");
     this.machine.end();
     this.pads.end();
+    this.crumbs.begin();
+    if (this.crumb) this.crumbs.add(this.m.makeRotationY(this.time * 9).setPosition(...this.crumb));
+    this.crumbs.end();
 
     // Lamps shine into the damp air.
     for (const l of this.place.lamps) {
@@ -311,6 +327,7 @@ export class Theatre {
         this.padsOn = [new THREE.Matrix4().setPosition(3, 0.3, 2)];
         this.phoneAt = new THREE.Matrix4().setPosition(3, 0.1, 2.4);
         this.phoneInHand = true;
+        this.crumb = [3, 0.5, 2.4];
         this.visitors.push({ x: 4, z: 5, y: 0, yaw: 0, color: "#FFFFFF", siren: true });
         this.puff("dust", 3, 0.2, 3);
         // Every figure in every fineness, whether it is needed in this corner or not.
@@ -347,7 +364,7 @@ export class Theatre {
 
   /** The evening goes on while nobody plays: the eyes wander slowly along the shops. */
   idle(dt: number) {
-    for (const a of this.everyone) if (a.visible) a.update(dt, this.ways, this.everyone);
+    for (const a of this.everyone) if (a.visible) a.update(dt, this.ways, this.all);
     this.me.update(dt, this.ways, []);
     const e = this.eyes;
     const t = this.time * 0.07;

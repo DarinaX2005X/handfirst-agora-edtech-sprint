@@ -6,7 +6,7 @@ import { stance, type Stance } from "../people/rig";
 import { Passer } from "./passer";
 import { Run } from "./run";
 import type { Theatre } from "./theatre";
-import type { Level, Option, Text } from "./types";
+import type { Account, Level, Option, Text } from "./types";
 import { W, WHY } from "./words";
 
 const dist = (a: Actor, x: number, z: number) => Math.hypot(a.root.x - x, a.root.z - z);
@@ -61,7 +61,7 @@ export class Arrest extends Run {
   private fall() {
     const s = this.stage, him = this.him;
     this.phase = "down";
-    this.fallAt = this.now;
+    this.fallAt = this.shockAt = this.now;
     this.body.begin({ heart: true });
     him.order();
     him.enter(this.frame, hold("lying"), 0.01);
@@ -230,6 +230,11 @@ export class Arrest extends Run {
     this.speak("me", W.meStop, 2.4, "me");
     this.later(1.6, () => this.speak("rogue", W.riderSorry, 4));
     this.touch();
+  }
+
+  account(): Account {
+    const good = this.result === "beats";
+    return { title: good ? W.beats : W.going, line: good ? W.beatsLine : W.goingLine, figures: this.pushFigures(), most: this.most(), band: W.bandBlood, opening: W.falls };
   }
 
   protected step(): string {

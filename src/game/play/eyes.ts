@@ -102,7 +102,7 @@ export class Eyes {
   }
 
   /** `walked` is the way since the last frame, in metres. */
-  update(dt: number, me: Actor, crowd: Crowd, walked: number, wide: boolean) {
+  update(dt: number, me: Actor, crowd: Crowd, walked: number, wide: boolean, arms: "none" | "both" | "right") {
     this.time += dt;
     if (this.spin) this.turn(this.spin * dt * 1.7, 0);
     const k = (rate: number) => 1 - Math.exp(-dt * rate);
@@ -134,7 +134,7 @@ export class Eyes {
     // Bent over somebody, the eyes sit where the head of the own body really is.
     crowd.matrix(me.row, BONE.neck, this.m);
     this.headAt.set(0, 1.66, 0.02).applyMatrix4(this.m);
-    me.hidden = 1;
+    me.hidden = arms === "right" ? 3 : arms === "both" || this.low > 0.2 ? 1 : 2;
     const cam = this.camera;
     cam.position.lerpVectors(this.walkAt, this.headAt, smooth(this.low));
     this.share = Math.min(1, Math.max(0, this.share + (this.seated ? dt : -dt) / 0.5));

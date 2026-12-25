@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { helpedMost, judge, type Facts, type Shout, type StateId } from "@/lessons/rules";
+import { judge, MATTERS, type Facts, type Log, type Shout, type StateId } from "@/lessons/rules";
 import { feel } from "../engine/picture";
 import type { Actor } from "../people/actor";
 import { gasp } from "../people/falls";
@@ -10,16 +10,16 @@ import { Hands, RATE } from "../sim/hands";
 import { Call } from "./call";
 import type { Theatre } from "./theatre";
 import type { Said } from "@/lessons/types";
-import type { ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Text, View } from "./types";
+import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Text, View } from "./types";
 import { fill, NAMES, W } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const dist = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
 
-export type Scenery = { at: number; aed: Theatre["aed"]; pads: THREE.Matrix4[]; phone: THREE.Matrix4 | null; bare: boolean };
+export type Scenery = { at: number; aed: Theatre["aed"]; pads: THREE.Matrix4[]; phone: THREE.Matrix4 | null; figure: Actor["figure"] };
 
 /** What the player's body is busy with. */
-export type Mode = "free" | "going" | "kneel" | "push" | "busy" | "phone";
+export type Mode = "free" | "going" | "kneel" | "push" | "hit" | "busy" | "phone";
 
 /** Somebody else whose hands are on the chest, with the mistakes they make until they are told. */
 export type Pusher = { id: string; rate: number; depth: number; up: number; clock: number; ready: boolean; on: boolean; beat: number; done: number };
@@ -66,6 +66,12 @@ export abstract class Run {
   protected seen: null | "gasps" | "nothing" | "breathes" = null;
   protected safe = false;
   fallAt = -1;
+  /** When the world goes grey for a moment. A quiet emergency has no such moment. */
+  protected shockAt = -1;
+  /** Nothing on the screen gives it away before the player has seen it. */
+  protected noticed = true;
+  /** What the clock counts from. */
+  protected since: Text = W.sinceFall;
   /** Since when the film runs. */
   protected stood = -1;
 
@@ -107,7 +113,7 @@ export abstract class Run {
   readonly changes: Scenery[] = [];
   protected cleared = false;
   /** What became of him. Nobody dies here: the heart beats again, or they go on and take him along. */
-  result: "beats" | "going" = "going";
+  result: "beats" | "going" | "cleared" | "held" = "going";
   mistook = 0;
 
   /* how his body moves */
@@ -197,7 +203,7 @@ export abstract class Run {
     this.crew(dt);
 
     s.me.update(dt, s.ways, []);
-    for (const a of s.everyone) if (a.visible) a.update(dt, s.ways, s.everyone);
+    for (const a of s.everyone) if (a.visible) a.update(dt, s.ways, s.all);
     let walked = Math.hypot(s.me.root.x - this.was.x, s.me.root.z - this.was.y);
     if (walked > 0.5) walked = 0;
     this.was.set(s.me.root.x, s.me.root.z);
@@ -205,8 +211,8 @@ export abstract class Run {
     const push = this.mode === "push";
     s.eyes.reach = push ? 0.62 : 0.06;
     // The chest gives way under the hands, and the head goes down a little with every push.
-    s.eyes.seat(push ? this.spot(-0.02, 0.98 - this.deep * 0.022, -0.21) : null);
-    s.eyes.update(real, s.me, s.crowd, walked, s.wide);
+    if (this.mode !== "hit") s.eyes.seat(push ? this.spot(-0.02, 0.98 - this.deep * 0.022, -0.21) : null);
+    s.eyes.update(real, s.me, s.crowd, walked, s.wide, this.armsSeen);
     if (this.phase === "before") s.centre.set(s.me.root.x - 2.6, 0.6, 2.6);
     else s.centre.set(this.frame.x, 0.6, this.frame.z);
     s.frame(dt);
@@ -223,6 +229,21 @@ export abstract class Run {
     }
   }
 
+  /** Which of the own arms the eyes can see. */
+  protected get armsSeen(): "none" | "both" | "right" {
+    return this.stage.phoneInHand ? "both" : "none";
+  }
+
+  /** What the band of the look back shows, 0 to 1: here the blood that moves. */
+  protected get vital() {
+    return this.body.flow;
+  }
+
+  /** Blows or pulls that are being given now. */
+  protected get strikes(): View["strike"] {
+    return null;
+  }
+
   /** Every run is filmed, to be looked at again from outside. */
   protected remember(dt: number) {
     if (this.stood < 0 || this.over) return;
@@ -231,9 +252,9 @@ export abstract class Run {
       this.correct.sample(0, this.seenAs);
       s.me.outside = this.seenAs;
     } else s.me.outside = null;
-    s.film.add(dt, this.now, this.body.flow, this.ambulance?.x ?? NaN, this.away?.x ?? NaN, this.depth);
+    s.film.add(dt, this.now, this.vital, this.ambulance?.x ?? NaN, this.away?.x ?? NaN, this.depth);
     const c = this.changes[this.changes.length - 1];
-    if (!c || c.aed !== s.aed || c.pads !== s.padsOn || c.phone !== s.phoneAt || c.bare !== this.bared) this.changes.push({ at: this.now, aed: s.aed, pads: s.padsOn, phone: s.phoneAt, bare: this.bared });
+    if (!c || c.aed !== s.aed || c.pads !== s.padsOn || c.phone !== s.phoneAt || c.figure !== this.him.figure) this.changes.push({ at: this.now, aed: s.aed, pads: s.padsOn, phone: s.phoneAt, figure: this.him.figure });
   }
   protected readonly correct = between("pressing", () => this.deep);
   protected readonly seenAs: Stance = stance();
@@ -242,7 +263,8 @@ export abstract class Run {
     const other = !!this.pusher?.on;
     return {
       phase: this.phase,
-      clock: this.clock,
+      clock: this.noticed && this.phase !== "before" ? this.clock : null,
+      since: this.since,
       now: this.now,
       options: this.offers(),
       bubbles: this.bubbles,
@@ -251,6 +273,7 @@ export abstract class Run {
       doing: this.doing,
       phone: this.call && this.call.stage !== "ended" ? this.call.view(this.mode === "phone" || this.stage.phoneInHand) : null,
       push: this.mode === "push" || other ? { count: this.hands.pushes.length, rate: this.hands.rate(this.now), note: this.mode === "push" ? this.note : null, tired: this.tired > 0.55, other: this.mode !== "push" } : null,
+      strike: this.strikes,
       selected: this.selected,
     };
   }
@@ -415,8 +438,8 @@ export abstract class Run {
   protected sense(dt: number) {
     const g = this.target;
     const f = this.stage.feel;
-    const t = this.now - this.fallAt;
-    const fresh = this.fallAt >= 0 ? Math.max(0, 1 - Math.max(0, t - 2.2) / 5) * smooth((t - 0.9) / 0.6) : 0;
+    const t = this.now - this.shockAt;
+    const fresh = this.shockAt >= 0 ? Math.max(0, 1 - Math.max(0, t - 2.2) / 5) * smooth((t - 0.9) / 0.6) : 0;
     const scared = this.level === "hard" ? 0.34 : this.level === "medium" ? 0.22 : 0.12;
     const doing = this.mode === "push" ? 0.16 + this.tired * 0.3 : this.mode === "busy" ? 0.14 : 0;
     const calm = this.phase === "before" || this.over;
@@ -637,7 +660,7 @@ export abstract class Run {
 
   /** The whole window is the chest now: every press is a push. */
   get pushes() {
-    return this.mode === "push";
+    return this.mode === "push" || this.mode === "hit";
   }
 
   /** 0 the chest at rest, 1 five to six centimetres deep. */
@@ -1114,16 +1137,48 @@ export abstract class Run {
     this.touch();
   }
 
-  /** The run as numbers, for the look back. */
-  account() {
+  /** The log as the rules want to see it. */
+  protected get acts() {
+    return this.log.filter((e) => e.by !== "crew" && !["too-early", "harmful", "missed"].includes(e.verdict)).map((e) => ({ act: e.act, at: e.at }));
+  }
+
+  /** The one thing that would have helped most: first what the rules say, then what had its price here. */
+  protected most(more: Partial<Log> = {}): Account["most"] {
     const { pushes, longest } = this.hands;
     const rates = pushes.map((p) => p.rate).filter((r) => r !== null).sort((a, b) => a - b);
-    const shares = this.hands.shares();
-    const acts = this.log.filter((e) => e.by !== "crew" && !["too-early", "harmful", "missed"].includes(e.verdict)).map((e) => ({ act: e.act, at: e.at }));
-    const undone = this.log.find((e) => e.verdict === "missed");
-    const missing = helpedMost(this.emergency, { acts, longestPause: pushes.length ? longest : undefined, rate: rates.length ? rates[rates.length >> 1] : undefined, aedHereAt: this.machineAt });
-    const most = missing ? { what: missing.what, missed: missing.missed, skill: missing.skill } : undone?.why ? { what: W.lookFirst, missed: undone.why, skill: undone.skill } : null;
-    return { first: pushes.length ? pushes[0].at - this.fallAt : null, pushes: pushes.length, speed: shares.speed, longest, missing: most };
+    const log: Log = { acts: this.acts, longestPause: pushes.length ? longest : undefined, rate: rates.length ? rates[rates.length >> 1] : undefined, aedHereAt: this.machineAt, ...more };
+    const m = MATTERS[this.emergency].find((x) => x.met(log) === false && this.counts(x.id));
+    if (m) return { what: m.what, missed: m.missed, skill: m.skill };
+    const undone = this.log.find((e) => e.verdict === "missed" && e.why);
+    return undone ? { what: W.lookFirst, missed: undone.why!, skill: undone.skill } : null;
+  }
+
+  /** Whether something could matter at all in this run. */
+  protected counts(matter: string) {
+    return matter !== "";
+  }
+
+  /** What the look back says about this run. */
+  abstract account(): Account;
+
+  protected minutes(seconds: number) {
+    return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+  }
+
+  protected pushFigures(): Account["figures"] {
+    const { pushes, longest } = this.hands;
+    return [
+      { value: pushes.length ? this.minutes(pushes[0].at - this.fallAt) : "–", label: W.fFirstPush },
+      { value: String(pushes.length), label: W.fPushes },
+      { value: `${Math.round(this.hands.shares().speed * 100)}%`, label: W.fSpeed },
+      { value: `${Math.round(longest)} s`, label: W.fPause },
+    ];
+  }
+
+  /** Where the eyes have to turn to see one point from another. */
+  protected towards(from: readonly [number, number, number], to: readonly [number, number, number]): [yaw: number, pitch: number] {
+    const [x, y, z] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+    return [Math.atan2(x, z), Math.atan2(y, Math.hypot(x, z))];
   }
 
   /* ------------------------------------------------------------ what is possible now */

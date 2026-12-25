@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { LessonId } from "@/lessons/types";
+import { lessonAt } from "@/data/open";
 import { Action } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { useText } from "@/words";
@@ -11,19 +11,6 @@ import type { Entry } from "../play/types";
 import { DONE } from "./acts";
 import styles from "./End.module.css";
 import { UI } from "./words";
-
-/** Where a skill is taught. */
-const LESSONS: Record<LessonId, string> = {
-  compressions: "cardiac-arrest",
-  "defibrillator-round": "defibrillator",
-  "child-compressions": "child-compressions",
-  "baby-compressions": "baby-compressions",
-  "wound-pressure": "bleeding",
-  "back-blows": "back-blows",
-  "abdominal-thrusts": "abdominal-thrusts",
-  "baby-choking": "choking-baby",
-  "recovery-position": "onto-the-side",
-};
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const VERDICT = { "too-late": UI.late, "too-early": UI.early, useless: UI.useless, harmful: UI.harmful, missed: UI.missed } as const;
@@ -101,32 +88,20 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   };
 
   const c = now < 0 ? null : entries[now];
-  const m = sum.missing;
-  const good = run.result === "beats";
+  const m = sum.most;
+  const lesson = m ? lessonAt(m.skill) : null;
   return (
     <div className={styles.end}>
       <section className={styles.result}>
-        <h1>{text(good ? UI.beats : UI.going)}</h1>
-        <p>{text(good ? UI.beatsLine : UI.goingLine)}</p>
+        <h1>{text(sum.title)}</h1>
+        <p>{text(sum.line)}</p>
         <dl>
-          <div>
-            <dd>{sum.first === null ? "–" : clock(sum.first)}</dd>
-            <dt>{text(UI.untilPush)}</dt>
-          </div>
-          <div>
-            <dd>{sum.pushes}</dd>
-            <dt>{text(UI.pushes)}</dt>
-          </div>
-          <div>
-            <dd>{Math.round(sum.speed * 100)}%</dd>
-            <dt>{text(UI.rightSpeed)}</dt>
-          </div>
-          <div>
-            <dd>
-              {Math.round(sum.longest)} {text(UI.seconds)}
-            </dd>
-            <dt>{text(UI.pause)}</dt>
-          </div>
+          {sum.figures.map((f) => (
+            <div key={f.label.en}>
+              <dd>{f.value}</dd>
+              <dt>{text(f.label)}</dt>
+            </div>
+          ))}
         </dl>
       </section>
 
@@ -137,7 +112,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
             <h3>{text(m.what)}</h3>
             <p>{text(m.missed)}</p>
             <SourceLine of={m.missed.sources} />
-            <Link className={styles.lesson} href={`/lessons/${LESSONS[m.skill]}`}>{text(UI.lesson)}</Link>
+            {lesson && <Link className={styles.lesson} href={lesson}>{text(UI.lesson)}</Link>}
           </>
         ) : (
           <p>{text(UI.nothingLine)}</p>
@@ -152,7 +127,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
         <div className={styles.caption} key={now} aria-live="polite">
           <h2>
             <b>{clock(c ? c.at : 0)}</b>
-            {text(c ? DONE[c.act]! : UI.falls)}
+            {text(c ? DONE[c.act]! : sum.opening)}
             {c && c.verdict !== "right" && <i>{text(VERDICT[c.verdict])}</i>}
           </h2>
           {c?.why && <p>{text(c.why)}</p>}
@@ -214,7 +189,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
             </div>
           </div>
         </div>
-        <p className={styles.legend}>{text(UI.band)}</p>
+        <p className={styles.legend}>{text(sum.band)}</p>
       </section>
     </div>
   );
