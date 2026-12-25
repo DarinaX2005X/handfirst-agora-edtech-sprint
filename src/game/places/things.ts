@@ -233,8 +233,12 @@ export function phone(m: Mason) {
   // In the right hand of the resting body, the screen towards the palm.
   m.use({ color: "#2A1C34", gloss: 0.6 });
   m.box(0, 0, 0, 0.076, 0.155, 0.01, 0.004);
-  m.use({ color: "#CFE6FF", glow: 0.5 });
+  m.use({ color: "#24407E", glow: 0.1 });
   m.quad([-0.034, 0.005, 0.0056], [0.034, 0.005, 0.0056], [0.034, 0.15, 0.0056], [-0.034, 0.15, 0.0056]);
+  m.use({ color: "#8FD8FF", glow: 0.16 });
+  m.quad([-0.026, 0.112, 0.0059], [0.026, 0.112, 0.0059], [0.026, 0.135, 0.0059], [-0.026, 0.135, 0.0059]);
+  m.use({ color: "#3FE0A8", glow: 0.2 });
+  m.quad([-0.018, 0.018, 0.0059], [0.018, 0.018, 0.0059], [0.018, 0.036, 0.0059], [-0.018, 0.036, 0.0059]);
 }
 
 /** Two baskets on a pole: fruit from the country, sold on foot. */

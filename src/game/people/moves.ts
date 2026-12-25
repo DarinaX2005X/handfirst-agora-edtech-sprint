@@ -135,4 +135,31 @@ export function changed(s: Stance, change: Partial<Record<keyof typeof AT, reado
   return o;
 }
 
-export { SIZE };
+/** Left becomes right: for whoever kneels on the other side. */
+export function mirrored(s: Stance): Stance {
+  const o = stance();
+  o.set(s);
+  o[0] = -s[0];
+  for (const i of [AT.turn, AT.spine, AT.chest, AT.neck, AT.head]) {
+    o[i] = -s[i];
+    o[i + 2] = -s[i + 2];
+  }
+  o[AT.shoulders] = s[AT.shoulders + 1];
+  o[AT.shoulders + 1] = s[AT.shoulders];
+  const swap = (a: number, b: number, size: number, flips: number[]) => {
+    for (let k = 0; k < size; k++) {
+      const sign = flips.includes(k) ? -1 : 1;
+      o[a + k] = s[b + k] * sign;
+      o[b + k] = s[a + k] * sign;
+    }
+  };
+  swap(AT.handL, AT.handR, 18, [0, 3, 6, 9]);
+  swap(AT.footL, AT.footR, 12, [0, 3, 6, 9]);
+  return o;
+}
+
+/** A pose seen in a mirror, moving between its two ends. */
+export function holdMirrored(name: PoseName, speed = 0.22, phase = 0): Move {
+  const [a, b] = ends(name).map(mirrored);
+  return { length: Infinity, sample: (t, out) => void mix(a, b, 0.5 - 0.5 * Math.cos((t * speed + phase) * Math.PI * 2), out) };
+}

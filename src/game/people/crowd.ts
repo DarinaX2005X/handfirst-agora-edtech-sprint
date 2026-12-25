@@ -168,6 +168,11 @@ const fragment = /* glsl */ `
   }
 
   void main() {
+    #ifdef SELF
+      // Bent over somebody one sees the own arms, but not the own chest right below the eyes.
+      if (distance(cameraPosition, vWorld) < 0.27) discard;
+      if (vState.x > 0.5 && vRest.y > 0.5 && (abs(vRest.x) < 0.2 || (abs(vRest.x) < 0.33 && distance(cameraPosition, vWorld) < 0.5))) discard;
+    #endif
     vec3 n = normalize(vNormalW);
     vec3 v = normalize(cameraPosition - vWorld);
     vec3 lit = vLit;
@@ -240,8 +245,7 @@ const fragment = /* glsl */ `
     }
     if (vPrint.w > 5.5 && vPrint.w < 6.5) col += vPrint.rgb * inkAt(6, vRest) * lamps * 1.5;
 
-    col = drained(col, vState.w);
-    color = vec4(throughAir(col, vWorld), 1.0);
+    color = vec4(drained(throughAir(col, vWorld), vState.w), 1.0);
   }
 `;
 
@@ -297,7 +301,7 @@ export class Crowd {
   }
 
   /** Writes one person for this frame. `chest` is where breath and pushes act. */
-  write(row: number, figure: Figure, s: Stance, root: Root, f: Face, keep: number, breath: number, dent: number, chest: readonly [number, number, number]) {
+  write(row: number, figure: Figure, s: Stance, root: Root, f: Face, keep: number, breath: number, dent: number, chest: readonly [number, number, number], bare = 0) {
     const n = this.numbers;
     const o = row * WIDTH * 4;
     writeBones(figure.rest, s, root, n, o);
@@ -310,7 +314,7 @@ export class Crowd {
     n[e + 5] = f.gazeY;
     n[e + 6] = f.pale;
     n[e + 7] = f.smile;
-    n[e + 16] = 0;
+    n[e + 16] = bare;
     n[e + 17] = breath;
     n[e + 18] = dent;
     n[e + 19] = keep;
@@ -341,7 +345,7 @@ export class Crowd {
     const own = { people: { value: this.picture }, least: { value: l.min }, span: { value: l.size } };
     const shadow = layer === LAYER.shadow;
     const material = paint({
-      defines: { BONES: level === 0 ? 4 : 2, ...(level === 0 ? { NEAR: 1 } : {}) },
+      defines: { BONES: level === 0 ? 4 : 2, ...(level === 0 ? { NEAR: 1 } : {}), ...(figure.name === "me" ? { SELF: 1 } : {}) },
       vertex: shadow ? shadowVertex : vertex,
       fragment: shadow ? "void main() {}" : fragment,
       uniforms: shadow ? own : { ...this.air.uniforms, ...own },

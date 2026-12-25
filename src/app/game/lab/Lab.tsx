@@ -18,12 +18,13 @@ import { ends, POSES, type PoseName } from "@/game/people/poses";
 import { mix, stance } from "@/game/people/rig";
 
 export function Lab() {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let gone = false;
     (async () => {
       const q = new URLSearchParams(location.search);
-      const picture = new Picture(canvas.current!);
+      const picture = new Picture();
+      canvas.current!.append(picture.studio.canvas);
       if (q.get("clock")) picture.clock = new CardClock(picture.renderer.getContext());
       const here = q.get("place") !== "0";
       const air = new Air(here ? saigon.mood : {
@@ -63,7 +64,7 @@ export function Lab() {
       mood.blur = n("blur", 0);
       mood.focus = n("focus", 4);
       mood.narrow = n("narrow", 0);
-      if (q.get("aa") === "0") picture.samples = 0;
+      if (q.get("aa") === "4") picture.samples = 4;
       const times: number[] = [];
       let before = 0;
       (window as unknown as { times: number[] }).times = times;
@@ -104,5 +105,5 @@ export function Lab() {
       gone = true;
     };
   }, []);
-  return <canvas ref={canvas} style={{ position: "fixed", inset: 0, width: "100%", height: "100%" }} />;
+  return <div ref={canvas} style={{ position: "fixed", inset: 0, overflow: "hidden" }} />;
 }

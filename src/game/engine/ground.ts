@@ -145,8 +145,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
         float sheen = mix(0.05, 0.92, edge * edge * edge) * mix(0.28, 1.0, puddle) * damp;
         vec3 res = mix(lit, seen, clamp(sheen, 0.0, 0.94));
         res += awake;
-        res = drained(res, 0.0);
-        color = vec4(throughAir(res, vWorld), 1.0);
+        color = vec4(drained(throughAir(res, vWorld), 0.0), 1.0);
       }`,
     uniforms: {
       ...air.uniforms,

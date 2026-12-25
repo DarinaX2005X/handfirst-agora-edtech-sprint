@@ -126,8 +126,7 @@ const fragment = /* glsl */ `
       }
     }
     vec3 col = litSurface(base, n, vWorld, vAo, vKind.y / 255.0, vColor.a);
-    col = drained(col, 0.0);
-    color = vec4(throughAir(col, vWorld), 1.0);
+    color = vec4(drained(throughAir(col, vWorld), 0.0), 1.0);
   }
 `;
 
@@ -269,8 +268,7 @@ export function signPaint(air: Air, map: THREE.Texture) {
         if (t.a < 0.4) discard;
         vec3 col = litSurface(t.rgb, normalize(vNormalW), vWorld, 1.0, 0.0, 0.0);
         col += t.rgb * vGlow;
-        col = drained(col, 0.0);
-        color = vec4(throughAir(col, vWorld), 1.0);
+        color = vec4(drained(throughAir(col, vWorld), 0.0), 1.0);
       }`,
     uniforms: { ...air.uniforms, map: { value: map } },
   });

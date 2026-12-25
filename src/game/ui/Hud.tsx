@@ -1,0 +1,200 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+import { useText } from "@/words";
+import type { Run } from "../play/run";
+import type { Option, PhoneView, View } from "../play/types";
+import { W } from "../play/words";
+import { RATE } from "../sim/hands";
+import styles from "./Game.module.css";
+import { UI } from "./words";
+
+/** Everything that hangs in the world, so that the loop can carry it along without asking React. */
+export type Hung = Map<HTMLElement, { at: readonly [number, number, number] | null; who?: string }>;
+
+function useHung(hung: RefObject<Hung>, at: readonly [number, number, number] | null, who?: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const map = hung.current;
+    const el = ref.current;
+    if (!el || !map) return;
+    map.set(el, { at, who });
+    return () => void map.delete(el);
+  });
+  return ref;
+}
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+function Slab({ option, digit }: { option: Option; digit: number }) {
+  const text = useText();
+  return (
+    <button type="button" className={styles.slab} data-next={option.next || undefined} onClick={option.run}>
+      {digit < 10 && <kbd aria-hidden="true">{digit}</kbd>}
+      {text(option.label)}
+    </button>
+  );
+}
+
+function InWorld({ options, first, hung }: { options: Option[]; first: number; hung: RefObject<Hung> }) {
+  const ref = useHung(hung, options[0].at!);
+  return (
+    <div ref={ref} className={styles.anchor} data-slabs="">
+      {options.map((o, i) => (
+        <Slab key={o.id} option={o} digit={first + i} />
+      ))}
+    </div>
+  );
+}
+
+function Voice({ bubble, hung }: { bubble: View["bubbles"][number]; hung: RefObject<Hung> }) {
+  const text = useText();
+  const ref = useHung(hung, null, bubble.who);
+  return (
+    <div ref={ref} className={styles.voice} data-tone={bubble.tone} aria-live="polite">
+      <span key={bubble.id}>
+        {bubble.name && <b>{text(bubble.name)}</b>}
+        {text(bubble.text)}
+      </span>
+    </div>
+  );
+}
+
+function Rhythm({ push, easy }: { push: NonNullable<View["push"]>; easy: boolean }) {
+  const text = useText();
+  const from = 60, to = 160;
+  const at = push.rate === null ? 0 : Math.min(1, Math.max(0, (push.rate - from) / (to - from)));
+  const stand = push.rate === null ? "none" : push.rate >= RATE.min - 3 && push.rate <= RATE.max + 4 ? "in" : "off";
+  return (
+    <>
+      <div className={styles.beat}>
+        <p>
+          <strong>{push.count}</strong>
+          {text(UI.pushes)}
+        </p>
+        <div className={styles.scale} data-stand={stand} style={{ "--at": at } as React.CSSProperties}>
+          <u />
+          {easy && !push.other && <i className={styles.pulse} />}
+          <b />
+          <span style={{ left: "40%" }}>{RATE.min}</span>
+          <span style={{ left: "60%" }}>{RATE.max}</span>
+        </div>
+        <p>
+          <strong>{push.rate ?? "–"}</strong>
+          {text(UI.perMinute)}
+        </p>
+      </div>
+      {push.note && !push.other && (
+        <p className={styles.note} data-good={push.note === W.good || push.note === W.begin || undefined} aria-live="polite">
+          {text(push.note)}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
+  const text = useText();
+  const call = run.call!;
+  const heard = phone.speaker || phone.held;
+  return (
+    <section className={styles.phone} aria-label={text(UI.phoneTitle)}>
+      {phone.stage === "dial" ? (
+        <>
+          <p>{phone.line ? text(phone.line) : text(UI.dial)}</p>
+          <p className={styles.digits} aria-live="polite">{phone.digits}</p>
+          <div className={styles.pad}>
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+              <button key={d} type="button" onClick={() => call.press(d)}>{d}</button>
+            ))}
+            <button type="button" data-small="" onClick={() => call.wipe()}>{text(UI.wipe)}</button>
+            <button type="button" onClick={() => call.press("0")}>0</button>
+            <button type="button" data-call="" onClick={() => call.dial()}>{text(UI.dialButton)}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={styles.says} data-far={!heard || undefined} aria-live="polite">
+            {phone.stage === "ringing" ? "…" : heard ? phone.line && text(phone.line) : text(UI.listening)}
+          </p>
+          {heard && phone.answers.length > 0 && (
+            <div className={styles.answers}>
+              {phone.answers.map((a) => (
+                <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      <div className={styles.foot}>
+        {phone.stage !== "dial" && (phone.speaker ? <span>{text(UI.speakerIsOn)}</span> : <button type="button" data-next="" onClick={() => call.setSpeaker()}>{text(UI.speakerOn)}</button>)}
+        {phone.held && <button type="button" onClick={() => run.putPhoneAway()}>{text(UI.putAway)}</button>}
+      </div>
+    </section>
+  );
+}
+
+/** Buttons in the order in which the number keys choose them. */
+export function inOrder(options: Option[]) {
+  const groups: Option[][] = [];
+  for (const o of options) {
+    if (!o.at) continue;
+    const g = o.person ? groups.find((x) => x[0].person === o.person) : undefined;
+    if (g) g.push(o);
+    else groups.push([o]);
+  }
+  const tray = options.filter((o) => !o.at);
+  return { groups, tray, all: [...groups.flat(), ...tray] };
+}
+
+export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject<Hung> }) {
+  const text = useText();
+  const { groups, tray, all } = inOrder(view.options);
+  const digit = (o: Option) => all.indexOf(o) + 1;
+  const mine = view.bubbles.find((b) => b.who === "me");
+  return (
+    <div className={styles.over}>
+      {view.phase !== "before" && (
+        <p className={styles.time} style={{ position: "absolute", right: "var(--edge)", top: 18 }}>
+          <strong>{clock(view.clock)}</strong>
+          {text(UI.since)}
+        </p>
+      )}
+      <div className={styles.head}>
+        {view.guide && <p key={view.guide.en} className={styles.guide} aria-live="polite">{text(view.guide)}</p>}
+        {view.push && <Rhythm push={view.push} easy={run.level === "easy"} />}
+        {view.question && (
+          <section className={styles.question}>
+            <h2>{text(view.question.title)}</h2>
+            {view.question.line && <p>{text(view.question.line)}</p>}
+            <div>
+              {view.question.answers.map((a, i) => (
+                <button key={a.label.en} type="button" className={styles.slab} onClick={a.run}>
+                  <kbd aria-hidden="true">{i + 1}</kbd>
+                  {text(a.label)}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+      {view.bubbles.filter((b) => b.who !== "me" && b.who !== "phone").map((b) => <Voice key={b.who} bubble={b} hung={hung} />)}
+      {groups.map((g) => <InWorld key={g[0].person ?? g[0].id} options={g} first={digit(g[0])} hung={hung} />)}
+      <div className={styles.bottom}>
+        {mine && <p key={mine.id} className={styles.mine}>{text(mine.text)}</p>}
+        {view.doing && (
+          <p className={styles.doing} key={view.doing.from}>
+            <i style={{ animationDuration: `${view.doing.seconds}s` }} />
+            <span>{text(view.doing.label)}</span>
+          </p>
+        )}
+        {!view.question && tray.length > 0 && (
+          <div className={styles.tray}>
+            {tray.map((o) => <Slab key={o.id} option={o} digit={digit(o)} />)}
+          </div>
+        )}
+      </div>
+      {view.phone && <Phone phone={view.phone} run={run} />}
+    </div>
+  );
+}

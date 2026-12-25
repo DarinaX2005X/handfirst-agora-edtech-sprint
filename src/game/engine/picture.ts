@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Studio } from "@/stage/studio";
 import { SHADOW, type Air } from "./air";
 import type { CardClock } from "./clock";
 import type { Field } from "./field";
@@ -50,7 +51,7 @@ export class Picture {
   readonly renderer: THREE.WebGLRenderer;
   readonly mirror = { map: { value: null as THREE.Texture | null }, matrix: { value: new THREE.Matrix4() } };
   /** Edges are smoothed by the graphics card with this many samples, or by the last pass when it is 0. */
-  samples = 4;
+  samples = 0;
   private main!: THREE.WebGLRenderTarget;
   private low!: THREE.WebGLRenderTarget;
   private soft!: THREE.WebGLRenderTarget;
@@ -71,11 +72,9 @@ export class Picture {
   /** Set it to learn where the time goes. */
   clock: CardClock | null = null;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(1);
-    this.renderer.autoClear = false;
-    this.renderer.info.autoReset = false;
+  /** The game draws with the one graphics context of the site, into the upper left corner of its buffer. */
+  constructor(readonly studio = Studio.get()) {
+    this.renderer = studio.renderer;
     this.quad.frustumCulled = false;
     this.quadScene.add(this.quad);
     this.shadow = new THREE.WebGLRenderTarget(SHADOW, SHADOW, { format: THREE.RedFormat, type: THREE.UnsignedByteType, generateMipmaps: false });
@@ -124,7 +123,8 @@ export class Picture {
         void main() {
           float z = texture(depth, vUv).r;
           float d = reach.x * reach.y / (reach.y - z * (reach.y - reach.x));
-          float c = clamp((1.0 / focus - 1.0 / d) * blur, -1.0, 1.0);
+          // What is nearer than the focus stays almost sharp: these are the own hands.
+          float c = clamp((1.0 / focus - 1.0 / d) * blur, -0.05, 1.0);
           color = vec4(min(texture(map, vUv).rgb, vec3(9.0)), c);
         }`,
         { map: v(null), depth: v(null), reach: v(new THREE.Vector2()), focus: v(4), blur: v(0) },
@@ -228,7 +228,7 @@ export class Picture {
     this.width = w;
     this.height = h;
     for (const t of [this.main, this.low, this.soft, this.bokeh, ...this.glow]) t?.dispose();
-    this.renderer.setSize(w, h, false);
+    this.studio.reserve(w, h);
     const depth = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
     this.main = new THREE.WebGLRenderTarget(w, h, { ...COMPACT, samples: this.samples, depthTexture: depth, generateMipmaps: false });
     const mw = Math.round(w / 3), mh = Math.round(h / 3);
@@ -364,7 +364,12 @@ export class Picture {
     l.uniforms.aspect.value = this.width / this.height;
     l.uniforms.smoothing.value = this.samples ? 0 : 1;
     for (const k of ["narrow", "rush", "pulse", "flash", "blur", "swim", "dark"] as const) l.uniforms[k].value = f[k];
-    this.run(l, null);
+    r.setRenderTarget(null);
+    r.setViewport(0, this.studio.size.h - this.height, this.width, this.height);
+    r.setScissor(0, this.studio.size.h - this.height, this.width, this.height);
+    r.setScissorTest(true);
+    this.quad.material = l;
+    r.render(this.quadScene, this.flat);
     c?.stop();
   }
 
@@ -375,9 +380,5 @@ export class Picture {
     if (b && b.width === like.width && b.height === like.height) return b;
     b?.dispose();
     return (this.backs[i] = new THREE.WebGLRenderTarget(like.width, like.height, { ...COMPACT, depthBuffer: false, generateMipmaps: false }));
-  }
-
-  dispose() {
-    this.renderer.dispose();
   }
 }

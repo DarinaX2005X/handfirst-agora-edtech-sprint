@@ -1,0 +1,326 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { build } from "@/stage/arrival";
+import { kept } from "@/stage/keep";
+import { Action } from "@/ui/Action";
+import { Mark } from "@/ui/Mark";
+import { Opening } from "@/ui/Opening";
+import { useText } from "@/words";
+import { BONE } from "../people/rig";
+import { saigon } from "../places/saigon";
+import { CAST } from "../places/saigon.cast";
+import { Run } from "../play/run";
+import { Theatre } from "../play/theatre";
+import type { Level } from "../play/types";
+import styles from "./Game.module.css";
+import { Hud, inOrder, type Hung } from "./Hud";
+import { UI } from "./words";
+
+/** The most pixels one picture may have; fewer when the device cannot keep up. */
+const BUDGET = 1_500_000;
+const LEVELS = ["easy", "medium", "hard"] as const;
+const nothing = () => () => undefined;
+
+export function Game() {
+  const text = useText();
+  const frame = useRef<HTMLDivElement>(null);
+  const hung = useRef<Hung>(new Map());
+  const [stage, setStage] = useState<Theatre | null>(null);
+  const [run, setRun] = useState<Run | null>(null);
+  const live = useRef<Run | null>(null);
+  const [level, setLevel] = useState<Level>("easy");
+  const view = useSyncExternalStore(run?.subscribe ?? nothing, () => run?.view ?? null, () => null);
+
+  useEffect(() => {
+    let gone = false;
+    build("game", async (step) => {
+      const t = await kept("game saigon", async () => {
+        const made = await Theatre.open(saigon, CAST, step);
+        await made.warm(step);
+        return made;
+      });
+      if (!gone) setStage(t);
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    live.current = run;
+    if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) Object.assign(window, { run });
+  }, [run]);
+
+  // The loop: one step of the run, one picture, and everything that hangs in the world follows.
+  useEffect(() => {
+    const box = frame.current;
+    if (!stage || !box) return;
+    const { studio } = stage.picture;
+    const canvas = studio.canvas;
+    const home = canvas.parentElement;
+    const style = canvas.style.cssText;
+    box.append(canvas);
+    let quality = 1, late = 0, drawn = 0, last = performance.now(), request = 0, asked = true;
+    let w = 0, h = 0;
+    const size = () => {
+      asked = false;
+      w = box.clientWidth;
+      h = box.clientHeight;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt((BUDGET * quality) / (w * h)));
+      stage.picture.size(w * ratio, h * ratio);
+      stage.wide = w / h > 1.1;
+      canvas.style.cssText = `position:absolute;left:0;top:0;max-width:none;width:${(studio.size.w * w) / stage.picture.width}px;height:${(studio.size.h * h) / stage.picture.height}px`;
+    };
+    const shape = new ResizeObserver(() => (asked = true));
+    shape.observe(box);
+    const times = ((window as unknown as { times?: number[] }).times ??= []);
+    const loop = (now: number) => {
+      request = requestAnimationFrame(loop);
+      const gap = now - last;
+      if (gap < 12) return;
+      last = now;
+      if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) times.push(gap);
+      if (asked) size();
+      const r = live.current;
+      const dt = Math.min(0.05, gap / 1000);
+      if (r) r.update(dt);
+      else stage.idle(dt);
+      hang(stage, hung.current, w, h);
+      if (++drawn > 30) late = gap > 21 && gap < 200 ? late + 1 : Math.max(0, late - 0.34);
+      if (late > 16 && quality > 0.4) {
+        quality *= 0.8;
+        late = drawn = 0;
+        asked = true;
+      }
+    };
+    request = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(request);
+      shape.disconnect();
+      canvas.style.cssText = style;
+      if (home) home.append(canvas);
+      else canvas.remove();
+    };
+  }, [stage]);
+
+  const start = useCallback(() => {
+    if (!stage) return;
+    setRun(new Run(stage, level));
+    frame.current?.focus();
+  }, [stage, level]);
+
+  /* Looking, walking and pushing with the mouse, the finger and the keys. */
+  const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
+  const pushing = view?.push && !view.push.other;
+
+  const down = (e: React.PointerEvent) => {
+    const r = live.current;
+    if (!r || e.button > 0) return;
+    if (r.pushes) {
+      r.press(true);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: React.PointerEvent) => {
+    const r = live.current;
+    const box = frame.current!;
+    if (e.pointerType === "mouse") stage?.eyes.glance((e.clientX / box.clientWidth) * 2 - 1, 1 - (e.clientY / box.clientHeight) * 2);
+    const d = drag.current;
+    if (!r || !d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    d.moved += Math.abs(dx) + Math.abs(dy);
+    d.x = e.clientX;
+    d.y = e.clientY;
+    const k = 2.4 / box.clientHeight;
+    if (d.moved > 6) r.stage.eyes.turn(dx * k * -1, dy * k * -1);
+  };
+  const up = (e: React.PointerEvent) => {
+    const r = live.current;
+    if (!r) return;
+    r.press(false);
+    const d = drag.current;
+    drag.current = null;
+    if (!d || d.moved > 6) return;
+    const box = frame.current!;
+    const sx = e.clientX / box.clientWidth, sy = e.clientY / box.clientHeight;
+    const who = touched(r.stage, sx, sy, box.clientWidth / box.clientHeight);
+    if (who && r.phase !== "before") {
+      r.select(who === r.selected ? null : who);
+      return;
+    }
+    r.select(null);
+    const p = r.stage.groundAt(sx, sy);
+    if (p) r.walkTo(p[0], p[1]);
+  };
+
+  useEffect(() => {
+    if (!run) return;
+    const held = new Set<string>();
+    const steer = () => {
+      const on = (...k: string[]) => (k.some((x) => held.has(x)) ? 1 : 0);
+      run.steer(on("KeyD") - on("KeyA"), on("KeyW", "ArrowUp") - on("KeyS", "ArrowDown"));
+      run.stage.eyes.spin = on("ArrowRight") - on("ArrowLeft");
+    };
+    const press = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === "Space") {
+        if (run.pushes) {
+          e.preventDefault();
+          if (!e.repeat) run.press(true);
+        }
+        return;
+      }
+      if (e.repeat) return;
+      const digit = /^(Digit|Numpad)(\d)$/.exec(e.code)?.[2];
+      if (digit) {
+        const v = run.view;
+        if (run.call?.stage === "dial" && v.phone?.held) run.call.press(digit);
+        else if (v.question) v.question.answers[+digit - 1]?.run();
+        else inOrder(v.options).all[+digit - 1]?.run();
+        return;
+      }
+      if (e.code === "Enter" && run.call?.stage === "dial" && run.view.phone?.held && document.activeElement === frame.current) run.call.dial();
+      if (e.code === "Backspace" && run.call?.stage === "dial") run.call.wipe();
+      if (/^(Key[WASD]|Arrow)/.test(e.code)) {
+        if (e.code.startsWith("Arrow")) e.preventDefault();
+        held.add(e.code);
+        steer();
+      }
+    };
+    const release = (e: KeyboardEvent) => {
+      if (e.code === "Space") run.press(false);
+      held.delete(e.code);
+      steer();
+    };
+    const lost = () => {
+      held.clear();
+      run.press(false);
+      steer();
+    };
+    addEventListener("keydown", press);
+    addEventListener("keyup", release);
+    addEventListener("blur", lost);
+    return () => {
+      removeEventListener("keydown", press);
+      removeEventListener("keyup", release);
+      removeEventListener("blur", lost);
+    };
+  }, [run]);
+
+  return (
+    <main className={styles.game}>
+      <div
+        ref={frame}
+        className={styles.stage}
+        data-push={pushing || undefined}
+        tabIndex={0}
+        role="application"
+        aria-label={text(UI.scene)}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => {
+          drag.current = null;
+          live.current?.press(false);
+        }}
+      />
+      {run && view && <Hud run={run} view={view} hung={hung} />}
+      {!run && stage && (
+        <div className={styles.entrance}>
+          <section className={styles.card}>
+            <h1>{text(UI.title)}</h1>
+            <p>{text(UI.line)}</p>
+            <div className={styles.levels} role="radiogroup" aria-label={text(UI.level)}>
+              {LEVELS.map((l) => (
+                <button key={l} type="button" role="radio" aria-checked={level === l} onClick={() => setLevel(l)}>
+                  <b>{text(UI[l])}</b>
+                  <span>{text(UI[`${l}Line`])}</span>
+                </button>
+              ))}
+            </div>
+            <Action wide onClick={start}>{text(UI.start)}</Action>
+          </section>
+        </div>
+      )}
+      <div className={styles.top} style={{ pointerEvents: "none" }}>
+        <Link href="/" className={styles.home} style={{ pointerEvents: "auto" }}>
+          <Mark size={26} />
+          {text(UI.leave)}
+        </Link>
+      </div>
+      <Opening />
+    </main>
+  );
+}
+
+/** Whom a point of the picture touches: the nearest person whose body lies under it. */
+function touched(stage: Theatre, sx: number, sy: number, aspect: number) {
+  let best: string | null = null, near = 9;
+  for (const [id, a] of stage.actors) {
+    if (!a.visible) continue;
+    const head = stage.project(a.root.x, a.root.y + (a.pose[1] + 0.75) * a.root.size, a.root.z);
+    const feet = stage.project(a.root.x, a.root.y + 0.1, a.root.z);
+    if (!head || !feet || head[2] > near) continue;
+    const tall = Math.max(0.05, feet[1] - head[1]);
+    if (sy > head[1] - tall * 0.05 && sy < feet[1] + tall * 0.05 && Math.abs(sx - (head[0] + feet[0]) / 2) * aspect < tall * 0.22) {
+      best = id;
+      near = head[2];
+    }
+  }
+  return best;
+}
+
+type Put = { el: HTMLElement; x: number; y: number; w: number; h: number; slabs: boolean };
+const puts: Put[] = [];
+
+/** Carries words and buttons to where they belong in the picture, and keeps them from lying on one another. */
+function hang(stage: Theatre, hung: Hung, w: number, h: number) {
+  puts.length = 0;
+  for (const [el, t] of hung) {
+    let at = t.at;
+    if (t.who) {
+      const a = stage.actors.get(t.who);
+      if (a) {
+        const m = stage.headOf(a, BONE.head);
+        at = m;
+      } else if (stage.aed) at = [stage.aed.x, 0.45, stage.aed.z];
+    }
+    if (!at) continue;
+    const p = stage.project(at[0], at[1], at[2]);
+    const ew = el.offsetWidth, eh = el.offsetHeight;
+    let x: number, y: number;
+    const inside = p && p[0] > -0.02 && p[0] < 1.02 && p[1] > -0.1 && p[1] < 1.05;
+    if (p && inside) {
+      x = p[0] * w;
+      y = p[1] * h - eh / 2 - (t.who ? eh / 2 + 14 : 0);
+    } else {
+      // Out of sight: it waits at the edge on the side where one would have to turn.
+      const c = stage.eyes;
+      const dx = at[0] - c.camera.position.x, dz = at[2] - c.camera.position.z;
+      const side = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw);
+      x = side > 0 ? 0 : w;
+      y = h * 0.42;
+    }
+    el.toggleAttribute("data-away", !inside);
+    const slabs = !t.who;
+    x = Math.min(w - ew / 2 - 14, Math.max(ew / 2 + 14, x));
+    y = Math.min(h - eh / 2 - (slabs ? 96 : 150), Math.max(eh / 2 + (slabs ? 84 : 76), y));
+    puts.push({ el, x, y, w: ew, h: eh, slabs });
+  }
+  puts.sort((a, b) => Number(b.slabs) - Number(a.slabs) || a.y - b.y);
+  for (let i = 0; i < puts.length; i++)
+    for (let n = 0; n < 4; n++)
+      for (let j = 0; j < i; j++) {
+        const a = puts[i], b = puts[j];
+        const ox = (a.w + b.w) / 2 + 10 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + 10 - Math.abs(a.y - b.y);
+        if (ox <= 0 || oy <= 0) continue;
+        if (oy < ox) a.y += a.y < b.y && a.y - oy > a.h / 2 + 76 ? -oy : oy;
+        else a.x += a.x < b.x ? -ox : ox;
+      }
+  for (const p of puts) p.el.style.transform = `translate(${(p.x - p.w / 2).toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px)`;
+}

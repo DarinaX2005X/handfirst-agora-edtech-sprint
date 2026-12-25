@@ -289,8 +289,8 @@ export function person(b: Spec) {
         const top = 1.437 - 0.05 * smooth(1.5, 0.25, a);
         const long = 0.03 + 0.032 * smooth(1.0, 0.3, a);
         const t = Math.min(1, Math.max(0, (top - y) / long));
-        const r = 0.066 + 0.044 * t * t + 0.006 * smooth(1.2, 2.6, a);
-        const shell = Math.abs(Math.hypot(x, (z - 0.004) * 0.96) - r) - 0.0052;
+        const r = 0.068 + 0.05 * t * t + 0.007 * smooth(1.2, 2.6, a);
+        const shell = Math.abs(Math.hypot(x, (z - 0.004) * 0.96) - r) - 0.0062;
         const open = 0.3 - 0.12 * t;
         return smax(smax(smax(shell, y - top, 0.005), top - long - y, 0.005), (open - a) * 0.07, 0.004);
       };
