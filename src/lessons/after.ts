@@ -164,6 +164,16 @@ const FIRST: Record<PracticeId, FindingId[]> = {
   "abdominal-thrusts": ["count", "sharp"],
 };
 
+/** A rest up to so many seconds happens once. A wrong speed goes through every push, so it is told before it. Our own choice. */
+const SHORT_REST = 5;
+
+function order(result: PracticeResult): FindingId[] {
+  const ids = FIRST[result.practice];
+  const rest = result.findings.find((f) => f.id === "longest-pause")?.value ?? 0;
+  if (ids[0] !== "longest-pause" || rest > SHORT_REST) return ids;
+  return ["rate", ...ids.filter((id) => id !== "rate")];
+}
+
 /** When nothing has to be changed. */
 const WELL: Record<PracticeId, Text> = {
   compressions: text("Steady, fast enough and without a long pause. Your hands have it.", "Đều tay, đủ nhanh, không ngưng lâu lần nào. Tay bạn nhớ rồi đó."),
@@ -202,7 +212,7 @@ export function after(result: PracticeResult): After {
       ? { id: f.id, mood: "change" as const, text: fill(off.slow > off.fast ? UNEVEN.slow : UNEVEN.fast, f) }
       : tell(f, result.practice, result.way),
   );
-  const looked = FIRST[result.practice].flatMap((id) => all.find((t) => t.id === id) ?? []);
+  const looked = order(result).flatMap((id) => all.find((t) => t.id === id) ?? []);
   const change = looked.find((t) => t.mood === "change");
   // Praise for the whole only when everything was seen. Otherwise praise what was seen.
   const praise = looked.length > 0 && looked.every((t) => t.mood === "good") ? { id: null, mood: "good" as const, text: WELL[result.practice] } : looked.find((t) => t.mood === "good");

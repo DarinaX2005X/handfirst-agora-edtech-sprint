@@ -3,6 +3,7 @@ import { SOURCES } from "@/data/sources";
 import { computedCompressions, type Stretch } from "@/practice/computed/compressions";
 import { computedBlows, computedHold, computedRound, computedThrusts } from "@/practice/computed/round";
 import { judgeRecording } from "@/practice/judges";
+import { LONGEST_PAUSE } from "@/practice/judges/rhythm";
 import type { Finding, FindingId, NotMeasured, PracticeId, PracticeResult, ReadingId } from "@/practice/types";
 import { EVERY, after, live, notMeasured, tell } from "./after";
 import { MARKS, texts, words } from "./texts";
@@ -12,7 +13,7 @@ const FINDINGS: Record<FindingId, Pick<Finding, "unit" | "goal">> = {
   count: { unit: "times", goal: { min: 5 } },
   rate: { unit: "per-minute", goal: { min: 100, max: 120 } },
   "in-rhythm": { unit: "share", goal: { min: 0.75 } },
-  "longest-pause": { unit: "seconds", goal: { max: 10 } },
+  "longest-pause": { unit: "seconds", goal: LONGEST_PAUSE },
   "straight-arms": { unit: "degrees", goal: { min: 150 } },
   hands: { unit: "times" },
   swung: { unit: "times", goal: { min: 4 } },
@@ -73,6 +74,19 @@ describe("what a practice says afterwards", () => {
     const { first } = run({ reps: 20, rate: 80 }, { rest: 14000 }, { reps: 20, rate: 80 });
     expect(first.id).toBe("longest-pause");
     expect(first.text.en).toContain("rested");
+  });
+
+  it("never calls a rest of five seconds all right", () => {
+    const { first, all } = run({ reps: 20, rate: 110 }, { rest: 5000 }, { reps: 20, rate: 110 });
+    expect(first).toMatchObject({ id: "longest-pause", mood: "change" });
+    expect(first.text.en).toMatch(/^Your hands rested for \d/);
+    expect(all.some((t) => t.id === "longest-pause" && t.mood === "good")).toBe(false);
+  });
+
+  it("puts a wrong speed before one short rest", () => {
+    const { first, all } = run({ reps: 20, rate: 80 }, { rest: 3000 }, { reps: 20, rate: 80 });
+    expect(first.id).toBe("rate");
+    expect(all.find((t) => t.id === "longest-pause")).toMatchObject({ mood: "change" });
   });
 
   it("praises a good run as a whole", () => {
