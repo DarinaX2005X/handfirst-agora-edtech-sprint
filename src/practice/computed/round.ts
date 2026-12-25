@@ -121,3 +121,52 @@ export function computedHold(options: HoldOptions = {}): Recording {
   }
   return { format: 1, practice: "wound-pressure", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { pauses: lifts.map(([a, l]) => [a * 1000, (a + l) * 1000]) } };
 }
+
+export interface BlowsOptions extends ComputedOptions {
+  /** One entry for each blow: a real swing, or only a pat. */
+  blows?: ("swing" | "pat")[];
+  /** Milliseconds from one blow to the next. */
+  every?: number;
+  /** Milliseconds the hand stays on the cushion before it comes off again. */
+  stay?: number;
+}
+
+/** A hand laid on an upright cushion, then blows on the same place. Calculated. */
+export function computedBlows(options: BlowsOptions = {}): Recording {
+  const { fps = 30, noise = 0.0025, seed = 9, blows = ["swing", "swing", "swing", "swing", "swing"], every = 1300, stay = 150 } = options;
+  const chance = new Chance(seed);
+  const cushion: Spot = [0.62, 0.55];
+  const hang: Spot = [0.72, 0.72];
+  const held: Spot = [1.0, 0.56];
+  const keys: [number, Spot][] = [
+    [0, hang],
+    [800, hang],
+    [1500, cushion],
+    [3000, cushion],
+  ];
+  const reps: number[] = [];
+  let t = 3000;
+  for (const kind of blows) {
+    const [back, up, fall] = kind === "swing" ? [0.26, 0.3, 110] : [0.06, 0.13, 210];
+    const hit = t + chance.around(every, every * 0.05);
+    const from: Spot = [cushion[0] + back, cushion[1] - up];
+    const there: Spot = [cushion[0] + chance.around(0, 0.012), cushion[1] + chance.around(0, 0.012)];
+    keys.push([hit - fall - 420, cushion], [hit - fall - 60, from], [hit - fall, from], [hit, there], [hit + stay, there]);
+    reps.push(Math.round(hit));
+    t = hit + stay;
+  }
+  keys.push([t + 500, hang]);
+  const looks: Look[] = [];
+  for (let now = 0; now < t + 1500; now += 1000 / fps + chance.around(0, 1.5)) {
+    let i = 0;
+    while (i < keys.length - 1 && keys[i + 1][0] <= now) i++;
+    const [t0, a] = keys[i];
+    const [t1, b] = keys[Math.min(i + 1, keys.length - 1)];
+    const part = t1 > t0 ? Math.min(1, Math.max(0, (now - t0) / (t1 - t0))) : 1;
+    // A blow gets faster until it lands; every other way begins and ends gently.
+    const s = reps.includes(Math.round(t1)) ? part ** 1.6 : part * part * (3 - 2 * part);
+    const right: Spot = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+    looks.push(person(now, { left: held, right, sink: 0, bend: 150 }, chance, noise));
+  }
+  return { format: 1, practice: "back-blows", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { reps } };
+}

@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import type { Recording } from "../types";
 import { computedCompressions } from "./compressions";
-import { computedHold, computedRound } from "./round";
+import { computedBlows, computedHold, computedRound } from "./round";
 
 /** npx tsx src/practice/computed/make.ts writes the examples that a screen can play without a camera. */
 function write(run: Recording, note: string): void {
@@ -27,3 +27,4 @@ write(
 );
 write(computedRound({ touch: true }), "thirty compressions, two pads, a hand on the cushion too early, the shock, compressions again.");
 write(computedHold({ seconds: 70, lifts: [[24, 1.4]] }), "held for a minute, once let go to look.");
+write(computedBlows({ blows: ["swing", "swing", "pat", "swing", "swing"], every: 1500 }), "five blows, the third only a pat.");

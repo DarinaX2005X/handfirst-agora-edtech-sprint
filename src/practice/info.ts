@@ -26,6 +26,14 @@ export const PRACTICES: Partial<Record<PracticeId, PracticeInfo>> = {
     length: null,
     loads: 17,
   },
+  "back-blows": {
+    id: "back-blows",
+    ways: ["camera"],
+    things: ["cushion", "chair"],
+    target: 5,
+    length: null,
+    loads: 17,
+  },
   "wound-pressure": {
     id: "wound-pressure",
     ways: ["camera"],

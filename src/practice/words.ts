@@ -69,6 +69,7 @@ export const say = {
 
   step: {
     compress: "Push hard and fast in the middle",
+    touch: "Lay your hand on the middle of the cushion",
     "switch-on": "Switch the defibrillator on",
     "pad-one": "First pad: below the right collarbone",
     "pad-two": "Second pad: on the left side, under the armpit",
@@ -91,7 +92,7 @@ export const say = {
   } satisfies Record<ReadingId, string>,
 
   finding: {
-    count: "Compressions counted",
+    count: "Counted",
     rate: "Rate",
     "in-rhythm": "Time in the right rhythm",
     "longest-pause": "Longest pause",
@@ -104,7 +105,7 @@ export const say = {
     order: "Steps in the right order",
     "pad-places": "Pads in the right places",
     "time-to-shock": "From the last compression to the shock",
-    "hands-off": "Nobody touched during the shock",
+    "hands-off": "Hands on the chest before the shock",
     restart: "Back to compressions after the shock",
   } satisfies Record<FindingId, string>,
 

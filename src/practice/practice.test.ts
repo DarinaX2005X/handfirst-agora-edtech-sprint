@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computedCompressions } from "./computed/compressions";
-import { computedHold, computedRound } from "./computed/round";
+import { computedBlows, computedHold, computedRound } from "./computed/round";
 import { judgeRecording } from "./judges";
 import type { PracticeResult, Recording } from "./types";
 
@@ -110,5 +110,25 @@ describe("held pressure, calculated movements", () => {
   it("notices every time the hands let go", () => {
     const { result } = judgeRecording(computedHold({ seconds: 80, lifts: [[15, 1.2], [32, 2.5], [50, 0.8]] }), { length: 60000 });
     expect(value(result, "lifted").value).toBe(3);
+  });
+});
+
+describe("back blows, calculated movements", () => {
+  it.each([15, 20, 30])("counts five separate blows at %i pictures a second", (fps) => {
+    for (let seed = 1; seed < 20; seed++) {
+      const { result } = judgeRecording(computedBlows({ fps, seed }));
+      expect(result.reps).toHaveLength(5);
+      expect(value(result, "swung").value).toBe(5);
+    }
+  });
+
+  it("counts blows from which the hand springs back at once", () => {
+    for (let seed = 1; seed < 20; seed++) expect(judgeRecording(computedBlows({ seed, stay: 20 })).result.reps).toHaveLength(5);
+  });
+
+  it("tells a pat from a blow", () => {
+    const { result } = judgeRecording(computedBlows({ blows: ["swing", "pat", "swing", "pat", "swing"] }));
+    expect(result.reps.map((r) => r.quality)).toEqual(["good", "weak", "good", "weak", "good"]);
+    expect(value(result, "swung").verdict).toBe("not-yet");
   });
 });

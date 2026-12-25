@@ -133,7 +133,7 @@ export interface PracticeState {
   result: PracticeResult | null;
 }
 
-export type StepCode = "compress" | "switch-on" | "pad-one" | "pad-two" | "clear" | "shock" | "hold" | "blows" | "thrusts";
+export type StepCode = "compress" | "touch" | "switch-on" | "pad-one" | "pad-two" | "clear" | "shock" | "hold" | "blows" | "thrusts";
 
 /* ----------------------------------------------------------------- events */
 
