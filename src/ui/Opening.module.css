@@ -9,6 +9,7 @@
 html:has(.opening:not([data-over])) {
   overflow: hidden;
   scrollbar-gutter: stable;
+  background: var(--wall);
 }
 
 /* The same place and size as the name on the first screen. */
