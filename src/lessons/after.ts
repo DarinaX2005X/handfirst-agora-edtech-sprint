@@ -225,8 +225,16 @@ export function notMeasured(id: NotMeasured, practice: PracticeId): Said | Text 
       : practice === "child-compressions"
         ? said("How deep you pushed is not known. On a child it is a third of the chest, about five centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với trẻ em là một phần ba bề dày ngực, khoảng năm xăng-ti-mét.", "rcuk-children", "sja-child-cpr")
         : said("How deep you pushed is not known. On an adult it has to be five to six centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với người lớn phải sâu năm tới sáu xăng-ti-mét.", "rcuk-bls");
+  if (id === "breaths" && practice === "child-compressions") return BREATHS.child;
+  if (id === "breaths" && practice === "baby-compressions") return BREATHS.baby;
   return BLIND[id];
 }
+
+/** Children get breaths before the first push, so the sentence for adults would be wrong here. */
+const BREATHS = {
+  child: said("Breaths are not part of this practice. A real child gets five breaths before the first push, and then two after every thirty pushes.", "Bài tập này không có thổi ngạt. Với trẻ thật thì thổi năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-child-cpr"),
+  baby: said("Breaths are not part of this practice. A real baby gets five small breaths before the first push, and then two after every thirty pushes.", "Bài tập này không có thổi ngạt. Với em bé thật thì thổi nhẹ năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-baby-cpr"),
+};
 
 const BLIND: Record<Exclude<NotMeasured, "depth">, Said | Text> = {
   force: text("How hard you pressed is not known. A cushion gives way more easily than a person.", "Bạn dùng lực mạnh bao nhiêu thì không biết được. Gối lún dễ hơn người thật."),
@@ -234,7 +242,7 @@ const BLIND: Record<Exclude<NotMeasured, "depth">, Said | Text> = {
   "place-on-chest": said("The place is not checked on a cushion. On a person it is the lower half of the breastbone.", "Trên gối thì không kiểm được chỗ đặt tay. Trên người thật là nửa dưới xương ức.", "rcuk-bls"),
   breaths: said("Breaths are not part of this practice. If you have learned them: two after every thirty pushes.", "Bài tập này không có thổi ngạt. Nếu bạn đã học: cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-bls"),
   "place-on-back": said("The place is not checked on a cushion. On a person it is between the shoulder blades.", "Trên gối thì không kiểm được chỗ vỗ. Trên người thật là giữa hai bả vai.", "rcuk-first-aid", "sja-choking"),
-  "place-on-belly": said("The place is not checked on a cushion. On a person it is between the belly button and the breastbone.", "Trên gối thì không kiểm được chỗ ép. Trên người thật là giữa rốn và xương ức.", "rcuk-children", "sja-choking"),
+  "place-on-belly": said("The place is not checked on a cushion. On a person it is between the belly button and the breastbone. On a pregnant woman, or somebody you cannot reach around, it is the middle of the breastbone.", "Trên gối thì không kiểm được chỗ ép. Trên người thật là giữa rốn và xương ức. Với phụ nữ mang thai, hoặc người to quá ôm không hết, thì ở giữa xương ức.", "sja-choking", "medline-choking", "korea-bls"),
   arms: said("The phone cannot see your arms. Keep them straight, with the shoulders above the hands.", "Điện thoại không thấy được tay bạn. Giữ hai tay thẳng, vai ngay phía trên bàn tay.", "rcuk-bls"),
   "hand-part": said("Which part of the hand hit first is not known. It should be the heel.", "Phần nào của bàn tay chạm trước thì không biết được. Đúng ra phải là gót bàn tay.", "sja-choking"),
   bleeding: said("Whether a real wound would have stopped bleeding is not known. If it goes on in spite of your pressure on an arm or a leg, a tourniquet comes next.", "Vết thương thật có cầm máu hay không thì không biết được. Nếu tay hoặc chân vẫn tuôn máu dù bạn đã đè, bước kế tiếp là ga rô.", "rcuk-first-aid"),
@@ -255,4 +263,4 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
 
 /** For the tests: every sentence of this file. */
-export const EVERY = { UNEVEN, COUNT, PHONE_COUNT, LINES, HANDS, WELL, NOTHING_SEEN, NOTHING_FELT, BLIND, NOW };
+export const EVERY = { UNEVEN, COUNT, PHONE_COUNT, LINES, HANDS, WELL, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };

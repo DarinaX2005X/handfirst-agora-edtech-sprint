@@ -18,7 +18,7 @@ export const CHILDREN: Check[] = [
       { text: text("Over the shoulder, the water has to come out", "Xốc lên vai cho ra nước"), right: false, say: said("No. Getting water out only costs time and does not help.", "Không. Xốc nước chỉ mất thời gian chứ không giúp được gì.", "korea-children") },
       { text: text("Rub him warm first", "Chà xát cho ấm người trước"), right: false, say: said("Dry and warm him later. Now he needs air.", "Lau khô, ủ ấm để sau. Giờ bé cần không khí.", "rcuk-children") },
     ],
-    then: { story: text("Five breaths are in, the chest rose each time.", "Đã thổi đủ năm hơi, hơi nào ngực cũng nhô lên."), do: child(30, "Now push for thirty seconds.", "Giờ ép tim ba mươi giây.") },
+    then: { story: text("Your uncle is calling the ambulance on speaker. Five breaths are in, the chest rose each time.", "Ông chú đang gọi cấp cứu, bật loa ngoài. Đã thổi đủ năm hơi, hơi nào ngực cũng nhô lên."), do: child(30, "Now push for thirty seconds.", "Giờ ép tim ba mươi giây.") },
   },
   {
     id: "afraid-to-hurt",

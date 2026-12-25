@@ -108,7 +108,7 @@ export const WOUNDS: Check[] = [
     question: text("What is right?", "Làm gì mới đúng?"),
     answers: [
       { text: text("A sip of water, that wakes her", "Cho uống một ngụm cho tỉnh"), right: false, say: said("Nothing into the mouth before she is fully awake.", "Chưa tỉnh hẳn thì không cho gì vào miệng.", "skds-seizure", "rcuk-first-aid") },
-      { text: text("Onto the side, and stay with her", "Cho nằm nghiêng và ở bên cạnh"), right: true, say: said("Yes. Until she is awake again, somebody watches her breathing.", "Đúng. Phải có người canh nhịp thở tới khi chị tỉnh lại.", "skds-seizure", "icrc-first-aid") },
+      { text: text("Onto the side, and stay with her", "Cho nằm nghiêng và ở bên cạnh"), right: true, say: said("Yes. Somebody calls the ambulance, and you watch her breathing until she is awake again.", "Đúng. Nhờ một người gọi cấp cứu, còn bạn canh nhịp thở tới khi chị tỉnh lại.", "skds-seizure", "rcuk-bls") },
       { text: text("Hold her arms, in case it comes back", "Giữ chặt tay chị, lỡ giật lại"), right: false, say: said("Never hold somebody down in a seizure. Move hard things away.", "Đừng đè giữ người đang co giật. Dẹp đồ cứng ra xa thôi.", "skds-seizure", "icrc-first-aid") },
     ],
     then: { story: text("People make room for you.", "Mọi người dạt ra cho bạn."), do: side("Turn somebody at home onto the side in less than twenty seconds.", "Lật một người trong nhà nằm nghiêng trong chưa tới hai mươi giây.") },
@@ -122,7 +122,7 @@ export const WOUNDS: Check[] = [
     ),
     question: text("Do you turn him?", "Có lật anh ấy không?"),
     answers: [
-      { text: text("Not now. I hold his head still and watch the breathing", "Chưa. Tôi giữ đầu đừng cho xoay và canh nhịp thở"), right: true, say: said("Yes. His neck may be hurt. You turn him only if he vomits or the airway closes.", "Đúng. Cổ anh có thể bị thương. Chỉ lật khi anh ói hoặc đường thở bị nghẹt.", "rcuk-first-aid", "sja-recovery") },
+      { text: text("Not now. I hold his head still and watch the breathing", "Chưa. Tôi giữ đầu đừng cho xoay và canh nhịp thở"), right: true, say: said("Yes, with the ambulance on speaker. His neck may be hurt. You turn him only if he vomits or the airway closes.", "Đúng, và gọi cấp cứu, bật loa ngoài. Cổ anh có thể bị thương. Chỉ lật khi anh ói hoặc đường thở bị nghẹt.", "rcuk-first-aid", "sja-recovery") },
       { text: text("Yes, quickly onto the side as always", "Có, lật nghiêng thật nhanh như mọi khi"), right: false, say: said("After such a fall leave him as he lies while his airway is free.", "Té như vậy thì cứ để yên, miễn là đường thở còn thông.", "rcuk-first-aid", "erc-everyone") },
       { text: text("I help him to sit up against the wall", "Đỡ anh ngồi dựa vào tường"), right: false, say: said("No. Every movement of the neck can do harm.", "Không. Cổ mà cử động là có thể nặng thêm.", "rcuk-first-aid", "skds-seizure") },
     ],
@@ -141,7 +141,7 @@ export const WOUNDS: Check[] = [
       { text: text("On the right side", "Nghiêng bên phải"), right: false, say: said("For a pregnant woman take the left.", "Có bầu thì chọn bên trái.", "who-first-aid") },
       { text: text("On the left side", "Nghiêng bên trái"), right: true, say: said("Yes. A pregnant woman lies on her left side.", "Đúng. Phụ nữ có bầu thì cho nằm nghiêng bên trái.", "who-first-aid") },
     ],
-    then: { story: text("The guard brings a jacket to cover her.", "Chú bảo vệ đem áo khoác lại đắp."), do: side("Turn somebody at home onto the left side.", "Lật một người trong nhà nằm nghiêng bên trái.") },
+    then: { story: text("A clerk calls the ambulance, and the guard brings a jacket to cover her.", "Một nhân viên gọi cấp cứu, chú bảo vệ đem áo khoác lại đắp."), do: side("Turn somebody at home onto the left side.", "Lật một người trong nhà nằm nghiêng bên trái.") },
   },
   {
     id: "breath-changes",

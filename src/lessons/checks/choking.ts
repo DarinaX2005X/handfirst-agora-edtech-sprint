@@ -129,7 +129,7 @@ export const CHOKING: Check[] = [
       { text: text("We go and see a doctor today", "Bữa nay mình đi bác sĩ khám"), right: true, say: said("Yes. Everybody who got thrusts should be looked at.", "Đúng. Ai bị ép bụng cũng nên được khám.", "rcuk-first-aid") },
       { text: text("Come back to a doctor if it hurts in a month", "Tháng sau còn đau thì đi khám"), right: false, say: said("Do not wait for pain. Go today.", "Đừng chờ tới lúc đau. Đi trong hôm nay.", "rcuk-first-aid") },
     ],
-    then: { story: text("He asks you to show the others how you did it.", "Anh nhờ bạn chỉ lại cho mọi người coi."), do: thrusts },
+    then: { story: text("The others want to see how you did it. Show it on a cushion, never on somebody who is not choking.", "Mọi người muốn coi bạn làm thế nào. Chỉ làm lại trên gối, tuyệt đối không ép lên người đang khỏe."), do: thrusts },
   },
   {
     id: "alone-at-home",

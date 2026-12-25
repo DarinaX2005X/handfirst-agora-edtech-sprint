@@ -6,6 +6,9 @@ import { ACTS, MATTERS, NEVER_RIGHT, RULES, SHOUTS, STATES, helpedMost, judge, t
 
 const EMERGENCIES = Object.keys(STATES) as EmergencyId[];
 
+/** Two tests try every combination. That takes seconds, and longer when the computer is busy. */
+const PATIENCE = 60_000;
+
 /** Many combinations of what the simulation can know. */
 const MANY: Facts[] = [];
 for (const done of [[], ["shake-and-shout"], ["compress"], ["call-ambulance"], ["send-someone-to-call"], ["back-blows"], ["press-wound"], ["bare-chest"], ["bare-chest", "stand-clear"], ["check-safety"], ["check-breathing"]] as Facts["done"][])
@@ -27,7 +30,7 @@ describe("the rules of the game", () => {
     const counts = (r: (typeof RULES)[number]) =>
       EMERGENCIES.some((e) => r.states.some((s) => STATES[e].includes(s) && r.acts.some((a) => MANY.some((f) => judge(e, s, a, f).why === r.why))));
     expect(RULES.filter((r) => !counts(r)).map((r) => r.key)).toEqual([]);
-  });
+  }, PATIENCE);
 
   it("never call a harmful habit right", () => {
     const wrong = new Set<string>();
@@ -39,7 +42,7 @@ describe("the rules of the game", () => {
             if (verdict === "right" || verdict === "too-late") wrong.add(`${e} ${s} ${a}`);
           }
     expect([...wrong]).toEqual([]);
-  });
+  }, PATIENCE);
 
   it("know the way through a cardiac arrest", () => {
     const v = (s: Parameters<typeof judge>[1], a: Parameters<typeof judge>[2], f?: Facts) => judge("cardiac-arrest", s, a, f).verdict;
@@ -63,7 +66,35 @@ describe("the rules of the game", () => {
     expect(v("unresponsive-breathing", "recovery-position", { fell: true })).toBe("useless");
   });
 
+  it("never give a child the numbers and places of an adult", () => {
+    const why = (a: Parameters<typeof judge>[2], f: Facts) => judge("cardiac-arrest", "unresponsive-not-breathing", a, f).why.en;
+    expect(why("compress", {})).toContain("5 to 6 centimetres");
+    for (const who of ["child", "baby"] as const) {
+      expect(why("compress", { who })).toContain("a third of the chest");
+      expect(why("compress", { who })).not.toContain("5 to 6");
+      expect(why("place-pads", { who, aed: "here", done: ["bare-chest"] })).toContain("on the back");
+    }
+    expect(judge("choking", "awake-cannot-cough", "back-blows", { who: "baby" }).why.en).toContain("Face down");
+  });
+
+  it("keep the hands away while the machine looks and shocks", () => {
+    const v = (aed: Facts["aed"]) => judge("cardiac-arrest", "unresponsive-gasping", "compress", { aed }).verdict;
+    expect(v("analysing")).toBe("too-early");
+    expect(v("shock-advised")).toBe("harmful");
+    for (const aed of ["none", "here", "pads-on", "no-shock"] as const) expect(v(aed)).toBe("right");
+  });
+
+  it("never send somebody who breathes back onto the back, and never ask to push on him", () => {
+    for (const e of EMERGENCIES) {
+      expect(judge(e, "unresponsive-breathing", "lay-down").verdict, e).toBe("useless");
+      expect(judge(e, "unresponsive-breathing", "fetch-aed").why.en, e).not.toContain("stay and push");
+    }
+    expect(judge("choking", "unresponsive-breathing", "back-blows").why.en).not.toContain("push on the chest");
+  });
+
   it("know choking", () => {
+    expect(judge("choking", "unresponsive-unchecked", "compress").verdict).toBe("right");
+    expect(judge("choking", "unresponsive-unchecked", "call-ambulance").verdict).toBe("right");
     const v = (s: Parameters<typeof judge>[1], a: Parameters<typeof judge>[2], f?: Facts) => judge("choking", s, a, f).verdict;
     expect(v("awake-coughing", "encourage-cough")).toBe("right");
     expect(v("awake-coughing", "back-blows")).toBe("too-early");
@@ -84,6 +115,8 @@ describe("the rules of the game", () => {
     expect(v("awake-bleeding", "tourniquet", { limb: true })).toBe("too-early");
     expect(v("awake-bleeding-through", "tourniquet", { limb: true })).toBe("right");
     expect(v("awake-bleeding-through", "tourniquet", { limb: false })).toBe("harmful");
+    expect(v("unresponsive-not-breathing", "tourniquet", { limb: false })).toBe("harmful");
+    expect(v("awake-bleeding", "send-someone-to-call")).toBe("right");
     expect(v("awake-bleeding", "remove-object", { object: true })).toBe("harmful");
     expect(v("awake-bleeding", "dress-wound")).toBe("too-early");
     expect(v("bleeding-held", "dress-wound")).toBe("right");

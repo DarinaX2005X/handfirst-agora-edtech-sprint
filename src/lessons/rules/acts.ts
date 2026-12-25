@@ -49,7 +49,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "motorbike-with-wound", acts: ["ride-to-hospital-on-motorbike"], states: WOUND, verdict: "harmful", skill: "wound-pressure",
-    why: said("On a motorbike nobody can go on pressing. Keep the pressure until the ambulance is there.", "Lên xe máy thì không ai đè vết thương được. Cứ đè tới khi xe cấp cứu tới.", "brc-bleeding"),
+    why: said("On a motorbike nobody can go on pressing. Keep the pressure until the ambulance is there. If none can come, go by car and press the whole way.", "Lên xe máy thì không ai đè vết thương được. Cứ đè tới khi xe cấp cứu tới. Nếu không có xe cấp cứu thì đi xe hơi và đè suốt dọc đường.", "brc-bleeding", "who-first-aid"),
   },
   {
     key: "motorbike-choking", acts: ["ride-to-hospital-on-motorbike"], states: CHOKES, verdict: "harmful", skill: "back-blows",
@@ -80,7 +80,7 @@ export const RULES: readonly Rule[] = [
 
   /* ----------------------------------------------------- help and phone */
   {
-    key: "ask-before-call", acts: ["call-ambulance", "send-someone-to-call"], states: ["unresponsive-unchecked"], without: ["shake-and-shout", "check-breathing"], verdict: "too-early", skill: "compressions",
+    key: "ask-before-call", acts: ["call-ambulance", "send-someone-to-call"], states: ["unresponsive-unchecked"], emergency: ["cardiac-arrest", "bleeding"], without: ["shake-and-shout", "check-breathing"], verdict: "too-early", skill: "compressions",
     why: said("Shake his shoulders and ask loudly first. If he does not answer, call at once.", "Lay vai và hỏi to trước đã. Không trả lời thì gọi liền.", "rcuk-bls", "sja-cpr"),
   },
   {
@@ -129,7 +129,12 @@ export const RULES: readonly Rule[] = [
     within: { seconds: 90, basis: "game" },
   },
   {
-    key: "call-bleeding", acts: ["call-ambulance", "send-someone-to-call"], states: WOUND, without: ["press-wound", "pack-wound", "tourniquet"], verdict: "too-early", skill: "wound-pressure",
+    key: "send-while-bleeding", acts: ["send-someone-to-call"], states: WOUND, without: ["press-wound", "pack-wound", "tourniquet"], verdict: "right", skill: "wound-pressure",
+    why: said("One calls, and you press on the wound at once.", "Một người gọi, còn bạn đè vết thương liền.", "sja-bleeding", "rcuk-first-aid"),
+    within: { seconds: 60, basis: "game" },
+  },
+  {
+    key: "call-bleeding", acts: ["call-ambulance"], states: WOUND, without: ["press-wound", "pack-wound", "tourniquet"], verdict: "too-early", skill: "wound-pressure",
     why: said("Press first, or let him press himself. Then call with the phone on speaker.", "Đè vết thương trước, hoặc để người bị thương tự đè. Rồi bật loa ngoài mà gọi.", "sja-bleeding", "brc-bleeding"),
   },
   {
@@ -189,9 +194,31 @@ export const RULES: readonly Rule[] = [
 
   /* ------------------------------------------------------ compressions */
   {
+    key: "push-while-it-looks", acts: ["compress", "resume-compressions"], states: ARREST, aed: ["analysing"], verdict: "too-early", skill: "defibrillator-round",
+    why: said("The machine is looking at the heart. Hands off for these few seconds, and then push again at once.", "Máy đang phân tích nhịp tim. Bỏ tay ra mấy giây này, xong là ép lại liền.", "rcuk-bls", "skds-cardiac-arrest"),
+  },
+  {
+    key: "push-before-shock", acts: ["compress", "resume-compressions"], states: ARREST, aed: ["shock-advised"], verdict: "harmful", skill: "defibrillator-round",
+    why: said("The machine is about to shock. Nobody may touch him now. Push again as soon as the shock is over.", "Máy sắp sốc điện. Lúc này không ai được chạm vào người bệnh. Sốc xong thì ép lại liền.", "rcuk-bls", "skds-cardiac-arrest"),
+  },
+  {
+    key: "push-baby", acts: ["compress", "resume-compressions"], states: ARREST, who: ["baby"], verdict: "right", skill: "baby-compressions",
+    why: said("Two thumbs on the breastbone: 100 to 120 pushes a minute, a third of the chest deep, about four centimetres. Five small breaths come before the first push.", "Hai ngón cái trên xương ức: mỗi phút 100 tới 120 lần, sâu một phần ba bề dày ngực, khoảng bốn xăng-ti-mét. Trước lần ép đầu tiên thì thổi nhẹ năm hơi.", "rcuk-children", "sja-baby-cpr"),
+    within: { seconds: 60, basis: "game" },
+  },
+  {
+    key: "push-child", acts: ["compress", "resume-compressions"], states: ARREST, who: ["child"], verdict: "right", skill: "child-compressions",
+    why: said("One hand or two: 100 to 120 pushes a minute, a third of the chest deep, about five centimetres. Five breaths come before the first push.", "Một hoặc hai tay: mỗi phút 100 tới 120 lần, sâu một phần ba bề dày ngực, khoảng năm xăng-ti-mét. Trước lần ép đầu tiên thì thổi năm hơi.", "rcuk-children", "sja-child-cpr"),
+    within: { seconds: 60, basis: "game" },
+  },
+  {
     key: "push", acts: ["compress", "resume-compressions"], states: ARREST, verdict: "right", skill: "compressions",
     why: said("Your hands do the work of the heart: 100 to 120 pushes a minute, 5 to 6 centimetres deep.", "Tay bạn đang làm thay cho tim: mỗi phút 100 tới 120 lần, sâu 5 tới 6 xăng-ti-mét.", "rcuk-bls"),
     within: { seconds: 60, basis: "game" },
+  },
+  {
+    key: "push-after-choking", acts: ["compress", "resume-compressions"], states: ["unresponsive-unchecked"], emergency: ["choking"], verdict: "right", skill: "compressions",
+    why: said("He was choking and no longer reacts. That is reason enough: flat on the back, and push. A child gets five breaths first.", "Đang nghẹn mà không còn phản ứng nữa. Vậy là đủ lý do: đặt nằm ngửa rồi ép tim. Trẻ em thì thổi năm hơi trước.", "rcuk-first-aid", "medline-choking", "rcuk-children"),
   },
   {
     key: "push-unchecked", acts: ["compress", "resume-compressions"], states: ["unresponsive-unchecked"], verdict: "too-early", skill: "compressions",
@@ -215,7 +242,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "breaths-child", acts: ["rescue-breaths"], states: ARREST, who: ["child", "baby"], verdict: "right", skill: "child-compressions",
-    why: said("Yes. A child gets five breaths first, because oxygen is what it lacks.", "Đúng. Trẻ em thì thổi năm hơi trước, vì điều trẻ thiếu là oxy.", "rcuk-children", "sja-child-cpr"),
+    why: said("Yes. Oxygen is what a child lacks: five breaths first, and later two after every 30 pushes.", "Đúng. Điều trẻ thiếu là oxy: thổi năm hơi trước, sau đó cứ 30 lần ép thì thổi hai hơi.", "rcuk-children", "sja-child-cpr"),
   },
   {
     key: "breaths-after-push", acts: ["rescue-breaths"], states: ARREST, after: ["compress"], verdict: "right", skill: "compressions",
@@ -257,7 +284,7 @@ export const RULES: readonly Rule[] = [
     why: said("Somebody else is pushing, so you can run.", "Có người khác đang ép tim, nên bạn chạy đi lấy được.", "sja-defibrillator"),
   },
   {
-    key: "fetch-alone", acts: ["fetch-aed"], states: DOWN, verdict: "harmful", skill: "defibrillator-round",
+    key: "fetch-alone", acts: ["fetch-aed"], states: [...ARREST, "unresponsive-unchecked"], verdict: "harmful", skill: "defibrillator-round",
     why: said("While you run, nobody pushes. Send somebody else, or stay and push.", "Bạn chạy đi thì không còn ai ép tim. Nhờ người khác đi, còn bạn ở lại ép.", "sja-defibrillator"),
   },
   {
@@ -279,6 +306,10 @@ export const RULES: readonly Rule[] = [
   {
     key: "pads-on-shirt", acts: ["place-pads"], states: ARREST, aed: ["here"], without: ["bare-chest"], verdict: "useless", skill: "defibrillator-round",
     why: said("Through the shirt the machine cannot work. Bare the chest first.", "Dán qua áo thì máy không có tác dụng. Để trần ngực trước đã.", "sja-breasts", "rcuk-bls"),
+  },
+  {
+    key: "pads-child", acts: ["place-pads"], states: ARREST, aed: ["here"], who: ["child", "baby"], verdict: "right", skill: "defibrillator-round",
+    why: said("Under about eight years one pad goes on the middle of the chest and the other on the back between the shoulder blades. Switch the child mode on, if there is one.", "Dưới khoảng tám tuổi thì dán một miếng giữa ngực, miếng kia sau lưng, giữa hai bả vai. Máy có chế độ trẻ em thì bật lên.", "rcuk-children", "sja-child-cpr"),
   },
   {
     key: "pads", acts: ["place-pads"], states: ARREST, aed: ["here"], verdict: "right", skill: "defibrillator-round",
@@ -322,6 +353,11 @@ export const RULES: readonly Rule[] = [
   },
   { key: "blows-too-early", acts: ["back-blows", "abdominal-thrusts", "chest-thrusts"], states: ["awake-coughing"], verdict: "too-early", skill: "back-blows", why: ADVICE["squeeze-while-coughing"].why },
   {
+    key: "blows-baby", acts: ["back-blows"], states: ["awake-cannot-cough"], who: ["baby"], verdict: "right", skill: "baby-choking",
+    why: said("Face down on your forearm, the head low and held in your hand. Up to five blows between the shoulder blades.", "Cho bé nằm sấp trên cẳng tay, đầu thấp, tay đỡ đầu. Vỗ giữa hai bả vai, tối đa năm cái.", "rcuk-children", "sja-baby-choking"),
+    within: { seconds: 20, basis: "game" },
+  },
+  {
     key: "blows", acts: ["back-blows"], states: ["awake-cannot-cough"], verdict: "right", skill: "back-blows",
     why: said("Bent forward, with the heel of the hand between the shoulder blades, up to five. Look after each one.", "Cho cúi người, dùng gót bàn tay vỗ giữa hai bả vai, tối đa năm cái. Mỗi cái đều nhìn coi ra chưa.", "rcuk-first-aid", "sja-choking"),
     within: { seconds: 20, basis: "game" },
@@ -347,6 +383,14 @@ export const RULES: readonly Rule[] = [
   {
     key: "stop-when-clear", acts: ["back-blows", "abdominal-thrusts", "chest-thrusts"], states: ["choking-cleared"], verdict: "harmful", skill: "abdominal-thrusts",
     why: said("He gets air again. Stop at once.", "Người bệnh thở lại được rồi. Ngưng liền.", "rcuk-children", "sja-baby-choking"),
+  },
+  {
+    key: "thrusts-breathing", acts: ["back-blows", "abdominal-thrusts", "chest-thrusts"], states: ["unresponsive-breathing"], emergency: ["choking"], verdict: "harmful", skill: "recovery-position",
+    why: said("He breathes again. Stop, turn him onto the side and watch his breathing.", "Người bệnh thở lại rồi. Ngưng lại, cho nằm nghiêng và canh nhịp thở.", "rcuk-children", "sja-recovery"),
+  },
+  {
+    key: "thrusts-limp-child", acts: ["back-blows", "abdominal-thrusts", "chest-thrusts"], states: DOWN, emergency: ["choking"], who: ["child", "baby"], verdict: "useless", skill: "child-compressions",
+    why: said("Blows and thrusts are for a child that is awake. Lay it down: five breaths, and then push on the chest.", "Vỗ lưng, ép bụng hay ấn ngực chỉ dành cho trẻ còn tỉnh. Đặt bé nằm xuống: thổi năm hơi rồi ép tim.", "rcuk-children"),
   },
   {
     key: "thrusts-limp", acts: ["back-blows", "abdominal-thrusts", "chest-thrusts"], states: DOWN, emergency: ["choking"], verdict: "useless", skill: "compressions",
@@ -395,7 +439,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "pack", acts: ["pack-wound"], states: BLEEDS, verdict: "right", skill: "wound-pressure",
-    why: said("In a deep wound clean cloth goes down to where it bleeds, and then you press on it with both hands.", "Vết thương sâu thì nhét vải sạch xuống tận chỗ chảy máu, rồi đè lên bằng hai tay.", "acs-bleeding", "who-first-aid", "icrc-first-aid"),
+    why: said("In a deep wound clean cloth goes down to where it bleeds, and then you press on it with both hands. Do not stuff anything into the chest or the belly.", "Vết thương sâu thì nhét vải sạch xuống tận chỗ chảy máu, rồi đè lên bằng hai tay. Vết thương ở ngực hoặc bụng thì đừng nhét gì vào.", "acs-bleeding", "icrc-first-aid", "rcuk-first-aid"),
   },
   {
     key: "bandage-held", acts: ["dress-wound"], states: ["bleeding-held"], verdict: "right", skill: "wound-pressure",
@@ -406,12 +450,12 @@ export const RULES: readonly Rule[] = [
     why: said("A bandage alone does not hold this. Press first, and bandage when the bleeding is under control.", "Chỉ băng thôi thì không cầm nổi. Đè trước, cầm được máu rồi mới băng.", "rcuk-first-aid", "skds-bleeding"),
   },
   {
-    key: "tourniquet-torso", acts: ["tourniquet"], states: BLEEDS, limb: false, verdict: "harmful", skill: "wound-pressure",
-    why: said("A tourniquet works only on an arm or a leg. Here you fill the wound with cloth and press.", "Ga rô chỉ dùng cho tay hoặc chân. Chỗ này phải nhét vải vào vết thương rồi đè.", "icrc-first-aid", "who-first-aid"),
+    key: "tourniquet-torso", acts: ["tourniquet"], states: [...WOUND, ...DOWN], emergency: ["bleeding"], limb: false, verdict: "harmful", skill: "wound-pressure",
+    why: said("A tourniquet works only on an arm or a leg. At the neck, the armpit or the groin you fill the wound with cloth and press. A hole in the chest stays open.", "Ga rô chỉ dùng cho tay hoặc chân. Ở cổ, nách hoặc bẹn thì nhét vải vào vết thương rồi đè. Vết thương hở ở ngực thì để hở, đừng bịt.", "icrc-first-aid", "acs-bleeding", "rcuk-first-aid"),
   },
   {
     key: "tourniquet", acts: ["tourniquet"], states: ["awake-bleeding-through", "awake-pale-confused", ...ARREST], emergency: ["bleeding"], verdict: "right", skill: "wound-pressure",
-    why: said("Pressure does not hold it, so now the band: five to seven centimetres above the wound, tight until it stops, and write down the time.", "Đè không cầm được thì tới lúc dùng ga rô: cột cách vết thương năm tới bảy xăng-ti-mét về phía trên, siết tới khi ngưng chảy, rồi ghi giờ.", "rcuk-first-aid", "sja-life-bleeding"),
+    why: said("Pressure does not hold it, so now the band: five to seven centimetres above the wound and never on a joint, tight until it stops, and write down the time.", "Đè không cầm được thì tới lúc dùng ga rô: cột cách vết thương năm tới bảy xăng-ti-mét về phía trên, không cột ngay khớp, siết tới khi ngưng chảy, rồi ghi giờ.", "rcuk-first-aid", "sja-life-bleeding"),
     within: { seconds: 120, basis: "game" },
   },
   { key: "tourniquet-early", acts: ["tourniquet"], states: ["awake-bleeding", "bleeding-held"], verdict: "too-early", skill: "wound-pressure", why: ADVICE["tie-it-off-at-once"].why },
@@ -439,7 +483,7 @@ export const RULES: readonly Rule[] = [
     why: said("Look at the breathing first. Only somebody who breathes normally goes onto the side.", "Coi nhịp thở trước. Chỉ người còn thở bình thường mới cho nằm nghiêng.", "rcuk-first-aid", "sja-recovery"),
   },
   {
-    key: "side-after-fall", acts: ["recovery-position"], states: ["unresponsive-breathing"], fell: true, verdict: "useless", skill: "recovery-position",
+    key: "side-after-fall", acts: ["recovery-position", "lay-down"], states: ["unresponsive-breathing"], fell: true, verdict: "useless", skill: "recovery-position",
     why: said("After a fall like this his neck may be hurt. Leave him as he lies and hold the head still, as long as the airway is free.", "Té như vậy có thể bị thương ở cổ. Cứ để yên và giữ đầu đừng cho xoay, miễn là đường thở còn thông.", "rcuk-first-aid"),
   },
   {
@@ -449,7 +493,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "side-awake-again", acts: ["recovery-position"], states: ["answers-again"], verdict: "right", skill: "recovery-position",
-    why: said("Good. He is still drowsy, and on the side he is safe. Leave the pads on.", "Tốt. Người bệnh còn lơ mơ, nằm nghiêng là an toàn. Vẫn để nguyên miếng dán.", "sja-defibrillator"),
+    why: said("Good. He is still drowsy, and on the side he is safe. If pads are on his chest, leave them there.", "Tốt. Người bệnh còn lơ mơ, nằm nghiêng là an toàn. Nếu đã dán máy thì để nguyên miếng dán.", "sja-defibrillator"),
   },
   {
     key: "side-not-now", acts: ["recovery-position"], states: ANY, verdict: "useless", skill: "recovery-position",
@@ -468,7 +512,11 @@ export const RULES: readonly Rule[] = [
     why: said("His heart does not beat. Only pushing moves the blood.", "Tim không đập. Chỉ có ép tim mới làm máu chảy.", "rcuk-questions"),
   },
   {
-    key: "flat-on-back", acts: ["lay-down"], states: DOWN, verdict: "right", skill: "compressions",
+    key: "back-while-breathing", acts: ["lay-down"], states: ["unresponsive-breathing"], verdict: "useless", skill: "recovery-position",
+    why: said("He breathes normally. On his back the tongue or vomit can close the airway, so turn him onto the side.", "Người bệnh thở bình thường. Nằm ngửa thì lưỡi hoặc đồ ói có thể bít đường thở, nên hãy cho nằm nghiêng.", "brc-breathing", "sja-recovery"),
+  },
+  {
+    key: "flat-on-back", acts: ["lay-down"], states: [...ARREST, "unresponsive-unchecked"], verdict: "right", skill: "compressions",
     why: said("Flat on the back, so that you can see the chest and push.", "Để nằm ngửa thẳng, bạn mới nhìn được ngực và ép tim được.", "erc-everyone", "skds-cardiac-arrest"),
   },
   { key: "sit-up-down", acts: ["sit-up"], states: DOWN, verdict: "harmful", skill: "compressions", why: ADVICE["sit-him-up"].why },

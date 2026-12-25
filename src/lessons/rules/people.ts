@@ -45,9 +45,9 @@ export const TURNS: readonly Turn[] = [
     from: "bleeding",
     seen: said("He was pale and confused, and now he does not answer and does not breathe normally.", "Nãy giờ mặt tái, lơ mơ, giờ kêu không trả lời và thở không bình thường.", "sja-bleeding", "rcuk-bls"),
     ends: ["raise-legs", "keep-warm", "reassure"],
-    begins: ["lay-down", "compress", "send-for-aed"],
+    begins: ["lay-down", "call-ambulance", "compress", "send-for-aed"],
     goesOn: ["press-wound", "tourniquet"],
-    note: said("One pushes on the chest, another keeps the wound closed. If you are alone, a tourniquet frees your hands when the wound is on an arm or a leg.", "Một người ép tim, người kia đè vết thương. Nếu chỉ có một mình mà vết thương ở tay hoặc chân thì ga rô giúp bạn rảnh tay.", "sja-bleeding", "who-first-aid"),
+    note: said("Tell the ambulance that he no longer answers. One pushes on the chest, another keeps the wound closed. If you are alone, a tourniquet frees your hands when the wound is on an arm or a leg.", "Báo cho tổng đài là người bệnh không còn trả lời. Một người ép tim, người kia đè vết thương. Nếu chỉ có một mình mà vết thương ở tay hoặc chân thì ga rô giúp bạn rảnh tay.", "sja-bleeding", "who-first-aid", "nhs-call"),
   },
 ];
 
