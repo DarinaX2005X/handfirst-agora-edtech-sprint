@@ -115,7 +115,7 @@ export class Body {
   /** The shock of a defibrillator. It stops the shivering, and then the heart may find its beat. */
   shock(): "none" | "failed" | "worked" {
     if (this.heart !== "shivers") return "none";
-    const ready = this.shiver * 0.62 + this.pressure * 0.55;
+    const ready = this.shiver * 0.7 + this.pressure * 0.5;
     if (ready + this.chance() * 0.1 > 0.72) {
       this.heart = "beats";
       this.strength = 0.45;
@@ -128,7 +128,7 @@ export class Body {
   step(dt: number) {
     this.time += dt;
     this.byHand = toward(this.byHand, 0, dt, 1.1);
-    this.pressure = this.byHand > 0.2 ? toward(this.pressure, clamp(this.byHand / 0.3), dt, 11) : toward(this.pressure, 0, dt, 3);
+    this.pressure = this.byHand > 0.2 ? toward(this.pressure, clamp(this.byHand / 0.3), dt, 11) : toward(this.pressure, 0, dt, 5.5);
 
     if (this.wound > 0) {
       const leak = this.tourniquet ? 0.02 : 1 - 0.93 * clamp(this.pressed);

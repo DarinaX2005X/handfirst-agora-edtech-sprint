@@ -381,39 +381,40 @@
 
 /* ------------------------------------------------------------ the rhythm */
 
+.rhythm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  will-change: transform;
+}
+
 .beat {
   display: grid;
-  grid-template-columns: auto minmax(180px, 320px) auto;
+  grid-template-columns: auto 190px;
   align-items: center;
-  gap: 6px 24px;
-  padding: 14px 24px 16px;
-  border-radius: 20px;
-  background: var(--deep);
+  gap: 18px;
+  padding: 10px 24px 10px 18px;
+  border-radius: 18px;
+  background: rgb(13 20 48 / 84%);
 }
 
-.beat > p strong {
-  display: block;
+.beat strong {
+  min-width: 1.9ch;
   font-family: var(--display);
   font-weight: 800;
-  font-size: 44px;
+  font-size: 50px;
   line-height: 0.9;
-  font-variant-numeric: tabular-nums;
-  min-width: 2.2ch;
-}
-
-.beat > p {
-  font-size: 15px;
-  line-height: 1.2;
-}
-
-.beat > p:last-of-type {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .scale {
   position: relative;
   height: 14px;
-  margin: 0 0 22px;
+  margin-bottom: 18px;
   border-radius: 7px;
   background: #33448a;
 }
@@ -434,7 +435,7 @@
   margin-left: -6px;
   border-radius: 6px;
   background: var(--paper);
-  box-shadow: 0 0 0 4px var(--deep);
+  box-shadow: 0 0 0 4px var(--deeper);
   transition: left 0.3s var(--out);
 }
 
@@ -456,18 +457,63 @@
   font-variant-numeric: tabular-nums;
 }
 
-.note {
-  padding: 8px 20px 9px;
+.rhythm p {
+  padding: 7px 18px 8px;
   border-radius: 12px;
   background: var(--fruit);
   color: var(--ink);
   font-weight: 700;
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.15;
 }
 
-.note[data-good] {
+.rhythm p[data-good] {
   background: var(--leaf);
+}
+
+/* While the hands work, everything else steps back to the edge. */
+.over[data-pushing] .tray {
+  transform: scale(0.86);
+  transform-origin: 50% 100%;
+  opacity: 0.72;
+  transition: opacity 0.2s;
+}
+
+.over[data-pushing] .tray:hover {
+  opacity: 1;
+}
+
+.over[data-pushing] .time {
+  opacity: 0.8;
+}
+
+.fromFar {
+  position: absolute;
+  right: var(--edge);
+  bottom: 26px;
+  max-width: min(320px, 44vw);
+  padding: 10px 16px 11px;
+  border-radius: 14px 14px 4px 14px;
+  background: rgb(13 20 48 / 84%);
+  font-size: 17px;
+  font-weight: 550;
+  line-height: 1.28;
+  animation: fade 6s forwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  6%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* The beat to push with, shown on the easy level. */
@@ -742,14 +788,13 @@
   }
 
   .beat {
-    grid-template-columns: auto minmax(120px, 1fr) auto;
-    gap: 6px 14px;
-    width: 100%;
-    padding: 12px 16px 12px;
+    grid-template-columns: auto 140px;
+    gap: 14px;
+    padding: 8px 18px 8px 14px;
   }
 
-  .beat > p strong {
-    font-size: 34px;
+  .beat strong {
+    font-size: 40px;
   }
 
   .question h2 {

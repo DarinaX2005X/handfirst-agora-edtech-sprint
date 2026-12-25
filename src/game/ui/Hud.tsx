@@ -60,36 +60,28 @@ function Voice({ bubble, hung }: { bubble: View["bubbles"][number]; hung: RefObj
   );
 }
 
-function Rhythm({ push, easy }: { push: NonNullable<View["push"]>; easy: boolean }) {
+/** The speed of the pushes, right above the hands. The eye does not have to leave the chest. */
+function Rhythm({ push, easy, at, hung }: { push: NonNullable<View["push"]>; easy: boolean; at: readonly [number, number, number]; hung: RefObject<Hung> }) {
   const text = useText();
+  const ref = useHung(hung, at);
   const from = 60, to = 160;
-  const at = push.rate === null ? 0 : Math.min(1, Math.max(0, (push.rate - from) / (to - from)));
+  const where = push.rate === null ? 0.5 : Math.min(1, Math.max(0, (push.rate - from) / (to - from)));
   const stand = push.rate === null ? "none" : push.rate >= RATE.min - 3 && push.rate <= RATE.max + 4 ? "in" : "off";
+  const good = push.note === W.good || push.note === W.begin;
   return (
-    <>
+    <div ref={ref} className={styles.rhythm} data-other={push.other || undefined}>
       <div className={styles.beat}>
-        <p>
-          <strong>{push.count}</strong>
-          {text(UI.pushes)}
-        </p>
-        <div className={styles.scale} data-stand={stand} style={{ "--at": at } as React.CSSProperties}>
+        <strong>{push.rate ?? "–"}</strong>
+        <div className={styles.scale} data-stand={stand} style={{ "--at": where } as React.CSSProperties}>
           <u />
-          {easy && !push.other && <i className={styles.pulse} />}
+          {easy && !push.other && push.count < 40 && <i className={styles.pulse} />}
           <b />
           <span style={{ left: "40%" }}>{RATE.min}</span>
           <span style={{ left: "60%" }}>{RATE.max}</span>
         </div>
-        <p>
-          <strong>{push.rate ?? "–"}</strong>
-          {text(UI.perMinute)}
-        </p>
       </div>
-      {push.note && !push.other && (
-        <p className={styles.note} data-good={push.note === W.good || push.note === W.begin || undefined} aria-live="polite">
-          {text(push.note)}
-        </p>
-      )}
-    </>
+      {push.note && !push.other && <p data-good={good || undefined} aria-live="polite">{text(push.note)}</p>}
+    </div>
   );
 }
 
@@ -134,6 +126,16 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
   );
 }
 
+/** With both hands on the chest the call is only a voice from the ground. */
+function Line({ phone }: { phone: PhoneView }) {
+  const text = useText();
+  return phone.line ? (
+    <p key={phone.line.en} className={styles.fromFar} aria-live="polite">
+      {phone.speaker ? text(phone.line) : text(UI.listening)}
+    </p>
+  ) : null;
+}
+
 /** Buttons in the order in which the number keys choose them. */
 export function inOrder(options: Option[]) {
   const groups: Option[][] = [];
@@ -152,8 +154,13 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
   const { groups, tray, all } = inOrder(view.options);
   const digit = (o: Option) => all.indexOf(o) + 1;
   const mine = view.bubbles.find((b) => b.who === "me");
+  const pushing = !!view.push && !view.push.other;
+  const { x, z, yaw } = run.frame;
+  // Just beyond the hands, over the far side of the chest.
+  const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
   return (
-    <div className={styles.over}>
+    <div className={styles.over} data-pushing={pushing || undefined}>
+      {view.push && <Rhythm push={view.push} easy={run.level === "easy"} at={over} hung={hung} />}
       {view.phase !== "before" && (
         <p className={styles.time} style={{ position: "absolute", right: "var(--edge)", top: 18 }}>
           <strong>{clock(view.clock)}</strong>
@@ -162,7 +169,6 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
       )}
       <div className={styles.head}>
         {view.guide && <p key={view.guide.en} className={styles.guide} aria-live="polite">{text(view.guide)}</p>}
-        {view.push && <Rhythm push={view.push} easy={run.level === "easy"} />}
         {view.question && (
           <section className={styles.question}>
             <h2>{text(view.question.title)}</h2>
@@ -194,7 +200,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
           </div>
         )}
       </div>
-      {view.phone && <Phone phone={view.phone} run={run} />}
+      {view.phone && (pushing ? <Line phone={view.phone} /> : <Phone phone={view.phone} run={run} />)}
     </div>
   );
 }

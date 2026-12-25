@@ -16,6 +16,8 @@ export type Mood = {
   /** Haze towards the glow of the sunset, and away from it. */
   hazeWarm: string;
   hazeCold: string;
+  /** What is left of the sun, right above the end of the street. */
+  ember: string;
   /** Direction on the ground in which the sky glows. */
   glowTo: [number, number];
   /** Metres after which two thirds are haze. */
@@ -38,6 +40,7 @@ export class Air {
     rimColor: { value: new THREE.Color() },
     hazeWarm: { value: new THREE.Color() },
     hazeCold: { value: new THREE.Color() },
+    ember: { value: new THREE.Color() },
     glowTo: { value: new THREE.Vector2(1, 0) },
     hazeAt: { value: 60 },
     zenith: { value: new THREE.Color() },
@@ -67,6 +70,7 @@ export class Air {
     u.rimColor.value.set(mood.rim);
     u.hazeWarm.value.set(mood.hazeWarm);
     u.hazeCold.value.set(mood.hazeCold);
+    u.ember.value.set(mood.ember);
     u.glowTo.value.set(...mood.glowTo).normalize();
     u.hazeAt.value = mood.hazeAt;
     u.zenith.value.set(mood.zenith);
@@ -85,6 +89,7 @@ export const AIR_GLSL = /* glsl */ `
   uniform vec3 rimColor;
   uniform vec3 hazeWarm;
   uniform vec3 hazeCold;
+  uniform vec3 ember;
   uniform vec2 glowTo;
   uniform float hazeAt;
   uniform sampler2D fieldLight;
@@ -124,8 +129,10 @@ export const AIR_GLSL = /* glsl */ `
   }
 
   vec3 airOf(vec3 dir) {
-    float warm = smoothstep(-0.35, 1.0, dot(normalize(dir.xz + 0.0001), glowTo));
-    return mix(hazeCold, hazeWarm, warm * warm);
+    float to = dot(normalize(dir.xz + 0.0001), glowTo);
+    float warm = smoothstep(-0.5, 1.0, to);
+    float low = max(0.0, 1.0 - abs(dir.y) / (length(dir) * 0.24 + 0.0001));
+    return mix(mix(hazeCold, hazeWarm, warm * warm), ember, pow(max(to, 0.0), 26.0) * low * low * 0.85);
   }
 
   vec3 throughAir(vec3 col, vec3 world) {

@@ -8,13 +8,15 @@ import { Action } from "@/ui/Action";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
 import { useText } from "@/words";
-import { CardClock } from "../engine/clock";
 import { BONE } from "../people/rig";
 import { saigon } from "../places/saigon";
 import { CAST } from "../places/saigon.cast";
-import { Run } from "../play/run";
+import { LookBack } from "../play/lookback";
+import { Arrest } from "../play/arrest";
+import type { Run } from "../play/run";
 import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
+import { End } from "./End";
 import styles from "./Game.module.css";
 import { Hud, inOrder, type Hung } from "./Hud";
 import { UI } from "./words";
@@ -31,6 +33,8 @@ export function Game() {
   const [stage, setStage] = useState<Theatre | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const live = useRef<Run | null>(null);
+  const [back, setBack] = useState<LookBack | null>(null);
+  const seen = useRef<LookBack | null>(null);
   const [level, setLevel] = useState<Level>("easy");
   const view = useSyncExternalStore(run?.subscribe ?? nothing, () => run?.view ?? null, () => null);
 
@@ -50,7 +54,6 @@ export function Game() {
   }, []);
 
   useEffect(() => {
-    live.current = run;
     if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) Object.assign(window, { run });
   }, [run]);
 
@@ -60,7 +63,7 @@ export function Game() {
     if (!stage || !box) return;
     const { studio } = stage.picture;
     const canvas = studio.canvas;
-    if (location.search.includes("clock")) stage.picture.clock = new CardClock(stage.picture.renderer.getContext());
+    if (location.search.includes("clock")) stage.picture.measure();
     const home = canvas.parentElement;
     const style = canvas.style.cssText;
     box.append(canvas);
@@ -70,7 +73,8 @@ export function Game() {
       asked = false;
       w = box.clientWidth;
       h = box.clientHeight;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt((BUDGET * quality) / (w * h)));
+      const most = location.search.includes("fine") ? 4_000_000 : BUDGET * quality;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(most / (w * h)));
       stage.picture.size(w * ratio, h * ratio);
       stage.wide = w / h > 1.1;
       canvas.style.cssText = `position:absolute;left:0;top:0;max-width:none;width:${(studio.size.w * w) / stage.picture.width}px;height:${(studio.size.h * h) / stage.picture.height}px`;
@@ -87,7 +91,8 @@ export function Game() {
       if (asked) size();
       const r = live.current;
       const dt = Math.min(0.05, gap / 1000);
-      if (r) r.update(dt);
+      if (seen.current) seen.current.update(dt);
+      else if (r) r.update(dt);
       else stage.idle(dt);
       hang(stage, hung.current, w, h);
       if (++drawn > 30) late = gap > 21 && gap < 200 ? late + 1 : Math.max(0, late - 0.34);
@@ -107,11 +112,33 @@ export function Game() {
     };
   }, [stage]);
 
-  const start = useCallback(() => {
-    if (!stage) return;
-    setRun(new Run(stage, level));
-    frame.current?.focus();
-  }, [stage, level]);
+  const start = useCallback(
+    (at: Level) => {
+      if (!stage) return;
+      seen.current = null;
+      setBack(null);
+      setLevel(at);
+      const next: Run = new Arrest(stage, at);
+      live.current = next;
+      setRun(next);
+      frame.current?.focus();
+    },
+    [stage],
+  );
+  const leave = () => {
+    seen.current = null;
+    live.current = null;
+    setBack(null);
+    setRun(null);
+    stage?.reset();
+  };
+
+  const over = view?.phase === "over";
+  useEffect(() => {
+    if (!over || !run || seen.current) return;
+    seen.current = new LookBack(run);
+    setBack(seen.current);
+  }, [over, run]);
 
   /* Looking, walking and pushing with the mouse, the finger and the keys. */
   const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
@@ -231,7 +258,8 @@ export function Game() {
           live.current?.press(false);
         }}
       />
-      {run && view && <Hud run={run} view={view} hung={hung} />}
+      {run && view && !over && <Hud run={run} view={view} hung={hung} />}
+      {back && <End back={back} again={() => start(level)} harder={level === "hard" ? null : () => start(level === "easy" ? "medium" : "hard")} choose={leave} />}
       {!run && stage && (
         <div className={styles.entrance}>
           <section className={styles.card}>
@@ -245,7 +273,7 @@ export function Game() {
                 </button>
               ))}
             </div>
-            <Action wide onClick={start}>{text(UI.start)}</Action>
+            <Action wide onClick={() => start(level)}>{text(UI.start)}</Action>
           </section>
         </div>
       )}

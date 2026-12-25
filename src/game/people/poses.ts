@@ -374,6 +374,35 @@ export const POSES = {
     footR: { at: [-0.88, 0.09, -0.94], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
   }),
 
+  /** Bent over a head that lies on the ground, holding it from both sides. The head is the origin. */
+  cradling: (t: number): Pose => ({
+    hips: [0, 0.4, -0.82],
+    turn: [0, 0.74 + t * 0.03, 0],
+    spine: [0, 0.2, 0],
+    chest: [0, 0.14, 0],
+    neck: [0, -0.3, 0],
+    head: [0, -0.34 - t * 0.05, 0.05],
+    shoulders: [0.1, 0.1],
+    handL: hand([0.115, 0.17, -0.14], [-0.2, -0.2, 1], [-0.9, -0.2, 0.1], [1, 0.1, -0.3], [0.2, 0.22, 0.24, 0.26, 0.3], 0.4),
+    handR: hand([-0.115, 0.17, -0.14], [0.2, -0.2, 1], [0.9, -0.2, 0.1], [-1, 0.1, -0.3], [0.2, 0.22, 0.24, 0.26, 0.3], 0.4),
+    footL: { at: [0.13, 0.09, -1.16], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.16, -0.2, 1] },
+    footR: { at: [-0.13, 0.09, -1.16], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.16, -0.2, 1] },
+  }),
+  /** Turned onto the side, towards the one who kneels there: the mouth looks to the ground, the upper leg holds him. */
+  side: (): Pose => ({
+    hips: [0.275, 0.165, 0.02],
+    turn: [Math.PI, 0.06, -Q],
+    spine: [0, 0.05, 0],
+    chest: [0, 0.06, 0.02],
+    neck: [0, -0.12, 0.05],
+    head: [0, -0.16, 0.05],
+    shoulders: [0.05, 0.1],
+    handL: hand([-0.1, 0.05, -0.5], [-0.35, 0, -1], [0, -1, 0], [0.6, -0.1, -0.6], EASY, 0.3),
+    handR: hand([-0.42, 0.09, -0.19], [-1, -0.1, -0.15], [0, -1, 0.1], [0.4, 0.3, -1], FLAT, 0.2),
+    footL: { at: [1.1, 0.08, 0.08], toe: [0.6, -0.1, -1], sole: [1, 0, 0.3], knee: [0.1, 0, -1] },
+    footR: { at: [0.78, 0.1, -0.3], toe: [0.5, -0.1, -1], sole: [1, 0, 0.3], knee: [-0.4, 0.05, -1] },
+  }),
+
   /** The one who needs help, flat on the back, head towards -x. */
   lying: (): Pose => ({
     hips: [0.275, 0.118, 0],

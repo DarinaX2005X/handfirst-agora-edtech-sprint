@@ -9,17 +9,24 @@ export class Hands {
   idle = 0;
   longest = 0;
   private gap = 0;
+  private excused = -1;
   private begun = false;
 
   add(at: number, depth: number, up: number): Push {
     const last = this.pushes[this.pushes.length - 1];
-    if (last && at - last.at > 1.6) this.longest = Math.max(this.longest, at - last.at);
+    const since = last ? Math.max(last.at, this.excused) : at;
+    if (at - since > 1.6) this.longest = Math.max(this.longest, at - since);
     this.pushes.push({ at, depth, up, rate: null });
     const p = this.pushes[this.pushes.length - 1];
     p.rate = this.rate(at);
     this.begun = true;
     this.gap = 0;
     return p;
+  }
+
+  /** Up to this moment nobody was allowed to push: the machine was looking or giving a shock. */
+  excuse(until: number) {
+    this.excused = until;
   }
 
   step(dt: number) {

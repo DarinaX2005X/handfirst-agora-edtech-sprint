@@ -1,4 +1,4 @@
-import type { Text } from "@/lessons/types";
+import type { Said, Text } from "@/lessons/types";
 
 const t = (en: string, vi: string): Text => ({ en, vi });
 
@@ -44,6 +44,16 @@ export const W = {
   meHelp: t("Help! Somebody has collapsed here!", "Cứu với! Có người ngất xỉu ở đây!"),
   meClear: t("Everybody away!", "Tránh ra hết!"),
   meSafe: t("No traffic here, nothing hot, nothing loose. I can go to him.", "Không có xe, không có gì nóng hay hở điện. Tới được."),
+  lookFirst: t("One look around first", "Nhìn quanh trước đã"),
+  meBack: t("He does not breathe. Back onto his back.", "Chú ấy không thở. Đặt nằm ngửa lại."),
+  meStop: t("Stop! Somebody is lying here!", "Dừng lại! Có người nằm ở đây!"),
+  meMotorbike: t("A motorbike is coming along the pavement!", "Có xe máy chạy trên vỉa hè tới!"),
+  stopIt: t("Stop it!", "Chặn xe lại!"),
+  riderSorry: t("I did not see him! I stop here and block the way.", "Tui không thấy! Tui đậu ngang đây chặn đường cho."),
+  riderHorn: t("Watch out! Out of the way!", "Coi chừng! Tránh ra!"),
+  daughterScream: t("His legs! That was close!", "Coi chừng chân ba em! Suýt nữa rồi!"),
+  daughterBreath: t("He moved! Dad, can you hear me?", "Ba nhúc nhích rồi! Ba nghe con không?"),
+  stopsHere: t("He is breathing. Stop pushing.", "Chú ấy thở rồi. Ngưng ép đi."),
   meGrill: t("The coals are behind him, far enough. I can go to him.", "Lò than ở phía sau, đủ xa. Tới được."),
 
   question: t("Is he breathing normally?", "Chú ấy có thở bình thường không?"),
@@ -80,6 +90,10 @@ export const W = {
   gCall: t("Nobody has called yet. Call now and put the phone on speaker.", "Chưa ai gọi cấp cứu. Gọi ngay và bật loa ngoài."),
   gAed: t("Send somebody for a defibrillator. Click on a person.", "Nhờ người đi lấy máy sốc tim. Bấm vào một người."),
   gSwap: t("You get tired. Ask somebody to take over.", "Bạn mệt rồi. Nhờ người vào thay."),
+  gAgain: t("He moves. Look at his breathing once more.", "Chú ấy nhúc nhích. Coi lại hơi thở."),
+  gSide: t("He breathes, but he does not answer. Turn him on his side.", "Chú ấy thở nhưng chưa tỉnh. Đặt nằm nghiêng."),
+  gStay: t("Stay with him and watch his breathing until the crew is there.", "Ở lại bên cạnh và coi chừng hơi thở tới khi xe cấp cứu tới."),
+  gStop: t("Stop the motorbike before you go to him.", "Chặn xe máy lại trước khi tới chỗ chú ấy."),
   gKeep: t("Keep pushing until the crew takes over.", "Ép tiếp tới khi nhân viên cấp cứu vào thay."),
   gMachine: t("The defibrillator is here. Let somebody push while you switch it on.", "Có máy sốc tim rồi. Nhờ người khác ép, bạn bật máy."),
   gClear: t("Nobody may touch him now.", "Giờ không ai được chạm vào chú ấy."),
@@ -120,6 +134,17 @@ export const W = {
   mGo: t("Shock delivered. Begin compressions.", "Đã sốc điện. Bắt đầu ép tim."),
   mTouch: t("Somebody is touching the patient. Stand clear.", "Có người đang chạm vào người bệnh. Tránh ra."),
 } as const;
+
+/** Why something mattered that nobody did. */
+export const WHY = {
+  motorbike: {
+    ...t(
+      "Nobody had looked around. When traffic stands, motorbikes take the pavement, and this one missed his legs by a hand's breadth.",
+      "Không ai nhìn quanh. Khi kẹt xe, xe máy leo lên vỉa hè, và chiếc này suýt cán chân chú ấy.",
+    ),
+    sources: ["sja-cpr", "rcuk-bls"],
+  } satisfies Said,
+};
 
 /** The operator at the emergency number, and what one can answer. */
 export const CALL = {
@@ -168,6 +193,7 @@ export const NAMES: Record<string, Text> = {
   pharmacist: t("The pharmacist", "Chị nhà thuốc"),
   seller: t("The fruit seller", "Cô bán trái cây"),
   nurse: t("The woman with the backpack", "Chị đeo ba lô"),
+  rogue: t("The rider", "Người chạy xe"),
   filmer: t("The young man with the phone", "Cậu thanh niên cầm điện thoại"),
   eater: t("The man in blue", "Anh áo xanh"),
   friend: t("The woman in the dotted shirt", "Chị áo chấm bi"),

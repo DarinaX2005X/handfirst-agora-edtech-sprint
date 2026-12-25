@@ -56,7 +56,7 @@ export class Eyes {
     this.call = this.hold = null;
     this.bent = false;
     this.seated = false;
-    this.share = 0;
+    this.share = this.lifted = this.up = 0;
     this.low = this.jolt = 0;
     this.zoom = this.zoomed = 1;
   }
@@ -80,6 +80,13 @@ export class Eyes {
     this.hold = { yaw, pitch, left: seconds };
   }
   private hold: { yaw: number; pitch: number; left: number } | null = null;
+
+  /** A look up to whoever speaks, and back to the hands by itself. */
+  lift(seconds: number) {
+    this.lifted = seconds;
+  }
+  private lifted = 0;
+  private up = 0;
 
   shake(strength: number) {
     this.jolt = Math.max(this.jolt, strength);
@@ -133,10 +140,12 @@ export class Eyes {
     this.share = Math.min(1, Math.max(0, this.share + (this.seated ? dt : -dt) / 0.5));
     if (this.share > 0) cam.position.lerp(this.seatAt, smooth(this.share));
 
+    this.lifted -= dt;
+    this.up += ((this.lifted > 0 ? 0.42 : 0) - this.up) * k(4);
     this.jolt *= Math.exp(-dt * 5);
     const j = this.jolt * 0.05;
     const yaw = this.yaw - this.driftX * 0.1 + Math.sin(this.time * 31) * j;
-    const pitch = this.pitch + (this.driftY > 0 ? this.driftY * this.reach : this.driftY * 0.06) + Math.sin(this.time * 37 + 1) * j + Math.sin(this.time * 0.9) * 0.0035;
+    const pitch = this.pitch + this.up + (this.driftY > 0 ? this.driftY * this.reach : this.driftY * 0.06) + Math.sin(this.time * 37 + 1) * j + Math.sin(this.time * 0.9) * 0.0035;
     cam.position.y += Math.sin(this.time * 41) * j * 0.4;
     this.ahead.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     this.m.lookAt(cam.position, this.headAt.copy(cam.position).add(this.ahead), cam.up);

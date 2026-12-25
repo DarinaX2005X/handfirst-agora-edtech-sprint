@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Studio } from "@/stage/studio";
 import { SHADOW, type Air } from "./air";
-import type { CardClock } from "./clock";
+import { CardClock } from "./clock";
 import type { Field } from "./field";
 import { LAYER } from "./layers";
 import { noise } from "./noise";
@@ -220,6 +220,10 @@ export class Picture {
         },
       ),
     };
+  }
+
+  measure() {
+    this.clock = new CardClock(this.renderer.getContext());
   }
 
   size(w: number, h: number) {

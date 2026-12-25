@@ -24,7 +24,8 @@ export type Question = { title: Text; line?: Text; answers: { label: Text; run: 
 export type Entry = {
   act: ActId;
   at: number;
-  verdict: Verdict;
+  /** "missed": it was not done, and something came of it. */
+  verdict: Verdict | "missed";
   why: Said | null;
   skill: LessonId;
   /** Who did it, when it was not the player. */

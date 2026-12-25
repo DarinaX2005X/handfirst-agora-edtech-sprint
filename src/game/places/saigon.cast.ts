@@ -150,6 +150,16 @@ export const CAST: Part[] = [
     cheer: 0.8,
   },
   {
+    id: "rogue",
+    figure: "man",
+    look: look("warm", { top: ["#5BA7E8", "#2A5AA8"], trim: ["#5BA7E8", "#2A5AA8"], trousers: ["#3A3048", "#1E1830"] }),
+    at: { x: 30, z: 4.1, yaw: -Math.PI / 2 },
+    rest: () => hold("riding", 0),
+    worn: [{ what: "helmet", color: "#FF9A3D" }],
+    temper: "stays",
+    waits: true,
+  },
+  {
     id: "crew",
     figure: "rider",
     look: look("tan", { top: ["#F2F6FF", "#8E9AD0"], trim: ["#D92E4B", "#8C0F33"], trousers: ["#2A3A78", "#161E48"] }, { kind: "safety", ink: "#FF6A3D" }),

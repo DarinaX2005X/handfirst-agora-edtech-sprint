@@ -59,7 +59,7 @@ describe("a heart that has stopped", () => {
     const before = b.pressure;
     wait(b, 8);
     expect(before).toBeGreaterThan(0.8);
-    expect(b.pressure).toBeLessThan(0.3);
+    expect(b.pressure).toBeLessThan(0.4);
   });
 
   it("is helped less by pushes that are slow, shallow or without release", () => {

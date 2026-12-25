@@ -22,6 +22,7 @@ import { RIDERS } from "../places/saigon.cast";
 import { defibrillator, OWN } from "../places/things";
 import { Traffic } from "../places/traffic";
 import { Eyes } from "./eyes";
+import { Film } from "./film";
 
 const FONTS = [
   ["800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn"],
@@ -49,6 +50,9 @@ export class Theatre {
   readonly eyes = new Eyes();
   readonly actors = new Map<string, Actor>();
   readonly everyone: Actor[] = [];
+  readonly film: Film;
+  /** The scene is looked at from outside, so the player is a whole person in it. */
+  outside = false;
   readonly me: Actor;
   /** My own shadow and my reflection need a head, which my own eyes must not see. */
   private readonly shell: Figure;
@@ -127,6 +131,7 @@ export class Theatre {
       a.pose.set(ends("riding")[0]);
       this.riders.push(a);
     }
+    this.film = new Film([...this.everyone, this.me]);
   }
 
   private put(p: Part) {
@@ -142,6 +147,7 @@ export class Theatre {
     for (const p of this.cast) this.actors.get(p.id)!.reset(p.at, p.rest?.(), p.cheer ?? 0.2, !p.waits);
     this.me.reset({ x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, hold("stand", 0.2), 0, true);
     this.puffs.length = 0;
+    this.outside = false;
     this.aed = null;
     this.padsOn = [];
     this.phoneAt = null;
@@ -197,7 +203,8 @@ export class Theatre {
     for (const a of this.everyone) a.write(crowd);
     for (const a of this.everyone) a.show(crowd, p, eyes.ahead, this.centre);
     this.me.write(crowd);
-    crowd.show(this.me.row, this.me.figure, 0, LAYER.eye);
+    if (this.outside) crowd.show(this.me.row, this.shell, 1, LAYER.eye);
+    else crowd.show(this.me.row, this.me.figure, 0, LAYER.eye);
     crowd.show(this.me.row, this.shell, 2, LAYER.shadow);
     crowd.show(this.me.row, this.shell, 2, LAYER.mirror);
     this.traffic.rides.forEach((r, i) => {

@@ -18,9 +18,13 @@ export class Film {
   private readonly bodies: Int16Array;
   private readonly roots: Float32Array;
   private readonly faces: Float32Array;
-  /** Blood that reaches the brain, as a share of a healthy heart. */
+  /** Blood that moves, as a share of what a healthy heart moves. */
   readonly flow: Float32Array;
+  /** The ambulance and the driver's motorbike along the street, and how deep the chest is pushed. */
+  private readonly extra: Float32Array;
   readonly times: Float32Array;
+  /** Ambulance, driver and depth at the moment that is shown. */
+  readonly now = [NaN, NaN, 0];
   length = 0;
   private rest = 0;
 
@@ -31,6 +35,7 @@ export class Film {
     this.faces = new Float32Array(n * FACE);
     this.flow = new Float32Array(this.most);
     this.times = new Float32Array(this.most);
+    this.extra = new Float32Array(this.most * 3);
   }
 
   begin() {
@@ -38,17 +43,19 @@ export class Film {
     this.rest = 0;
   }
 
-  add(dt: number, clock: number, flow: number) {
+  add(dt: number, now: number, flow: number, ambulance: number, away: number, dent: number) {
     this.rest -= dt;
     if (this.rest > 0 || this.length >= this.most) return;
     this.rest += 1 / RATE;
     const f = this.length++;
-    this.times[f] = clock;
+    this.times[f] = now;
     this.flow[f] = flow;
+    this.extra.set([ambulance, away, dent], f * 3);
     this.actors.forEach((a, k) => {
       const i = f * this.actors.length + k;
       const b = i * SIZE;
-      for (let j = 0; j < SIZE; j++) this.bodies[b + j] = a.pose[j] * FINE;
+      const s = a.outside ?? a.pose;
+      for (let j = 0; j < SIZE; j++) this.bodies[b + j] = s[j] * FINE;
       const r = a.root;
       this.roots.set([r.x, r.y, r.z, r.yaw, a.visible ? 1 : 0], i * ROOT);
       const e = a.face;
@@ -57,16 +64,16 @@ export class Film {
   }
 
   /** The place of a moment in the film. */
-  find(clock: number) {
+  find(now: number) {
     let a = 0, b = this.length - 1;
     while (a < b) {
       const m = (a + b + 1) >> 1;
-      if (this.times[m] <= clock) a = m;
+      if (this.times[m] <= now) a = m;
       else b = m - 1;
     }
     const next = Math.min(this.length - 1, a + 1);
     const span = this.times[next] - this.times[a];
-    return a + (span > 0 ? Math.min(1, Math.max(0, (clock - this.times[a]) / span)) : 0);
+    return a + (span > 0 ? Math.min(1, Math.max(0, (now - this.times[a]) / span)) : 0);
   }
 
   /** Puts everybody back to where they were. `at` may lie between two pictures. */
@@ -75,6 +82,10 @@ export class Film {
     const f = Math.min(this.length - 1, Math.floor(at));
     const g = Math.min(this.length - 1, f + 1);
     const n = this.actors.length;
+    for (let k = 0; k < 3; k++) {
+      const [p, q] = [this.extra[f * 3 + k], this.extra[g * 3 + k]];
+      this.now[k] = Number.isNaN(p) || Number.isNaN(q) ? p : p + (q - p) * (at - f);
+    }
     this.actors.forEach((a, k) => {
       const i = f * n + k, j = g * n + k;
       const p = this.roots, r = a.root;

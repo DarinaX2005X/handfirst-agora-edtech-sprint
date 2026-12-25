@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { CardClock } from "@/game/engine/clock";
 import { Air } from "@/game/engine/air";
 import { Field } from "@/game/engine/field";
 import { groundOf } from "@/game/engine/ground";
@@ -25,11 +24,11 @@ export function Lab() {
       const q = new URLSearchParams(location.search);
       const picture = new Picture();
       canvas.current!.append(picture.studio.canvas);
-      if (q.get("clock")) picture.clock = new CardClock(picture.renderer.getContext());
+      if (q.get("clock")) picture.measure();
       const here = q.get("place") !== "0";
       const air = new Air(here ? saigon.mood : {
         keyFrom: [0.55, 0.8, 0.75], key: "#FFD9A6", keyPower: 0.95, skyLight: "#6F86D6", groundLight: "#5A3F6E", shadePower: 1.1,
-        rimFrom: [-0.6, 0.5, -0.8], rim: "#8FC4FF", hazeWarm: "#E8795A", hazeCold: "#2C3F78", glowTo: [-1, -0.25], hazeAt: 60, zenith: "#1B2A63", cloudLit: "#FF9E7A", cloudShade: "#5A4A8A",
+        rimFrom: [-0.6, 0.5, -0.8], rim: "#8FC4FF", hazeWarm: "#E8795A", hazeCold: "#2C3F78", ember: "#FFAA78", glowTo: [-1, -0.25], hazeAt: 60, zenith: "#1B2A63", cloudLit: "#FF9E7A", cloudShade: "#5A4A8A",
       });
       const field = new Field(air, here ? saigon.lit : { x: -30, z: -16, w: 60, d: 36 }, here ? saigon.lamps : [{ at: [-3, 3, 2], color: "#FFB45E", power: 1, reach: 2 }, { at: [3, 3, -1], color: "#6FF2D0", power: 0.8, reach: 1.6 }]);
       field.prepare(picture.renderer);

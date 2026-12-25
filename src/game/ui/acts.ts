@@ -1,0 +1,43 @@
+import type { ActId, Text } from "../play/types";
+
+const t = (en: string, vi: string): Text => ({ en, vi });
+
+/** What was done, as it stands on the line of time. Short, because many of them lie side by side. */
+export const DONE: Partial<Record<ActId, Text>> = {
+  "check-safety": t("Looked for danger", "Nhìn coi có nguy hiểm"),
+  "shake-and-shout": t("Shook him and asked", "Lay vai và hỏi"),
+  "check-breathing": t("Looked at his breathing", "Coi hơi thở"),
+  "check-pulse": t("Searched for a pulse", "Tìm mạch"),
+  "call-ambulance": t("Called the ambulance", "Gọi cấp cứu"),
+  "speaker-on": t("Speaker on", "Bật loa ngoài"),
+  "send-someone-to-call": t("Sent somebody to call", "Nhờ người gọi"),
+  "ask-for-doctor": t("Asked for a doctor", "Hỏi bác sĩ"),
+  "send-for-aed": t("Sent for the defibrillator", "Nhờ lấy máy sốc tim"),
+  "clear-space": t("Made room", "Kêu mọi người lùi ra"),
+  "send-someone-to-meet-ambulance": t("Sent somebody to the corner", "Cho người ra đón xe"),
+  "bare-chest": t("Opened his shirt", "Mở áo"),
+  "place-pads": t("Put the pads on", "Dán miếng dán"),
+  "stand-clear": t("Everybody away", "Mọi người tránh ra"),
+  shock: t("Shock", "Sốc điện"),
+  compress: t("First push", "Ép lần đầu"),
+  "resume-compressions": t("Pushed again", "Ép tiếp"),
+  swap: t("Somebody took over", "Có người vào thay"),
+  "recovery-position": t("Turned him on his side", "Đặt nằm nghiêng"),
+  "back-blows": t("Blows on the back", "Vỗ lưng"),
+  "abdominal-thrusts": t("Thrusts", "Ép bụng"),
+  "encourage-cough": t("Let her cough", "Để chị ấy ho"),
+  "ask-choking": t("Asked whether she chokes", "Hỏi có mắc nghẹn không"),
+  "look-in-mouth": t("Looked into the mouth", "Nhìn vào miệng"),
+  "press-wound": t("Pressed on the wound", "Đè vết thương"),
+  "pack-wound": t("Packed the wound", "Nhét gạc vào vết thương"),
+  "dress-wound": t("Bandaged it", "Băng lại"),
+  tourniquet: t("Tourniquet", "Cột ga rô"),
+  "lay-down": t("Laid down", "Cho nằm xuống"),
+  "raise-legs": t("Raised the legs", "Kê chân cao"),
+  "keep-warm": t("Kept warm", "Giữ ấm"),
+  reassure: t("Spoke calmly", "Trấn an"),
+  "give-water": t("Gave water", "Cho uống nước"),
+  "sit-up": t("Sat him up", "Đỡ ngồi dậy"),
+  "move-person": t("Moved him away", "Đưa ra chỗ khác"),
+  "hand-over": t("The crew is there", "Nhân viên cấp cứu tới"),
+};

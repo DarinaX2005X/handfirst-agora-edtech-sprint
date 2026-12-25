@@ -15,6 +15,7 @@ export type Task =
   | { run: () => void }
   | { until: () => boolean };
 
+const UP = hold("stand", 0.2);
 const TURN = Math.PI * 2;
 const near = (a: number, b: number) => {
   let d = (b - a) % TURN;
@@ -38,6 +39,8 @@ export class Actor {
   private way: [number, number][] = [];
   private speed = 0;
   private wish = 1.2;
+  private stuck = 0;
+  private closest = Infinity;
   private phase = Math.random();
   private tasks: Task[] = [];
   private task: Task | null = null;
@@ -62,6 +65,8 @@ export class Actor {
   dent = 0;
   chest: [number, number, number] = [0, 1.2, 0];
   visible = true;
+  /** How the own body looks to the others, when it holds itself differently for the own eyes. */
+  outside: Stance | null = null;
   /** For the body one looks out of: 1 leaves out the chest. */
   hidden = 0;
   /** Laid over the pose after everything else. */
@@ -147,6 +152,8 @@ export class Actor {
   walkTo(ways: Ways, x: number, z: number, speed = 1.25) {
     this.way = ways.path(this.root.x, this.root.z, x, z);
     this.wish = speed;
+    this.stuck = 0;
+    this.closest = Infinity;
   }
 
   turnTo(yaw: number, dt: number, rate = 5) {
@@ -166,7 +173,11 @@ export class Actor {
       this.spent = 0;
       const t = this.task;
       if (!t) return;
-      if ("go" in t) this.walkTo(ways, t.go[0], t.go[1], t.speed);
+      if ("go" in t) {
+        // Whoever sat or crouched gets up first.
+        this.play(UP, 0.45);
+        this.walkTo(ways, t.go[0], t.go[1], t.speed);
+      }
       else if ("move" in t) this.play(t.move, t.fade);
       else if ("run" in t) t.run();
     }
@@ -190,8 +201,12 @@ export class Actor {
       const [gx, gz] = this.way[0];
       let dx = gx - this.root.x, dz = gz - this.root.z;
       const d = Math.hypot(dx, dz);
+      // Whoever does not get on for a while squeezes through.
+      this.stuck = d < this.closest - 0.02 ? Math.max(0, this.stuck - dt * 2) : this.stuck + dt;
+      this.closest = Math.min(this.closest, d);
       if (d < (this.way.length > 1 ? 0.35 : 0.12)) {
         this.way.shift();
+        this.closest = Infinity;
       } else {
         dx /= d;
         dz /= d;
@@ -199,7 +214,7 @@ export class Actor {
           if (o === this || !o.visible) continue;
           const ox = this.root.x - o.root.x, oz = this.root.z - o.root.z;
           const r = Math.hypot(ox, oz);
-          if (r < 0.75 && r > 0.01) {
+          if (r < 0.75 && r > 0.01 && this.stuck < 0.7) {
             const push = (0.75 - r) * 1.7;
             dx += (ox / r) * push - (oz / r) * push * 0.7;
             dz += (oz / r) * push + (ox / r) * push * 0.7;
