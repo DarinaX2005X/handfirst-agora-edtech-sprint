@@ -11,7 +11,7 @@ const base = process.argv[2] ?? "http://localhost:3100";
 const browser = await chromium.launch({
   args: ["--mute-audio", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
 });
-let failed = 0;
+const failed = [];
 
 const watch = () => {
   const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -48,10 +48,10 @@ async function check(name, asked, act) {
     await page.waitForTimeout(1500);
     const now = await state(page);
     const good = now.live === 0 && now.asked === asked && told !== false;
-    if (!good) failed++;
+    if (!good) failed.push(`${name}: ${now.live} live, asked ${now.asked} of ${asked}`);
     console.log(`${good ? "ok  " : "FAIL"} ${name}: ${now.live} live, asked ${now.asked} of ${asked}`);
   } catch (error) {
-    failed++;
+    failed.push(`${name}: ${error.message.split("\n")[0]}`);
     console.log(`FAIL ${name}: ${error.message.split("\n")[0]}`);
   }
   await context.close();
@@ -142,5 +142,5 @@ await check("the camera is unplugged", 1, async (page) => {
 });
 
 await browser.close();
-console.log(failed ? `${failed} failed` : "The camera was off after every one of them.");
-process.exit(failed ? 1 : 0);
+console.log(failed.length ? `Failed: ${failed.join("; ")}` : "The camera was off after every one of them.");
+process.exit(failed.length ? 1 : 0);
