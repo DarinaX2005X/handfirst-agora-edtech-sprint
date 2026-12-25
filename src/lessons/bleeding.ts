@@ -245,7 +245,7 @@ export const bleeding: Lesson = {
   ],
   home: {
     things: text("A towel, folded thick, and a firm cushion", "Một cái khăn gấp dày và một cái gối cứng"),
-    prepare: text("Lay the towel on the cushion and kneel before it, so that your weight can help.", "Để khăn lên cái gối rồi quỳ ngay trước mặt, như vậy dùng được sức nặng của người."),
+    prepare: text("Lay the towel on the cushion and kneel before it, so that your weight can help.", "Để khăn lên cái gối rồi quỳ sát vào, như vậy dùng được sức nặng của người."),
     safety: text("Never tie off an arm or a leg for practice.", "Tuyệt đối không cột ga rô lên tay chân ai để tập."),
   },
 };
