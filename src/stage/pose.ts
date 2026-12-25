@@ -243,3 +243,16 @@ export function between(a: Pose, b: Pose, t: number): Pose {
     footR: mixFoot(a.footR, b.footR, t),
   };
 }
+
+/** Where a point of the resting body is once the pose is worn. */
+export function pointOn(person: Person, solved: ReturnType<typeof solve>, bone: string, rest: V): V {
+  const i = index[bone];
+  const p = v(rest).sub(person.rest[i]).applyQuaternion(solved.world[i]).add(solved.place[i]);
+  return [p.x, p.y, p.z];
+}
+
+/** Which way a direction of the resting body looks once the pose is worn. */
+export function wayOn(solved: ReturnType<typeof solve>, bone: string, rest: V): V {
+  const p = v(rest).applyQuaternion(solved.world[index[bone]]);
+  return [p.x, p.y, p.z];
+}

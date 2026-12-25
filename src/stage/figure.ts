@@ -21,13 +21,18 @@ export function loadFigure(name: string, base = "/figures/"): Promise<FigureData
   const wait = fetch(`${base}${name}.bin`)
     .then((r) => {
       if (!r.ok) throw new Error(`The figure ${name} did not load (${r.status})`);
-      return r.arrayBuffer();
+      // The files are stored packed, whatever the server does.
+      return new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     })
     .then(readFigure);
   wait.catch(() => loaded.delete(name));
   loaded.set(name, wait);
   return wait;
 }
+
+/** Everything the first page draws with, the first screen first. */
+export const FIRST = ["lan", "minh"];
+export const LATER = ["heart", "brain", "minh-bare", "nam", "mai"];
 
 export function readFigure(buffer: ArrayBuffer): FigureData {
   const length = new DataView(buffer).getUint32(0, true);

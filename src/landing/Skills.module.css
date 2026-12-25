@@ -1,0 +1,169 @@
+.skills {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) 7fr;
+  grid-template-areas:
+    "head stage"
+    "list stage"
+    "list facts";
+  grid-template-rows: auto 1fr auto;
+  column-gap: clamp(28px, 4vw, 72px);
+  padding: 104px var(--edge) 96px;
+  background: var(--floor);
+}
+
+.head {
+  grid-area: head;
+  margin-bottom: 36px;
+}
+
+.head h2 {
+  font-size: clamp(38px, 4.1vw, 62px);
+}
+
+.head p {
+  margin-top: 20px;
+}
+
+.list {
+  grid-area: list;
+  align-self: start;
+}
+
+.list li {
+  border-radius: 16px;
+  transition: background-color 0.25s;
+}
+
+.list li[data-open] {
+  background: var(--floor-light);
+}
+
+.list h3 {
+  font-size: clamp(24px, 2.05vw, 30px);
+  font-weight: 700;
+}
+
+.list h3 button {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 22px 8px;
+  text-align: left;
+  font: inherit;
+  line-height: 1;
+  border-radius: 16px;
+  transition: background-color 0.2s, padding 0.3s var(--out);
+}
+
+.list li:not([data-open]) h3 button:hover {
+  background: color-mix(in srgb, var(--floor-light) 55%, transparent);
+  padding-left: 30px;
+}
+
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--out);
+}
+
+li[data-open] .more {
+  grid-template-rows: 1fr;
+}
+
+.more > div {
+  overflow: hidden;
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding: 0 22px;
+}
+
+li[data-open] .more > div {
+  padding-bottom: 26px;
+}
+
+.closed {
+  font-weight: 600;
+  color: var(--paper-deep);
+  opacity: 0.85;
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 480px;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+}
+
+.stage canvas {
+  position: absolute;
+  /* The floor of the scene runs under the list and out to the edge of the page. */
+  z-index: -1;
+  inset: -60px calc(-1 * var(--edge)) 0 auto;
+  width: calc(100% + var(--edge) + 20vw);
+  height: calc(100% + 60px);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.stage canvas[data-ready] {
+  opacity: 1;
+}
+
+.facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  padding-top: 26px;
+}
+
+.facts dt {
+  font-weight: 700;
+  color: var(--leaf);
+}
+
+.facts dd {
+  line-height: 1.35;
+}
+
+.facts dd::first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "stage" "facts" "list";
+    grid-template-rows: none;
+    padding: 72px var(--edge) 64px;
+  }
+
+  .head {
+    margin-bottom: 8px;
+  }
+
+  .stage {
+    min-height: 380px;
+  }
+
+  .stage canvas {
+    inset: 0 calc(-1 * var(--edge));
+    width: calc(100% + 2 * var(--edge));
+    height: 100%;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 22px 0 26px;
+  }
+
+  .list h3 {
+    font-size: 25px;
+  }
+}

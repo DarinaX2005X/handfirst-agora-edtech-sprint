@@ -1,0 +1,177 @@
+.board {
+  --ground: var(--floor-deep);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-areas: "picture numbers" "beats beats";
+  gap: 18px;
+  padding: 18px;
+  border-radius: 30px;
+  background: var(--floor-deep);
+}
+
+.picture {
+  grid-area: picture;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffc3b4;
+}
+
+.picture > canvas,
+.picture > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 11px 22px 12px;
+  border-radius: 14px;
+  background: var(--fruit);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  text-align: center;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  transition: transform 0.4s var(--spring), opacity 0.2s, background-color 0.2s;
+}
+
+.hint[data-on] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hint[data-calm] {
+  background: var(--leaf);
+}
+
+.numbers {
+  grid-area: numbers;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 14px 4px 8px;
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.count strong {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(110px, 10.4vw, 156px);
+  line-height: 0.76;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.count span {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.numbers dl {
+  display: grid;
+  gap: 8px;
+}
+
+.numbers dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--floor);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.numbers dl div[data-stands="off"] {
+  background: var(--fruit);
+  color: var(--ink);
+}
+
+.numbers dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.beats {
+  grid-area: beats;
+}
+
+.beats p {
+  margin-top: 10px;
+  font-size: 16px;
+  text-align: right;
+  color: var(--paper-deep);
+}
+
+@media (max-width: 1100px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+@media (max-width: 860px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "picture" "numbers" "beats";
+    gap: 14px;
+    padding: 12px;
+    border-radius: 24px;
+  }
+
+  .picture {
+    aspect-ratio: 1;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 20px;
+    padding: 6px 6px 0;
+  }
+
+  .count {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .count strong {
+    font-size: 88px;
+    min-width: 1.6ch;
+  }
+
+  .hint {
+    font-size: 19px;
+    bottom: 12px;
+    padding: 9px 16px 10px;
+  }
+
+  .numbers dl {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .numbers dl div {
+    padding: 0 12px;
+  }
+}

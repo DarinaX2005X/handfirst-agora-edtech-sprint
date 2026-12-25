@@ -20,7 +20,7 @@ export function frameRescue(camera: THREE.PerspectiveCamera, w: number, h: numbe
     const y = 300;
     camera.fov = 25;
     camera.position.set(-1.2, 1.0, 2.5);
-    camera.lookAt(-0.02, 0.52, 0);
-    aimAt(camera, { x: 0, y, w, h: h - y - 10 }, w, h);
+    camera.lookAt(-0.02, 0.54, 0);
+    aimAt(camera, { x: 0, y, w, h: 410 }, w, h);
   }
 }

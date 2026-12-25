@@ -5,9 +5,8 @@ import { useEffect, useState } from "react";
 import { en } from "@/words/en";
 import { ActionLink } from "./Action";
 import styles from "./Header.module.css";
+import { LESSON } from "./links";
 import { Mark } from "./Mark";
-
-export const LESSON = "/lessons/cardiac-arrest";
 
 /** On the landing page the name joins the sign only when the large one has scrolled away. */
 export function Header({ opening }: { opening?: boolean }) {
@@ -28,11 +27,11 @@ export function Header({ opening }: { opening?: boolean }) {
         <span aria-hidden="true">{en.name}</span>
       </Link>
       <nav aria-label={t.label} className={styles.nav}>
-        <a href="/#skills">{t.skills}</a>
-        <a href="/#learn">{t.learn}</a>
-        <a href="/#call">{t.call}</a>
-        <a href="/#game">{t.game}</a>
-        <a href="/#sources">{t.sources}</a>
+        <Link href="/#skills">{t.skills}</Link>
+        <Link href="/#learn">{t.learn}</Link>
+        <Link href="/#call">{t.call}</Link>
+        <Link href="/#game">{t.game}</Link>
+        <Link href="/#sources">{t.sources}</Link>
       </nav>
       <ActionLink href={LESSON} tone="paper" small>
         {t.start}

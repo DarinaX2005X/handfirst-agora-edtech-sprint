@@ -1,0 +1,33 @@
+.missing {
+  position: relative;
+  height: clamp(640px, calc(100svh - 72px), 860px);
+  background: var(--wall);
+  overflow: clip;
+}
+
+.words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 72px var(--edge) 0;
+  text-align: center;
+}
+
+.words h1 {
+  font-size: clamp(38px, 5vw, 72px);
+}
+
+.words p {
+  font-size: 20px;
+}
+
+.words div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 8px;
+}

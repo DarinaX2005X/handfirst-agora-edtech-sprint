@@ -146,7 +146,7 @@ export function thingFor(litColor: string, shadeColor: string, light: Light, glo
         vec4 world = modelMatrix * p;
         vNormalW = normalize(mat3(modelMatrix) * n);
         vec3 off = (world.xyz - dent.xyz) * vec3(1.0, 0.4, 1.0);
-        float give = dent.w * exp(-dot(off, off) * 60.0);
+        float give = dent.w * exp(-dot(off, off) * 85.0);
         world.y -= give * smoothstep(0.0, 0.1, world.y);
         vNormalW = normalize(vNormalW + vec3(off.x, 0.0, off.z) * -give * 120.0 * step(0.2, vNormalW.y));
         vWorld = world.xyz;

@@ -6,7 +6,8 @@ import { play } from "@/stage/play";
 import { Rescue } from "@/stage/scenes/rescue";
 import { Studio } from "@/stage/studio";
 import { Action, ActionLink } from "@/ui/Action";
-import { LESSON } from "@/ui/Header";
+import { LESSON } from "@/ui/links";
+import { Opening } from "@/ui/Opening";
 import { Pace } from "@/ui/Pace";
 import { en } from "@/words/en";
 import styles from "./Hero.module.css";
@@ -133,6 +134,7 @@ export function Hero() {
 
   return (
     <section className={styles.hero} data-ready={ready || undefined}>
+      <Opening ready={ready} />
       <h1 className={styles.name}>{en.name}</h1>
       <canvas ref={canvas} className={styles.scene} role="img" aria-label={t.scene} />
       <button type="button" className={styles.chest} aria-label={t.push} onPointerDown={down} tabIndex={-1} />

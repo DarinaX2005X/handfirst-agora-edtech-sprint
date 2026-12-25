@@ -1,0 +1,183 @@
+.inside {
+  position: relative;
+  background: var(--wall-dark);
+  overflow: clip;
+}
+
+.view {
+  --rise: 34%;
+  --tall: 250px;
+  position: relative;
+  height: clamp(560px, 82svh, 780px);
+  touch-action: pan-y;
+}
+
+.view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.view canvas[data-ready] {
+  opacity: 1;
+}
+
+.words {
+  position: absolute;
+  right: var(--edge);
+  top: 88px;
+  width: min(410px, 32vw);
+}
+
+.words h2 {
+  font-size: clamp(38px, 4.1vw, 62px);
+}
+
+.words p {
+  margin-top: 22px;
+  font-size: 20px;
+}
+
+.ruler,
+.grip {
+  position: absolute;
+  left: 57%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.view[data-ready] .ruler,
+.view[data-ready] .grip {
+  opacity: 1;
+}
+
+.ruler {
+  top: var(--rise);
+  height: var(--tall);
+  width: 18px;
+  border-radius: 9px;
+  background: #0a5750;
+}
+
+.zone {
+  position: absolute;
+  inset: calc(var(--a) * 100%) 0 calc((1 - var(--b)) * 100%);
+  border-radius: 4px;
+  background: var(--leaf);
+}
+
+.five,
+.six {
+  position: absolute;
+  left: 28px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--leaf);
+}
+
+.five {
+  top: calc(var(--a) * 100% - 7px);
+}
+
+.six {
+  top: calc(var(--b) * 100% - 7px);
+}
+
+.grip {
+  --tone: var(--paper);
+  top: var(--rise);
+  width: 148px;
+  height: 56px;
+  margin: -28px 0 0 -148px;
+  transform: translateY(calc(var(--cm) / var(--of) * var(--tall)));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.view[data-state="good"] .grip {
+  --tone: var(--leaf);
+}
+
+.view[data-state="deep"] .grip {
+  --tone: var(--fruit);
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.grip b {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  height: 44px;
+  padding: 0 14px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 12px;
+  background: var(--tone);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: background-color 0.12s;
+}
+
+.grip b::after {
+  content: "";
+  position: absolute;
+  left: calc(100% - 6px);
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: inherit;
+  transform: scaleX(0.9) rotate(45deg);
+}
+
+.grip small {
+  font: 650 16px var(--text);
+}
+
+@media (max-width: 900px) {
+  .inside {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .words {
+    position: static;
+    width: auto;
+    padding: 72px var(--edge) 0;
+  }
+
+  .words p {
+    font-size: 18px;
+    margin-top: 16px;
+  }
+
+  .view {
+    --rise: 38%;
+    --tall: 180px;
+    height: 520px;
+  }
+
+  .ruler,
+  .grip {
+    left: 76%;
+  }
+
+  .five,
+  .six {
+    left: 28px;
+  }
+}

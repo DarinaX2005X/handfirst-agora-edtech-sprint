@@ -1,0 +1,57 @@
+.game {
+  background: #1e2f55;
+}
+
+.game canvas {
+  display: block;
+  width: 100%;
+  height: clamp(520px, 52vw, 820px);
+  opacity: 0;
+  transition: opacity 0.5s;
+  mask-image: linear-gradient(#000 82%, transparent);
+}
+
+.game canvas[data-ready] {
+  opacity: 1;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr);
+  gap: clamp(28px, 4vw, 72px);
+  padding: 20px var(--edge) 104px;
+}
+
+.words h2 {
+  font-size: clamp(36px, 3.6vw, 54px);
+}
+
+.level {
+  --floor-deep: #111d3d;
+}
+
+.level p {
+  margin-top: 20px;
+}
+
+.level .closed {
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--paper-deep);
+}
+
+@media (max-width: 1000px) {
+  .words {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: 72px;
+  }
+
+  .game canvas {
+    height: 460px;
+  }
+
+  .level {
+    margin-top: 10px;
+  }
+}

@@ -1,0 +1,33 @@
+.beats {
+  display: block;
+  width: 100%;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.ground {
+  fill: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.beat {
+  fill: var(--leaf);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: land 0.35s var(--spring) backwards;
+}
+
+.beat[data-quality="too-fast"],
+.beat[data-quality="too-slow"],
+.beat[data-quality="weak"] {
+  fill: var(--fruit);
+}
+
+.beat[data-quality="unsure"] {
+  fill: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+@keyframes land {
+  from {
+    transform: scaleY(0.2);
+  }
+}

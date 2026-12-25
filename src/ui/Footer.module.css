@@ -1,0 +1,79 @@
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr);
+  gap: clamp(28px, 4vw, 64px);
+  padding: 72px var(--edge) 64px;
+  background: var(--floor-deep);
+}
+
+.name p {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(56px, 6vw, 92px);
+  line-height: 0.9;
+  margin-top: 14px;
+}
+
+.name .made {
+  font: 500 18px / 1.5 var(--text);
+  margin-top: 18px;
+}
+
+.footer h2 {
+  font-size: 23px;
+  margin-bottom: 14px;
+}
+
+.footer li + li {
+  margin-top: 2px;
+}
+
+.footer li a {
+  display: inline-block;
+  padding: 4px 0;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+.footer li a:hover {
+  text-decoration-color: currentColor;
+}
+
+.footer dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.footer dd {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer dd a {
+  text-decoration: none;
+}
+
+@media (max-width: 1000px) {
+  .footer {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 56px var(--edge) 48px;
+  }
+
+  .name p {
+    font-size: 68px;
+  }
+}

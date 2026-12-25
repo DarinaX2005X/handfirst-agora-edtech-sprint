@@ -1,0 +1,43 @@
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--wall);
+}
+
+/* The same place and size as the name on the first screen. */
+.opening p {
+  position: absolute;
+  inset: 78px 0 auto;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: calc((100vw - 2 * var(--edge)) / 4.31);
+  line-height: 0.8;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--wall-deep);
+}
+
+.opening span {
+  position: absolute;
+  inset: 0;
+  color: var(--paper);
+  transition: clip-path 0.5s var(--out);
+}
+
+.opening[data-over] {
+  background: transparent;
+  pointer-events: none;
+  transition: background-color 0.5s 0.35s;
+}
+
+.opening[data-over] p {
+  color: transparent;
+  transition: color 0.1s 0.35s;
+}
+
+@media (max-width: 760px) {
+  .opening p {
+    top: 66px;
+  }
+}

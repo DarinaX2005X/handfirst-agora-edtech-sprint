@@ -1,0 +1,41 @@
+.closing {
+  position: relative;
+  height: clamp(680px, 92svh, 860px);
+  background: var(--wall);
+  overflow: clip;
+}
+
+.words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--edge));
+  margin: 0 auto;
+  padding-top: 84px;
+  text-align: center;
+}
+
+.words h2 {
+  font-size: clamp(42px, 5.4vw, 82px);
+}
+
+.words p {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 760px) {
+  .closing {
+    height: 720px;
+  }
+
+  .words {
+    padding-top: 64px;
+  }
+
+  .words p {
+    font-size: 18px;
+  }
+}

@@ -187,3 +187,25 @@ export function dent(group: THREE.Object3D, x: number, y: number, z: number, dep
     if (u) (u.value as THREE.Vector4).set(x, y, z, depth);
   });
 }
+
+/** The lit screen of a phone that has dialled a number. */
+export function dialled(number: string) {
+  const c = document.createElement("canvas");
+  c.width = 146;
+  c.height = 308;
+  const p = c.getContext("2d")!;
+  p.fillStyle = "#FFF1E4";
+  p.fillRect(0, 0, 146, 308);
+  p.fillStyle = "#4A0F24";
+  p.textAlign = "center";
+  p.font = "800 66px 'Phudu Variable', sans-serif";
+  p.fillText(number, 73, 122);
+  p.fillStyle = "#15907F";
+  p.beginPath();
+  p.roundRect(24, 236, 98, 44, 22);
+  p.fill();
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return new THREE.MeshBasicMaterial({ map });
+}

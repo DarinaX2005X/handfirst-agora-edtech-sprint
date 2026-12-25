@@ -32,6 +32,8 @@ export type Build = {
   eyes: "open" | "closed";
   mouth: number;
   sleeve: number;
+  /** The chest is uncovered, as it has to be for the pads of a defibrillator. */
+  bare?: boolean;
 };
 
 /** One piece of surface with its own material and fineness. */
@@ -132,12 +134,17 @@ export function figure(b: Build) {
     { f: cone(thumb.a, thumb.b, 0.0145 * HAND, 0.0122 * HAND), bone: bone("thumb1L") },
     { f: cone(thumb.b, thumb.c, 0.0118 * HAND, 0.0098 * HAND), bone: bone("thumb2L") },
   ];
+  if (b.bare) armPrims.unshift({ f: cone([0, 0, 0], [UPPER * 0.4, 0, 0], 0.052 * L, 0.044 * L), bone: bone("upperL") });
+  const lead = b.bare ? 1 : 0;
   for (const f of fingers) {
     armPrims.push({ f: cone(f.base, f.mid, f.r * 1.12 * HAND, f.r * 1.0 * HAND), bone: bone(`${f.name}1L`) });
     armPrims.push({ f: cone(f.mid, f.tip, f.r * 1.0 * HAND, f.r * 0.8 * HAND), bone: bone(`${f.name}2L`) });
     armPrims.push({ f: sphere(add(f.base, [0, 0.0035, 0]), f.r * 1.16 * HAND), bone: bone("handL") });
   }
-  const softness = (i: number) => (i < 6 ? 0.028 : i < 9 ? 0.014 : i < 11 ? 0.008 : 0.0045);
+  const softness = (n: number) => {
+    const i = n - lead;
+    return i < 6 ? 0.028 : i < 9 ? 0.014 : i < 11 ? 0.008 : 0.0045;
+  };
   const arm: Field = (x, y, z) => {
     let d = 1e3;
     armPrims.forEach((p, i) => (d = smin(d, p.f(x, y, z), softness(i))));
@@ -147,7 +154,7 @@ export function figure(b: Build) {
   parts.push({
     field: arm,
     prims: armPrims,
-    box: { min: [UPPER * 0.46, -0.055, -0.065], max: [wrist + 0.2 * HAND, 0.055, 0.1] },
+    box: { min: [b.bare ? -0.06 : UPPER * 0.46, -0.066, -0.066], max: [wrist + 0.2 * HAND, 0.066, 0.1] },
     step: 0.0026,
     keep: 0.3,
     material: "skin",
@@ -185,7 +192,7 @@ export function figure(b: Build) {
       bone: bone(`upper${suffix(s)}`),
     };
   });
-  const topPrims = [...torso, ...sleeves];
+  const topPrims = b.bare ? torso : [...torso, ...sleeves];
   const neckHole: Field = ellipsoid([0, 1.435, 0.012], [0.066, 0.055, 0.07], [0.35, 0, 0]);
   const folds: Field = (x, y, z) => {
     const side = Math.abs(x);
@@ -201,6 +208,7 @@ export function figure(b: Build) {
   const topBody: Field = (x, y, z) => {
     let d = 1e3;
     torso.forEach((p, i) => (d = smin(d, p.f(x, y, z), i > 5 ? 0.03 : 0.07)));
+    if (b.bare) return smax(d - 0.004, 0.862 - y, 0.012);
     for (const p of sleeves) d = smin(d, p.f(x, y, z), 0.05);
     const flare = 0.01 + 0.014 * smooth(1.0, 0.86, y);
     d -= flare + folds(x, y, z);
@@ -213,7 +221,7 @@ export function figure(b: Build) {
     box: { min: [-0.42, 0.84, -0.17], max: [0.42, 1.45, 0.17] },
     step: 0.0052,
     keep: 0.34,
-    material: "top",
+    material: b.bare ? "skin" : "top",
     soft: 0.022,
   });
   const collar: Field = (x, y, z) => {
@@ -226,7 +234,7 @@ export function figure(b: Build) {
     const q = Math.hypot(x / 0.064, w / 0.066) - 1;
     return Math.hypot(q * 0.065, v) - 0.0075;
   };
-  parts.push({
+  if (!b.bare) parts.push({
     field: collar,
     prims: [{ f: collar, bone: bone("chest") }],
     box: { min: [-0.09, 1.36, -0.09], max: [0.09, 1.46, 0.09] },

@@ -1,14 +1,19 @@
 /** Turns the described bodies into compact files the browser can load: npm run figures */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { bone, BONES, MATERIALS } from "../../src/stage/bones";
 import { figure, type Build, type Part } from "./body";
+import { ORGANS } from "./organs";
 import { mesh, normalAt, type Field, type V3 } from "./sdf";
 
 const FIGURES: Build[] = [
   { name: "lan", shoulder: 0.152, chest: 0.92, waist: 0.9, hip: 1.02, limb: 0.92, jaw: 0.92, bust: true, hair: "bun", eyes: "open", mouth: 0.12, sleeve: 0.62 },
   { name: "minh", shoulder: 0.178, chest: 1.08, waist: 1.14, hip: 1.0, limb: 1.08, jaw: 1.08, bust: false, hair: "short", eyes: "closed", mouth: 0.2, sleeve: 0.66 },
+  { name: "minh-bare", shoulder: 0.178, chest: 1.08, waist: 1.14, hip: 1.0, limb: 1.08, jaw: 1.08, bust: false, hair: "short", eyes: "closed", mouth: 0.2, sleeve: 0.66, bare: true },
+  { name: "nam", shoulder: 0.172, chest: 1.02, waist: 1.0, hip: 0.98, limb: 1.03, jaw: 1.02, bust: false, hair: "grey", eyes: "open", mouth: 0.3, sleeve: 0.7 },
+  { name: "mai", shoulder: 0.15, chest: 0.94, waist: 0.95, hip: 1.05, limb: 0.94, jaw: 0.95, bust: true, hair: "bob", eyes: "open", mouth: 0.45, sleeve: 0.45 },
 ];
 
 const out = path.resolve(import.meta.dirname, "../../public/figures");
@@ -16,12 +21,16 @@ mkdirSync(out, { recursive: true });
 const mirrors = new WeakSet<Part>();
 await MeshoptSimplifier.ready;
 
-for (const spec of FIGURES) build(spec);
+const only = process.argv[2];
+for (const spec of FIGURES)
+  if (!only || only === spec.name) {
+    const { joint, parts } = figure(spec);
+    build(spec.name, joint, parts.flatMap((p) => (isLeft(p) ? [p, mirror(p)] : [p])));
+  }
+for (const [name, parts] of Object.entries(ORGANS)) if (!only || only === name) build(name, {}, parts);
 
-function build(spec: Build) {
+function build(name: string, joint: Record<string, V3>, mirrored: Part[]) {
   const started = Date.now();
-  const { joint, parts } = figure(spec);
-  const mirrored = parts.flatMap((p) => (isLeft(p) ? [p, mirror(p)] : [p]));
 
   // The whole resting body, used to find out how much sky every point sees.
   const fields = mirrored.map((p) => {
@@ -55,7 +64,7 @@ function build(spec: Build) {
     const raw = mesh(p.field, p.box, p.step);
     const t1 = Date.now();
     if (!raw.indices.length) {
-      console.warn(`${spec.name}: an empty ${p.material} surface`);
+      console.warn(`${name}: an empty ${p.material} surface`);
       continue;
     }
     const src = new Float32Array(raw.positions);
@@ -138,20 +147,23 @@ function build(spec: Build) {
   }
   const X = count < 65536 ? new Uint16Array(index) : new Uint32Array(index);
   const header = Buffer.from(
-    JSON.stringify({ count, index: index.length, wide: count >= 65536, min, size, joints: BONES.map((n) => joint[n].map((v) => +v.toFixed(5))) }),
+    JSON.stringify({ count, index: index.length, wide: count >= 65536, min, size, joints: BONES.map((n) => (joint[n] ?? [0, 0, 0]).map((v) => +v.toFixed(5))) }),
   );
   const pad = (4 - ((header.length + 4) % 4)) % 4;
   const head = Buffer.alloc(4);
   head.writeUInt32LE(header.length + pad);
-  const file = path.join(out, `${spec.name}.bin`);
-  const data = Buffer.concat([
+  const file = path.join(out, `${name}.bin`);
+  const data = gzipSync(
+    Buffer.concat([
     head,
     header,
     Buffer.alloc(pad, 32),
     ...[P, N, I, W, X].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)),
-  ]);
+    ]),
+    { level: 9 },
+  );
   writeFileSync(file, data);
-  console.log(`${spec.name}: ${count} points, ${index.length / 3} triangles, ${(data.length / 1024).toFixed(0)} KB, ${Date.now() - started} ms`);
+  console.log(`${name}: ${count} points, ${index.length / 3} triangles, ${(data.length / 1024).toFixed(0)} KB, ${Date.now() - started} ms`);
 }
 
 function isLeft(p: Part) {
