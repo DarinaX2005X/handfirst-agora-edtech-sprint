@@ -34,7 +34,7 @@ const STOP = set(`i you he she it we they me him her us them my your his our the
  fell fall fallen falling collapsed collapse fainted choking stroke seizure burn burned accident crash crashed crash hit broken broke cut drowning drowned dying dead die lying laying sitting standing answer answering respond responding
  ambulance emergency hello hi hey sir madam doctor nurse sorry okay oh god wait number years old year months minutes minute hours hour seconds today yesterday morning night evening ago since always never maybe about around like really
  a an some any many much more most all both each every one two there here what where how why which name called big small old young little new good bad same other another something nothing everything everyone somebody someone nobody
- is it's asthma sugar water fire smoke gas electricity wire cable electric shock pills tablets medicine allergic fever sun heat stairs ladder chair table bed floor ground wall roof door horse dog car cars bus truck lorry motorbike bike scooter van train tram phone mobile battery percent address place location situation problem thing things way lot bit kind`);
+ is it's asthma sugar water fire smoke gas electricity wire cable electric shock pills tablets medicine allergic fever sun heat stairs ladder chair table bed floor ground wall roof door horse dog car cars bus truck lorry motorbike bike scooter van train tram phone mobile battery bedroom bathroom kitchen toilet percent address place location situation problem thing things way lot bit kind`);
 
 type Tag = "num" | "street" | "land" | "unit" | "area" | "cap" | "name" | "generic" | "join" | "stop" | "end";
 

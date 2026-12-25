@@ -1,8 +1,12 @@
+import type { Check, Question } from "../types";
+
 /**
  * A sentence as the rules see it: small words separated by single spaces, contractions opened, numbers
  * as digits, stuttering removed. Every word remembers where it stood, so that whatever is found can be
  * shown to the learner in the words that were really said.
  */
+
+export const isCheck = (q: Question | null | undefined): q is Check => q === "confirm" || q === "pregnant" || q === "power" || q === "safe" || q === "cough";
 
 export interface Tok {
   /** The word the rules match. */
@@ -14,6 +18,10 @@ export interface Tok {
   cap: boolean;
   /** Stood directly at the word before, without a space: M6, 45/12, 17t. */
   glued: boolean;
+  /** Vietnamese: the word that is meant, with its marks. `t` is then a short form of it. */
+  word?: string;
+  /** Vietnamese: written without marks, so it may be several words. */
+  open?: boolean;
 }
 
 export interface Found {
@@ -166,12 +174,50 @@ export function distance(a: string, b: string, max: number): number {
   return last[b.length];
 }
 
+/**
+ * In "(?:a |b |a b )*" the words "a b" can be read in two ways, and twenty of them in a million ways:
+ * one unlucky sentence would freeze the page. So every repetition is brought into a form in which each
+ * word fits only once: named parts are laid open, doubles and combinations of others are taken out.
+ */
+export function single(source: string): string {
+  return source.replace(/\(\?:((?:[^()]|\(\?:[^()]*\))*)\)([*+])/g, (all, body: string, sign: string) => {
+    const parts: string[] = [];
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i <= body.length; i++) {
+      if (body[i] === "(") depth++;
+      else if (body[i] === ")") depth--;
+      else if ((body[i] === "|" && !depth) || i === body.length) {
+        parts.push(body.slice(start, i));
+        start = i + 1;
+      }
+    }
+    const list: string[] = [];
+    for (const p of parts) {
+      // Only repetitions of whole words with a space behind them can be laid open.
+      if (!p.endsWith(" ")) return all;
+      const groups = p.match(/\(\?:[^()]*\)/g) ?? [];
+      if (groups.length === 1 && /^\(\?:[^()]*\)[^()?*+]*$/.test(p)) {
+        const inside = groups[0].slice(3, -1).split("|");
+        for (const w of inside) list.push(w + p.slice(groups[0].length));
+      } else if (groups.length) return all;
+      else list.push(p);
+    }
+    const whole = new Set(list.map((x) => x.trim()));
+    const splits = (words: string[], from: number, first: boolean): boolean =>
+      from === words.length ? !first : words.some((_, k) => k >= from && !(from === 0 && k === words.length - 1) && whole.has(words.slice(from, k + 1).join(" ")) && splits(words, k + 1, false));
+    const kept = [...whole].filter((w) => !w.includes(" ") || !splits(w.split(" "), 0, true));
+    return `(?:${kept.map((w) => `${w} `).join("|")})${sign}`;
+  });
+}
+
 /** The inside of a pattern: named parts filled in, ^ and $ for the whole sentence, ~3 for a gap of up to three words. */
 export function inner(source: string, parts: Record<string, string> = {}): string {
   let s = source;
   for (let k = 0; k < 4 && s.includes("{"); k++) {
     s = s.replace(/\{([a-z]+)\}/g, (all, name: string) => (name in parts ? `(?:${parts[name]})` : all));
   }
+  s = single(s);
   s = s.replace(/(?<!\[)\^ /g, "(?<=^ )").replace(/\$/g, "(?= $)");
   return s.replace(/ ?~(\d) ?/g, (_, n: string) => ` (?:[^ |]+ ){0,${n}}`);
 }

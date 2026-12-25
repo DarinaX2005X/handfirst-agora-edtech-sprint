@@ -1,7 +1,7 @@
 import { hangsUp, hear, mind, missing, open, quiet, type Known, type Mind, type Say } from "./dispatcher";
 import { spoken, type Form, type MoodId, type Spoken } from "./lines";
 import { review, type Review } from "./review";
-import { ARRIVAL, fill, GENERAL, situation as byId, stateChoices, type Choice, type Situation, type SituationChange, type Truth } from "./situations";
+import { ARRIVAL, fill, GENERAL, situation as byId, checkChoices, stateChoices, type Choice, type Situation, type SituationChange, type Truth } from "./situations";
 import type { ActId, FactId, FactValues, Lang, Understanding } from "./types";
 import { understandWith } from "./understand";
 import { prettyPlace } from "./understand/pretty";
@@ -98,7 +98,7 @@ export function createCall(options: CallOptions): Call {
   return new OneCall(options);
 }
 
-const nothing = (): Understanding => ({ facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null }, self: null, panic: 0 });
+const nothing = (): Understanding => ({ facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 });
 
 class OneCall implements Call {
   readonly lang: Lang;
@@ -165,7 +165,7 @@ class OneCall implements Call {
     const clean = text.replace(/\s+/g, " ").trim();
     if (!clean || this.state.stage !== "talking") return empty;
     const ticket = ++this.ticket;
-    const asked = this.mind.confirming ? "confirm" : this.mind.asking;
+    const asked = this.mind.check ?? this.mind.asking;
     const u = await understandWith({ text: clean, others, lang: this.lang, asked, self: this.mind.self ? true : this.mind.turn ? false : null });
     // Whoever speaks twice quickly is heard twice; an answer of a slow model that comes too late is dropped.
     if (ticket !== this.ticket || this.state.stage !== "talking") return u;
@@ -185,7 +185,7 @@ class OneCall implements Call {
   private take(text: string, way: Way, u: Understanding) {
     const m = this.mind;
     const known = { ...m.known };
-    const answer = hear(m, u);
+    const answer = hear(m, { ...u, said: text });
     const at = this.at();
     if (this.placeAt === null && m.known.place?.value.enough) this.placeAt = at;
     for (const f of answer.fresh) {
@@ -227,7 +227,7 @@ class OneCall implements Call {
       return;
     }
     const m = this.mind;
-    const through = !this.waiting.length && m.placeSure && !missing(m).some((f) => f !== "phone") && (m.plan === null || !!m.said["end.wait"] || !!m.said["heart.on"] || (m.said["choke.out"] ?? 0) > 0);
+    const through = !this.waiting.length && m.placeSure && !missing(m).some((f) => f !== "phone") && m.check === null && (m.plan === null || !!m.said["end.wait"] || !!m.said["heart.on"] || (m.said["choke.out"] ?? 0) > 0);
     if (through && ++this.turnsAfterAll >= 2) this.change(ARRIVAL);
   }
 
@@ -307,7 +307,8 @@ class OneCall implements Call {
     let list: Choice[] | undefined;
     const s = this.situation;
     if (this.active) list = this.active.say;
-    else if (m.confirming) list = GENERAL.confirm!.filter((c) => !c.text.en.includes("{place}") || !this.placeIsRight());
+    else if (m.check === "confirm") list = GENERAL.confirm!.filter((c) => !c.text.en.includes("{place}") || !this.placeIsRight());
+    else if (m.check) list = checkChoices(m.check, this.truth);
     else if (m.asking) list = m.turn === 0 && s?.say.first ? s.say.first : (s?.say[m.asking] ?? this.general(m.asking));
     else if (m.plan) list = GENERAL.doing;
     else list = GENERAL.wait;

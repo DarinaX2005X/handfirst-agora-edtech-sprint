@@ -166,7 +166,6 @@ export const DISPATCHER = {
   "poison.1": say("firm", "Do not make {him} vomit, and give {him} nothing to eat or to drink. Keep the packet or the bottle for the crew.", "Đừng móc họng cho ói, đừng cho ăn uống gì. Giữ lại vỏ thuốc hay chai để đưa cho người của xe cấp cứu.", "sja-poisoning"),
   "sugar.1": say("calm", "If {he} {is} awake and can swallow, give {him} something sweet, juice or sugar water. If not, nothing into the mouth.", "Nếu còn tỉnh và nuốt được thì cho uống nước trái cây hay nước đường. Không thì đừng cho gì vô miệng.", "rcuk-first-aid", "sja-low-sugar"),
   "heat.1": say("firm", "Bring {him} into the shade, take off what you can, and cool {him} with water and a fan.", "Đưa vô chỗ mát, cởi bớt đồ, lấy nước với quạt làm mát ngay.", "rcuk-first-aid", "sja-heatstroke"),
-  "shock.1": say("calm", "Is the power off? Then you can touch {him}.", "Cúp điện chưa? Cúp rồi thì mới được đụng vô.", "sja-electric"),
   "rest.1": say("calm", "Let {him} lie or sit as it is comfortable, and stay with {him}.", "Cho nằm hay ngồi sao cho dễ chịu, và bạn ở bên cạnh.", "icrc-first-aid", "nhs-call"),
 
   /* ------------------------------------------------------------- the people */

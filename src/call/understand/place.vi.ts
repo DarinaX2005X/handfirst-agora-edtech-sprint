@@ -1,7 +1,7 @@
 import type { FactId } from "../types";
 import type { PlaceFound } from "./place.en";
 import type { Line, Mark } from "./text";
-import { after, bare, before, inside, strip, v } from "./vi.words";
+import { after, before, inside, strip, v } from "./vi.words";
 
 type Kind = "number" | "street" | "land" | "unit" | "area" | "cross" | "road" | "bare";
 
@@ -43,9 +43,9 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
   const n = t.length;
   const used = (i: number) => phone !== null && i >= phone.i && i < phone.j;
   const num = (i: number) => i < n && /^\d+$/.test(t[i].t) && !used(i);
-  const word = (i: number) => bare(t[i].t);
+  const word = (i: number) => t[i].word ?? t[i].t;
   const letter = (i: number) => i < n && /^[a-zđ]$/.test(word(i)) && (t[i].glued || t[i].cap);
-  const stop = (i: number) => STOP.has(word(i)) || (t[i].t.endsWith("?") && STOP_BARE.has(word(i)));
+  const stop = (i: number) => STOP.has(word(i)) || (t[i].open === true && STOP_BARE.has(word(i)));
   const name = (i: number) => i < n && !used(i) && t[i].t !== "|" && !/^\d+$/.test(t[i].t) && (t[i].cap || !stop(i));
   /** 45/12, 72A, HH2B: what is written together belongs together. */
   const count = (i: number) => {

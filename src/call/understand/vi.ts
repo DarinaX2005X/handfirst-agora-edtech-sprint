@@ -1,9 +1,9 @@
 import type { ActId, Age, DangerId, FactId, FactValues, ProblemId, Said, Understanding, Who } from "../types";
 import { group, last, panic, phoneOf } from "./en";
-import { chairVi, grownVi, largeVi, pregnantVi } from "./person";
+import { chairVi, coughVi, grownVi, largeVi, pregnantVi } from "./person";
 import { placeVi } from "./place.vi";
-import type { Line, Mark } from "./text";
-import { after, before, inside, lineVi, v } from "./vi.words";
+import { isCheck, type Line, type Mark } from "./text";
+import { after, before, inside, lineVi, strip, v } from "./vi.words";
 
 /* The rules for Vietnamese, in real Vietnamese. How they meet missing and wrong tone marks: vi.words.ts. */
 
@@ -149,20 +149,21 @@ const UNSURE = "{not} (?:{adv} |thể |có |phải )*(?:biết|rõ|chắc|nhớ|
 const TURN = "lại|rồi|giờ|nhầm|khoan|à|bây giờ|nhưng|mà";
 
 export function understandVi(said: Said): Understanding {
-  const asked = said.asked === "confirm" || said.asked === "pregnant" ? null : (said.asked ?? null);
+  const asked = isCheck(said.asked) ? null : (said.asked ?? null);
   const line = lineVi(said.text, asked);
   const n = line.toks.length;
-  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null }, self: null, panic: 0 };
+  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 };
   if (!n) return out;
-  out.body = { pregnant: pregnantVi(line, said.asked === "pregnant"), large: largeVi(line), wheelchair: chairVi(line) };
+  out.body = { pregnant: pregnantVi(line, said.asked === "pregnant"), large: largeVi(line), wheelchair: chairVi(line), cough: coughVi(line) };
   const acts = new Set<ActId>();
   const has = (s: string) => line.has(v(s));
   const quote = (m: { i: number; j: number }) => line.quote(m.i, m.j);
 
   const who = whoVi(line);
   out.who = who?.value ?? null;
-  const selfCall = has(`(?:^ |(?:dạ|alo|ơi|cứu) )*(?:${FIRST}) (?:{adv} |sống một mình )*(?:đau|khó thở|ngã|bị thương|gãy|đứt|chảy máu|choáng|tức|mệt|chóng mặt|bị|vẫn tỉnh|trượt|không thở được)(?! (?:trai|gái))`);
-  const own = selfCall && (!who || subject(line, who.i + 1) === "self" || has("tôi bị|em bị đau|tôi (?:đau|khó thở|vẫn tỉnh|sống một mình)")) && !has("(?:{kin}) (?:tôi|em|con|cháu) (?:{adv} )*(?:bị|đau|ngã|ngất)");
+  // "Tôi bị đau ngực" is about the caller, "con trai tôi bị đau ngực" is not.
+  const ILL_NOW = `(?:${FIRST}) (?:{adv} |sống một mình )*(?:đau|khó thở|ngã|bị|gãy|đứt|chảy máu|choáng|tức|mệt|chóng mặt|vẫn tỉnh|trượt|không thở được|thở không)`;
+  const own = line.toks.some((_, i) => after(line, i, ILL_NOW) && !after(line, i, "(?:em|con|cháu) (?:trai|gái|bé|họ|dâu|rể)") && subject(line, i + 1) === "self" && !(who && who.i === i)) && !has("tôi (?:{adv} )*(?:bị|sợ) (?:run|hoảng|rối|sợ)");
   out.self = own ? true : who ? false : null;
   if (said.self !== undefined && said.self !== null && out.self === null) out.self = said.self;
   const patientSelf = out.self === true;
@@ -209,7 +210,8 @@ export function understandVi(said: Said): Understanding {
     if (after(line, m.i, "ngất|ngắt") && before(line, m.i, "tím|lạnh|xanh|mệt|cao|suýt")) return false;
     if (after(line, m.i, "xỉu") && before(line, m.i, "mệt|muốn|suýt|chút|mệt muốn")) return false;
     if (m.value === "no" && after(line, m.i, "xỉu|ngất|lịm") && before(line, m.i, "sắp|muốn|suýt|gần")) return false;
-    if (after(line, m.i, "tỉnh") && before(line, m.i, "gia|các|ngoại|công an|ở|bệnh viện|không|chưa")) return false;
+    // "Bất tỉnh rồi" is the opposite of "tỉnh rồi".
+    if (inside(line, m.i, m.j, "tỉnh") && m.value === "yes" && before(line, m.i, "bất|gia|các|ngoại|công an|ở|bệnh viện|(?:không|chưa|chẳng|hết|mất)(?: (?:{adv}|có|được))*")) return false;
     if (m.value === "yes" && before(line, m.i, "(?:hồi nãy|lúc nãy|lúc đầu|lúc trước|ban nãy|nãy|mới|hồi sáng)(?: (?:{adv}|{kin}))*") && !after(line, m.i, "tỉnh")) return false;
     if (m.value === "yes" && before(line, m.i, "không|chưa|chẳng|đang|người đang") && after(line, m.i, "nói")) return false;
     if (m.value !== "no" && !patientSelf && subject(line, m.i) === "self" && !after(line, m.i, "nói chuyện|nhìn|mở|không")) return false;
@@ -325,7 +327,10 @@ export function understandVi(said: Said): Understanding {
   const where = placeVi(line, asked, phone, out.unknown.includes("place"));
   if (where) out.facts.place = where;
   const taken = (i: number) => (phone && i >= phone.i && i < phone.j) || (where && line.toks[i].from >= where.from && line.toks[i].from < where.to);
-  const age = ageVi(line, asked, patientSelf, taken);
+  // "Có bầu năm tháng" is no baby of five months.
+  const months = out.body.pregnant !== null || said.asked === "pregnant";
+  const found = ageVi(line, asked, patientSelf, taken);
+  const age = found && months && (found.value.years === null ? found.value.group === "baby" : found.value.years < 12) ? null : found;
   if (age) out.facts.age = { value: age.value, quote: quote(age) };
   const people = peopleVi(line, asked, taken);
   if (people) out.facts.people = { value: people.value, quote: quote(people) };
@@ -417,8 +422,8 @@ function peopleVi(line: Line, asked: FactId | null, taken: Taken): Mark<number |
   const end = line.all(v("(?:là|thành|lên|giờ|thêm|à không|không) (?<n>\\d+|hai|ba|bốn)(?: người)?(?: thôi| lận)?$"))[0];
   if (end && line.has(v("người"))) {
     const words: Record<string, number> = { hai: 2, ba: 3, bon: 4 };
-    const raw = line.toks[end.i + (inside(line, end.i, end.i + 2, "à không") ? 2 : 1)]?.t ?? "";
-    const value = /^\d+$/.test(raw) ? Number(raw) : words[raw.split("/")[1]?.replace(/\W/g, "") ?? ""];
+    const raw = line.toks[end.i + (inside(line, end.i, end.i + 2, "à không") ? 2 : 1)]?.word ?? "";
+    const value = /^\d+$/.test(raw) ? Number(raw) : words[strip(raw)];
     if (value) return { value, i: end.i, j: end.j, strong: true };
   }
   if (!out.length) return null;

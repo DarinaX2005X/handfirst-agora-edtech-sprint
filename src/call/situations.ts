@@ -1,5 +1,5 @@
 import type { SourceId } from "@/data/sources";
-import type { ActId, Age, DangerId, FactId, FactValues, Lang, ProblemId, Text } from "./types";
+import type { ActId, Age, Check, DangerId, FactId, FactValues, Lang, ProblemId, Text } from "./types";
 import type { Form } from "./lines";
 
 /** What is really the case. The call can so tell a clear report from a wrong one. */
@@ -181,7 +181,7 @@ export const SITUATIONS = [
       "Bạn đang ăn trong quán hủ tiếu. Chị bàn bên, khoảng ba mươi tuổi, hai tay ôm cổ. Chị không phát ra tiếng nào. Chị đứng nhìn bạn, môi đang tím dần.",
     ),
     truth: { place: t("Hủ Tiếu Cô Ba, at the corner of Lê Văn Sỹ and Trần Quang Diệu", "quán Hủ Tiếu Cô Ba, góc Lê Văn Sỹ với Trần Quang Diệu"), happened: ["choking"], awake: "yes", breathing: "hard", people: 1, age: adult(30), bleeding: "none", danger: [] },
-    needs: ["place", "happened", "awake", "breathing", "age", "phone"],
+    needs: ["place", "happened", "breathing", "age", "phone"],
     changes: [
       {
         id: "limp", after: 3,
@@ -455,6 +455,31 @@ export function stateChoices(f: "awake" | "breathing", truth: Truth | null): Cho
   if (!truth) return [BREATHING.normal, BREATHING.odd, BREATHING.none];
   const fine = truth.breathing === "normal" || truth.breathing === "yes";
   return [BREATHING[truth.breathing], { ...(fine || truth.breathing === "hard" ? BREATHING.none : BREATHING.normal), worth: "bad", why: WRONG }, weak("I am not sure", "Tôi không chắc", "Honest. Then you look together for ten seconds.", "Nói thật là tốt. Rồi hai bên cùng coi trong mười giây.", "sja-cpr")];
+}
+
+/** Questions for a yes or a no. The choices say more than one word, because that is what helps. */
+export function checkChoices(c: Check, truth: Truth | null): Choice[] {
+  switch (c) {
+    case "confirm": return GENERAL.confirm ?? [];
+    case "pregnant": return [
+      good("No, my arms reach around", "Không, tôi ôm tới", "So the pulls go above the belly button.", "Vậy thì giật ở phía trên rốn.", "rcuk-first-aid"),
+      weak("I don't know", "Tôi không biết", "Then the dispatcher takes the breastbone, which is safe for everybody.", "Vậy điều phối viên chọn xương ức, an toàn cho mọi người.", "medline-choking"),
+      bad("What has that to do with it", "Liên quan gì đâu", "The belly of a pregnant woman is never pressed.", "Không bao giờ ép bụng phụ nữ có bầu.", "medline-choking"),
+    ];
+    case "power": return [
+      good("Yes, the power is off now", "Cúp cầu dao rồi", "Now you can touch him without being hurt yourself.", "Giờ đụng vô mới không bị giật theo.", "sja-electric"),
+      weak("Wait, I am looking for the switch", "Chờ chút, tôi đang kiếm cầu dao", "Good that you say it. Nobody touches him until then.", "Nói ra vậy là tốt. Tới lúc đó đừng ai đụng vô.", "sja-electric"),
+      bad("I just pull him away", "Để tôi kéo ra luôn", "Then the current takes you as well.", "Vậy là điện giật luôn cả bạn.", "sja-electric"),
+    ];
+    case "safe": return [
+      good("Yes, somebody has stopped the cars, we are safe", "Có người chặn xe lại rồi, tụi tôi an toàn", "Now both hands are free for the person on the ground.", "Giờ hai tay mới rảnh để lo cho người bị nạn.", "sja-traffic"),
+      weak("I think so", "Chắc vậy", "Turn round once and look.", "Quay lại nhìn một vòng đi."),
+      bad("It does not matter now", "Giờ này còn lo gì nữa", "Whoever is hurt himself cannot help any more.", "Mình mà cũng bị nạn thì không cứu được ai nữa.", "sja-traffic"),
+    ];
+    case "cough": return truth && truth.breathing === "normal"
+      ? [good("Yes, a loud cough", "Còn ho to được", "Whoever coughs loudly is left to cough.", "Còn ho to thì cứ để ho.", "rcuk-first-aid"), bad("No, not at all", "Không, không ho được", "That is not what you see here.", "Vậy là không đúng với những gì bạn thấy."), weak("A little", "Chút chút", "Loudly or not? That decides.", "To hay nhỏ? Nhờ đó mới biết phải làm gì.", "rcuk-first-aid")]
+      : [good("No, not a sound", "Không, không ra tiếng nào", "Now the blows on the back begin.", "Giờ bắt đầu vỗ lưng.", "rcuk-first-aid"), weak("Only a little", "Ho được chút xíu", "A weak cough counts as none.", "Ho yếu thì coi như không ho được.", "rcuk-first-aid"), bad("Yes, everything is fine", "Được, không sao đâu", "That is not what you see here.", "Vậy là không đúng với những gì bạn thấy.")];
+  }
 }
 
 Object.assign(GENERAL, {

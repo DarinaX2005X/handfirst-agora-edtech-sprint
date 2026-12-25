@@ -118,7 +118,8 @@ export interface Heard<F extends FactId = FactId> {
 
 export type Facts = { [F in FactId]?: Heard<F> };
 
-export type Question = FactId | "confirm" | "pregnant";
+export type Question = FactId | Check;
+export type Check = "confirm" | "pregnant" | "power" | "safe" | "cough";
 
 export interface Said {
   text: string;
@@ -127,7 +128,8 @@ export interface Said {
   lang: Lang;
   /**
    * What the dispatcher has just asked. "Yes", "62" or "the big market" mean nothing without it.
-   * "confirm": whether the address is right. "pregnant": whether she is pregnant.
+   * The others are answered with yes or no: is the address right, is she pregnant, is the power off,
+   * are you all safe, can he still cough.
    */
   asked?: Question | null;
   /** Whether the caller is known to be the ill person. Null: not known yet. */
@@ -145,6 +147,8 @@ export interface Understanding {
   body: Body;
   /** The caller speaks about himself. Null: cannot be told. */
   self: boolean | null;
+  /** The whole sentence, as it was heard. */
+  said?: string;
   /** 0 to 1: how much of the sentence is only fear. */
   panic: number;
   /** A phone number was begun and is too short to be one. */
@@ -166,6 +170,8 @@ export interface Body {
   /** The arms do not reach around. */
   large: boolean | null;
   wheelchair: boolean | null;
+  /** Of somebody who is choking. Whoever coughs loudly is left alone, whoever cannot needs blows. */
+  cough: "strong" | "weak" | "none" | null;
 }
 
 /**

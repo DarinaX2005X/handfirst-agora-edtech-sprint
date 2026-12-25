@@ -1,6 +1,7 @@
 import type { ActId, Age, DangerId, FactId, FactValues, Lang, ProblemId, Said, Understanding, Who } from "../types";
 import { numbersEn } from "./numbers";
-import { chairEn, grownEn, largeEn, pregnantEn } from "./person";
+import { isCheck } from "./text";
+import { chairEn, coughEn, grownEn, largeEn, pregnantEn } from "./person";
 import { placeEn } from "./place.en";
 import { REAL } from "./en.real";
 import { distance, Line, split, unstutter, words, type Mark, type Tok } from "./text";
@@ -342,12 +343,12 @@ const UNSURE =
   w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue");
 
 export function understandEn(said: Said): Understanding {
-  const asked = said.asked === "confirm" || said.asked === "pregnant" ? null : (said.asked ?? null);
+  const asked = isCheck(said.asked) ? null : (said.asked ?? null);
   const line = lineEn(said.text, asked);
   const n = line.toks.length;
-  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null }, self: null, panic: 0 };
+  const out: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 };
   if (!n) return out;
-  out.body = { pregnant: pregnantEn(line, said.asked === "pregnant"), large: largeEn(line), wheelchair: chairEn(line) };
+  out.body = { pregnant: pregnantEn(line, said.asked === "pregnant"), large: largeEn(line), wheelchair: chairEn(line), cough: coughEn(line) };
   const acts = new Set<ActId>();
   const quote = (m: { i: number; j: number }) => line.quote(m.i, m.j);
 
@@ -458,7 +459,7 @@ export function understandEn(said: Said): Understanding {
       else if (line.has(w("sometimes|now and then|from time to time|very slowly|very slow|slowly|strange|weird|barely|hardly|a little|shallow|weak|weakly|noisy|faint|irregular|not normal|not normally|rattling|every ~3 (?:seconds|secs|minutes?)"))) breathNow = { value: "odd", i: 0, j: n, strong: true };
       else if (line.has(w("normal|normally|fine|regular|regularly|okay|evenly|even|calmly|calm|steady|steadily|quietly|well"))) breathNow = { value: "normal", i: 0, j: n, strong: true };
       else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|he does|she does) /)) breathNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
-      else if (line.has(w("(?:very )?(?:fast|heavy|hard|heavily)"))) breathNow = { value: "hard", i: 0, j: n, strong: true };
+      else if (line.has(w("(?:very )?(?:fast|heavy|hard|heavily|quickly|badly|difficult)|(?:with |has )?(?:{adv} |great |a lot of )*(?:difficulty|difficulties|effort|trouble)"))) breathNow = { value: "hard", i: 0, j: n, strong: true };
     }
   }
   if (asked === "bleeding" && !bloodNow && !out.unknown.includes("bleeding")) {
@@ -550,7 +551,10 @@ export function understandEn(said: Said): Understanding {
   if (place) out.facts.place = place;
   const taken = (i: number) => (phone && i >= phone.i && i < phone.j) || (place && line.toks[i].from >= place.from && line.toks[i].from < place.to);
 
-  const age = ageEn(line, asked, patientSelf, taken);
+  // "She is pregnant, five months" is no baby of five months.
+  const months = out.body.pregnant !== null || said.asked === "pregnant";
+  const found = ageEn(line, asked, patientSelf, taken);
+  const age = found && months && (found.value.years === null ? found.value.group === "baby" : found.value.years < 12) ? null : found;
   if (age && !(asked === "people" && age.value.years === null)) out.facts.age = { value: age.value, quote: quote(age) };
   const people = peopleEn(line, asked, taken);
   if (people) out.facts.people = { value: people.value, quote: quote(people) };
