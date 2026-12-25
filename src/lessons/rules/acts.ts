@@ -439,7 +439,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "pack", acts: ["pack-wound"], states: BLEEDS, verdict: "right", skill: "wound-pressure",
-    why: said("In a deep wound clean cloth goes down to where it bleeds, and then you press on it with both hands. Do not stuff anything into the chest or the belly.", "Vết thương sâu thì nhét vải sạch xuống tận chỗ chảy máu, rồi đè lên bằng hai tay. Vết thương ở ngực hoặc bụng thì đừng nhét gì vào.", "acs-bleeding", "icrc-first-aid", "rcuk-first-aid"),
+    why: said("In a deep wound clean cloth goes down to where it bleeds, and then you press on it with both hands. This is for the neck, the armpit, the groin, an arm or a leg. An open wound in the chest is left open.", "Vết thương sâu thì nhét vải sạch xuống tận chỗ chảy máu, rồi đè lên bằng hai tay. Cách này dành cho cổ, nách, bẹn, tay hoặc chân. Vết thương hở ở ngực thì để hở.", "acs-bleeding", "icrc-first-aid", "rcuk-first-aid"),
   },
   {
     key: "bandage-held", acts: ["dress-wound"], states: ["bleeding-held"], verdict: "right", skill: "wound-pressure",
