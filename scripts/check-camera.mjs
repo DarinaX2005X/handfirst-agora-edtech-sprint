@@ -121,13 +121,13 @@ await check("left while the browser still asks", 1, async (page) => {
 await check("the camera is refused", 1, async (page) => {
   await page.evaluate(() => (window.camera.refuse = true));
   await press(page);
-  await page.getByRole("alert").getByRole("button", { name: "Try again" }).waitFor();
+  await page.locator("main").getByRole("alert").getByRole("button", { name: "Try again" }).waitFor();
 });
 
 await check("refused, then allowed and turned off", 2, async (page) => {
   await page.evaluate(() => (window.camera.refuse = true));
   await press(page);
-  const again = page.getByRole("alert").getByRole("button", { name: "Try again" });
+  const again = page.locator("main").getByRole("alert").getByRole("button", { name: "Try again" });
   await again.waitFor();
   await page.evaluate(() => (window.camera.refuse = false));
   await again.click();
@@ -144,7 +144,11 @@ await check("the camera is unplugged", 1, async (page) => {
       t.dispatchEvent(new Event("ended"));
     }
   });
-  await page.getByRole("alert").waitFor();
+  const told = page.locator("main").getByRole("alert");
+  await told.waitFor();
+  // The failure has to stay. Files that arrive late must not put the learner back to waiting.
+  await page.waitForTimeout(2000);
+  return told.isVisible();
 });
 
 await browser.close();
