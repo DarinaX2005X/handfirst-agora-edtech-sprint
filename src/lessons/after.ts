@@ -25,7 +25,7 @@ const PUSHES: PracticeId[] = ["compressions", "child-compressions", "baby-compre
 const COUNT: Record<"push" | "blow" | "pull", Lines> = {
   push: {
     good: text("{n} pushes were counted.", "Đếm được {n} lần ép."),
-    unsure: text("Not one push was counted. Bring your shoulders and your hands into the picture and press straight down.", "Chưa đếm được lần ép nào. Để vai và tay lọt vào khung hình rồi ép thẳng xuống."),
+    unsure: text("Not one push was counted. Your face, your shoulders and your hands should all be in the picture, and then press straight down.", "Chưa đếm được lần ép nào. Phải thấy cả mặt, vai và bàn tay trong khung hình, rồi ép thẳng xuống."),
   },
   blow: {
     good: text("{n} blows, each one by itself.", "Đủ {n} cái vỗ, cái nào ra cái đó."),
@@ -39,6 +39,7 @@ const COUNT: Record<"push" | "blow" | "pull", Lines> = {
   },
 };
 
+const BABY_COUNT: Line = text("Not one push was counted. Bring the camera close, so that it sees your hands and the towel, and push with both thumbs.", "Chưa đếm được lần ép nào. Để máy quay lại gần cho thấy hai bàn tay và cái khăn, rồi ép bằng hai ngón cái.");
 const PHONE_COUNT: Line = text("The phone felt no push. Lay it flat under the middle of the cushion and press right above it.", "Điện thoại chưa cảm nhận được lần ép nào. Đặt máy nằm phẳng dưới giữa gối rồi ép ngay phía trên.");
 
 const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
@@ -54,15 +55,15 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
     unsure: text("It could not be seen how steady you were.", "Chưa thấy rõ bạn ép có đều hay không."),
   },
   "longest-pause": {
-    good: said("Your longest pause was {n} seconds. The shorter the better, and never longer than ten.", "Lần ngưng lâu nhất của bạn là {n} giây. Càng ngắn càng tốt, đừng bao giờ quá mười giây.", "msd-cpr-doctors", "rcuk-bls"),
+    good: said("Your longest pause was {n} seconds. The shorter, the better.", "Lần ngưng lâu nhất của bạn là {n} giây. Càng ngắn càng tốt.", "rcuk-bls"),
     none: text("You did not stop once.", "Bạn không ngưng lần nào."),
-    high: said("Your hands rested for {n} seconds. With a real person no pause is longer than ten.", "Tay bạn nghỉ tới {n} giây. Với người thật thì không lần nào được ngưng quá mười giây.", "msd-cpr-doctors"),
+    high: said("Your hands rested for {n} seconds, and nothing here asks for a pause. Without breaths and without a machine the pushing never stops.", "Tay bạn nghỉ tới {n} giây, mà bài này không có lúc nào phải ngưng. Không thổi ngạt, không có máy sốc tim thì cứ ép liên tục.", "rcuk-bls", "rcuk-children"),
     unsure: text("The pauses could not be measured.", "Chưa đo được các lần ngưng."),
   },
   "straight-arms": {
     good: text("For most of the pushes your elbows were straight, so your weight could do the work.", "Hầu hết các lần ép khuỷu tay bạn đều thẳng, nên sức nặng của người làm việc thay cho tay."),
     low: said("Your elbows were bent. Lock them and bring your shoulders right above your hands.", "Khuỷu tay bạn bị cong. Khóa thẳng khuỷu tay và đưa vai lên ngay phía trên bàn tay.", "rcuk-bls"),
-    unsure: text("Your elbows could not be seen. Put the camera a little to the side.", "Chưa thấy khuỷu tay bạn. Đặt máy quay hơi lệch qua một bên."),
+    unsure: text("It could not be seen whether your arms were straight. That works only from the front, so look straight at the camera.", "Chưa thấy rõ tay bạn có thẳng hay không. Chỉ nhìn từ phía trước mới thấy được, nên hãy quay mặt thẳng vào máy quay."),
   },
   swung: {
     good: text("{n} blows came with a real swing.", "{n} cái vỗ có vung tay đàng hoàng."),
@@ -142,6 +143,7 @@ export function tell(finding: Finding, practice: PracticeId, way: Way = "camera"
   const lines: Lines = id === "count" ? COUNT[PUSHES.includes(practice) ? "push" : practice === "abdominal-thrusts" ? "pull" : "blow"] : LINES[id];
   if (verdict === "unsure") {
     if (id === "count" && way === "phone") return { id, mood, text: PHONE_COUNT };
+    if (id === "count" && practice === "baby-compressions") return { id, mood, text: BABY_COUNT };
     return { id, mood, text: fill(lines.unsure, finding) };
   }
   if (verdict === "good") return { id, mood, text: value === 0 && lines.none && id === "longest-pause" ? lines.none : fill(lines.good, finding) };
@@ -253,8 +255,8 @@ const BLIND: Record<Exclude<NotMeasured, "depth">, Said | Text> = {
 const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: Text }> = {
   count: { below: text("Go on.", "Làm tiếp đi."), inside: text("Go on.", "Làm tiếp đi."), above: text("That is enough.", "Đủ rồi."), unknown: text("Not counted yet.", "Chưa đếm được.") },
   rate: { below: text("Too slow. Faster.", "Chậm quá. Nhanh lên."), inside: text("That is the right speed.", "Đúng tốc độ rồi."), above: text("Too fast. A little slower.", "Nhanh quá. Chậm lại chút."), unknown: text("Keep pushing.", "Cứ ép tiếp.") },
-  pause: { below: text("Go on.", "Ép tiếp đi."), inside: text("Your hands have stopped. Go on.", "Tay bạn đang ngưng. Ép tiếp đi."), above: text("Over ten seconds. Push again now.", "Quá mười giây rồi. Ép lại liền."), unknown: text("No pause.", "Không ngưng.") },
-  arms: { below: text("Straighten your elbows.", "Giữ thẳng khuỷu tay."), inside: text("Your arms are straight.", "Hai tay thẳng rồi."), above: text("Your arms are straight.", "Hai tay thẳng rồi."), unknown: text("Your elbows are out of the picture.", "Chưa thấy khuỷu tay bạn.") },
+  pause: { below: text("Go on.", "Ép tiếp đi."), inside: text("Your hands have stopped. Go on.", "Tay bạn đang ngưng. Ép tiếp đi."), above: text("That is too long. Push again now.", "Ngưng lâu quá rồi. Ép lại liền."), unknown: text("No pause.", "Không ngưng.") },
+  arms: { below: text("Straighten your elbows.", "Giữ thẳng khuỷu tay."), inside: text("Your arms are straight.", "Hai tay thẳng rồi."), above: text("Your arms are straight.", "Hai tay thẳng rồi."), unknown: text("Look straight at the camera.", "Quay mặt thẳng vào máy quay.") },
   swing: { below: text("That was a pat. Swing back further.", "Vỗ nhẹ quá. Vung tay ra xa hơn."), inside: text("That was a real blow.", "Cú này được."), above: text("That was a real blow.", "Cú này được."), unknown: text("Hit when you are ready.", "Sẵn sàng thì vỗ.") },
   held: { below: text("Hold it.", "Giữ nguyên."), inside: text("Long enough for today.", "Hôm nay vậy là đủ."), above: text("Long enough for today.", "Hôm nay vậy là đủ."), unknown: text("Put both hands on the towel.", "Đặt hai tay lên khăn.") },
   left: { below: text("Hold it.", "Giữ nguyên."), inside: text("Hold it.", "Giữ nguyên."), above: text("Hold it.", "Giữ nguyên."), unknown: text("Not begun yet.", "Chưa bắt đầu.") },
@@ -263,4 +265,4 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
 
 /** For the tests: every sentence of this file. */
-export const EVERY = { UNEVEN, COUNT, PHONE_COUNT, LINES, HANDS, WELL, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
+export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
