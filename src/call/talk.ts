@@ -60,6 +60,7 @@ class OneTalk implements Talk {
   private listeners = new Set<(s: TalkState) => void>();
   private off: (() => void)[] = [];
   private turnNo = 0;
+  private ready: Promise<void> | null = null;
   private idle: ReturnType<typeof setTimeout> | undefined;
 
   constructor(o: TalkOptions) {
@@ -75,10 +76,24 @@ class OneTalk implements Talk {
         if (e.type === "ended") this.silence();
       }),
     );
-    void this.hearing.prepare().then((e) => {
-      this.notice = notice(e, o.lang);
+    if (typeof document !== "undefined") {
+      // Nobody is listened to while the page is out of sight. Only a press switches it on again.
+      const hide = () => document.hidden && this.state.aloud && this.speak(false);
+      document.addEventListener("visibilitychange", hide);
+      this.off.push(() => document.removeEventListener("visibilitychange", hide));
+    }
+  }
+
+  /**
+   * Asks the browser whether it can make the words on this device. Only when somebody wants to speak:
+   * the question alone crashes a headless Chromium, and so every preview of a page that merely opens.
+   */
+  private prepare(): Promise<void> {
+    this.ready ??= this.hearing.prepare().then((e) => {
+      this.notice = notice(e, this.call.lang);
       this.set({});
     });
+    return this.ready;
   }
 
   onState(l: (s: TalkState) => void) {
@@ -92,6 +107,7 @@ class OneTalk implements Talk {
 
   start() {
     this.voice.unlock();
+    if (this.state.aloud) void this.prepare();
     this.call.start();
   }
 
@@ -117,6 +133,7 @@ class OneTalk implements Talk {
     }
     // The echo of the last word and the switch from loudspeaker to microphone take a moment.
     await new Promise((r) => setTimeout(r, this.hearing.ears.apple ? 350 : 120));
+    await Promise.race([this.prepare(), new Promise((r) => setTimeout(r, 1000))]);
     if (no !== this.turnNo || !this.state.aloud) return;
     const turn = await this.hearing.listen();
     if (no !== this.turnNo) return;
@@ -160,6 +177,7 @@ class OneTalk implements Talk {
       this.set({ failure: this.hearing.ears.why });
       return;
     }
+    void this.prepare();
     this.set({ aloud: true, failure: null });
     if (this.state.turn === "learner") void this.listen(this.turnNo);
   }
