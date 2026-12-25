@@ -318,6 +318,42 @@ export const SOURCES = {
     date: "2026-01-23",
     url: "https://voh.com.vn/suc-khoe/trao-tang-may-khu-rung-tim-tu-dong-va-huan-luyen-cap-cuu-ngung-tim-cho-nhan-vien-tuyen-metro-so-1-644439.html",
   },
+  "nhs-asthma": {
+    title: "Asthma",
+    by: "NHS",
+    date: "2025-04-07",
+    url: "https://www.nhs.uk/conditions/asthma/",
+  },
+  "sja-asthma": {
+    title: "Asthma attack",
+    by: "St John Ambulance",
+    date: "2025-04-28",
+    url: "https://www.sja.org.uk/first-aid-advice/asthma-attack/",
+  },
+  "sja-electric": {
+    title: "Electric shock",
+    by: "St John Ambulance",
+    date: "2025-04-28",
+    url: "https://www.sja.org.uk/first-aid-advice/electrocution/",
+  },
+  "sja-traffic": {
+    title: "How to manage a traffic accident",
+    by: "St John Ambulance",
+    date: "2025-04-28",
+    url: "https://www.sja.org.uk/first-aid-advice/traffic-collision/",
+  },
+  "sja-fumes": {
+    title: "Carbon monoxide poisoning",
+    by: "St John Ambulance",
+    date: "2025-04-28",
+    url: "https://www.sja.org.uk/first-aid-advice/carbon-monoxide-poisoning/",
+  },
+  "usfa-escape": {
+    title: "Home fire escape plans",
+    by: "U.S. Fire Administration",
+    date: "2025-04-10",
+    url: "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/home-fire-escape-plans/",
+  },
   "eu-112": {
     title: "112, the EU's emergency phone number",
     by: "European Commission",
