@@ -23,7 +23,8 @@ export const babyChoking: Lesson = {
         "sja-baby-choking",
         "nhi-trung-uong",
       ),
-      say: text("Loud cough or crying: wait. No sound: help now.", "Còn ho to, còn khóc thì chờ. Im bặt thì giúp liền."),
+      say: text("Loud cough or cry: wait. Weak or silent: help now.", "Ho to, khóc to thì chờ. Ho yếu, khóc yếu hoặc im bặt thì giúp liền."),
+      wrong: said("Do not wait until it is quite silent. When the cough or the cry gets weak, help at once.", "Đừng chờ tới lúc bé im hẳn. Tiếng ho hay tiếng khóc yếu đi là phải giúp liền.", "rcuk-children", "nhi-trung-uong", "skds-parents"),
       picture: "baby-choking-found",
       task: {
         kind: "react",
@@ -44,8 +45,8 @@ export const babyChoking: Lesson = {
           {
             show: "cries",
             press: false,
-            right: said("Right. A baby that cries gets air.", "Đúng. Còn khóc được là còn thở được.", "sja-baby-choking"),
-            wrong: said("It cries, so it gets air. Only watch it.", "Bé khóc được, vậy là còn thở. Chỉ cần canh bé.", "sja-baby-choking"),
+            right: said("Right. A baby that cries loudly gets air.", "Đúng. Còn khóc to được là còn thở được.", "sja-baby-choking", "nhi-trung-uong"),
+            wrong: said("It cries loudly, so it gets air. Stay close and watch it.", "Bé khóc to, vậy là còn thở được. Ở sát bên và canh bé.", "sja-baby-choking", "nhi-trung-uong"),
           },
         ],
       },
@@ -143,11 +144,12 @@ export const babyChoking: Lesson = {
       ),
       say: text("Two thumbs on the breastbone. Five sharp pushes.", "Hai ngón cái trên xương ức. Ấn mạnh năm cái."),
       why: said(
-        "It is the same place as for compressions, only sharper and slower. In Vietnam many still teach two fingers. The newest guidelines take the thumbs.",
-        "Vẫn đúng chỗ ép tim, nhưng dứt khoát hơn và chậm hơn. Ở Việt Nam nhiều nơi vẫn dạy bằng hai ngón tay. Hướng dẫn mới nhất thì dùng hai ngón cái.",
+        "It is the same place as for compressions, only sharper and slower, about one push a second. In Vietnam many still teach two fingers, and in Korea it is the heel of one hand. The British guideline of 2025 takes the thumbs.",
+        "Vẫn đúng chỗ ép tim, nhưng dứt khoát hơn và chậm hơn, khoảng mỗi giây một cái. Ở Việt Nam nhiều nơi vẫn dạy bằng hai ngón tay, còn Hàn Quốc dùng gót một bàn tay. Hướng dẫn năm 2025 của Anh thì dùng hai ngón cái.",
         "rcuk-children",
         "skds-parents",
         "sja-baby-choking",
+        "korea-children",
       ),
       wrong: said("Never press on the belly of a baby.", "Tuyệt đối không ép bụng em bé.", "skds-parents", "brc-choking"),
       picture: "baby-pushes",
@@ -170,7 +172,7 @@ export const babyChoking: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Five breaths, then compressions with two thumbs", "Thổi năm hơi, rồi ép tim bằng hai ngón cái"), right: true, say: said("Yes, at once. And the ambulance has to be called by now.", "Đúng, làm liền. Và tới lúc này phải gọi cấp cứu rồi.", "rcuk-children") },
+          { text: text("Five breaths, then compressions with two thumbs", "Thổi năm hơi, rồi ép tim bằng hai ngón cái"), right: true, say: said("Yes, at once, on something firm. If no air goes in after five tries, push all the same, that can drive the thing out. And the ambulance has to be called by now.", "Đúng, làm liền, đặt bé trên chỗ cứng. Thử đủ năm lần mà hơi không vào thì vẫn ép tim, vì ép có thể đẩy vật đó ra. Và tới lúc này phải gọi cấp cứu rồi.", "rcuk-children", "sja-baby-cpr", "erc-everyone") },
           { text: text("Go on with blows on the back", "Vỗ lưng tiếp"), right: false, say: said("No. Blows and pushes are for a baby that is awake.", "Không. Vỗ lưng, ấn ngực chỉ dành cho bé còn tỉnh.", "rcuk-children") },
           { text: text("Shake the baby awake", "Lắc cho bé tỉnh"), right: false, say: said("No. Never shake a baby.", "Không. Đừng bao giờ lắc em bé.", "skds-parents") },
         ],
@@ -204,7 +206,7 @@ export const babyChoking: Lesson = {
     { show: "baby-chest-push", text: said("The pushes on the chest press air out of the lungs from below.", "Ấn ngực thì hơi trong phổi bị đẩy từ dưới lên.", "erc-everyone", "msd-choking") },
   ],
   signs: [
-    { how: "hear", text: said("The baby can neither cry nor cough, or only without a sound.", "Bé không khóc, không ho được, hoặc ho mà không ra tiếng.", "sja-baby-choking", "rcuk-children") },
+    { how: "hear", text: said("The baby cannot cry or cough, or only weakly or without a sound.", "Bé không khóc, không ho được, hoặc chỉ khóc yếu, ho yếu, ho không ra tiếng.", "sja-baby-choking", "rcuk-children", "nhi-trung-uong", "skds-parents") },
     { how: "see", text: said("It happens while eating or playing, all of a sudden.", "Xảy ra bất ngờ khi đang ăn hoặc đang chơi.", "rcuk-children") },
     { how: "see", text: said("The lips and the face turn blue.", "Môi và mặt bé tím dần.", "nhi-trung-uong") },
   ],
@@ -223,6 +225,7 @@ export const babyChoking: Lesson = {
     said("As soon as the baby cries, coughs or breathes loudly, stop at once.", "Hễ bé khóc, ho hay thở thành tiếng thì ngưng liền.", "rcuk-children"),
     said("If the baby goes limp, begin with five breaths and compressions.", "Nếu bé lả đi thì thổi năm hơi rồi ép tim.", "rcuk-children"),
     said("After pushes on the chest take the baby to a hospital, also when all seems well.", "Đã ấn ngực rồi thì đưa bé đi bệnh viện, dù thấy bé bình thường.", "sja-baby-choking"),
+    said("Also without pushes on the chest let a doctor look at the baby. A piece can stay behind in the airway.", "Dù chưa phải ấn ngực thì cũng nên cho bác sĩ khám. Có thể còn một mẩu kẹt lại trong đường thở.", "nhi-trung-uong"),
   ],
   home: {
     things: text("A doll or a rolled towel as long as your forearm", "Một con búp bê hoặc khăn cuộn dài cỡ cẳng tay"),

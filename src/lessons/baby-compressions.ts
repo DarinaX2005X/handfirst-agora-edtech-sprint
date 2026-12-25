@@ -40,8 +40,8 @@ export const babyCompressions: Lesson = {
       name: text("Call", "Gọi cấp cứu"),
       title: text("Call and stay with it", "Gọi mà không rời bé"),
       line: said(
-        "Call, put the phone on speaker and lay it beside the baby. If you have to go for a phone, carry the baby with you.",
-        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Nếu phải đi tìm điện thoại thì bế bé theo.",
+        "Call, put the phone on speaker and lay it beside the baby. Alone and no phone within reach: go on with the next steps, five breaths and one minute of pushes, and only then carry the baby with you to a phone.",
+        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Nếu có một mình mà không có điện thoại trong tầm tay thì làm tiếp các bước sau, thổi năm hơi, ép tim một phút, rồi mới bế bé theo đi tìm.",
         "rcuk-children",
         "sja-baby-cpr",
       ),
@@ -112,8 +112,8 @@ export const babyCompressions: Lesson = {
         "sja-baby-cpr",
       ),
       say: text("Mouth over mouth and nose. Five small breaths.", "Miệng trùm kín miệng và mũi bé. Thổi nhẹ năm hơi."),
-      why: said("A baby's heart mostly stops because of a problem with breathing. Air is what it needs first.", "Tim em bé thường ngưng vì có chuyện ở đường thở. Bé cần không khí trước tiên.", "sja-baby-cpr", "rcuk-children"),
-      wrong: said("If the chest does not rise, put the head right again and look into the mouth for something you can see.", "Nếu ngực không nhô lên, chỉnh lại đầu bé và coi trong miệng có gì không.", "rcuk-children", "sja-baby-cpr"),
+      why: said("A baby's heart mostly stops because of a problem with breathing. Air is what it needs first. In some countries people give two breaths, or begin with the pushes. If the operator tells you so, do as the operator says.", "Tim em bé thường ngưng vì có chuyện ở đường thở. Bé cần không khí trước tiên. Có nơi hướng dẫn thổi hai hơi, có nơi ép tim trước. Nếu điều phối viên chỉ khác thì cứ làm theo điều phối viên.", "sja-baby-cpr", "rcuk-children", "nhi-trung-uong", "korea-children"),
+      wrong: said("If the chest does not rise, put the head right again and look into the mouth. Take out only what you can see, and never search with a finger. After five tries begin to push, even if no air went in.", "Nếu ngực không nhô lên, chỉnh lại đầu bé và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, đừng móc mò. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.", "rcuk-children", "sja-baby-cpr"),
       picture: "baby-breaths",
       task: {
         kind: "act",
@@ -148,7 +148,7 @@ export const babyCompressions: Lesson = {
     {
       id: "speed",
       name: text("Push", "Ép"),
-      title: text("Small, deep and fast", "Nhẹ tay mà đủ sâu"),
+      title: text("Deep enough, fast enough", "Đủ sâu, đủ nhanh"),
       line: said(
         "A third of the chest is about four centimetres. Push 100 to 120 times a minute and let the chest come up each time. Hold the speed for ten seconds.",
         "Một phần ba bề dày ngực bé là khoảng bốn xăng-ti-mét. Ép 100 tới 120 lần mỗi phút, mỗi lần đều để ngực nở lên hết. Giữ tốc độ đó mười giây.",
@@ -171,7 +171,7 @@ export const babyCompressions: Lesson = {
         kind: "order",
         items: [text("Tap the foot and call the baby", "Búng chân và gọi bé"), text("Call the ambulance", "Gọi cấp cứu"), text("Five small breaths", "Thổi nhẹ năm hơi"), text("Thirty pushes with the thumbs", "Ép ba mươi lần bằng ngón cái"), text("Two small breaths", "Thổi nhẹ hai hơi")],
         slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
-        done: said("Go on until the baby moves or the crew takes over.", "Cứ làm tới khi bé cử động hoặc xe cấp cứu tới thay.", "rcuk-children", "sja-baby-cpr"),
+        done: said("Go on until the baby breathes normally again or the crew takes over.", "Cứ làm tới khi bé thở lại bình thường hoặc có xe cấp cứu tới thay.", "rcuk-children", "sja-baby-cpr"),
       },
     },
   ],
@@ -185,7 +185,12 @@ export const babyCompressions: Lesson = {
     { how: "see", text: said("It is limp, and its skin is blue, grey or very pale.", "Người bé mềm nhũn, da tím, xám hoặc tái nhợt.", "rcuk-children") },
     { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc chỉ ngáp từng cái.", "rcuk-children") },
   ],
-  advice: [ADVICE["hold-upside-down"], ADVICE["rub-oil"], ADVICE["take-my-motorbike"]],
+  advice: [
+    // The usual answer names blows on the back, and those are for a baby that chokes and is awake.
+    { ...ADVICE["hold-upside-down"], reply: text("No shaking. The baby does not breathe. I give it air and push on its chest.", "Đừng lắc. Bé không thở. Để con thổi ngạt rồi ép tim cho bé.") },
+    ADVICE["rub-oil"],
+    ADVICE["take-my-motorbike"],
+  ],
   call: [
     { fact: "place", say: text("42 slash 5 Nguyễn Trãi Street, in the alley beside the market, the blue gate.", "Số 42 xuyệt 5 đường Nguyễn Trãi, trong hẻm kế bên chợ, nhà cổng xanh.") },
     { fact: "what", say: text("My baby is six months old. He is limp and does not react.", "Con tôi sáu tháng tuổi. Người bé mềm nhũn, gọi không phản ứng.") },
@@ -196,12 +201,12 @@ export const babyCompressions: Lesson = {
     { who: text("A big baby close to one year", "Em bé lớn, gần một tuổi"), text: said("If your hands do not reach around, use the heel of one hand.", "Nếu tay ôm không hết ngực thì dùng gót một bàn tay.", "korea-children", "hsf-2025") },
     { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("One hand or two, about five centimetres deep.", "Ép bằng một hoặc hai tay, sâu khoảng năm xăng-ti-mét.", "rcuk-children", "sja-child-cpr") },
     { who: text("If you are alone without a phone", "Nếu bạn chỉ có một mình, không có điện thoại"), text: said("Five breaths and one minute of compressions first. Then carry the baby with you to a phone.", "Thổi năm hơi và ép tim một phút trước. Rồi bế bé theo đi tìm điện thoại.", "sja-baby-cpr") },
-    { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. It is better than nothing.", "Cứ ép liên tục. Vậy vẫn tốt hơn là không làm gì.", "rcuk-children") },
+    { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. But for a baby the breaths count most, so add them as soon as somebody can give them.", "Cứ ép liên tục. Nhưng với em bé, thổi ngạt là quan trọng nhất, nên hễ có ai thổi ngạt được thì thổi thêm ngay.", "rcuk-children", "korea-children") },
   ],
   stop: [
-    said("When the baby moves, cries or breathes normally, stop. Hold it with the head a little lower than the body and watch the breathing.", "Khi bé cử động, khóc hay thở lại bình thường thì ngưng ép. Bế bé, đầu hơi thấp hơn người, và canh nhịp thở.", "sja-baby-cpr", "sja-baby-recovery"),
+    said("When the baby cries, coughs or opens its eyes and begins to breathe normally, stop. Hold it with the head a little lower than the body and watch the breathing. A gasp is no reason to stop.", "Khi bé khóc, ho hay mở mắt và thở lại bình thường thì ngưng ép. Bế bé, đầu hơi thấp hơn người, và canh nhịp thở. Bé chỉ ngáp thì đừng ngưng.", "sja-baby-cpr", "sja-baby-recovery", "rcuk-children"),
     said("When the crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
-    said("When a defibrillator arrives, use it with the child mode on, one pad in front and one on the back.", "Khi có máy sốc tim thì bật chế độ trẻ em, một miếng dán trước ngực, một miếng sau lưng.", "rcuk-children"),
+    said("When a defibrillator arrives, switch it on and do what it says, one pad in front and one on the back. Turn the child mode on. If there is none, use it all the same.", "Khi có máy sốc tim thì bật lên và làm theo lời máy, một miếng dán trước ngực, một miếng sau lưng. Bật chế độ trẻ em. Máy không có chế độ đó thì vẫn cứ dùng.", "rcuk-children", "sja-baby-cpr"),
   ],
   home: {
     things: text("A rolled towel, as thick as a baby's chest", "Một cái khăn cuộn lại, dày cỡ ngực em bé"),

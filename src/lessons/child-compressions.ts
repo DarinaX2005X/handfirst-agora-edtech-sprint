@@ -12,7 +12,7 @@ export const childCompressions: Lesson = {
     "Bạn biết thổi ngạt năm hơi cho trẻ, rồi ép tim đúng độ sâu, đúng tốc độ tới khi có người tới thay.",
   ),
   steps: [
-    // A girl of about five lies on her back in a yard beside a swing. A grown-up kneels at her side, one hand on her shoulder, the face close to hers.
+    // A girl of about five lies on her back in a yard, her ball beside her. Nothing she could have fallen from. A grown-up kneels at her side, one hand on her shoulder, the face close to hers.
     {
       id: "answer",
       name: text("Answer", "Gọi hỏi"),
@@ -46,8 +46,8 @@ export const childCompressions: Lesson = {
       ),
       say: text("Call the ambulance now. Put the phone on speaker.", "Gọi cấp cứu ngay. Bật loa ngoài."),
       why: said(
-        "Only if you are alone and have no phone is it the other way round: five breaths, one minute of compressions, and then you look for one. Take a small child with you.",
-        "Chỉ khi bạn có một mình và không có điện thoại thì mới làm ngược lại: thổi năm hơi, ép tim một phút rồi mới đi tìm điện thoại. Trẻ nhỏ thì bế theo.",
+        "Only if you are alone and have no phone is it the other way round: check the breathing, give five breaths and one minute of compressions, and then look for one. Take a small child with you.",
+        "Chỉ khi bạn có một mình và không có điện thoại thì mới làm ngược lại: coi nhịp thở, thổi năm hơi, ép tim một phút rồi mới đi tìm điện thoại. Trẻ nhỏ thì bế theo.",
         "sja-child-cpr",
         "rcuk-children",
       ),
@@ -98,22 +98,25 @@ export const childCompressions: Lesson = {
       name: text("Five breaths", "Năm hơi"),
       title: text("Five breaths first", "Thổi năm hơi trước"),
       line: said(
-        "Pinch her nose, close your lips around her mouth and blow for about one second, until the chest rises. Let it sink, then the next.",
-        "Bịt mũi bé, áp kín miệng bạn vào miệng bé rồi thổi chừng một giây, tới khi thấy ngực nhô lên. Chờ ngực xẹp xuống rồi thổi hơi kế.",
+        "Keep her head tilted and pinch her nose. Close your lips around her mouth and blow for about one second, until the chest rises. Let it sink, then the next.",
+        "Giữ đầu bé ngửa và bịt mũi bé. Áp kín miệng bạn vào miệng bé rồi thổi chừng một giây, tới khi thấy ngực nhô lên. Chờ ngực xẹp xuống rồi thổi hơi kế.",
         "rcuk-children",
         "sja-child-cpr",
       ),
-      say: text("Pinch the nose. Five breaths, until the chest rises.", "Bịt mũi. Thổi năm hơi, thấy ngực nhô lên."),
+      say: text("Head tilted, nose pinched. Five breaths, until the chest rises.", "Giữ đầu ngửa, bịt mũi. Thổi năm hơi, thấy ngực nhô lên."),
       why: said(
-        "In a child the heart mostly stops because oxygen was missing before. That is why air comes first.",
-        "Ở trẻ em, tim thường ngưng vì trước đó đã thiếu oxy. Cho nên phải đưa không khí vào trước.",
+        "In a child the heart mostly stops because oxygen was missing before. That is why air comes first. In some countries people give two breaths, or begin with the pushes. If the operator tells you so, do as the operator says.",
+        "Ở trẻ em, tim thường ngưng vì trước đó đã thiếu oxy. Cho nên phải đưa không khí vào trước. Có nơi hướng dẫn thổi hai hơi, có nơi ép tim trước. Nếu điều phối viên chỉ khác thì cứ làm theo điều phối viên.",
         "rcuk-children",
         "sja-child-cpr",
+        "nhi-trung-uong",
+        "korea-children",
       ),
       wrong: said(
-        "If the chest does not rise, tilt the head a little more and look into the mouth. Take out only what you can see, and never search with a finger.",
-        "Nếu ngực không nhô lên, ngửa đầu thêm chút nữa và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, đừng móc mò.",
+        "If the chest does not rise, tilt the head a little more and look into the mouth. Take out only what you can see, and never search with a finger. After five tries begin to push, even if no air went in.",
+        "Nếu ngực không nhô lên, ngửa đầu thêm chút nữa và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, đừng móc mò. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.",
         "rcuk-children",
+        "sja-child-cpr",
       ),
       picture: "child-breaths",
       task: {
@@ -162,7 +165,7 @@ export const childCompressions: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("About one centimetre, to be careful", "Khoảng một xăng-ti-mét cho an toàn"), right: false, say: said("That moves no blood. It has to be at least a third of the chest.", "Vậy thì máu không chảy. Phải lún ít nhất một phần ba bề dày ngực.", "rcuk-children") },
+          { text: text("About one centimetre, to be careful", "Khoảng một xăng-ti-mét cho an toàn"), right: false, say: said("That moves hardly any blood. It has to be at least a third of the chest.", "Vậy thì gần như không đẩy được máu đi. Phải lún ít nhất một phần ba bề dày ngực.", "rcuk-children") },
           { text: text("A third of the chest, about five centimetres", "Một phần ba bề dày ngực, khoảng năm xăng-ti-mét"), right: true, say: said("Yes. And after each push let the chest come all the way up.", "Đúng. Và sau mỗi lần ép phải để ngực nở lên hết.", "rcuk-children", "sja-child-cpr") },
           { text: text("As deep as I can", "Ép sâu hết sức"), right: false, say: said("Not that far. Six centimetres are the limit at any age.", "Không sâu tới vậy. Tuổi nào cũng không quá sáu xăng-ti-mét.", "rcuk-children") },
         ],
@@ -208,21 +211,26 @@ export const childCompressions: Lesson = {
     { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc chỉ ngáp từng cái.", "rcuk-children") },
     { how: "see", text: said("Skin that is blue, grey or very pale is an alarm. On dark skin look at the palms and the soles.", "Da tím, xám hay tái nhợt là dấu hiệu nguy hiểm. Da ngăm thì nhìn lòng bàn tay và lòng bàn chân.", "rcuk-children") },
   ],
-  advice: [ADVICE["hold-upside-down"], ADVICE["take-my-motorbike"], ADVICE["dont-touch"]],
+  advice: [
+    // The usual answer names blows on the back, and those are for a child that chokes and is awake.
+    { ...ADVICE["hold-upside-down"], reply: text("No shaking. She does not breathe. I give her air and push on her chest.", "Đừng lắc. Bé không thở. Để con thổi ngạt rồi ép tim cho bé.") },
+    ADVICE["take-my-motorbike"],
+    ADVICE["dont-touch"],
+  ],
   call: [
     { fact: "place", say: text("42 slash 5 Nguyễn Trãi Street, in the alley beside the market.", "Số 42 xuyệt 5 đường Nguyễn Trãi, trong hẻm kế bên chợ.") },
-    { fact: "what", say: text("My daughter is five. She has collapsed and does not react.", "Con gái tôi năm tuổi. Bé té xuống, gọi không phản ứng.") },
+    { fact: "what", say: text("My daughter is five. She has collapsed and does not react.", "Con gái tôi năm tuổi. Bé nằm bất tỉnh, gọi không phản ứng.") },
     { fact: "breathing", say: text("She does not breathe normally.", "Bé thở không bình thường.") },
     { fact: "more", say: text("I have begun with breaths and compressions. The phone is on speaker.", "Tôi đang thổi ngạt và ép tim cho bé. Tôi bật loa ngoài rồi.") },
   ],
   others: [
     { who: text("A baby under one year", "Em bé dưới một tuổi"), text: said("Two thumbs with the hands around the chest, about four centimetres deep.", "Ép bằng hai ngón cái, hai bàn tay ôm quanh ngực, sâu khoảng bốn xăng-ti-mét.", "rcuk-children", "sja-baby-cpr") },
     { who: text("A teenager", "Tuổi dậy thì trở lên"), text: said("As for an adult: both hands, five to six centimetres.", "Làm như người lớn: hai tay, sâu năm tới sáu xăng-ti-mét.", "rcuk-children", "erc-everyone") },
-    { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. That is much better than nothing.", "Cứ ép liên tục. Vậy vẫn tốt hơn nhiều so với không làm gì.", "rcuk-children", "rcuk-questions") },
+    { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. That is better than nothing, but a child needs air as well. As soon as somebody can give breaths, add them.", "Cứ ép liên tục. Vậy vẫn tốt hơn là không làm gì, nhưng trẻ còn cần không khí. Hễ có người thổi ngạt được thì thổi thêm.", "rcuk-children", "rcuk-questions", "korea-children") },
     { who: text("A child taken out of the water", "Trẻ vừa vớt dưới nước lên"), text: said("The same: five breaths first. Do not lose time with getting the water out.", "Cũng vậy: thổi năm hơi trước. Đừng mất thời gian xốc nước ra.", "rcuk-children", "korea-children") },
   ],
   stop: [
-    said("When the child moves, coughs or breathes normally, stop, turn it onto the side and watch the breathing.", "Khi bé cử động, ho hay thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở.", "rcuk-children"),
+    said("When the child coughs, opens its eyes or speaks and begins to breathe normally, stop, turn it onto the side and watch the breathing. A gasp is no reason to stop.", "Khi bé ho, mở mắt hay nói được và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở. Bé chỉ ngáp thì đừng ngưng.", "sja-child-cpr", "rcuk-children"),
     said("When the crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
     said("When a defibrillator arrives, switch it on and do what it says.", "Khi có máy sốc tim thì bật lên và làm theo lời máy.", "rcuk-children"),
   ],
