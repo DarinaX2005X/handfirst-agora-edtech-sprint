@@ -322,7 +322,7 @@ export class Theatre {
     const show = this.crowd.end.bind(this.crowd);
     this.crowd.end = () => {
       for (const f of this.figures.values()) {
-        for (const l of [0, 1]) this.crowd.show(this.me.row, f, l, LAYER.eye);
+        for (const l of [0, 1, 2]) this.crowd.show(this.me.row, f, l, LAYER.eye);
         this.crowd.show(this.me.row, f, 2, LAYER.mirror);
         for (const l of [1, 2]) this.crowd.show(this.me.row, f, l, LAYER.shadow);
       }

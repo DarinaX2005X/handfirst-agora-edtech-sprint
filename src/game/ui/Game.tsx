@@ -8,6 +8,7 @@ import { Action } from "@/ui/Action";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
 import { useText } from "@/words";
+import { CardClock } from "../engine/clock";
 import { BONE } from "../people/rig";
 import { saigon } from "../places/saigon";
 import { CAST } from "../places/saigon.cast";
@@ -19,7 +20,7 @@ import { Hud, inOrder, type Hung } from "./Hud";
 import { UI } from "./words";
 
 /** The most pixels one picture may have; fewer when the device cannot keep up. */
-const BUDGET = 1_500_000;
+const BUDGET = 1_400_000;
 const LEVELS = ["easy", "medium", "hard"] as const;
 const nothing = () => () => undefined;
 
@@ -59,6 +60,7 @@ export function Game() {
     if (!stage || !box) return;
     const { studio } = stage.picture;
     const canvas = studio.canvas;
+    if (location.search.includes("clock")) stage.picture.clock = new CardClock(stage.picture.renderer.getContext());
     const home = canvas.parentElement;
     const style = canvas.style.cssText;
     box.append(canvas);

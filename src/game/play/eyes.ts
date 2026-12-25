@@ -37,9 +37,10 @@ export class Eyes {
   touched = 0;
   /** How far the pointer lifts the view: with both hands busy it is the only way to look up. */
   reach = 0.06;
-  /** How far the eyes stand away from the head of the own body, so that the hands lie in the middle of the picture. */
-  readonly away = new THREE.Vector3();
-  private readonly shifted = new THREE.Vector3();
+  /** A fixed seat for the head, for what is seen best from one spot. */
+  private readonly seatAt = new THREE.Vector3();
+  private seated = false;
+  private share = 0;
   /** Turning with the arrow keys: -1, 0 or 1. */
   spin = 0;
 
@@ -54,8 +55,8 @@ export class Eyes {
     this.pitch = -0.04;
     this.call = this.hold = null;
     this.bent = false;
-    this.away.set(0, 0, 0);
-    this.shifted.set(0, 0, 0);
+    this.seated = false;
+    this.share = 0;
     this.low = this.jolt = 0;
     this.zoom = this.zoomed = 1;
   }
@@ -82,6 +83,11 @@ export class Eyes {
 
   shake(strength: number) {
     this.jolt = Math.max(this.jolt, strength);
+  }
+
+  seat(at: readonly [number, number, number] | null) {
+    this.seated = at !== null;
+    if (at) this.seatAt.set(...at);
   }
 
   bend(down: boolean) {
@@ -120,11 +126,12 @@ export class Eyes {
     this.walkAt.set(me.root.x + Math.sin(this.yaw) * 0.06, me.root.y + 1.58 * size + Math.sin(this.bob * 2) * 0.012 * pace, me.root.z + Math.cos(this.yaw) * 0.06);
     // Bent over somebody, the eyes sit where the head of the own body really is.
     crowd.matrix(me.row, BONE.neck, this.m);
-    this.shifted.lerp(this.away, k(5));
-    this.headAt.set(0, 1.66, 0.02).applyMatrix4(this.m).add(this.shifted);
-    me.onlyArms = true;
+    this.headAt.set(0, 1.66, 0.02).applyMatrix4(this.m);
+    me.hidden = 1;
     const cam = this.camera;
     cam.position.lerpVectors(this.walkAt, this.headAt, smooth(this.low));
+    this.share = Math.min(1, Math.max(0, this.share + (this.seated ? dt : -dt) / 0.5));
+    if (this.share > 0) cam.position.lerp(this.seatAt, smooth(this.share));
 
     this.jolt *= Math.exp(-dt * 5);
     const j = this.jolt * 0.05;

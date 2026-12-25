@@ -69,6 +69,7 @@ export class Picture {
   private readonly w = new THREE.Vector3();
   width = 0;
   height = 0;
+  private turn = 0;
   /** Set it to learn where the time goes. */
   clock: CardClock | null = null;
 
@@ -185,9 +186,9 @@ export class Picture {
           float r = length(e);
           float away = max(narrow * 0.7, rush);
           vec3 c;
-          if (away > 0.01) {
+          float side = smoothstep(0.24, 0.75, r) * away;
+          if (side > 0.004) {
             // At the edges the colours come apart and stream outwards; the middle stays clear.
-            float side = smoothstep(0.22, 0.75, r) * away;
             vec2 o = q * side;
             c = smoothed(uv) * 0.4;
             c.r += shot(uv - o * 0.018).r * 0.6;
@@ -294,24 +295,30 @@ export class Picture {
     const c = this.clock;
     c?.read();
     r.info.reset();
-    c?.start("shadow");
     camera.updateMatrixWorld();
     field.render(r);
 
-    this.aim(stage);
-    this.sun.layers.set(LAYER.shadow);
-    r.setRenderTarget(this.shadow);
-    r.clear(false, true, false);
-    r.render(scene, this.sun);
+    // Shadows and the wet ground take turns: each of them is thirty pictures a second old at most,
+    // and both know from where they were seen, so nothing slips.
+    this.turn++;
+    if (this.turn % 2 || this.turn < 3) {
+      c?.start("shadow");
+      this.aim(stage);
+      this.sun.layers.set(LAYER.shadow);
+      r.setRenderTarget(this.shadow);
+      r.clear(false, true, false);
+      r.render(scene, this.sun);
+      c?.stop();
+    }
+    if (!(this.turn % 2) || this.turn < 3) {
+      c?.start("mirror");
+      this.flip(camera);
+      r.setRenderTarget(this.low);
+      r.clear(false, true, false);
+      r.render(scene, this.under);
+      c?.stop();
+    }
 
-    c?.stop();
-    c?.start("mirror");
-    this.flip(camera);
-    r.setRenderTarget(this.low);
-    r.clear(false, true, false);
-    r.render(scene, this.under);
-
-    c?.stop();
     c?.start("main");
     camera.layers.set(LAYER.eye);
     r.setRenderTarget(this.main);

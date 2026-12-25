@@ -357,7 +357,7 @@ export const saigon: Place = {
   id: "saigon",
   mood: {
     keyFrom: [0.42, 0.78, 0.62],
-    key: "#FFD2A0",
+    key: "#FFDFBC",
     keyPower: 0.82,
     skyLight: "#7388DA",
     groundLight: "#6A4A80",

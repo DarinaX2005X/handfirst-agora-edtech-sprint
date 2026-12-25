@@ -171,10 +171,17 @@ const fragment = /* glsl */ `
     #ifdef SELF
       // Bent over somebody one sees the own arms, but not the own chest right below the eyes.
       if (distance(cameraPosition, vWorld) < 0.27) discard;
-      if (vState.x > 0.5 && vRest.y > 0.5 && (abs(vRest.x) < 0.2 || (abs(vRest.x) < 0.33 && distance(cameraPosition, vWorld) < 0.5))) discard;
+      if (vState.x > 0.5 && vRest.y > 0.5 && abs(vRest.x) < 0.2) discard;
     #endif
     vec3 n = normalize(vNormalW);
     vec3 v = normalize(cameraPosition - vWorld);
+    #ifdef SELF
+      // Where the sleeve is cut off one looks at plain cloth, not into an empty arm.
+      if (!gl_FrontFacing) {
+        color = vec4((vMat == 0 ? vDark * 1.3 : vec3(0.62, 0.05, 0.1)) * (skyLight * 0.7 + keyColor * 0.5), 1.0);
+        return;
+      }
+    #endif
     vec3 lit = vLit;
     vec3 dark = vDark;
     bool skin = vMat == 0;
@@ -349,7 +356,7 @@ export class Crowd {
       vertex: shadow ? shadowVertex : vertex,
       fragment: shadow ? "void main() {}" : fragment,
       uniforms: shadow ? own : { ...this.air.uniforms, ...own },
-      side: shadow ? THREE.DoubleSide : THREE.FrontSide,
+      side: shadow || figure.name === "me" ? THREE.DoubleSide : THREE.FrontSide,
       colorWrite: !shadow,
     });
     const mesh = new THREE.Mesh(geometry, material);
@@ -365,7 +372,7 @@ export class Crowd {
   /** Builds the drawings of a figure beforehand, so that nothing has to be compiled later. */
   prepare(figure: FigureName) {
     const f = this.figures.get(figure)!;
-    for (const level of [0, 1]) this.sheet(f, level, LAYER.eye);
+    for (const level of [0, 1, 2]) this.sheet(f, level, LAYER.eye);
     this.sheet(f, 2, LAYER.mirror);
     for (const level of [1, 2]) this.sheet(f, level, LAYER.shadow);
   }

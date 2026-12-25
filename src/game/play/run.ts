@@ -181,8 +181,8 @@ export class Run {
     this.sense(real);
     const push = this.mode === "push";
     s.eyes.reach = push ? 0.62 : 0.06;
-    if (push) s.eyes.away.set(0.24, 0.15, 0);
-    else s.eyes.away.set(0, 0, 0);
+    // The chest gives way under the hands, and the head goes down a little with every push.
+    s.eyes.seat(push ? this.spot(-0.02, 0.98 - this.deep * 0.022, -0.21) : null);
     s.eyes.update(real, s.me, s.crowd, walked, s.wide);
     if (this.phase === "before") s.centre.set(s.me.root.x - 2.6, 0.6, 2.6);
     else s.centre.set(FRAME.x, 0.6, FRAME.z);
@@ -674,8 +674,8 @@ export class Run {
     this.mode = "push";
     this.selected = null;
     this.tilted = false;
-    this.stage.me.play(between("pressing", () => this.deep), 0.45);
-    this.stage.eyes.face(FRAME.yaw - 0.08, -1.22, 0.9);
+    this.stage.me.play(between("pushing", () => this.deep), 0.45);
+    this.stage.eyes.face(FRAME.yaw - 0.1, -1.08, 0.9);
     this.note = W.begin;
     this.noted = this.now;
     this.touch();

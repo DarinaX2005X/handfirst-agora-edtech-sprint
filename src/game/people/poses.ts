@@ -249,6 +249,27 @@ export const POSES = {
       footR: { at: [-0.13, 0.075, -0.76], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
     };
   },
+  /**
+   * The same push for the own eyes: the shoulders stay behind, so that the arms come into the picture
+   * from below. Seen from outside it would be wrong, so nobody else ever sees it.
+   */
+  pushing: (d: number): Pose => {
+    const y = 0.25 - d * 0.055;
+    const dip = d * 0.05;
+    return {
+      hips: [0, 0.43 + d * 0.004, -0.63 + d * 0.012],
+      turn: [0, 0.56 + dip, 0],
+      spine: [0, 0.16 + dip, 0],
+      chest: [0, 0.1 + dip, 0],
+      neck: [0, -0.2, 0],
+      head: [0, -0.2, 0],
+      shoulders: [0.12 - dip, 0.12 - dip],
+      handL: { at: [0.045, y + 0.062, -0.05], fingers: [-0.8, -0.12, 0.62], palm: [-0.05, -1, -0.12], elbow: [1, -0.2, -0.2], bend: [0.35, 0.5, 0.52, 0.52, 0.5], spread: 0.5 },
+      handR: { at: [-0.045, y + 0.03, -0.055], fingers: [0.72, -0.1, 0.7], palm: [0.05, -1, -0.1], elbow: [-1, -0.2, -0.2], bend: [0.15, 0.02, 0, 0, 0.02], spread: 0.6 },
+      footL: { at: [0.13, 0.075, -1.02], toe: [0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [0.12, -0.3, 1] },
+      footR: { at: [-0.13, 0.075, -1.02], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
+    };
+  },
   /** Kneeling back on the heels, hands on the own thighs. */
   kneeling: (t: number): Pose => ({
     hips: [0, 0.4, -0.66],

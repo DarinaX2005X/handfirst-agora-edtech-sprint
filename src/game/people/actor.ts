@@ -62,8 +62,8 @@ export class Actor {
   dent = 0;
   chest: [number, number, number] = [0, 1.2, 0];
   visible = true;
-  /** For the body one looks out of: the chest is left out. */
-  onlyArms = false;
+  /** For the body one looks out of: 1 leaves out the chest. */
+  hidden = 0;
   /** Laid over the pose after everything else. */
   over: ((s: Stance, dt: number) => void) | null = null;
   readonly row: number;
@@ -299,7 +299,7 @@ export class Actor {
   cheer = 0.25;
 
   write(crowd: Crowd) {
-    crowd.write(this.row, this.figure, this.pose, this.root, this.face, this.keep, this.breath, this.dent, this.chest, this.onlyArms ? 1 : 0);
+    crowd.write(this.row, this.figure, this.pose, this.root, this.face, this.keep, this.breath, this.dent, this.chest, this.hidden);
   }
 
   /** Puts the person into the pictures of this frame, as fine as the distance asks for. */
@@ -309,9 +309,9 @@ export class Actor {
     const d = Math.hypot(dx, dz);
     // Whoever stands well behind the eyes is not drawn.
     if (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12) {
-      crowd.show(this.row, this.figure, d < 6.5 ? 0 : 1, LAYER.eye);
-      if (d < 16) crowd.show(this.row, this.figure, 2, LAYER.mirror);
+      crowd.show(this.row, this.figure, d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
+      if (d < 12) crowd.show(this.row, this.figure, 2, LAYER.mirror);
     }
-    if (Math.hypot(this.root.x - centre.x, this.root.z - centre.z) < 7.2) crowd.show(this.row, this.figure, d < 5 ? 1 : 2, LAYER.shadow);
+    if (Math.hypot(this.root.x - centre.x, this.root.z - centre.z) < 7.2) crowd.show(this.row, this.figure, d < 3.4 ? 1 : 2, LAYER.shadow);
   }
 }

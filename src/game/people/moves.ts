@@ -1,4 +1,4 @@
-import { AT, FOOT, HAND, mix, SIZE, stance, type Root, type Stance } from "./rig";
+import { AT, FOOT, HAND, mix, stance, type Root, type Stance } from "./rig";
 import { ends, type PoseName } from "./poses";
 
 /** Something a body does over time. It writes where hips, hands and feet are at a moment. */
