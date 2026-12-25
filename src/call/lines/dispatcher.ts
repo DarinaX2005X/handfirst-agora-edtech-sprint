@@ -71,11 +71,11 @@ export const DISPATCHER = {
 
   /* ------------------------------------------------------------ first of all */
   "speaker": say("firm", "Put the phone on speaker and lay it beside {him}. Now both your hands are free.", "Bật loa ngoài rồi để điện thoại kế bên người bệnh. Vậy là hai tay bạn rảnh.", "rcuk-bls"),
-  "safe.traffic": say("urgent", "Do not become the next one who is hurt. Let somebody stop the cars first.", "Đừng để mình cũng bị nạn. Nhờ người chặn xe lại trước đã.", "rcuk-questions"),
-  "safe.fire": say("urgent", "Get out now, all of you, and close the door behind you. Take nothing with you.", "Ra ngoài ngay, tất cả mọi người, rồi đóng cửa lại. Đừng lấy đồ gì hết."),
-  "safe.electricity": say("urgent", "Do not touch {him} yet. First switch off the power at the main switch.", "Khoan đụng vô người bệnh. Cúp cầu dao điện trước đã.", "rcuk-special"),
+  "safe.traffic": say("urgent", "Do not become the next one who is hurt. Let somebody stop the cars first.", "Đừng để mình cũng bị nạn. Nhờ người chặn xe lại trước đã.", "sja-traffic"),
+  "safe.fire": say("urgent", "Get out now, all of you, and close the door behind you.", "Ra ngoài ngay, tất cả mọi người, rồi đóng cửa lại.", "usfa-escape"),
+  "safe.electricity": say("urgent", "Do not touch {him} yet. First switch off the power at the main switch.", "Khoan đụng vô người bệnh. Cúp cầu dao điện trước đã.", "sja-electric"),
   "safe.water": say("urgent", "Do not go into the water. Throw something that floats, and move to high ground.", "Đừng xuống nước. Quăng cho họ vật gì nổi được, còn bạn lên chỗ cao.", "rcuk-first-aid"),
-  "safe.gas": say("urgent", "Go out into the fresh air at once. Do not touch any switch.", "Ra ngoài chỗ thoáng ngay. Đừng bật tắt công tắc nào hết."),
+  "safe.gas": say("urgent", "Go out into the fresh air at once, all of you.", "Tất cả ra ngoài chỗ thoáng ngay.", "sja-fumes"),
   "safe.violence": say("urgent", "Go to a safe place first. Can you hear me from there?", "Bạn tránh tới chỗ an toàn trước. Tới đó còn nghe tôi không?"),
   "safe.falling": say("urgent", "Move away from there. Go back only when nothing can fall any more.", "Tránh xa chỗ đó ra. Khi nào không còn gì rơi xuống nữa mới quay lại."),
 
@@ -131,8 +131,8 @@ export const DISPATCHER = {
   "burn.2": say("calm", "Take off rings and clothes near it. Leave what sticks to the skin.", "Tháo nhẫn và quần áo gần đó ra. Cái gì dính vô da thì để yên.", "icrc-first-aid"),
   "chest.1": say("firm", "Let {him} sit down, lean back and not walk one step more.", "Cho ngồi dựa xuống, đừng đi thêm bước nào nữa.", "rcuk-first-aid"),
   "chest.2": say("calm", "If you have aspirin and {he} {is} not allergic to it, let {him} chew one tablet of three hundred milligrams.", "Nếu có aspirin và người bệnh không bị dị ứng thì cho nhai một viên ba trăm miligam.", "rcuk-first-aid"),
-  "air.1": say("firm", "Let {him} sit upright and lean forward a little. Open tight clothes.", "Cho ngồi thẳng, hơi chồm tới trước. Nới quần áo chật ra."),
-  "air.2": say("calm", "If {he} {has} an inhaler of {his} own, help {him} to use it now.", "Nếu người bệnh có thuốc xịt của mình thì giúp họ xịt ngay."),
+  "air.1": say("firm", "Let {him} sit up straight, the way it is easiest to breathe.", "Cho ngồi thẳng lưng, sao cho dễ thở nhất.", "nhs-asthma", "who-first-aid"),
+  "air.2": say("calm", "If {he} {has} an inhaler of {his} own, help {him} to use it now.", "Nếu người bệnh có thuốc xịt của mình thì giúp họ xịt ngay.", "rcuk-first-aid", "nhs-asthma", "sja-asthma"),
   "allergy.1": say("urgent", "{Does} {he} have an adrenaline pen? Push it into the outer side of the thigh, through the clothes.", "Người bệnh có bút tiêm adrenaline không? Đâm vô mặt ngoài đùi, xuyên qua quần cũng được.", "rcuk-first-aid"),
   "allergy.2": say("firm", "Let {him} lie down. If breathing is hard, {he} may sit with {his} legs stretched out.", "Cho nằm xuống. Nếu khó thở thì cho ngồi, duỗi hai chân ra.", "rcuk-first-aid"),
   "crash.1": say("firm", "Do not move {him}. Tell {him} to keep the head still.", "Đừng di chuyển người bị nạn. Dặn họ giữ yên đầu.", "rcuk-first-aid"),
@@ -140,7 +140,7 @@ export const DISPATCHER = {
   "poison.1": say("firm", "Do not make {him} vomit. Keep the packet or the bottle for the crew.", "Đừng móc họng cho ói. Giữ lại vỏ thuốc hay chai để đưa cho người của xe cấp cứu.", "who-first-aid"),
   "sugar.1": say("calm", "If {he} can swallow well, give {him} something sweet to drink. If not, nothing at all.", "Nếu nuốt được thì cho uống nước ngọt hay nước đường. Không nuốt được thì đừng cho gì hết.", "rcuk-first-aid"),
   "heat.1": say("firm", "Bring {him} into the shade, take off what you can, and cool {him} with water and a fan.", "Đưa vô chỗ mát, cởi bớt đồ, lấy nước với quạt làm mát ngay.", "rcuk-first-aid"),
-  "shock.1": say("calm", "Is the power off? Then you can touch {him}.", "Cúp điện chưa? Cúp rồi thì mới được đụng vô.", "rcuk-special"),
+  "shock.1": say("calm", "Is the power off? Then you can touch {him}.", "Cúp điện chưa? Cúp rồi thì mới được đụng vô.", "sja-electric"),
   "rest.1": say("calm", "Let {him} lie or sit as it is comfortable. Give {him} nothing to eat or to drink.", "Cho nằm hay ngồi sao cho dễ chịu. Đừng cho ăn uống gì.", "sja-questions"),
 
   /* ------------------------------------------------------------- the people */

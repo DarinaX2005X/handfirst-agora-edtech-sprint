@@ -120,10 +120,10 @@ export const SITUATIONS = [
     who: t("a man", "một anh"),
     he: "anh ấy",
     see: t(
-      "You stand in the evening on Nguyễn Trãi Street. A man of about fifty, whom you do not know, held his chest and fell down. He does not answer. You cannot see him breathe.",
-      "Buổi tối, bạn đang đứng trên đường Nguyễn Trãi. Một anh khoảng năm mươi tuổi, bạn không quen, ôm ngực rồi ngã xuống. Gọi không trả lời. Bạn không thấy anh ấy thở.",
+      "You stand in the evening on Nguyễn Trãi Street, in front of number 86, the kitchen Cơm tấm Sườn. A man of about fifty, whom you do not know, held his chest and fell down. He does not answer. You cannot see him breathe.",
+      "Buổi tối, bạn đang đứng trên đường Nguyễn Trãi, trước số 86, quán Cơm tấm Sườn. Một anh khoảng năm mươi tuổi, bạn không quen, ôm ngực rồi ngã xuống. Gọi không trả lời. Bạn không thấy anh ấy thở.",
     ),
-    truth: { place: t("Nguyễn Trãi Street, in front of the pharmacy at the corner", "đường Nguyễn Trãi, ngay trước nhà thuốc ở góc đường"), happened: ["collapse"], awake: "no", breathing: "none", people: 1, age: adult(50), bleeding: "none", danger: [] },
+    truth: { place: t("86 Nguyễn Trãi Street, in front of the Cơm tấm Sườn kitchen", "số 86 đường Nguyễn Trãi, trước quán Cơm tấm Sườn"), happened: ["collapse"], awake: "no", breathing: "none", people: 1, age: adult(50), bleeding: "none", danger: [] },
     needs: ["place", "happened", "awake", "breathing", "age", "phone"],
     changes: [
       {
@@ -140,12 +140,12 @@ export const SITUATIONS = [
     ],
     say: {
       first: [
-        good("On Nguyễn Trãi Street, in front of the pharmacy at the corner, a man has collapsed, he does not answer and does not breathe", "Đường Nguyễn Trãi, ngay trước nhà thuốc ở góc đường, có anh bị ngã quỵ, gọi không trả lời, không thở", "The street and what stands beside you: that is enough to be found.", "Tên đường và cái gì ngay bên cạnh: vậy là tìm được."),
+        good("At {place}, a man has collapsed, he does not answer and does not breathe", "{place}, có anh bị ngã quỵ, gọi không trả lời, không thở", "The number, the street and a sign that can be seen from the car.", "Số nhà, tên đường và một bảng hiệu nhìn từ trên xe thấy được."),
         weak("A man has collapsed in the street", "Có người ngã ngoài đường", "In which street?", "Đường nào?"),
         bad("Help, somebody is dying here", "Cứu với, có người sắp chết nè", "It is true, and nobody can drive to it.", "Nói đúng, nhưng xe không biết chạy đi đâu."),
       ],
       place: [
-        good("Nguyễn Trãi Street, in front of the pharmacy at the corner", "Đường Nguyễn Trãi, ngay trước nhà thuốc ở góc đường", "Without a house number, name what stands beside you.", "Không có số nhà thì nói cái gì ngay bên cạnh."),
+        good("{place}", "{place}", "The number, the street and a sign that can be seen from the car.", "Số nhà, tên đường và một bảng hiệu nhìn từ trên xe thấy được."),
         weak("On Nguyễn Trãi Street", "Trên đường Nguyễn Trãi", "It is a long street. Where on it?", "Đường này dài lắm. Khúc nào?"),
         bad("Here, at the shops", "Ở đây nè, chỗ mấy cái tiệm", "The dispatcher cannot see you.", "Điều phối viên không nhìn thấy bạn."),
       ],
@@ -166,7 +166,7 @@ export const SITUATIONS = [
       ],
       age: [good("About fifty", "Khoảng năm mươi tuổi", "A guess is enough.", "Áng chừng là đủ."), weak("I don't know him", "Tôi không quen", "Nobody asks for his birthday. Guess.", "Không ai hỏi ngày sinh. Cứ đoán."), bad("How should I know", "Sao tôi biết được", "Look at him and guess.", "Nhìn rồi đoán.")],
     },
-    better: t("I am on {place}. A man of about fifty has collapsed. He does not react and does not breathe. My number is this one.", "Tôi ở {place}. Có anh khoảng năm mươi tuổi ngã quỵ, không phản ứng, không thở. Số của tôi là số này."),
+    better: t("I am at {place}. A man of about fifty has collapsed. He does not react and does not breathe. My number is this one.", "Tôi ở {place}. Có anh khoảng năm mươi tuổi ngã quỵ, không phản ứng, không thở. Số của tôi là số này."),
   },
   {
     id: "restaurant",
