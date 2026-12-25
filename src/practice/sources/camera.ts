@@ -71,7 +71,12 @@ class Camera implements Source {
       return;
     }
     this.stream = stream;
-    stream.getVideoTracks()[0].addEventListener("ended", () => run === this.run && tell({ type: "failed", failure: "camera-busy" }));
+    stream.getVideoTracks()[0].addEventListener("ended", () => {
+      if (run !== this.run) return;
+      // The run ends first: files that are still on their way must not cover the failure.
+      this.pause();
+      tell({ type: "failed", failure: "camera-busy" });
+    });
     this.video.srcObject = stream;
     try {
       const playing = this.video.play();
