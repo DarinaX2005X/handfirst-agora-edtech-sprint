@@ -1,5 +1,5 @@
 import { join, look } from "@/class/server/groups";
-import { answer, body, guessing, limit, limitReading } from "@/class/server/guard";
+import { answer, body, guessing, limitAddress, limitReading } from "@/class/server/guard";
 
 type Context = { params: Promise<{ code: string }> };
 
@@ -14,7 +14,7 @@ export const GET = (request: Request, { params }: Context) =>
 /** Joins. */
 export const POST = (request: Request, { params }: Context) =>
   answer(async () => {
-    await limit(request, "join", 150, 600);
+    await limitAddress(request, "join", 200, 600);
     const input = await body(request);
     const { code } = await params;
     return guessing(request, code, () => join(code, input));

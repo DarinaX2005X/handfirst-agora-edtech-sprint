@@ -1,5 +1,5 @@
 import { lead, leadChange, leadEnd } from "@/class/server/groups";
-import { answer, body, limit, limitReading, secret } from "@/class/server/guard";
+import { answer, body, limitAddress, limitKey, limitReading, secret } from "@/class/server/guard";
 
 /** The trainer's side of a class, opened by the trainer's key. */
 export const GET = (request: Request) =>
@@ -10,13 +10,17 @@ export const GET = (request: Request) =>
 
 export const PATCH = (request: Request) =>
   answer(async () => {
-    await limit(request, "lead", 120, 600);
-    return leadChange(secret(request), await body(request));
+    const key = secret(request);
+    await limitAddress(request, "write", 600, 600);
+    await limitKey(key, "lead", 120, 600);
+    return leadChange(key, await body(request));
   });
 
 /** Deletes the class with everything in it. */
 export const DELETE = (request: Request) =>
   answer(async () => {
-    await limit(request, "lead", 120, 600);
-    await leadEnd(secret(request));
+    const key = secret(request);
+    await limitAddress(request, "write", 600, 600);
+    await limitKey(key, "lead", 120, 600);
+    await leadEnd(key);
   });

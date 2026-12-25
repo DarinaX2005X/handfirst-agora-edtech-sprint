@@ -4,8 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeadView } from "../types";
 import { fileStore } from "./file";
-import { look, make } from "./groups";
-import { body, from, guessing, limit, secret } from "./guard";
+import { join, look, make } from "./groups";
+import { address, body, guessing, limitKey, limitMaking, secret } from "./guard";
 import { Refused } from "./refused";
 import { setStore } from "./store";
 
@@ -39,14 +39,29 @@ afterEach(async () => {
 describe("whose request it is", () => {
   it("believes the headers with an address only on Vercel", async () => {
     vi.stubEnv("VERCEL", "");
-    const invented = Array.from({ length: 20 }, (_, i) => ask({ "x-real-ip": `10.0.0.${i}`, "x-forwarded-for": `10.1.0.${i}` }));
-    expect(new Set(invented.map(from)).size).toBe(1);
-    // Twenty invented addresses do not make the limit any larger.
+    const invented = Array.from({ length: 70 }, (_, i) => ask({ "x-real-ip": `10.0.0.${i}`, "x-forwarded-for": `10.1.0.${i}` }));
+    expect(invented.every((r) => address(r) === null)).toBe(true);
+    // Invented addresses do not make the limit for new classes any larger.
     const told = [];
-    for (const r of invented) told.push(await why(() => limit(r, "make", 12, 600)));
-    expect(told.filter((w) => w === "taken")).toHaveLength(12);
+    for (const r of invented) told.push(await why(() => limitMaking(r)));
+    expect(told.filter((w) => w === "taken")).toHaveLength(60);
     vi.stubEnv("VERCEL", "1");
-    expect(new Set(invented.map(from)).size).toBe(20);
+    expect(new Set(invented.map(address)).size).toBe(70);
+  });
+
+  it("counts a /64 of IPv6 as one address", () => {
+    vi.stubEnv("VERCEL", "1");
+    const of = (ip: string) => address(ask({ "x-real-ip": ip }));
+    expect(of("2001:db8:1:2::1")).toBe(of("2001:0db8:0001:0002:ffff:eeee:dddd:1234"));
+    expect(of("2001:db8:1:2::1")).not.toBe(of("2001:db8:1:3::1"));
+    expect(of("2001:db8::1")).toBe(of("2001:db8:0:0:9::"));
+    expect(of("::ffff:203.0.113.9")).toBe(of("203.0.113.9"));
+  });
+
+  it("limits each key by itself", async () => {
+    for (let i = 0; i < 5; i++) await limitKey("one", "me", 5, 600);
+    expect(await why(() => limitKey("one", "me", 5, 600))).toBe("often");
+    expect(await why(() => limitKey("two", "me", 5, 600))).toBe("taken");
   });
 
   it("takes the secret only from its header and a body only from this site", async () => {
@@ -62,24 +77,51 @@ describe("whose request it is", () => {
 });
 
 describe("guessing", () => {
-  it("stops one address after forty wrong codes, also when the next one would be right", async () => {
-    const { code } = await aClass();
-    const told = [];
-    for (let i = 0; i < 45; i++) told.push(await why(() => guessing(ask(), wrong(i), () => look(wrong(i)))));
-    expect(told.indexOf("often")).toBe(40);
-    expect(await why(() => guessing(ask(), code, () => look(code)))).toBe("often");
-  });
+  const guess = (request: Request, code: string) => why(() => guessing(request, code, () => look(code)));
 
-  it("stops many addresses together, and the link goes on working", async () => {
+  it("stops one address after forty wrong codes, also when the next one would be right", async () => {
     vi.stubEnv("VERCEL", "1");
     vi.stubEnv("HANDFIRST_STORE", "file");
     const { code, invitation } = await aClass();
-    const by = (n: number) => ask({ "x-real-ip": `203.0.113.${n}` });
-    let tried = 0;
-    // Each address stays below its own limit.
-    for (let n = 0; n < 12; n++) for (let i = 0; i < 30; i++) if ((await why(() => guessing(by(n), wrong(tried), () => look(wrong(tried))))) === "nothing") tried++;
-    expect(tried).toBe(300);
-    expect(await why(() => guessing(by(200), code, () => look(code)))).toBe("often");
-    expect(await why(() => guessing(by(200), invitation, () => look(invitation)))).toBe("taken");
+    const he = ask({ "x-real-ip": "203.0.113.5" });
+    const told = [];
+    for (let i = 0; i < 45; i++) told.push(await guess(he, wrong(i)));
+    expect(told.indexOf("often")).toBe(40);
+    expect(await guess(he, code)).toBe("often");
+    // Even there the link of a class goes on working.
+    expect(await guess(he, invitation)).toBe("taken");
   });
+
+  it("does not let a flood of wrong codes from many addresses stop a class with the right one", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const { code, invitation } = await aClass();
+    const by = (n: number) => ask({ "x-real-ip": `198.51.100.${n}` });
+    const told: string[] = [];
+    let n = 0;
+    for (let who = 0; who < 40; who++) for (let i = 0; i < 12; i++) told.push(await guess(by(who), wrong(n++)));
+    // The first ones could try 12 each. After 300 together an address is stopped at its tenth.
+    expect(told.slice(0, 300).every((w) => w === "nothing")).toBe(true);
+    expect(told.slice(-12)).toEqual([...Array(10).fill("nothing"), "often", "often"]);
+    for (let who = 100; who < 125; who++) expect(await guess(by(who), code)).toBe("taken");
+    // Somebody of the class mistypes twice and gets in with the third try.
+    expect([await guess(by(150), wrong(1)), await guess(by(150), wrong(2)), await guess(by(150), code)]).toEqual(["nothing", "nothing", "taken"]);
+    expect(await guess(by(0), invitation)).toBe("taken");
+  }, 30_000);
+
+  it("refuses nobody where no address can be believed, and never slows down a link", async () => {
+    vi.stubEnv("VERCEL", "");
+    const { code, invitation } = await aClass();
+    for (let i = 0; i < 41; i++) await guess(ask(), wrong(i));
+    const timed = async (work: () => Promise<unknown>) => {
+      const began = performance.now();
+      return [await work(), performance.now() - began] as const;
+    };
+    const [byCode, slow] = await timed(() => guess(ask(), code));
+    expect(byCode).toBe("taken");
+    expect(slow).toBeGreaterThan(900);
+    const [byLink, fast] = await timed(() => guess(ask(), invitation));
+    expect(byLink).toBe("taken");
+    expect(fast).toBeLessThan(500);
+    for (let i = 0; i < 25; i++) expect(await why(() => guessing(ask(), invitation, () => join(invitation, { key: String(i).padStart(22, "j"), name: `P${i}` })))).toBe("taken");
+  }, 30_000);
 });
