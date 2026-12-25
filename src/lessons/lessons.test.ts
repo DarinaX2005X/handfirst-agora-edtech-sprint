@@ -63,7 +63,8 @@ describe.each(lessons.map((l) => [l.slug, l] as const))("%s", (_, lesson) => {
   it("keeps to the rules for words", () => {
     for (const { at, node } of all)
       for (const s of [node.en, node.vi] as string[]) {
-        expect(s, at).not.toMatch(/[—–!]/);
+        // Only frightened people shout.
+        expect(at.endsWith(".shout") ? s.replaceAll("!", "") : s, at).not.toMatch(/[—–!]/);
         expect(s, at).not.toMatch(/\s{2,}|\s[.,?]/);
       }
     for (const step of lesson.steps) for (const s of [step.title.en, step.title.vi]) expect(s).not.toMatch(/\.$/);

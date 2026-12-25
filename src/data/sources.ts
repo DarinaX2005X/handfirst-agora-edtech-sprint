@@ -84,6 +84,12 @@ export const SOURCES = {
     date: "2026-05",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13277413/",
   },
+  "korea-children": {
+    title: "2025 Korean guidelines, pediatric basic life support",
+    by: "Korean Association of Cardiopulmonary Resuscitation",
+    date: "2026-05",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13277414/",
+  },
   "sja-defibrillator": {
     title: "How to use a defibrillator",
     by: "St John Ambulance",

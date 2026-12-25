@@ -1,0 +1,209 @@
+import { ADVICE } from "./advice";
+import { said, text } from "./say";
+import type { Lesson } from "./types";
+
+/** Somebody who does not answer but breathes normally. */
+export const recoveryPosition: Lesson = {
+  id: "recovery-position",
+  slug: "onto-the-side",
+  title: text("Turning somebody onto the side", "Đặt nằm nghiêng an toàn"),
+  able: text(
+    "You can turn somebody who is unconscious and breathes onto the side in a few seconds, also when he is heavier than you.",
+    "Bạn lật được một người bất tỉnh còn thở nằm nghiêng trong vài giây, dù người đó nặng hơn bạn.",
+  ),
+  steps: [
+    // Three people lying on their backs, one after another: a man whose chest moves evenly; a man who gasps once; a man beside a fallen ladder whose chest moves evenly.
+    {
+      id: "who",
+      name: text("Who", "Ai cần lật"),
+      title: text("Who is turned over?", "Ai thì lật nằm nghiêng?"),
+      line: said(
+        "Nobody here answers. The side is for somebody who breathes normally. Look at each one and decide.",
+        "Mấy người này đều gọi không trả lời. Nằm nghiêng là dành cho người còn thở bình thường. Nhìn từng người rồi quyết định.",
+        "rcuk-first-aid",
+        "sja-recovery",
+      ),
+      say: text("He does not answer but breathes normally: onto the side.", "Gọi không trả lời mà còn thở bình thường thì lật nghiêng."),
+      picture: "side-who",
+      task: {
+        kind: "tell",
+        choices: [text("Onto the side", "Lật nằm nghiêng"), text("Not this one", "Người này thì không")],
+        rounds: [
+          {
+            show: "breathes",
+            is: 0,
+            right: said("Yes. The chest rises and falls evenly. On the side his airway stays open.", "Đúng. Ngực lên xuống đều. Nằm nghiêng thì đường thở được thông.", "sja-recovery", "rcuk-first-aid"),
+            wrong: said("He breathes evenly. This is exactly the person who belongs on the side.", "Anh này thở đều. Đây đúng là người cần nằm nghiêng.", "sja-recovery", "rcuk-first-aid"),
+          },
+          {
+            show: "gasps",
+            is: 1,
+            right: said("Yes. He only gasps. He needs compressions and stays on his back.", "Đúng. Anh này chỉ ngáp cá. Phải ép tim, để nằm ngửa.", "rcuk-first-aid", "rcuk-bls"),
+            wrong: said("He only gasps. That is not breathing, and he needs compressions on his back.", "Anh này chỉ ngáp cá. Vậy đâu phải là thở, phải để nằm ngửa mà ép tim.", "rcuk-first-aid", "rcuk-bls"),
+          },
+          {
+            show: "ladder",
+            is: 1,
+            right: said("Yes. He fell from a ladder, and his neck may be hurt. Leave him as he lies while his airway is free, and hold his head still.", "Đúng. Anh này té thang, có thể bị thương ở cổ. Đường thở còn thông thì để yên như vậy và giữ đầu đừng cho xoay.", "rcuk-first-aid", "erc-everyone"),
+            wrong: said("He fell from a ladder, and his neck may be hurt. While his airway is free, leave him as he lies and hold his head still.", "Anh này té thang, có thể bị thương ở cổ. Đường thở còn thông thì để yên như vậy và giữ đầu đừng cho xoay.", "rcuk-first-aid", "erc-everyone"),
+          },
+        ],
+      },
+    },
+    // The man on his back, the legs straight. The helper kneels at his side at the height of his waist and lays the near arm out at a right angle, the elbow bent, the palm up.
+    {
+      id: "arm",
+      name: text("Near arm", "Tay gần"),
+      title: text("The near arm goes out", "Tay gần đưa ra ngoài"),
+      line: said(
+        "Kneel beside him and straighten his legs. Take his glasses off. Lay the arm next to you out at a right angle, the palm up.",
+        "Quỳ kế bên và duỗi thẳng hai chân anh ấy. Gỡ mắt kính ra. Đặt cánh tay phía bạn vuông góc với người, lòng bàn tay ngửa lên.",
+        "sja-recovery",
+      ),
+      say: text("The arm next to you out to the side, palm up.", "Tay phía bạn đưa ngang ra, lòng bàn tay ngửa."),
+      picture: "side-arm",
+      task: { kind: "act", act: text("Lay the arm out", "Đưa tay ra"), times: 1, done: said("This arm is out of the way when he rolls.", "Tay này sẽ không bị đè khi lật người.", "sja-recovery") },
+    },
+    // The helper has drawn the far arm across the chest and holds the back of the man's hand against his near cheek with her own hand.
+    {
+      id: "cheek",
+      name: text("Far hand", "Tay xa"),
+      title: text("The hand to the cheek", "Áp bàn tay lên má"),
+      line: said(
+        "Bring the other arm across his chest. Lay the back of his hand against the cheek next to you and hold it there.",
+        "Kéo tay bên kia vắt qua ngực. Áp mu bàn tay anh ấy vào má phía bạn rồi giữ yên ở đó.",
+        "sja-recovery",
+      ),
+      say: text("The back of his hand to the near cheek. Hold it.", "Mu bàn tay áp vào má phía bạn. Giữ yên."),
+      picture: "side-cheek",
+      task: { kind: "act", act: text("Hand to the cheek", "Áp tay lên má"), times: 1, done: said("Keep holding this hand. It will carry the head.", "Cứ giữ bàn tay này. Lát nữa nó sẽ đỡ đầu.", "sja-recovery") },
+    },
+    // With the free hand the helper pulls the far knee up until the foot stands flat on the ground. The other hand stays at the cheek.
+    {
+      id: "knee",
+      name: text("Far knee", "Gối xa"),
+      title: text("The far knee goes up", "Co gối bên kia lên"),
+      line: said(
+        "With your free hand pull the far knee up until the foot stands flat on the ground. This leg is your lever.",
+        "Tay còn lại kéo đầu gối bên kia lên tới khi bàn chân đặt bằng xuống sàn. Cái chân này là đòn bẩy của bạn.",
+        "sja-recovery",
+      ),
+      say: text("Pull the far knee up, foot flat on the ground.", "Co gối bên kia lên, bàn chân đặt bằng xuống sàn."),
+      picture: "side-knee",
+      task: { kind: "act", act: text("Pull the knee up", "Co gối lên"), times: 1, done: said("Now you hold him at the cheek and at the knee.", "Giờ bạn đang giữ anh ấy ở má và ở gối.", "sja-recovery") },
+    },
+    // The helper leans back and pulls at the knee. The man rolls towards her onto his side; the hand under the cheek goes with the head.
+    {
+      id: "roll",
+      name: text("Roll", "Lật"),
+      title: text("Pull at the knee", "Kéo đầu gối"),
+      line: said(
+        "Pull the knee towards you, and he rolls onto his side by his own weight. The hand stays under the cheek. Then bend the upper leg, so that he does not tip over.",
+        "Kéo đầu gối về phía bạn, sức nặng của anh ấy sẽ tự lật người qua. Bàn tay vẫn ở dưới má. Rồi gập chân trên lại cho khỏi đổ sấp.",
+        "sja-recovery",
+      ),
+      say: text("Pull the knee towards you until he lies on his side.", "Kéo gối về phía bạn tới khi nằm nghiêng hẳn."),
+      why: said("With the knee as a lever a small person can turn a big one.", "Lấy đầu gối làm đòn bẩy thì người nhỏ cũng lật được người to.", "sja-recovery"),
+      picture: "side-roll",
+      task: { kind: "act", act: text("Roll him over", "Lật qua"), times: 1, done: said("He lies on his side. One thing is still missing.", "Nằm nghiêng rồi. Còn thiếu một việc.", "sja-recovery") },
+    },
+    // Close to the head: the cheek on the hand, the head tipped back, the chin forward, the mouth a little open and turned to the ground.
+    {
+      id: "head",
+      name: text("Head", "Đầu"),
+      title: text("What about the head?", "Còn cái đầu thì sao?"),
+      line: said(
+        "He lies on his side, but he snores. What do you do with the head?",
+        "Anh ấy nằm nghiêng rồi mà vẫn khò khè. Bạn chỉnh cái đầu thế nào?",
+        "sja-recovery",
+        "brc-breathing",
+      ),
+      say: text("Tilt the head back. The mouth points to the ground.", "Ngửa đầu ra sau. Miệng hướng xuống đất."),
+      why: said("When somebody is unconscious, the tongue falls back. With the head tilted it falls forward, and blood and vomit run out.", "Người bất tỉnh thì lưỡi tụt ra sau. Ngửa đầu ra thì lưỡi đưa về trước, máu và đồ ói chảy ra ngoài.", "brc-breathing"),
+      picture: "side-head",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("Tilt it back and lift the chin", "Ngửa ra sau và nâng cằm"), right: true, say: said("Yes. The hand under the cheek helps you to hold it.", "Đúng. Bàn tay dưới má giúp giữ đầu ở tư thế đó.", "sja-recovery") },
+          { text: text("Bend the chin to the chest", "Gập cằm xuống ngực"), right: false, say: said("No. This closes the airway. Tilt the head back.", "Không. Vậy là bít đường thở. Phải ngửa đầu ra sau.", "brc-breathing", "sja-recovery") },
+          { text: text("Turn him onto the back again", "Lật lại cho nằm ngửa"), right: false, say: said("No. On the side blood and vomit can run out.", "Không. Nằm nghiêng thì máu và đồ ói mới chảy ra ngoài được.", "sja-recovery", "brc-breathing") },
+        ],
+      },
+    },
+    // The man lies on his side, a jacket over him. The helper sits beside his head and looks at his chest, the phone on speaker beside her.
+    {
+      id: "watch",
+      name: text("Watch", "Canh"),
+      title: text("Do not leave him", "Đừng bỏ đi"),
+      line: said(
+        "The ambulance is on its way. What do you do until it is there?",
+        "Xe cấp cứu đang tới. Trong lúc chờ bạn làm gì?",
+        "sja-recovery",
+        "rcuk-children",
+      ),
+      say: text("Stay with him. Look at his breathing every minute.", "Ở lại bên cạnh. Mỗi phút coi nhịp thở một lần."),
+      picture: "side-watch",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("Look at his breathing at least every minute", "Ít nhất mỗi phút coi nhịp thở một lần"), right: true, say: said("Yes. If it stops or turns into gasps, roll him onto his back and begin compressions.", "Đúng. Nếu hết thở hoặc chuyển qua ngáp cá thì lật nằm ngửa và ép tim liền.", "rcuk-children", "rcuk-bls") },
+          { text: text("Give him something to drink", "Cho anh ấy uống nước"), right: false, say: said("No. Somebody who does not answer cannot swallow.", "Không. Người gọi không trả lời thì không nuốt được.", "skds-seizure", "rcuk-first-aid") },
+          { text: text("Call again if anything changes", "Có gì thay đổi thì gọi lại"), right: true, say: said("Yes. The operator wants to know it.", "Đúng. Điều phối viên cần biết chuyện đó.", "nhs-call") },
+          { text: text("Go home, he lies safely", "Đi về, anh ấy nằm vậy là ổn rồi"), right: false, say: said("No. His breathing can stop at any moment, and then he needs you.", "Không. Lúc nào anh ấy cũng có thể ngưng thở, và khi đó cần có bạn.", "sja-recovery", "rcuk-children") },
+        ],
+      },
+    },
+    // The five movements in small pictures from above: arm, hand, knee, roll, head.
+    {
+      id: "order",
+      name: text("Order", "Thứ tự"),
+      title: text("Put it in order", "Xếp lại cho đúng"),
+      line: said("In a moment you do it with a real person who plays along. What comes after what?", "Lát nữa bạn làm thử với một người chịu đóng vai. Cái gì trước, cái gì sau?", "sja-recovery"),
+      say: text("Arm out, hand to the cheek, knee up, roll, head back.", "Đưa tay ra, áp tay lên má, co gối, lật, ngửa đầu."),
+      picture: "side-round",
+      task: {
+        kind: "order",
+        items: [
+          text("The near arm out to the side", "Tay gần đưa ngang ra"),
+          text("The far hand to the near cheek", "Tay xa áp lên má phía bạn"),
+          text("The far knee up", "Co gối bên kia lên"),
+          text("Pull at the knee and roll him over", "Kéo gối, lật người qua"),
+          text("Tilt the head back", "Ngửa đầu ra sau"),
+        ],
+        slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
+        done: said("That is all. With a little practice it takes a few seconds.", "Vậy là đủ. Tập vài lần là làm trong mấy giây thôi.", "sja-recovery"),
+      },
+    },
+  ],
+  inside: [
+    { show: "tongue-back", text: said("Somebody unconscious loses all tension in the muscles. On the back the tongue falls against the throat and closes the airway.", "Người bất tỉnh thì cơ nhão hết. Nằm ngửa thì lưỡi tụt ra sau, bít đường thở.", "brc-breathing") },
+    { show: "side-drains", text: said("On the side, with the head tilted, the tongue falls forward, and blood or vomit runs out of the mouth.", "Nằm nghiêng, đầu ngửa ra, thì lưỡi đưa về trước, máu hay đồ ói chảy ra khỏi miệng.", "brc-breathing", "sja-recovery") },
+  ],
+  signs: [
+    { how: "ask", text: said("The person does not answer when you shake the shoulders and ask loudly.", "Lay vai, hỏi to mà không trả lời.", "sja-cpr", "brc-breathing") },
+    { how: "see", text: said("The chest rises and falls evenly.", "Ngực lên xuống đều.", "rcuk-first-aid") },
+    { how: "see", text: said("A seizure has just ended, and the person breathes but is not awake yet.", "Vừa hết co giật, còn thở nhưng chưa tỉnh.", "skds-seizure", "icrc-first-aid") },
+  ],
+  advice: [ADVICE["leave-on-back"], ADVICE["give-water"], ADVICE["spoon-between-teeth"], ADVICE["only-drunk"]],
+  call: [
+    { fact: "place", say: text("Gia Định Park, at the gate on Hoàng Minh Giám Street.", "Công viên Gia Định, ngay cổng đường Hoàng Minh Giám.") },
+    { fact: "what", say: text("A man fainted while running. He does not answer.", "Có anh đang chạy bộ thì xỉu, gọi không trả lời.") },
+    { fact: "breathing", say: text("He breathes evenly. He lies on his side now.", "Anh ấy thở đều. Tôi cho nằm nghiêng rồi.") },
+    { fact: "more", say: text("I stay with him and watch his breathing.", "Tôi ở lại canh nhịp thở cho anh ấy.") },
+  ],
+  others: [
+    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Turn her onto her left side.", "Cho nằm nghiêng qua bên trái.", "who-first-aid") },
+    { who: text("A baby", "Em bé dưới một tuổi"), text: said("Hold it in your arms with the head tilted downwards.", "Bế bé trên tay, để đầu chúc xuống.", "sja-baby-recovery") },
+    { who: text("Somebody who fell or was hit by a car", "Người té cao hoặc bị xe đụng"), text: said("Turn him only if he vomits or the airway closes. Keep the head, the neck and the back in one line, best with a second helper at the head.", "Chỉ lật khi bị ói hoặc đường thở bị nghẹt. Giữ đầu, cổ, lưng thẳng một đường, tốt nhất có thêm một người giữ đầu.", "sja-recovery", "brc-breathing", "rcuk-first-aid") },
+    { who: text("If the ambulance takes long", "Nếu chờ xe cấp cứu lâu"), text: said("After thirty minutes roll him onto the other side.", "Sau ba mươi phút thì lật qua bên kia.", "sja-recovery") },
+  ],
+  stop: [
+    said("If the breathing stops or he only gasps, roll him onto his back and begin compressions.", "Nếu ngưng thở hoặc chỉ ngáp cá thì lật nằm ngửa và bắt đầu ép tim.", "rcuk-bls", "rcuk-first-aid"),
+    said("If he wakes up, let him lie and stay with him until the ambulance is there.", "Nếu anh ấy tỉnh lại, cứ để nằm yên và ở bên cạnh tới khi xe cấp cứu tới.", "skds-seizure"),
+  ],
+  home: {
+    things: text("A friend who plays along, or a rolled blanket", "Một người bạn chịu đóng vai, hoặc cái mền cuộn lại"),
+    prepare: text("Your friend lies on the back on a soft floor and lets the body go limp.", "Bạn của bạn nằm ngửa trên sàn êm, thả lỏng cả người."),
+    safety: text("Roll slowly and hold the head. Do not practise with somebody whose back or neck hurts.", "Lật từ từ và đỡ đầu. Đừng tập với người đang đau lưng, đau cổ."),
+  },
+};

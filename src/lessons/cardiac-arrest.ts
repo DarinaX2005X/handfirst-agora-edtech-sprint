@@ -1,3 +1,5 @@
+import { ADVICE } from "./advice";
+import { said, text } from "./say";
 import type { Lesson } from "./types";
 
 /** The model for all lessons: an adult who has collapsed and does not breathe normally. */
@@ -5,6 +7,10 @@ export const cardiacArrest: Lesson = {
   id: "compressions",
   slug: "cardiac-arrest",
   title: { en: "Chest compressions", vi: "Ép tim ngoài lồng ngực" },
+  able: {
+    en: "You can recognise that somebody's heart has stopped, call for help and keep the blood moving with your hands until the ambulance takes over.",
+    vi: "Bạn nhận ra một người bị ngưng tim, biết gọi cấp cứu và dùng đôi tay giữ cho máu chảy tới khi xe cấp cứu tới thay.",
+  },
   steps: [
     {
       id: "found",
@@ -284,6 +290,50 @@ export const cardiacArrest: Lesson = {
         ],
       },
     },
+  ],
+  inside: [
+    {
+      show: "heart-stopped",
+      text: said(
+        "The heart has stopped, and no blood reaches the brain. After about five minutes without help the brain is damaged.",
+        "Tim ngưng đập, máu không lên não nữa. Khoảng năm phút mà không ai cứu thì não bị tổn thương.",
+        "rcuk-questions",
+        "msd-cpr",
+      ),
+    },
+    {
+      show: "push-moves-blood",
+      text: said("Each push on the chest pumps blood out of the heart and up to the brain.", "Mỗi lần ép là máu được đẩy ra khỏi tim và lên não.", "rcuk-questions", "msd-cpr"),
+    },
+    {
+      show: "chest-comes-up",
+      text: said("When the chest comes all the way up, the blood flows back to the heart.", "Khi ngực nở lên hết, máu chảy về lại tim.", "aha-recoil"),
+    },
+    {
+      show: "hands-stop",
+      text: said("The heart does not beat by itself. When your hands stop, the blood stands still.", "Tim không tự đập. Tay bạn ngưng thì máu cũng đứng lại.", "rcuk-questions"),
+    },
+  ],
+  advice: [
+    ADVICE["still-breathing"],
+    ADVICE["dont-touch"],
+    ADVICE["prick-fingers"],
+    ADVICE["rub-oil"],
+    ADVICE["give-water"],
+    ADVICE["spoon-between-teeth"],
+    ADVICE["take-my-motorbike"],
+    ADVICE["sit-him-up"],
+    ADVICE["broken-ribs"],
+    ADVICE["feel-the-pulse"],
+    ADVICE["take-a-rest"],
+    ADVICE["too-late"],
+  ],
+  call: [
+    { fact: "place", say: text("On Nguyễn Trãi Street, right in front of the market.", "Đường Nguyễn Trãi, ngay trước cổng chợ.") },
+    { fact: "what", say: text("A man of about sixty has collapsed. He does not answer.", "Có một bác khoảng sáu mươi tuổi ngã quỵ, kêu không trả lời.") },
+    { fact: "breathing", say: text("He does not breathe normally. He only gasps now and then.", "Bác ấy thở không bình thường, lâu lâu mới ngáp cá một cái.") },
+    { fact: "more", say: text("I am pushing on his chest. The phone is on speaker.", "Tôi đang ép tim cho bác ấy. Tôi bật loa ngoài rồi.") },
+    { fact: "number", say: text("Call me back on this number, it is my own phone.", "Có gì gọi lại số này, máy của tôi đây.") },
   ],
   signs: [
     {

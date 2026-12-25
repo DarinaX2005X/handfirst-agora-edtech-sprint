@@ -1,0 +1,242 @@
+import { ADVICE } from "./advice";
+import { said, text } from "./say";
+import type { Lesson } from "./types";
+
+/** A wound that bleeds so heavily that it cannot wait. */
+export const bleeding: Lesson = {
+  id: "wound-pressure",
+  slug: "bleeding",
+  title: text("Stopping heavy bleeding", "Cầm máu khi chảy nhiều"),
+  able: text(
+    "You can tell which bleeding is dangerous and press on it so that the blood stops, without letting go until help is there.",
+    "Bạn biết vết thương nào nguy hiểm và biết đè sao cho máu ngưng chảy, không buông tay tới khi có người tới giúp.",
+  ),
+  steps: [
+    // Three forearms, one after another, close: a graze with a few drops; blood that spurts in time with the pulse; a cloth soaked through with a dark pool under the elbow.
+    {
+      id: "which",
+      name: text("Look", "Nhìn máu"),
+      title: text("Which bleeding cannot wait?", "Máu chảy vầy có nguy không?"),
+      line: said(
+        "A pane of glass has broken in a shop. Look at how the blood comes out, and decide quickly.",
+        "Trong tiệm có tấm kính vừa bể. Nhìn coi máu chảy ra kiểu nào rồi quyết định cho nhanh.",
+        "acs-bleeding",
+        "who-first-aid",
+      ),
+      say: text("Look: does the blood spurt, pour or make a pool?", "Nhìn coi máu có phun, tuôn ra hay đọng thành vũng không."),
+      picture: "wounds",
+      task: {
+        kind: "tell",
+        choices: [text("It can wait", "Chưa gấp"), text("Dangerous", "Nguy hiểm")],
+        rounds: [
+          {
+            show: "drops",
+            is: 0,
+            right: said("Yes. A few drops from a graze. Clean it and cover it.", "Đúng. Trầy sơ, rịn vài giọt. Rửa sạch rồi băng lại.", "who-first-aid"),
+            wrong: said("These are a few drops from a graze. This one can wait.", "Chỉ là trầy sơ, rịn vài giọt. Cái này chưa gấp.", "who-first-aid"),
+          },
+          {
+            show: "spurts",
+            is: 1,
+            right: said("Yes. Blood that spurts out has to be stopped at once.", "Đúng. Máu phun ra thành tia là phải chặn liền.", "acs-bleeding", "sja-life-bleeding"),
+            wrong: said("It spurts. Somebody can bleed to death from this within minutes.", "Máu đang phun thành tia. Chảy kiểu này có thể chết trong vài phút.", "acs-bleeding", "sja-life-bleeding"),
+          },
+          {
+            show: "pool",
+            is: 1,
+            right: said("Yes. The cloth is soaked and there is a pool on the floor. That is far too much.", "Đúng. Khăn ướt đẫm, máu đọng thành vũng dưới sàn. Vậy là quá nhiều.", "acs-bleeding"),
+            wrong: said("It flows quietly, but the cloth is soaked and there is a pool on the floor. That is dangerous.", "Máu chảy êm thôi, nhưng khăn đã ướt đẫm và dưới sàn có vũng máu. Vậy là nguy hiểm.", "acs-bleeding", "who-first-aid"),
+          },
+        ],
+      },
+    },
+    // A man of about forty sits on the floor with his back against the counter, his forearm across his lap. The helper kneels before him, both hands with a folded towel on the wound, arms straight, shoulders above the hands.
+    {
+      id: "press",
+      name: text("Press", "Đè"),
+      title: text("Press at once", "Đè vào liền"),
+      line: said(
+        "Take the cleanest cloth you can reach, or only your hands, and press right on the spot where the blood comes from. Both hands, as hard as you can. Now hold it.",
+        "Lấy miếng vải sạch nhất trong tầm tay, không có thì dùng tay không, đè thẳng vào chỗ máu chảy ra. Dùng hai tay, đè hết sức. Giờ giữ nguyên vậy.",
+        "acs-bleeding",
+        "who-first-aid",
+        "skds-bleeding",
+      ),
+      say: text("Both hands on the wound. Press hard, do not let go.", "Hai tay đè lên vết thương. Đè mạnh, đừng buông."),
+      why: said("You are the plug. Under your pressure the blood can clot and the bleeding stops.", "Bạn chính là cái nút chặn. Nhờ tay bạn đè, máu mới đông lại và ngưng chảy.", "brc-bleeding"),
+      wrong: said("People run to look for a proper bandage and lose the first minute. Press with what you have. A plastic bag protects your hands.", "Nhiều người chạy đi kiếm băng gạc và mất phút đầu tiên. Có gì dùng nấy mà đè. Sợ dính máu thì bọc tay bằng bịch ni lông.", "skds-bleeding", "brc-bleeding"),
+      picture: "wound-press",
+      task: {
+        kind: "hold",
+        act: text("Press with both hands", "Đè bằng hai tay"),
+        seconds: 10,
+        let: text("You let go, and it bleeds again. Press once more.", "Bạn buông ra là máu chảy lại. Đè lại đi."),
+        done: said("Good. With a real person you go on like this until the crew takes over.", "Được rồi. Với người thật thì cứ đè vậy tới khi xe cấp cứu tới thay.", "brc-bleeding", "acs-bleeding"),
+      },
+    },
+    // The same two. A young woman stands beside them with her hands before her mouth. The helper looks up at her without taking the hands off the wound.
+    {
+      id: "call",
+      name: text("Call", "Gọi cấp cứu"),
+      title: text("Your hands are busy", "Tay bạn đang bận"),
+      line: said(
+        "The ambulance has to be called now, and you cannot let go. What works?",
+        "Phải gọi cấp cứu ngay, mà bạn không buông tay được. Cách nào ổn?",
+        "rcuk-first-aid",
+        "sja-bleeding",
+      ),
+      say: text("Send one person to call, or use the speaker.", "Chỉ một người gọi cấp cứu, hoặc bật loa ngoài."),
+      picture: "wound-call",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("I point at her: you, please call the ambulance", "Chỉ thẳng vào chị đó: chị gọi cấp cứu giùm em"), right: true, say: said("Yes. One person who knows that she is meant.", "Đúng. Phải chỉ đích danh một người thì họ mới gọi.", "skds-street") },
+          { text: text("He presses himself while I dial on speaker", "Để anh ấy tự đè, tôi bấm số và bật loa ngoài"), right: true, say: said("Yes. He can press for these seconds, and then you take over again.", "Đúng. Anh ấy tự đè được mấy giây đó, xong bạn đè lại.", "sja-bleeding") },
+          { text: text("I bandage it first and call afterwards", "Băng xong xuôi rồi mới gọi"), right: false, say: said("No. The ambulance needs time to come. Call while you press.", "Không. Xe cấp cứu cần thời gian mới tới. Vừa đè vừa gọi.", "rcuk-first-aid", "sja-bleeding") },
+        ],
+      },
+    },
+    // Close: a forearm with a long piece of glass standing in the wound. Two hands beside it, one on each side, press the edges towards the glass.
+    {
+      id: "object",
+      name: text("Glass", "Mảnh kính"),
+      title: text("Glass sticks in it", "Có mảnh kính cắm vào"),
+      line: said("In the other arm there is a piece of glass, as long as a finger. What do you do with it?", "Cánh tay bên kia có mảnh kính cắm vào, dài cỡ ngón tay. Bạn làm gì với nó?", "sja-bleeding", "skds-bleeding"),
+      say: text("Leave it in. Press on both sides of it.", "Để yên đó. Đè hai bên mảnh kính."),
+      why: said("The glass closes the wound like a cork. Without it the blood would run freely.", "Mảnh kính đang bít vết thương như cái nút. Rút ra là máu tuôn.", "sja-bleeding", "brc-bleeding"),
+      picture: "wound-glass",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("Leave it in and press on both sides", "Để yên, đè hai bên"), right: true, say: said("Yes. Push the edges of the wound towards the glass.", "Đúng. Đè cho hai mép vết thương ép sát vào mảnh kính.", "sja-bleeding", "skds-bleeding") },
+          { text: text("Pull it out and press on the wound", "Rút ra rồi đè lên vết thương"), right: false, say: said("No. That can make the bleeding much worse.", "Không. Rút ra có thể làm máu chảy dữ hơn nhiều.", "brc-bleeding", "who-first-aid") },
+          { text: text("Press right on top of the glass", "Đè thẳng lên mảnh kính"), right: false, say: said("No. Nothing may push on the glass itself. Press beside it.", "Không. Đừng để gì đè lên mảnh kính. Đè ở hai bên thôi.", "skds-bleeding") },
+        ],
+      },
+    },
+    // The helper's hands on the towel, red comes through between the fingers. A second folded cloth lies within reach.
+    {
+      id: "soaked",
+      name: text("Soaked", "Thấm máu"),
+      title: text("Blood comes through", "Máu thấm qua khăn"),
+      line: said("The towel under your hands turns red. What now?", "Cái khăn dưới tay bạn đỏ dần. Giờ sao?", "who-first-aid", "icrc-first-aid"),
+      say: text("More cloth on top. Press harder on the same spot.", "Đắp thêm khăn lên trên. Đè mạnh hơn, đúng chỗ đó."),
+      why: said("Under the first cloth a clot is forming. Pulling the cloth off tears it away.", "Dưới lớp khăn đầu, máu đang đông lại. Gỡ khăn ra là bong mất.", "icrc-first-aid"),
+      picture: "wound-soaked",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("Put more cloth on top and press harder", "Đắp thêm khăn và đè mạnh hơn"), right: true, say: said("Yes. Your hands never leave the wound.", "Đúng. Tay bạn không rời vết thương lúc nào.", "who-first-aid", "icrc-first-aid", "skds-parents") },
+          { text: text("Lift the towel to see how it looks", "Nhấc khăn ra coi sao rồi"), right: false, say: said("No. Each look takes the pressure away, and it starts again.", "Không. Mỗi lần nhấc ra coi là mất lực đè, máu lại chảy.", "skds-parents", "icrc-first-aid") },
+          { text: text("Rinse the wound with water", "Lấy nước rửa vết thương"), right: false, say: said("No. Washing a wound that bleeds this hard makes it bleed more.", "Không. Vết thương đang chảy dữ mà rửa thì máu càng chảy.", "brc-bleeding") },
+        ],
+      },
+    },
+    // The man lies on his back now, pale, a jacket spread over him. The helper still presses on the forearm. A second person puts his legs up on a stool.
+    {
+      id: "pale",
+      name: text("Pale", "Tái xanh"),
+      title: text("He gets pale and cold", "Anh ấy tái và lạnh"),
+      line: said(
+        "He is pale and dizzy, and his skin feels cold. So much blood is missing that it no longer reaches everything. What helps him while you press?",
+        "Anh ấy tái xanh, chóng mặt, da lạnh ngắt. Mất máu nhiều quá nên máu không tới đủ khắp người. Trong lúc bạn đè thì làm thêm gì?",
+        "brc-bleeding",
+        "sja-bleeding",
+      ),
+      say: text("Lay him down, cover him, keep pressing.", "Cho nằm xuống, đắp ấm, tay vẫn đè."),
+      picture: "wound-pale",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("Lay him down with his legs up", "Cho nằm xuống, kê chân cao"), right: true, say: said("Yes. Then more blood goes to the heart and the brain.", "Đúng. Vậy máu về tim và lên não nhiều hơn.", "brc-bleeding", "sja-bleeding") },
+          { text: text("Cover him with a jacket", "Đắp áo khoác cho ấm"), right: true, say: said("Yes. Somebody who loses blood also loses warmth.", "Đúng. Người mất máu cũng mất nhiệt.", "who-first-aid", "brc-bleeding") },
+          { text: text("Let go and look for a blanket", "Buông tay đi kiếm mền"), right: false, say: said("No. Ask somebody else. Your hands stay where they are.", "Không. Nhờ người khác kiếm. Tay bạn vẫn đè ở đó.", "brc-bleeding") },
+          { text: text("Let him walk to a taxi", "Dìu anh ấy đi ra taxi"), right: false, say: said("No. He lies down and you go on pressing until the ambulance is there.", "Không. Để anh ấy nằm, bạn đè tiếp tới khi xe cấp cứu tới.", "brc-bleeding", "sja-bleeding") },
+        ],
+      },
+    },
+    // Close: a wide cloth band around the upper arm, a hand's width above the wound, a short stick tied into the knot. One hand turns the stick.
+    {
+      id: "band",
+      name: text("Tourniquet", "Ga rô"),
+      title: text("It does not stop", "Đè hoài vẫn chảy"),
+      line: said(
+        "The blood pours out of his arm even though you press with all your strength. Only now comes a tourniquet, and it is for an arm or a leg only. What comes after what?",
+        "Bạn đè hết sức mà máu ở cánh tay vẫn tuôn. Tới lúc này mới dùng ga rô, và chỉ dùng cho tay hoặc chân. Cái gì trước, cái gì sau?",
+        "rcuk-first-aid",
+        "who-first-aid",
+        "sja-life-bleeding",
+      ),
+      say: text("Band above the wound, turn until it stops, never loosen.", "Cột phía trên vết thương, xoắn tới khi ngưng chảy, không nới."),
+      why: said(
+        "The band sits five to seven centimetres above the wound, never on a joint. It hurts, and it has to. A scarf and a pen will do.",
+        "Cột cách vết thương năm tới bảy xăng-ti-mét về phía trên, không cột ngay khớp. Sẽ rất đau, nhưng phải vậy. Khăn choàng với cây viết cũng dùng được.",
+        "rcuk-first-aid",
+        "sja-life-bleeding",
+      ),
+      wrong: said(
+        "Many people were taught to loosen it from time to time. Do not. The bleeding starts again, and only the hospital takes it off.",
+        "Nhiều người được dạy là lâu lâu phải nới ra. Đừng nới. Nới là máu chảy lại, chỉ bệnh viện mới được tháo.",
+        "sja-life-bleeding",
+        "rcuk-first-aid",
+        "who-first-aid",
+      ),
+      picture: "wound-band",
+      task: {
+        kind: "order",
+        items: [
+          text("Tie a wide band above the wound", "Cột dải vải bản rộng phía trên vết thương"),
+          text("Tie a stick into the knot", "Cột cái que vào nút thắt"),
+          text("Turn the stick until the bleeding stops", "Xoắn que tới khi máu ngưng chảy"),
+          text("Fix the stick", "Cố định cái que"),
+          text("Write down the time", "Ghi lại giờ"),
+        ],
+        slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
+        done: said("From here on nobody touches it until the hospital. Show the crew where it is and tell them the time.", "Từ giờ không ai được đụng vào tới khi vào bệnh viện. Chỉ cho nhân viên cấp cứu chỗ cột và giờ cột.", "who-first-aid", "rcuk-first-aid"),
+      },
+    },
+  ],
+  inside: [
+    { show: "vessel-open", text: said("The heart goes on pumping, and through the open vessel the blood leaves the body.", "Tim vẫn cứ bơm, và máu theo mạch bị đứt chảy hết ra ngoài.", "acs-bleeding") },
+    { show: "vessel-pressed", text: said("Your weight presses the vessel together, and the flow stops.", "Sức nặng của bạn ép mạch máu xẹp lại, máu ngưng chảy.", "acs-bleeding") },
+    { show: "clot", text: said("In the quiet blood under your hands a clot forms and closes the hole.", "Dưới tay bạn, máu đứng yên và đông lại thành cục, bít chỗ thủng.", "brc-bleeding") },
+    { show: "too-little-blood", text: said("If too much is lost, the brain and the other organs get too little oxygen.", "Mất máu quá nhiều thì não và các cơ quan khác thiếu oxy.", "brc-bleeding", "sja-bleeding") },
+  ],
+  signs: [
+    { how: "see", text: said("Blood spurts, pours without stopping or makes a pool on the ground.", "Máu phun thành tia, chảy hoài không ngưng, hoặc đọng thành vũng dưới đất.", "acs-bleeding", "who-first-aid") },
+    { how: "see", text: said("Clothes or bandages are soaked through.", "Quần áo hay băng ướt đẫm máu.", "acs-bleeding") },
+    { how: "ask", text: said("The person is confused, very pale or cold, or no longer answers.", "Người bị thương lơ mơ, tái nhợt, lạnh, hoặc không còn trả lời.", "acs-bleeding", "brc-bleeding") },
+  ],
+  advice: [
+    ADVICE["tobacco-on-wound"],
+    ADVICE["pull-it-out"],
+    ADVICE["let-me-see"],
+    ADVICE["rinse-it-first"],
+    ADVICE["tie-it-off-at-once"],
+    ADVICE["loosen-tourniquet"],
+    ADVICE["just-raise-it"],
+  ],
+  call: [
+    { fact: "place", say: text("The glass shop at 118 Võ Văn Tần Street, right at the traffic lights.", "Tiệm kính số 118 đường Võ Văn Tần, ngay đèn xanh đèn đỏ.") },
+    { fact: "what", say: text("A man has cut his forearm on broken glass. The blood spurts.", "Có anh bị kính cắt vào cẳng tay, máu phun ra thành tia.") },
+    { fact: "breathing", say: text("He is awake and breathes, but he is getting pale.", "Anh ấy còn tỉnh, còn thở, nhưng mặt tái dần.") },
+    { fact: "more", say: text("I am pressing with both hands. It has slowed down but not stopped.", "Tôi đang đè bằng hai tay. Máu chảy chậm lại nhưng chưa ngưng.") },
+  ],
+  others: [
+    { who: text("A child", "Trẻ em"), text: said("The same: a clean cloth and steady pressure, without lifting it again and again.", "Cũng vậy: vải sạch và đè liên tục, không nhấc ra coi hoài.", "skds-parents") },
+    { who: text("A pregnant woman who turns pale", "Phụ nữ mang thai bị tái xanh"), text: said("Lay her on her left side.", "Cho nằm nghiêng qua bên trái.", "who-first-aid") },
+    { who: text("A wound at the neck, the armpit or the groin", "Vết thương ở cổ, nách hoặc bẹn"), text: said("No tourniquet fits there. Push clean cloth deep into the wound and press on it.", "Mấy chỗ đó không cột ga rô được. Nhét vải sạch sâu vào vết thương rồi đè lên.", "icrc-first-aid", "acs-bleeding") },
+    { who: text("An open wound in the chest", "Vết thương hở ở ngực"), text: said("Do not cover it. Leave it open, press only where blood runs beside it, and call at once.", "Đừng bịt lại. Để hở, chỉ đè chỗ rìa đang chảy máu, và gọi cấp cứu ngay.", "rcuk-first-aid") },
+    { who: text("If it is your own wound", "Nếu chính bạn bị thương"), text: said("Press with your other hand, lie down and call on speaker.", "Dùng tay kia đè lên, nằm xuống và gọi cấp cứu, bật loa ngoài.", "sja-bleeding", "brc-bleeding") },
+  ],
+  stop: [
+    said("Hold until the crew takes the wound from your hands.", "Giữ tới khi nhân viên cấp cứu nhận vết thương từ tay bạn.", "acs-bleeding", "brc-bleeding"),
+    said("If the blood pours from an arm or a leg in spite of your pressure, change to a tourniquet.", "Nếu tay hoặc chân vẫn tuôn máu dù bạn đã đè, chuyển qua ga rô.", "rcuk-first-aid"),
+    said("If he no longer answers and does not breathe normally, begin compressions. Somebody else presses on the wound.", "Nếu anh ấy không còn trả lời và thở không bình thường thì bắt đầu ép tim. Nhờ người khác đè vết thương.", "sja-bleeding", "rcuk-bls"),
+  ],
+  home: {
+    things: text("A towel, folded thick, and a firm cushion", "Một cái khăn gấp dày và một cái gối cứng"),
+    prepare: text("Lay the towel on the cushion and kneel before it, so that your weight can help.", "Để khăn lên gối rồi quỳ trước gối để dùng được sức nặng của người."),
+    safety: text("Never tie off an arm or a leg for practice.", "Tuyệt đối không cột ga rô lên tay chân ai để tập."),
+  },
+};

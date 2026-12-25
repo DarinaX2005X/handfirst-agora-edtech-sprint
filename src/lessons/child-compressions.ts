@@ -1,0 +1,234 @@
+import { ADVICE } from "./advice";
+import { said, text } from "./say";
+import type { Lesson } from "./types";
+
+/** A child from one year to the beginning of puberty. */
+export const childCompressions: Lesson = {
+  id: "child-compressions",
+  slug: "child-compressions",
+  title: text("Compressions on a child", "Ép tim cho trẻ"),
+  able: text(
+    "You can give a child five breaths and then push at the right depth and speed until help takes over.",
+    "Bạn biết thổi ngạt năm hơi cho trẻ, rồi ép tim đúng độ sâu, đúng tốc độ tới khi có người tới thay.",
+  ),
+  steps: [
+    // A girl of about five lies on her back in a yard beside a swing. A grown-up kneels at her side, one hand on her shoulder, the face close to hers.
+    {
+      id: "answer",
+      name: text("Answer", "Gọi hỏi"),
+      title: text("Does she answer?", "Bé có trả lời không?"),
+      line: said(
+        "A girl of five lies in the yard and does not move. Touch her and call her loudly by her name.",
+        "Bé gái năm tuổi nằm ngoài sân, không nhúc nhích. Chạm vào người bé rồi gọi tên thật to.",
+        "rcuk-children",
+      ),
+      say: text("Touch her. Call her loudly by her name.", "Chạm vào bé. Gọi tên bé thật to."),
+      wrong: said("Never pinch or slap a child to wake it. A touch and your voice are enough.", "Đừng nhéo hay tát cho trẻ tỉnh. Chạm nhẹ và gọi là đủ.", "rcuk-children"),
+      picture: "child-found",
+      task: {
+        kind: "act",
+        act: text("Touch and call", "Chạm và gọi"),
+        times: 2,
+        again: text("Nothing yet. Call her once more.", "Chưa thấy gì. Gọi bé lần nữa."),
+        done: said("She does not react. Call the ambulance now.", "Bé không phản ứng. Gọi cấp cứu ngay.", "rcuk-children"),
+      },
+    },
+    // The same place. The phone lies on the ground beside the girl's shoulder, its screen lit. The grown-up's hands are free.
+    {
+      id: "call",
+      name: text("Call", "Gọi cấp cứu"),
+      title: text("Call before anything else", "Gọi trước đã"),
+      line: said(
+        "Call and put the phone on speaker beside her. The operator goes through every step with you.",
+        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Điều phối viên sẽ chỉ bạn từng bước.",
+        "rcuk-children",
+        "center-115",
+      ),
+      say: text("Call the ambulance now. Put the phone on speaker.", "Gọi cấp cứu ngay. Bật loa ngoài."),
+      why: said(
+        "Only if you are alone and have no phone is it the other way round: five breaths, one minute of compressions, and then you look for one. Take a small child with you.",
+        "Chỉ khi bạn có một mình và không có điện thoại thì mới làm ngược lại: thổi năm hơi, ép tim một phút rồi mới đi tìm điện thoại. Trẻ nhỏ thì bế theo.",
+        "sja-child-cpr",
+        "rcuk-children",
+      ),
+      picture: "child-call",
+      task: { kind: "dial", done: said("The operator is on the line and hears you. Now look at her breathing.", "Điều phối viên đang nghe máy. Giờ coi bé còn thở không.", "rcuk-children") },
+    },
+    // Close to the girl's face and chest. One hand lies on her forehead, two fingers lift the chin. Three scenes: the chest moves evenly; one gasp with the mouth; nothing moves.
+    {
+      id: "breath",
+      name: text("Breath", "Nhịp thở"),
+      title: text("Does she breathe normally?", "Bé thở bình thường không?"),
+      line: said(
+        "Tilt her head back a little and lift the chin. Look, listen and feel, ten seconds at most.",
+        "Ngửa nhẹ đầu bé ra sau, nâng cằm lên. Nhìn ngực, nghe và cảm nhận hơi thở, tối đa mười giây.",
+        "rcuk-children",
+      ),
+      say: text("Tilt the head a little. Look at the chest, ten seconds.", "Ngửa nhẹ đầu. Nhìn ngực, tối đa mười giây."),
+      wrong: said("If you are not sure, act as if she did not breathe normally.", "Nếu không chắc thì cứ coi như bé thở không bình thường.", "rcuk-children"),
+      picture: "child-breath",
+      task: {
+        kind: "tell",
+        choices: [text("Normal", "Bình thường"), text("Not normal", "Không bình thường")],
+        rounds: [
+          {
+            show: "gasps",
+            is: 1,
+            right: said("Yes. One gasp is not breathing.", "Đúng. Ngáp một cái đâu phải là thở.", "rcuk-children", "erc-everyone"),
+            wrong: said("That was one gasp and then nothing. This is not breathing.", "Bé chỉ ngáp một cái rồi im. Như vậy không phải là thở.", "rcuk-children", "erc-everyone"),
+          },
+          {
+            show: "normal",
+            is: 0,
+            right: said("Yes. The chest goes up and down evenly. She is turned onto the side, and you keep watching.", "Đúng. Ngực lên xuống đều. Cho bé nằm nghiêng an toàn rồi canh tiếp.", "rcuk-children"),
+            wrong: said("Look at the chest: up and down, evenly. She breathes, and she is turned onto the side.", "Nhìn ngực đi: lên xuống đều. Bé còn thở, cho nằm nghiêng an toàn.", "rcuk-children"),
+          },
+          {
+            show: "none",
+            is: 1,
+            right: said("Yes. Nothing moves. Her lungs need air first.", "Đúng. Không có gì nhúc nhích. Phổi bé cần không khí trước.", "rcuk-children"),
+            wrong: said("Nothing moves at all. Her lungs need air first.", "Không có gì nhúc nhích hết. Phổi bé cần không khí trước.", "rcuk-children"),
+          },
+        ],
+      },
+    },
+    // The grown-up bends down, pinches the girl's nose with the hand on the forehead and puts the mouth over hers. The chest of the girl rises.
+    {
+      id: "five-breaths",
+      name: text("Five breaths", "Năm hơi"),
+      title: text("Five breaths first", "Thổi năm hơi trước"),
+      line: said(
+        "Pinch her nose, close your lips around her mouth and blow for about one second, until the chest rises. Let it sink, then the next.",
+        "Bịt mũi bé, áp kín miệng bạn vào miệng bé rồi thổi chừng một giây, tới khi thấy ngực nhô lên. Chờ ngực xẹp xuống rồi thổi hơi kế.",
+        "rcuk-children",
+        "sja-child-cpr",
+      ),
+      say: text("Pinch the nose. Five breaths, until the chest rises.", "Bịt mũi. Thổi năm hơi, thấy ngực nhô lên."),
+      why: said(
+        "In a child the heart mostly stops because oxygen was missing before. That is why air comes first.",
+        "Ở trẻ em, tim thường ngưng vì trước đó đã thiếu oxy. Cho nên phải đưa không khí vào trước.",
+        "rcuk-children",
+        "sja-child-cpr",
+      ),
+      wrong: said(
+        "If the chest does not rise, tilt the head a little more and look into the mouth. Take out only what you can see, and never search with a finger.",
+        "Nếu ngực không nhô lên, ngửa đầu thêm chút nữa và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ, đừng móc mò.",
+        "rcuk-children",
+      ),
+      picture: "child-breaths",
+      task: {
+        kind: "act",
+        act: text("Give a breath", "Thổi một hơi"),
+        times: 5,
+        again: text("The chest rose. Next one.", "Ngực nhô lên rồi. Hơi nữa."),
+        done: said("Five breaths. Now her heart needs your hands.", "Đủ năm hơi. Giờ tim bé cần tới tay bạn.", "rcuk-children"),
+      },
+    },
+    // From above: the girl's chest with the hands of the grown-up beside it. Once one hand on the middle, once two hands, once two fingers.
+    {
+      id: "hands",
+      name: text("Hands", "Đặt tay"),
+      title: text("One hand or two?", "Một tay hay hai tay?"),
+      line: said(
+        "The place is the same as on an adult: the lower half of the breastbone. How do you push on a child of five?",
+        "Chỗ ép giống như người lớn: nửa dưới xương ức. Với bé năm tuổi thì bạn ép bằng gì?",
+        "rcuk-children",
+      ),
+      say: text("One hand on the middle. Two if you need them.", "Một tay đặt giữa ngực. Không đủ lực thì hai tay."),
+      picture: "child-hands",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("With one hand, if that is deep enough", "Một tay, nếu ép đủ sâu"), right: true, say: said("Yes. For a small child the heel of one hand is often enough.", "Đúng. Với trẻ nhỏ, gót một bàn tay thường là đủ.", "rcuk-children", "erc-everyone") },
+          { text: text("With both hands, if one gets tired", "Hai tay, nếu một tay bị mỏi"), right: true, say: said("Yes. Two hands push better and tire later.", "Đúng. Hai tay ép tốt hơn và lâu mỏi hơn.", "erc-everyone") },
+          { text: text("With two fingers, she is so small", "Hai ngón tay thôi, bé nhỏ xíu mà"), right: false, say: said("No. Over one year it is the heel of one hand, or both hands.", "Không. Trên một tuổi thì dùng gót một bàn tay, hoặc hai tay.", "rcuk-children") },
+        ],
+      },
+    },
+    // Side view of the girl's chest with one hand on it and the straight arm above. The chest is once pressed a little, once by a third.
+    {
+      id: "depth",
+      name: text("Depth", "Độ sâu"),
+      title: text("How deep on a child?", "Ép sâu bao nhiêu?"),
+      line: said(
+        "People are afraid to push hard on a child. How far does the chest have to go down?",
+        "Ai cũng sợ ép mạnh lên người trẻ. Vậy ngực bé phải lún xuống bao nhiêu mới đủ?",
+        "rcuk-children",
+        "rcuk-questions",
+      ),
+      say: text("A third of the chest, about five centimetres. Then let go.", "Lún một phần ba ngực, khoảng năm xăng-ti-mét. Rồi thả hết."),
+      why: said("Children often get no help because people are afraid to harm them. It is far better to push than to do nothing.", "Nhiều trẻ không được cứu vì người lớn sợ làm bé đau. Ép tim vẫn tốt hơn nhiều so với không làm gì.", "rcuk-questions"),
+      picture: "child-depth",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("About one centimetre, to be careful", "Khoảng một xăng-ti-mét cho an toàn"), right: false, say: said("That moves no blood. It has to be at least a third of the chest.", "Vậy thì máu không chảy. Phải lún ít nhất một phần ba bề dày ngực.", "rcuk-children") },
+          { text: text("A third of the chest, about five centimetres", "Một phần ba bề dày ngực, khoảng năm xăng-ti-mét"), right: true, say: said("Yes. And after each push let the chest come all the way up.", "Đúng. Và sau mỗi lần ép phải để ngực nở lên hết.", "rcuk-children", "sja-child-cpr") },
+          { text: text("As deep as I can", "Ép sâu hết sức"), right: false, say: said("Not that far. Six centimetres are the limit at any age.", "Không sâu tới vậy. Tuổi nào cũng không quá sáu xăng-ti-mét.", "rcuk-children") },
+        ],
+      },
+    },
+    // The grown-up pushes with one straight arm, the girl's chest goes down and up. The learner sets the speed.
+    {
+      id: "speed",
+      name: text("Speed", "Tốc độ"),
+      title: text("The same speed as always", "Tốc độ vẫn như cũ"),
+      line: said(
+        "Between 100 and 120 pushes a minute, exactly as for an adult. Hold the speed for ten seconds.",
+        "Mỗi phút 100 tới 120 lần, y như ép cho người lớn. Giữ tốc độ đó mười giây.",
+        "rcuk-children",
+      ),
+      say: text("Fast. Almost two pushes a second.", "Nhanh. Gần hai lần mỗi giây."),
+      picture: "child-speed",
+      task: { kind: "pace", seconds: 10, done: said("That is it. After 30 pushes come two breaths.", "Đúng nhịp rồi. Ép đủ 30 cái thì thổi hai hơi.", "rcuk-children", "sja-child-cpr") },
+    },
+    // The whole row in small pictures: phone, mouth on mouth, hands on the chest, mouth on mouth, hands on the chest.
+    {
+      id: "order",
+      name: text("Order", "Thứ tự"),
+      title: text("Put it in order", "Xếp lại cho đúng"),
+      line: said("On the cushion you will only push. With a real child this is the whole row.", "Trên gối bạn chỉ tập ép tim. Còn với trẻ thật thì đủ các bước là vầy.", "rcuk-children"),
+      say: text("Call, five breaths, thirty pushes, two breaths, and again.", "Gọi, năm hơi, ba mươi lần ép, hai hơi, rồi lặp lại."),
+      picture: "child-round",
+      task: {
+        kind: "order",
+        items: [text("Call the ambulance", "Gọi cấp cứu"), text("Five breaths", "Thổi năm hơi"), text("Thirty pushes", "Ép ba mươi lần"), text("Two breaths", "Thổi hai hơi"), text("Thirty pushes again", "Ép tiếp ba mươi lần")],
+        slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
+        done: said("Go on like this. If you cannot give breaths, push without stopping.", "Cứ vậy mà tiếp tục. Nếu bạn không thổi ngạt được thì ép liên tục.", "rcuk-children"),
+      },
+    },
+  ],
+  inside: [
+    { show: "child-oxygen", text: said("In a child the oxygen usually runs out first, and then the heart stops.", "Ở trẻ, thường là hết oxy trước rồi tim mới ngưng.", "rcuk-children") },
+    { show: "child-breath-in", text: said("Your breath fills the lungs, and the blood can take up oxygen again.", "Hơi bạn thổi vào phổi giúp máu lấy lại được oxy.", "erc-everyone") },
+    { show: "child-push", text: said("Your hands carry this blood to the brain.", "Tay bạn đẩy dòng máu đó lên não.", "erc-everyone", "brc-not-breathing") },
+  ],
+  signs: [
+    { how: "ask", text: said("The child does not react when you touch it and call its name.", "Chạm vào và gọi tên mà trẻ không phản ứng.", "rcuk-children") },
+    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc chỉ ngáp từng cái.", "rcuk-children") },
+    { how: "see", text: said("Skin that is blue, grey or very pale is an alarm. On dark skin look at the palms and the soles.", "Da tím, xám hay tái nhợt là dấu hiệu nguy hiểm. Da ngăm thì nhìn lòng bàn tay và lòng bàn chân.", "rcuk-children") },
+  ],
+  advice: [ADVICE["hold-upside-down"], ADVICE["take-my-motorbike"], ADVICE["dont-touch"]],
+  call: [
+    { fact: "place", say: text("42 slash 5 Nguyễn Trãi Street, in the alley beside the market.", "Số 42 xuyệt 5 đường Nguyễn Trãi, trong hẻm kế bên chợ.") },
+    { fact: "what", say: text("My daughter is five. She has collapsed and does not react.", "Con gái tôi năm tuổi. Bé té xuống, gọi không phản ứng.") },
+    { fact: "breathing", say: text("She does not breathe normally.", "Bé thở không bình thường.") },
+    { fact: "more", say: text("I have begun with breaths and compressions. The phone is on speaker.", "Tôi đang thổi ngạt và ép tim cho bé. Tôi bật loa ngoài rồi.") },
+  ],
+  others: [
+    { who: text("A baby under one year", "Em bé dưới một tuổi"), text: said("Two thumbs with the hands around the chest, about four centimetres deep.", "Ép bằng hai ngón cái, hai bàn tay ôm quanh ngực, sâu khoảng bốn xăng-ti-mét.", "rcuk-children", "sja-baby-cpr") },
+    { who: text("A teenager", "Tuổi dậy thì trở lên"), text: said("As for an adult: both hands, five to six centimetres.", "Làm như người lớn: hai tay, sâu năm tới sáu xăng-ti-mét.", "rcuk-children", "erc-everyone") },
+    { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. That is much better than nothing.", "Cứ ép liên tục. Vậy vẫn tốt hơn nhiều so với không làm gì.", "rcuk-children", "rcuk-questions") },
+    { who: text("A child taken out of the water", "Trẻ vừa vớt dưới nước lên"), text: said("The same: five breaths first. Do not lose time with getting the water out.", "Cũng vậy: thổi năm hơi trước. Đừng mất thời gian xốc nước ra.", "rcuk-children", "korea-children") },
+  ],
+  stop: [
+    said("When the child moves, coughs or breathes normally, stop, turn it onto the side and watch the breathing.", "Khi bé cử động, ho hay thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở.", "rcuk-children"),
+    said("When the crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
+    said("When a defibrillator arrives, switch it on and do what it says.", "Khi có máy sốc tim thì bật lên và làm theo lời máy.", "rcuk-children"),
+  ],
+  home: {
+    things: text("A smaller cushion and room to kneel", "Một cái gối nhỏ hơn và chỗ để quỳ"),
+    prepare: text("Lay the cushion on the floor. Try one hand first, then two.", "Để gối xuống sàn. Tập một tay trước, rồi tới hai tay."),
+    safety: text("Never practise on a child, and never press on a chest for fun.", "Tuyệt đối không tập trên người trẻ, cũng không ấn ngực bé để giỡn."),
+  },
+};
