@@ -1,0 +1,29 @@
+import type { PracticeId, Recording, Way } from "../types";
+import type { PracticeEvent, PracticeResult } from "../types";
+import { CompressionsJudge } from "./compressions";
+import type { Judge, JudgeSettings } from "./judge";
+
+export function judgeFor(id: PracticeId, way: Way, settings: JudgeSettings): Judge {
+  switch (id) {
+    case "compressions":
+      if (way === "camera") return new CompressionsJudge(settings);
+  }
+  throw new Error(`Nothing can judge ${id} by ${way} yet`);
+}
+
+/** Judges a whole recording at once, for tests and for numbers about the method. */
+export function judgeRecording(recording: Recording, settings: Partial<JudgeSettings> = {}): { events: PracticeEvent[]; result: PracticeResult } {
+  const judge = judgeFor(recording.practice, recording.way, { aspect: recording.aspect, target: null, length: null, ...settings });
+  const events: PracticeEvent[] = [];
+  for (const look of recording.looks ?? []) {
+    judge.look?.(look);
+    events.push(...judge.takeEvents());
+    if (judge.now.over) break;
+  }
+  for (const move of recording.moves ?? []) {
+    judge.move?.(move);
+    events.push(...judge.takeEvents());
+    if (judge.now.over) break;
+  }
+  return { events, result: judge.finish() };
+}
