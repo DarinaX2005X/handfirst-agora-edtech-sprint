@@ -1,0 +1,383 @@
+import * as THREE from "three";
+import { SHADOW, type Air } from "./air";
+import type { CardClock } from "./clock";
+import type { Field } from "./field";
+import { LAYER } from "./layers";
+import { noise } from "./noise";
+import { paint, sheet } from "./paint";
+
+/** What one feels, as numbers the picture is made with. All rest at 0. */
+export type Feel = {
+  /** The edges close in: 0 wide awake, 1 only the middle is left. */
+  narrow: number;
+  /** Everything streams past the middle: running, falling. */
+  rush: number;
+  /** A push has reached its deepest point. */
+  pulse: number;
+  /** Light of a shock or a camera flash. */
+  flash: number;
+  /** How strongly things outside the focus blur. */
+  blur: number;
+  /** Metres to what one looks at. */
+  focus: number;
+  /** Tears and tiredness: the picture swims. */
+  swim: number;
+  /** 0 the picture, 1 black. */
+  dark: number;
+};
+
+export const feel = (): Feel => ({ narrow: 0, rush: 0, pulse: 0, flash: 0, blur: 0, focus: 4, swim: 0, dark: 0 });
+
+export type Stage = {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  air: Air;
+  field: Field;
+  /** The middle of what throws shadows. */
+  centre: THREE.Vector3;
+};
+
+const STEPS = 5;
+const COMPACT = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } as const;
+
+const SCREEN = /* glsl */ `
+  in vec3 position;
+  out vec2 vUv;
+  void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+/** Draws the stage: shadows, the wet ground, the picture itself, and all that happens to it afterwards. */
+export class Picture {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly mirror = { map: { value: null as THREE.Texture | null }, matrix: { value: new THREE.Matrix4() } };
+  /** Edges are smoothed by the graphics card with this many samples, or by the last pass when it is 0. */
+  samples = 4;
+  private main!: THREE.WebGLRenderTarget;
+  private low!: THREE.WebGLRenderTarget;
+  private soft!: THREE.WebGLRenderTarget;
+  private bokeh!: THREE.WebGLRenderTarget;
+  private glow: THREE.WebGLRenderTarget[] = [];
+  private readonly shadow: THREE.WebGLRenderTarget;
+  private readonly sun = new THREE.OrthographicCamera(-6.5, 6.5, 6.5, -6.5, 0.5, 34);
+  private readonly under = new THREE.PerspectiveCamera();
+  private readonly flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private readonly quad = new THREE.Mesh(sheet());
+  private readonly quadScene = new THREE.Scene();
+  private readonly passes;
+  private readonly bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  private readonly v = new THREE.Vector3();
+  private readonly w = new THREE.Vector3();
+  width = 0;
+  height = 0;
+  /** Set it to learn where the time goes. */
+  clock: CardClock | null = null;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(1);
+    this.renderer.autoClear = false;
+    this.renderer.info.autoReset = false;
+    this.quad.frustumCulled = false;
+    this.quadScene.add(this.quad);
+    this.shadow = new THREE.WebGLRenderTarget(SHADOW, SHADOW, { format: THREE.RedFormat, type: THREE.UnsignedByteType, generateMipmaps: false });
+    const depth = new THREE.DepthTexture(SHADOW, SHADOW, THREE.UnsignedIntType);
+    depth.compareFunction = THREE.LessEqualCompare;
+    depth.minFilter = depth.magFilter = THREE.LinearFilter;
+    this.shadow.depthTexture = depth;
+    this.under.matrixAutoUpdate = false;
+    this.passes = this.make();
+  }
+
+  private make() {
+    const v = <T,>(value: T) => ({ value });
+    const pass = (fragment: string, uniforms: Record<string, { value: unknown }>) =>
+      paint({ vertex: SCREEN, fragment: `in vec2 vUv; layout(location = 0) out vec4 color;\n${fragment}`, uniforms, depthTest: false, depthWrite: false });
+    const texel = () => v(new THREE.Vector2());
+    return {
+      /** Keeps only what is brighter than paper. */
+      bright: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform vec2 texel;
+        vec3 at(vec2 o) { vec3 c = min(texture(map, vUv + o * texel).rgb, vec3(12.0)); float l = max(c.r, max(c.g, c.b)); return c * smoothstep(0.85, 2.2, l) ; }
+        void main() { color = vec4((at(vec2(0.0)) * 4.0 + at(vec2(-1.0, -1.0)) + at(vec2(1.0, -1.0)) + at(vec2(-1.0, 1.0)) + at(vec2(1.0, 1.0))) / 8.0, 1.0); }`,
+        { map: v(null), texel: texel() },
+      ),
+      down: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform vec2 texel;
+        void main() { vec3 c = texture(map, vUv).rgb * 4.0; c += texture(map, vUv + texel * vec2(-1.0, -1.0)).rgb + texture(map, vUv + texel * vec2(1.0, -1.0)).rgb + texture(map, vUv + texel * vec2(-1.0, 1.0)).rgb + texture(map, vUv + texel).rgb; color = vec4(c / 8.0, 1.0); }`,
+        { map: v(null), texel: texel() },
+      ),
+      up: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform sampler2D own; uniform vec2 texel; uniform float share;
+        void main() {
+          vec3 c = texture(map, vUv + texel * vec2(-1.0, 0.0)).rgb + texture(map, vUv + texel * vec2(1.0, 0.0)).rgb + texture(map, vUv + texel * vec2(0.0, -1.0)).rgb + texture(map, vUv + texel * vec2(0.0, 1.0)).rgb;
+          c += 2.0 * (texture(map, vUv + texel * vec2(-0.5, 0.5)).rgb + texture(map, vUv + texel * vec2(0.5, 0.5)).rgb + texture(map, vUv + texel * vec2(-0.5, -0.5)).rgb + texture(map, vUv + texel * vec2(0.5, -0.5)).rgb);
+          color = vec4(texture(own, vUv).rgb + c / 12.0 * share, 1.0);
+        }`,
+        { map: v(null), own: v(null), texel: texel(), share: v(1) },
+      ),
+      /** Half as large, with the size of the blur of each point beside its colour. */
+      halve: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform sampler2D depth; uniform vec2 reach; uniform float focus; uniform float blur;
+        void main() {
+          float z = texture(depth, vUv).r;
+          float d = reach.x * reach.y / (reach.y - z * (reach.y - reach.x));
+          float c = clamp((1.0 / focus - 1.0 / d) * blur, -1.0, 1.0);
+          color = vec4(min(texture(map, vUv).rgb, vec3(9.0)), c);
+        }`,
+        { map: v(null), depth: v(null), reach: v(new THREE.Vector2()), focus: v(4), blur: v(0) },
+      ),
+      gather: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform vec2 texel;
+        const float MOST = 9.0;
+        void main() {
+          vec4 here = texture(map, vUv);
+          float own = abs(here.a) * MOST;
+          vec3 sum = here.rgb; float total = 1.0; float r = 0.7; float a = fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2))) * 43758.5) * 6.28;
+          for (int i = 0; i < 20; i++) {
+            a += 2.39996; r += 0.62 / (0.12 * r + 0.45);
+            vec4 s = texture(map, vUv + vec2(cos(a), sin(a)) * texel * r);
+            float size = abs(s.a) * MOST;
+            if (s.a > here.a) size = clamp(size, 0.0, own * 2.0);
+            float m = smoothstep(r - 0.8, r + 0.8, size);
+            sum += mix(sum / total, s.rgb, m); total += 1.0;
+          }
+          color = vec4(sum / total, here.a);
+        }`,
+        { map: v(null), texel: texel() },
+      ),
+      last: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform sampler2D glow; uniform sampler2D soft; uniform sampler2D spots;
+        uniform vec2 texel; uniform float time, narrow, rush, pulse, flash, blur, swim, dark, aspect, smoothing;
+        vec3 shot(vec2 uv) {
+          vec3 c = texture(map, uv).rgb;
+          if (blur > 0.01) { vec4 s = texture(soft, uv); c = mix(c, s.rgb, smoothstep(0.06, 0.2, abs(s.a))); }
+          return c;
+        }
+        // Without help from the graphics card the edges are smoothed here (after FXAA by Timothy Lottes).
+        vec3 smoothed(vec2 uv) {
+          vec3 m = shot(uv);
+          if (smoothing < 0.5) return m;
+          const vec3 L = vec3(0.3, 0.59, 0.11);
+          vec3 a = texture(map, uv + texel * vec2(-0.5, -0.5)).rgb, b = texture(map, uv + texel * vec2(0.5, -0.5)).rgb;
+          vec3 c = texture(map, uv + texel * vec2(-0.5, 0.5)).rgb, d = texture(map, uv + texel * vec2(0.5, 0.5)).rgb;
+          float la = sqrt(dot(a, L)), lb = sqrt(dot(b, L)), lc = sqrt(dot(c, L)), ld = sqrt(dot(d, L)), lm = sqrt(dot(m, L));
+          float lo = min(lm, min(min(la, lb), min(lc, ld))), hi = max(lm, max(max(la, lb), max(lc, ld)));
+          if (hi - lo < max(0.03, hi * 0.1)) return m;
+          vec2 dir = vec2(-((la + lb) - (lc + ld)), (la + lc) - (lb + ld));
+          float k = max((la + lb + lc + ld) * 0.03, 0.008);
+          dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + k), -6.0, 6.0) * texel;
+          vec3 one = 0.5 * (shot(uv - dir / 6.0) + shot(uv + dir / 6.0));
+          vec3 two = one * 0.5 + 0.25 * (shot(uv - dir * 0.5) + shot(uv + dir * 0.5));
+          float lt = sqrt(dot(two, L));
+          return lt < lo || lt > hi ? one : two;
+        }
+        void main() {
+          vec2 q = vUv - 0.5;
+          vec2 uv = vUv;
+          uv += (vec2(texture(spots, vUv * 0.5 + time * 0.03).g, texture(spots, vUv * 0.5 - time * 0.027).g) - 0.5) * 0.02 * swim;
+          uv = 0.5 + (uv - 0.5) * (1.0 - pulse * 0.012);
+          vec2 e = q * vec2(aspect, 1.0) / sqrt(aspect);
+          float r = length(e);
+          float away = max(narrow * 0.7, rush);
+          vec3 c;
+          if (away > 0.01) {
+            // At the edges the colours come apart and stream outwards; the middle stays clear.
+            float side = smoothstep(0.22, 0.75, r) * away;
+            vec2 o = q * side;
+            c = smoothed(uv) * 0.4;
+            c.r += shot(uv - o * 0.018).r * 0.6;
+            c.g += shot(uv - o * 0.034).g * 0.6;
+            c.b += shot(uv - o * 0.052).b * 0.6;
+            if (rush > 0.01) {
+              vec3 s = vec3(0.0);
+              for (int i = 1; i < 6; i++) s += shot(uv - o * 0.05 * float(i)).rgb;
+              c = mix(c, s / 5.0, smoothstep(0.0, 0.3, side) * 0.75);
+            }
+          } else c = smoothed(uv);
+          c += texture(glow, uv).rgb * (0.16 + 0.1 * narrow);
+          float close = smoothstep(0.86 - narrow * 0.52, 0.3 - narrow * 0.16, r);
+          c *= mix(mix(0.62, 0.05, narrow), 1.0, close);
+          c = mix(c, vec3(dot(c, vec3(0.25, 0.6, 0.15))) * vec3(0.7, 0.72, 1.0), narrow * (1.0 - close) * 0.8);
+          c += flash * vec3(1.0, 0.95, 0.9) * (0.7 + 0.6 * (1.0 - r));
+          // Colours stay as they were chosen; only what is brighter than paper rolls off.
+          vec3 over = max(c - 0.62, 0.0);
+          c = min(c, 0.62) + 0.38 * (1.0 - exp(-over / 0.52));
+          c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
+          c = max(c, vec3(0.006, 0.005, 0.013));
+          c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+          float grain = fract(sin(dot(gl_FragCoord.xy + fract(time * 7.0) * 311.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+          c += grain * (0.02 + 0.03 * narrow);
+          color = vec4(c * (1.0 - dark), 1.0);
+        }`,
+        {
+          map: v(null), glow: v(null), soft: v(null), spots: v(noise()), texel: texel(), time: v(0), narrow: v(0), rush: v(0), pulse: v(0), flash: v(0), blur: v(0), swim: v(0), dark: v(0), aspect: v(1), smoothing: v(0),
+        },
+      ),
+    };
+  }
+
+  size(w: number, h: number) {
+    w = Math.max(2, Math.round(w));
+    h = Math.max(2, Math.round(h));
+    if (w === this.width && h === this.height) return;
+    this.width = w;
+    this.height = h;
+    for (const t of [this.main, this.low, this.soft, this.bokeh, ...this.glow]) t?.dispose();
+    this.renderer.setSize(w, h, false);
+    const depth = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
+    this.main = new THREE.WebGLRenderTarget(w, h, { ...COMPACT, samples: this.samples, depthTexture: depth, generateMipmaps: false });
+    const mw = Math.round(w / 3), mh = Math.round(h / 3);
+    this.low = new THREE.WebGLRenderTarget(mw, mh, { ...COMPACT, generateMipmaps: false });
+    this.mirror.map.value = this.low.texture;
+    const hw = w >> 1, hh = h >> 1;
+    const half = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false } as const;
+    this.soft = new THREE.WebGLRenderTarget(hw, hh, half);
+    this.bokeh = new THREE.WebGLRenderTarget(hw, hh, half);
+    this.glow = Array.from({ length: STEPS }, (_, i) => new THREE.WebGLRenderTarget(Math.max(1, hw >> i), Math.max(1, hh >> i), { ...COMPACT, depthBuffer: false, generateMipmaps: false }));
+  }
+
+  private run(material: THREE.RawShaderMaterial, to: THREE.WebGLRenderTarget | null) {
+    this.quad.material = material;
+    this.renderer.setRenderTarget(to);
+    this.renderer.render(this.quadScene, this.flat);
+  }
+
+  /** The lamp over the stage follows what matters, in steps of whole points so that edges do not crawl. */
+  private aim(stage: Stage) {
+    const dir = stage.air.uniforms.keyDir.value;
+    const s = this.sun;
+    s.position.copy(stage.centre).addScaledVector(dir, 16);
+    s.up.set(0, 1, 0);
+    s.lookAt(stage.centre);
+    s.updateMatrixWorld();
+    const step = 13 / SHADOW;
+    this.v.copy(stage.centre).applyMatrix4(s.matrixWorldInverse);
+    const m = s.matrixWorld.elements;
+    this.w.set(m[0], m[1], m[2]).multiplyScalar(this.v.x - Math.round(this.v.x / step) * step);
+    s.position.add(this.w);
+    s.updateMatrixWorld();
+    stage.air.uniforms.shadowMap.value = this.shadow.depthTexture;
+    stage.air.uniforms.shadowMatrix.value.copy(this.bias).multiply(s.projectionMatrix).multiply(s.matrixWorldInverse);
+  }
+
+  /** The same view from below the ground, looking up. */
+  private flip(camera: THREE.PerspectiveCamera) {
+    const u = this.under;
+    u.projectionMatrix.copy(camera.projectionMatrix);
+    u.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+    u.near = camera.near;
+    u.far = camera.far;
+    camera.getWorldPosition(this.v);
+    this.v.y *= -1;
+    camera.getWorldDirection(this.w);
+    this.w.y *= -1;
+    const e = camera.matrixWorld.elements;
+    u.up.set(e[4], -e[5], e[6]);
+    u.position.copy(this.v);
+    this.w.add(this.v);
+    u.matrix.lookAt(this.v, this.w, u.up);
+    u.quaternion.setFromRotationMatrix(u.matrix);
+    u.matrix.compose(u.position, u.quaternion, u.scale);
+    u.updateMatrixWorld(true);
+    u.layers.set(LAYER.mirror);
+    this.mirror.matrix.value.copy(this.bias).multiply(u.projectionMatrix).multiply(u.matrixWorldInverse);
+  }
+
+  render(stage: Stage, f: Feel, time: number) {
+    const r = this.renderer;
+    const { scene, camera, field } = stage;
+    const c = this.clock;
+    c?.read();
+    r.info.reset();
+    c?.start("shadow");
+    camera.updateMatrixWorld();
+    field.render(r);
+
+    this.aim(stage);
+    this.sun.layers.set(LAYER.shadow);
+    r.setRenderTarget(this.shadow);
+    r.clear(false, true, false);
+    r.render(scene, this.sun);
+
+    c?.stop();
+    c?.start("mirror");
+    this.flip(camera);
+    r.setRenderTarget(this.low);
+    r.clear(false, true, false);
+    r.render(scene, this.under);
+
+    c?.stop();
+    c?.start("main");
+    camera.layers.set(LAYER.eye);
+    r.setRenderTarget(this.main);
+    r.clear(false, true, false);
+    r.render(scene, camera);
+
+    c?.stop();
+    c?.start("glow");
+    const p = this.passes;
+    const set = (m: THREE.RawShaderMaterial, map: THREE.Texture, w: number, h: number) => {
+      m.uniforms.map.value = map;
+      (m.uniforms.texel.value as THREE.Vector2).set(1 / w, 1 / h);
+    };
+    set(p.bright, this.main.texture, this.width, this.height);
+    this.run(p.bright, this.glow[0]);
+    for (let i = 1; i < STEPS; i++) {
+      set(p.down, this.glow[i - 1].texture, this.glow[i - 1].width, this.glow[i - 1].height);
+      this.run(p.down, this.glow[i]);
+    }
+    // On the way back every step is added into the free targets of the size above.
+    let last = this.glow[STEPS - 1].texture;
+    for (let i = STEPS - 2; i >= 0; i--) {
+      const to = this.back(i);
+      set(p.up, last, this.glow[i + 1].width, this.glow[i + 1].height);
+      p.up.uniforms.own.value = this.glow[i].texture;
+      this.run(p.up, to);
+      last = to.texture;
+    }
+
+    c?.stop();
+    if (f.blur > 0.01) {
+      c?.start("blur");
+      p.halve.uniforms.map.value = this.main.texture;
+      p.halve.uniforms.depth.value = this.main.depthTexture;
+      (p.halve.uniforms.reach.value as THREE.Vector2).set(camera.near, camera.far);
+      p.halve.uniforms.focus.value = f.focus;
+      p.halve.uniforms.blur.value = f.blur * 2.2;
+      this.run(p.halve, this.soft);
+      set(p.gather, this.soft.texture, this.soft.width, this.soft.height);
+      this.run(p.gather, this.bokeh);
+      c?.stop();
+    }
+    c?.start("last");
+
+    const l = p.last;
+    set(l, this.main.texture, this.width, this.height);
+    l.uniforms.glow.value = last;
+    l.uniforms.soft.value = this.bokeh.texture;
+    l.uniforms.time.value = time;
+    l.uniforms.aspect.value = this.width / this.height;
+    l.uniforms.smoothing.value = this.samples ? 0 : 1;
+    for (const k of ["narrow", "rush", "pulse", "flash", "blur", "swim", "dark"] as const) l.uniforms[k].value = f[k];
+    this.run(l, null);
+    c?.stop();
+  }
+
+  private readonly backs: THREE.WebGLRenderTarget[] = [];
+  private back(i: number) {
+    const like = this.glow[i];
+    const b = this.backs[i];
+    if (b && b.width === like.width && b.height === like.height) return b;
+    b?.dispose();
+    return (this.backs[i] = new THREE.WebGLRenderTarget(like.width, like.height, { ...COMPACT, depthBuffer: false, generateMipmaps: false }));
+  }
+
+  dispose() {
+    this.renderer.dispose();
+  }
+}
