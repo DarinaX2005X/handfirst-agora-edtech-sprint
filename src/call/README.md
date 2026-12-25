@@ -1,0 +1,115 @@
+# The call to the ambulance
+
+The learner speaks, types or chooses; a dispatcher answers, asks and understands. Everything runs in the
+browser: no server, no key, no network. Nothing here dials a number.
+
+| Part | What it does |
+| --- | --- |
+| `talk.ts`, `react.ts` | A whole call with a mouth and an ear. **A screen needs only this** |
+| `call.ts` | The same call without sound: words in, words out. For the game and for tests |
+| `dispatcher.ts` | What is known, what is missing, what comes next |
+| `understand/` | From free speech to facts, in English and Vietnamese |
+| `hearing/` | The speech recognition of all browsers behind one interface |
+| `situations.ts` | Seven emergencies with their truth, what changes in them, and things one could say |
+| `lines/` | Every line of the dispatcher, the people of the street, the ill person, a doctor and the crew |
+| `street.ts` | What the player says to the people around, and what they answer |
+| `review.ts` | What was said at once, what only after a question, what never |
+
+## On a screen
+
+```tsx
+"use client";
+import { useTalk } from "@/call/react";
+
+const { talk, call, state } = useTalk({ lang: "en", situation: "father", aloud: true });
+```
+
+- `talk.start()` from a click. The dispatcher picks up, speaks, and then the microphone opens by itself.
+- `talk.notice` has to stand on the screen **before** `start()` when `aloud` is on: it says to whom the browser sends the sound of the voice.
+- `talk.say(text)` for the text field, `talk.choose(id)` for one of `call.choices`. Both work at any time, also while the dispatcher speaks, and both are complete ways through the call.
+- `talk.speak(true | false)` switches the microphone, `talk.done()` ends a turn at once.
+- `talk.hangUp()` gives `"stay"` the first time (the dispatcher asks to stay on the line) and `"ended"` the second time, or at once when `call.mayHangUp` is true.
+
+What to show:
+
+| | |
+| --- | --- |
+| `call.scene` | What the learner sees and knows. It changes during the call: "She does not react any more" |
+| `call.now.text` | What the dispatcher says. `call.now.parts[state.part]` is the sentence that sounds now, for `state.partMs` milliseconds. A part with `slot: "place"` is the address the caller gave: it is shown large and not spoken |
+| `state.turn` | `dispatcher`, `learner` or `nobody` |
+| `state.ear` | `stage` (`asking`: the browser asks for the microphone; `listening`), `voice` (somebody speaks right now), `words` so far |
+| `state.failure` | Speaking does not work here. `FAILURE_WORDS[failure][lang]` says it, and typing goes on |
+| `call.facts` | What the dispatcher has written down: `fact`, `short`, `fresh`. Names in `FACT_NAMES` |
+| `call.open` | What is still missing |
+| `call.choices` | Three things to say now. Not all of them are good, and nothing tells which |
+| `call.log` | Everything that was said |
+| `call.review` | After the end, see below |
+
+`situation: null` is a free call: the learner tells whatever he likes. `own: "12 Hàng Bạc"` puts the learner's
+own address into a situation; `own: ""` says that it is his own and still unknown to us.
+
+### The end
+
+`call.review.facts` has one entry for each fact that was needed: `when` is `"at-once"`, `"asked"` or `"never"`,
+`said` are the learner's own words, `right` is false when it was not what could be seen (a gasp taken for
+breathing). `better` is one good way to say it all, with the place and the person of this call. `placeAfter`:
+milliseconds until the ambulance knew where to go. `changes`: what changed and whether the learner told it.
+`weakest`: the choice that helped least, with the reason.
+
+## In the game
+
+```ts
+import { createCall } from "@/call";
+
+const call = createCall({ lang: "vi", situation: mySituation }); // the shape of `Situation`
+call.onEvent((e) => { if (e.type === "dispatcher") play(e.utterance.parts); });
+call.start();
+await call.say("đường Nguyễn Trãi trước nhà thuốc có người ngất xỉu");
+call.change({ id: "worse", after: 0, see, truth: { breathing: "none" }, tells: ["stopped-breathing"], say: [] });
+call.quiet(); // nobody spoke for some seconds: while the player pushes, the dispatcher counts and goes on
+```
+
+What the player says to the people around goes through `hearStreet`, see `street.ts`.
+
+## An example
+
+What recognition gives, without any punctuation, and what comes back (`npx tsx scripts/call/talk.ts en free "…"`):
+
+```text
+D  Ambulance service. Where exactly are you?
+L  come quickly please come quickly
+D  I am here and I will help you. One breath. Now tell me where you are.
+L  my father he fell down in the kitchen
+D  At home, good. Which street and which number?
+L  14 cheetham hill road
+D  This is the address I have. 14 Cheetham Hill Road. Is it right?
+L  yes
+D  The ambulance is on its way. Is he awake? Does he answer you?
+L  no he doesn't wake up
+D  Is he breathing normally?
+L  he makes strange sounds like snoring
+D  Gasping now and then is not breathing. His heart has stopped. Put the phone on speaker …
+L  what if i break his ribs
+D  You cannot make it worse. A rib heals. Push on. …
+```
+
+## Understanding
+
+`understand({ text, lang, asked })` gives `facts`, `unknown` (what the caller says not to know), `acts` (yes, afraid,
+tired, "she has stopped breathing", …) and the caller's own words for each of them. `asked` matters: "no" means
+nothing without the question.
+
+The Vietnamese rules are written in real Vietnamese. `vi.words.ts` lets them meet words without tone marks, with
+wrong ones and in chat shorthand.
+
+`understand/sentences/` holds sentences of frightened people, written by somebody who has not seen the rules. A
+third of them (`held-*.jsonl`) stays unread by whoever works on the rules: `scripts/call/score.ts en held` prints
+only numbers. `score.ts en build` shows every mistake of the others.
+
+A language model may take the place of the rules: `model.understand` in `understand/index.ts` has the same
+output, a time limit and a check of every value. It is switched off.
+
+## Voices
+
+`parts[].voice` is the name of a recording, `src/voice` plays it. A line without a recording takes the same time
+in silence, so a screen works before the voices are there.

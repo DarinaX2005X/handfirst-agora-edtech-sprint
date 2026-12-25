@@ -1,0 +1,160 @@
+/**
+ * The words a call is made of. Everything here is plain data: a call can be played, saved and
+ * looked at without a browser, a microphone or a voice.
+ */
+
+export type Lang = "en" | "vi";
+export type Text = Record<Lang, string>;
+
+/* ------------------------------------------------------------------ facts */
+
+/** What a dispatcher needs to know. The first ones decide about life. */
+export type FactId =
+  | "place"
+  | "happened"
+  | "awake"
+  | "breathing"
+  | "people"
+  | "age"
+  | "bleeding"
+  | "danger"
+  | "phone";
+
+export type ProblemId =
+  | "collapse"
+  | "choking"
+  | "bleeding"
+  | "stroke"
+  | "seizure"
+  | "burn"
+  | "chest-pain"
+  | "breathing-trouble"
+  | "allergy"
+  | "drowning"
+  | "electricity"
+  | "traffic"
+  | "fall"
+  | "injury"
+  | "poison"
+  | "low-sugar"
+  | "heat"
+  | "unwell";
+
+export type DangerId = "traffic" | "fire" | "electricity" | "water" | "gas" | "violence" | "falling";
+
+export interface Place {
+  /** The place in the caller's own words. */
+  says: string;
+  /** Whether a crew could find it. */
+  enough: boolean;
+  /** What is missing when it is not enough. */
+  lacks: "number" | "name" | "all" | null;
+}
+
+export interface Age {
+  years: number | null;
+  /** Known when no number was said, or when it follows from the number. */
+  group: "baby" | "child" | "teen" | "adult" | "old";
+}
+
+export interface FactValues {
+  place: Place;
+  happened: ProblemId[];
+  /** `dazed`: confused, half awake, very sleepy. */
+  awake: "yes" | "no" | "dazed";
+  /**
+   * `yes`: breathes, and nobody said how. `hard`: fights for air. `odd`: gasps now and then, snores or
+   * gurgles, barely breathes. For somebody who does not wake up, `odd` and `hard` mean a cardiac arrest.
+   */
+  breathing: "normal" | "yes" | "hard" | "odd" | "none";
+  people: number | "many";
+  age: Age;
+  bleeding: "none" | "some" | "heavy";
+  /** An empty list: the caller has said that there is no danger. */
+  danger: DangerId[];
+  /** Digits only, or "this": the phone in the hand. */
+  phone: string;
+}
+
+/* ---------------------------------------------------------- understanding */
+
+/** What a caller does with a sentence, apart from giving facts. */
+export type ActId =
+  | "yes"
+  | "no"
+  | "dont-know"
+  | "help"
+  | "repeat"
+  | "how-long"
+  | "hold-on"
+  | "ok"
+  | "doing"
+  | "cannot"
+  | "tired"
+  | "afraid"
+  | "alone"
+  | "helper-here"
+  | "doctor-here"
+  | "aed-here"
+  | "no-aed"
+  | "crew-here"
+  | "bye"
+  /* changes during the call */
+  | "stopped-breathing"
+  | "breathes-again"
+  | "woke-up"
+  | "passed-out"
+  | "vomits"
+  | "got-worse"
+  | "got-better"
+  | "thing-out"
+  | "fit-over";
+
+export interface Heard<F extends FactId = FactId> {
+  value: FactValues[F];
+  /** The words of the caller it was taken from. */
+  quote: string;
+}
+
+export type Facts = { [F in FactId]?: Heard<F> };
+
+export interface Said {
+  text: string;
+  /** Other readings of the same sound. One is taken only when it answers the question and `text` does not. */
+  others?: string[];
+  lang: Lang;
+  /**
+   * What the dispatcher has just asked. "Yes", "62" or "the big market" mean nothing without it.
+   * "confirm": whether the address is right.
+   */
+  asked?: FactId | "confirm" | null;
+  /** Whether the caller is known to be the ill person. Null: not known yet. */
+  self?: boolean | null;
+}
+
+export interface Understanding {
+  facts: Facts;
+  /** What the caller says not to know. */
+  unknown: FactId[];
+  acts: ActId[];
+  /** Who is ill, in the caller's words: "my father", "mẹ tôi". */
+  who: Who | null;
+  /** The caller speaks about himself. Null: cannot be told. */
+  self: boolean | null;
+  /** 0 to 1: how much of the sentence is only fear. */
+  panic: number;
+  /** A phone number was begun and is too short to be one. */
+  cutNumber?: boolean;
+}
+
+export interface Who {
+  /** "my father", "a customer", "ba tôi". */
+  says: string;
+  sex: "male" | "female" | null;
+}
+
+/**
+ * The one place where a sentence gets its meaning. The rules in `understand/` answer at once and need
+ * nothing. A language model with the same output may take their place later: see `understand/index.ts`.
+ */
+export type Understand = (said: Said) => Understanding | Promise<Understanding>;

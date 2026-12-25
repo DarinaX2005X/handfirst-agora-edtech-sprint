@@ -1,0 +1,126 @@
+import type { Known, Mind } from "./dispatcher";
+import { matters } from "./dispatcher";
+import { inForm } from "./lines";
+import { fill, type Choice, type Situation } from "./situations";
+import type { FactId, Lang, ProblemId, Text } from "./types";
+import { prettyPlace } from "./understand/pretty";
+import { shortOf } from "./words";
+
+/** What the learner sees at the end: what was given at once, what only after a question, what never. */
+
+export interface FactReview {
+  fact: FactId;
+  when: "at-once" | "asked" | "never";
+  /** The caller's own words. */
+  said: string | null;
+  /** Against what was to be seen. Null: nothing to compare with. */
+  right: boolean | null;
+}
+
+export interface Review {
+  facts: FactReview[];
+  /** One sentence that says it all, for this place and this person. */
+  better: string;
+  /** The words of the learner that helped least, with the reason. Only for choices. */
+  weakest: { said: string; why: string } | null;
+  /** Milliseconds until the dispatcher knew where to send the ambulance. Null: never. */
+  placeAfter: number | null;
+  /** Hung up although the dispatcher had asked to stay. */
+  hungUpEarly: boolean;
+  /** Changes of the situation, and whether the learner told them. */
+  changes: { id: string; see: string; told: boolean }[];
+}
+
+export interface ReviewInput {
+  mind: Mind;
+  situation: Situation | null;
+  lang: Lang;
+  own: string | null;
+  placeAt: number | null;
+  hungUp: boolean;
+  shown: { id: string; see: string; told: boolean }[];
+  /** Facts as they were first said, before the situation changed. */
+  first: Partial<Record<FactId, { value: unknown; right: boolean | null }>>;
+  chosen: { choice: Choice; text: string }[];
+}
+
+const NEEDED: FactId[] = ["place", "happened", "awake", "breathing", "age", "phone"];
+
+export function review(x: ReviewInput): Review {
+  const needs = x.situation?.needs ?? [...NEEDED, ...(["people", "bleeding", "danger"] as FactId[]).filter((f) => matters(f, x.mind) || x.mind.known[f])];
+  const facts = needs
+    .filter((f) => !(x.mind.self && (f === "awake" || f === "breathing")))
+    .map((fact): FactReview => {
+      const k = x.mind.known[fact] as Known | undefined;
+      const usable = k && !(fact === "place" && !x.mind.known.place?.value.enough);
+      if (!usable) return { fact, when: "never", said: k?.quote || null, right: null };
+      return { fact, when: k.how, said: k.quote || null, right: x.first[fact]?.right ?? null };
+    });
+  const weakest = x.chosen.find((c) => c.choice.worth === "bad") ?? x.chosen.find((c) => c.choice.worth === "weak") ?? null;
+  return {
+    facts,
+    better: betterWords(x),
+    weakest: weakest && { said: weakest.text, why: weakest.choice.why[x.lang] },
+    placeAfter: x.placeAt,
+    hungUpEarly: x.hungUp,
+    changes: x.shown,
+  };
+}
+
+const IS: Record<ProblemId, Text> = {
+  collapse: { en: "has collapsed", vi: "bị ngã quỵ" },
+  choking: { en: "{is} choking", vi: "bị mắc nghẹn" },
+  bleeding: { en: "{is} bleeding", vi: "bị chảy máu" },
+  stroke: { en: "{has} signs of a stroke", vi: "có dấu hiệu đột quỵ" },
+  seizure: { en: "{is} having a seizure", vi: "đang co giật" },
+  burn: { en: "{has} a burn", vi: "bị phỏng" },
+  "chest-pain": { en: "{has} strong pain in the chest", vi: "đau ngực dữ lắm" },
+  "breathing-trouble": { en: "{is} fighting for air", vi: "khó thở" },
+  allergy: { en: "{has} a strong allergic reaction", vi: "bị dị ứng nặng" },
+  drowning: { en: "{was} pulled out of the water", vi: "bị đuối nước, vừa được vớt lên" },
+  electricity: { en: "got an electric shock", vi: "bị điện giật" },
+  traffic: { en: "{was} hurt in a road accident", vi: "bị tai nạn giao thông" },
+  fall: { en: "{has} fallen", vi: "bị té" },
+  injury: { en: "{is} injured", vi: "bị thương" },
+  poison: { en: "{has} been poisoned", vi: "bị ngộ độc" },
+  "low-sugar": { en: "{has} low blood sugar", vi: "bị hạ đường huyết" },
+  heat: { en: "{has} heat stroke", vi: "bị say nắng" },
+  unwell: { en: "feel{s} very ill", vi: "mệt lắm" },
+};
+
+/** The sentence for the learner's own case. In a free call it is put together from what is known. */
+function betterWords({ mind: m, situation: s, lang, own }: ReviewInput): string {
+  const vi = lang === "vi";
+  const known = m.known.place?.value;
+  const place = own ?? (known?.enough ? prettyPlace(known.says, lang) : null);
+  if (s) return fill(s.better[lang], lang, s.truth.place, s.truth.place ? null : (place ?? (vi ? "số nhà, tên đường" : "house number and street")));
+  const parts: string[] = [];
+  const at = place ?? (vi ? "số nhà, tên đường" : "house number and street");
+  parts.push(vi ? `Tôi ở ${at}.` : `I am at ${at}.`);
+  const years = m.known.age?.value.years;
+  const age = m.known.age ? (years === null || years === undefined ? null : shortOf("age", m.known.age.value, lang).toLowerCase().replace(" years", "")) : null;
+  const plain = !m.who || /^(he|she|they|it|nó)$/i.test(m.who);
+  const what = m.known.happened?.value[0];
+  const form = m.self || m.form !== "n" ? m.form : "n";
+  if (m.self) {
+    if (what) parts.push(vi ? `Tôi${age ? ` ${age}` : ""} ${IS[what].vi}.` : `I ${IS[what].en.replace("{is}", "am").replace("{has}", "have").replace("{was}", "was").replace("{s}", "").replace(/^has /, "have ")}${age ? `, I am ${age}` : ""}.`);
+  } else {
+    const who = plain ? (vi ? "Người bệnh" : inForm("{He}", form)) : m.who!.slice(0, 1).toUpperCase() + m.who!.slice(1);
+    // "My father has", but "they have".
+    const verbs = (t: string) => (plain && form === "n" ? t.replace("{was}", "were").replace(/^has /, "have ") : t.replace("{was}", "was").replace("{is}", "is").replace("{has}", "has").replace("{s}", "s"));
+    if (what) parts.push(vi ? `${who}${age ? ` ${age}` : ""} ${IS[what].vi}.` : `${who}${age ? `, ${age},` : ""} ${inForm(verbs(IS[what].en), form)}.`);
+    const out = m.known.awake?.value === "no";
+    const breath = m.known.breathing?.value;
+    if (m.known.awake || breath) {
+      const none = breath === "none" || breath === "odd";
+      parts.push(
+        vi
+          ? `${out ? "Gọi không trả lời" : "Còn tỉnh"}${breath ? `, ${none ? "không thở bình thường" : "còn thở"}` : ""}.`
+          : inForm(`{He} ${out ? "{does} not answer" : "{is} awake"}${breath ? ` and ${none ? "{does} not breathe normally" : "breathe{s}"}` : ""}.`, form),
+      );
+    }
+    if (m.known.bleeding?.value === "heavy") parts.push(vi ? "Máu chảy nhiều lắm." : "There is a lot of blood.");
+  }
+  parts.push(vi ? "Số của tôi là số này." : "My number is this one.");
+  return parts.join(" ");
+}

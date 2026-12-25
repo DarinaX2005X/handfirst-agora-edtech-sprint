@@ -1,0 +1,220 @@
+{"text": "cứu với cứu với ai cứu với", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "mother in panic, Hanoi"}
+{"text": "cấp cứu cấp cứu nhanh lên nhanh lên", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "shop owner, Hai Phong"}
+{"text": "cuu voi cuu voi lam on toi nhanh", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "student typing, Saigon"}
+{"text": "bố ơi bố ơi cứu bố cháu với", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "boy of nine, Hanoi"}
+{"text": "làm ơn làm ơn đi mà cho xe qua liền đi", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "young wife, Saigon"}
+{"text": "mạ ơi là mạ ơi ai cứu mạ tui với", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "daughter from Hue"}
+{"text": "trời đất ơi khổ quá bà con ơi cứu với", "asked": null, "expect": {}, "unknown": [], "acts": ["help"], "from": "old man, Ca Mau"}
+{"text": "ba tôi ba tôi bị ngất xỉu số 45/12 đường Lê Văn Sỹ phường 13 quận 3", "asked": null, "expect": {"place": {"says": "số 45/12 đường Lê Văn Sỹ phường 13 quận 3", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "daughter calling from Saigon"}
+{"text": "bố cháu ngã gục xuống rồi không thở nữa nhà cháu ở số 8 ngõ 72 phố Tôn Đức Thắng", "asked": null, "expect": {"place": {"says": "số 8 ngõ 72 phố Tôn Đức Thắng", "enough": true}, "happened": ["collapse"], "breathing": "none"}, "unknown": [], "acts": [], "from": "schoolgirl of twelve, Hanoi"}
+{"text": "con gái em 2 tuổi bị hốc hạt nhãn mặt tím tái hết rồi", "asked": null, "expect": {"happened": ["choking"], "age": {"years": 2}}, "unknown": [], "acts": [], "from": "young mother, Hung Yen"}
+{"text": "ông nội con ông nội con bị té đầu chảy mấu con kêu hoài ông không dậy", "asked": null, "expect": {"happened": ["fall", "bleeding"], "age": {"group": "old"}, "awake": "no", "bleeding": "some"}, "unknown": [], "acts": [], "from": "boy of ten, Vinh Long"}
+{"text": "vợ tôi vợ tôi đau ngực ghê lắm khó thở nữa 58 tuổi chung cư Linh Đàm tòa HH2B tầng 17 phòng 1712", "asked": null, "expect": {"place": {"says": "chung cư Linh Đàm tòa HH2B tầng 17 phòng 1712", "enough": true}, "happened": ["chest-pain", "breathing-trouble"], "age": {"years": 58}, "breathing": "hard"}, "unknown": [], "acts": [], "from": "husband, Hanoi tower block"}
+{"text": "chú ơi bà ngoại con tự nhiên méo miệng nói không ra tiếng tay trái cũng không nhấc lên được", "asked": null, "expect": {"happened": ["stroke"], "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "boy of eleven, Saigon"}
+{"text": "dưới cầu Bến Thủy có người bị đuối nước vớt lên rồi mà không thở", "asked": null, "expect": {"place": {"says": "cầu Bến Thủy", "enough": true}, "happened": ["drowning"], "breathing": "none"}, "unknown": [], "acts": [], "from": "fisherman, Nghe An"}
+{"text": "cháy nhà rồi trong đó còn người mắc kẹt 27 Hàng Bún nhé", "asked": null, "expect": {"place": {"says": "27 Hàng Bún", "enough": true}, "danger": ["fire"]}, "unknown": [], "acts": [], "from": "neighbour, Hanoi old quarter"}
+{"text": "ảnh chạy grab bị xe tải quẹt chân gãy luôn còn tỉnh táo", "asked": null, "expect": {"happened": ["traffic", "injury"], "awake": "yes"}, "unknown": [], "acts": [], "from": "delivery driver, Saigon"}
+{"text": "tôi bị đau ngực tôi ở nhà có một mình tôi vẫn tỉnh", "asked": null, "expect": {"place": {"says": "ở nhà", "enough": false}, "happened": ["chest-pain"], "awake": "yes"}, "unknown": [], "acts": ["alone"], "from": "retired teacher, Hanoi"}
+{"text": "bạn em bị dị ứng tôm sưng hết mặt nó nói nó không thở được", "asked": null, "expect": {"happened": ["allergy", "breathing-trouble"], "awake": "yes", "breathing": "hard"}, "unknown": [], "acts": [], "from": "student, Nha Trang"}
+{"text": "có ông già bị ngắt xỉu ngay trước cổng trường Phan Chu Trinh", "asked": null, "expect": {"place": {"says": "trước cổng trường Phan Chu Trinh", "enough": true}, "happened": ["collapse"], "age": {"group": "old"}, "awake": "no"}, "unknown": [], "acts": [], "from": "bread seller, Saigon"}
+{"text": "bn e uong thuoc tru sau roi no dang oi lien tuc", "asked": null, "expect": {"happened": ["poison"]}, "unknown": [], "acts": ["vomits"], "from": "teenager typing, Nghe An"}
+{"text": "đang đá banh cái nó gục xuống sân kêu không trả lời không thở luôn", "asked": null, "expect": {"happened": ["collapse"], "awake": "no", "breathing": "none"}, "unknown": [], "acts": [], "from": "football friend, Saigon"}
+{"text": "hai đứa nhỏ hai đứa nhỏ bị đuối nướt mới vớt lên ở hồ bơi Lam Sơn", "asked": null, "expect": {"place": {"says": "hồ bơi Lam Sơn", "enough": true}, "happened": ["drowning"], "people": 2, "age": {"group": "child"}}, "unknown": [], "acts": [], "from": "pool guard, Saigon"}
+{"text": "em bé 9 tháng tự nhiên co giật tay chân môi tím ngắt", "asked": null, "expect": {"happened": ["seizure"], "age": {"years": 0.75}}, "unknown": [], "acts": [], "from": "young father, Da Nang"}
+{"text": "cả nhóm công nhân bị ngạt khí gas nhiều người lắm mùi gas còn nồng nặc", "asked": null, "expect": {"happened": ["poison"], "people": "many", "danger": ["gas"]}, "unknown": [], "acts": [], "from": "factory worker, Binh Duong"}
+{"text": "o nha e co ng bi ngat", "asked": null, "expect": {"place": {"says": "o nha e", "enough": false}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "teenager typing, Hanoi"}
+{"text": "chị dâu em bị sốc phản vệ sau khi tiêm thuốc thở khò khè ở 19 Trần Phú Hà Đông", "asked": null, "expect": {"place": {"says": "19 Trần Phú Hà Đông", "enough": true}, "happened": ["allergy"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "sister in law, Hanoi"}
+{"text": "o ơi răng mà ông nhà tui gọi mãi nỏ dậy", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": [], "from": "old wife, Nghe An"}
+{"text": "mạ con trượt chân té chừ nằm im ru con kêu mạ mạ không trả lời", "asked": null, "expect": {"happened": ["fall"], "awake": "no"}, "unknown": [], "acts": [], "from": "girl of thirteen, Hue"}
+{"text": "vk e dau bung du doi lam mat xanh le", "asked": null, "expect": {"happened": ["unwell"]}, "unknown": [], "acts": [], "from": "husband typing, Hanoi"}
+{"text": "chồng tui đi làm đồng về bị say nắng người nóng như lửa nói nhảm tùm lum", "asked": null, "expect": {"happened": ["heat"], "awake": "dazed"}, "unknown": [], "acts": [], "from": "farmer's wife, Quang Nam"}
+{"text": "con trai tôi 15 tuổi bị xe máy tông đập đầu xuống đất máu tai chảy ra", "asked": null, "expect": {"happened": ["traffic", "injury", "bleeding"], "age": {"years": 15}, "bleeding": "some"}, "unknown": [], "acts": [], "from": "father, Hanoi suburbs"}
+{"text": "bác tài xế ngất trên vô lăng ở cây xăng petrolimex đường nguyễn văn linh đn", "asked": null, "expect": {"place": {"says": "cây xăng petrolimex đường nguyễn văn linh đn", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "station worker typing, Da Nang"}
+{"text": "nhỏ bạn con nó ăn rau câu bị sặc nó ôm cổ không nói được", "asked": null, "expect": {"happened": ["choking"]}, "unknown": [], "acts": [], "from": "girl of nine, Saigon"}
+{"text": "lầu 3 nhà 56 Bùi Viện có anh khách nằm thở như ngáy lâu lâu mới thở một cái", "asked": null, "expect": {"place": {"says": "lầu 3 nhà 56 Bùi Viện", "enough": true}, "breathing": "odd"}, "unknown": [], "acts": [], "from": "hostel receptionist, Saigon"}
+{"text": "chú bảo vệ bị điện dật ở sân trường tiểu học Hòa Bình dây điện còn đang nằm dưới đất", "asked": null, "expect": {"place": {"says": "sân trường tiểu học Hòa Bình", "enough": true}, "happened": ["electricity"], "danger": ["electricity"]}, "unknown": [], "acts": [], "from": "teacher, Thai Binh"}
+{"text": "không phải em bị đâu là chú hàng xóm chú lên cơn suyễn", "asked": null, "expect": {"happened": ["breathing-trouble"]}, "unknown": [], "acts": [], "from": "young woman, Can Tho"}
+{"text": "em đang ở ngã ba Dầu Giây thấy xe container đè lên xe máy", "asked": null, "expect": {"place": {"says": "ngã ba Dầu Giây", "enough": true}, "happened": ["traffic"]}, "unknown": [], "acts": [], "from": "bus passenger, Dong Nai"}
+{"text": "nước lũ dâng nhanh lắm mà ông ngoại con thở không nổi ông còn tỉnh", "asked": null, "expect": {"happened": ["breathing-trouble"], "age": {"group": "old"}, "awake": "yes", "breathing": "hard", "danger": ["water"]}, "unknown": [], "acts": [], "from": "granddaughter in flood, Quang Binh"}
+{"text": "ong noi con nga dap dau chay mau qtroi ko cam dc", "asked": null, "expect": {"happened": ["fall", "injury", "bleeding"], "age": {"group": "old"}, "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "boy typing, Hanoi"}
+{"text": "sếp tôi đang họp thì gục xuống bàn gọi không thưa tòa nhà Bitexco tầng 30", "asked": null, "expect": {"place": {"says": "tòa nhà Bitexco tầng 30", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "office worker, Saigon"}
+{"text": "chị ơi ba con nằm im re à con lay hoài ba không dậy con 8 tuổi ở nhà có mình con thôi", "asked": null, "expect": {"place": {"says": "ở nhà", "enough": false}, "awake": "no"}, "unknown": [], "acts": ["alone"], "from": "boy of eight, Long An"}
+{"text": "dạ em gọi từ tiệm vàng Kim Hoàng ngay chợ An Đông có chị khách ngất", "asked": null, "expect": {"place": {"says": "tiệm vàng Kim Hoàng ngay chợ An Đông", "enough": true}, "happened": ["collapse"], "awake": "no"}, "unknown": [], "acts": [], "from": "shop assistant, Saigon"}
+{"text": "ngộ độc rượu ba người nằm một chỗ ói tùm lum", "asked": null, "expect": {"happened": ["poison"], "people": 3}, "unknown": [], "acts": ["vomits"], "from": "drinking friend, Kien Giang"}
+{"text": "co giat sui bot mep em trai em 12t so 3 ngo 5 pho Hue", "asked": null, "expect": {"place": {"says": "so 3 ngo 5 pho Hue", "enough": true}, "happened": ["seizure"], "age": {"years": 12}}, "unknown": [], "acts": [], "from": "sister typing, Hanoi"}
+{"text": "mẹ em 45 tuổi không chảy máu không té ngã gì chỉ đau ngực thôi", "asked": null, "expect": {"happened": ["chest-pain"], "age": {"years": 45}, "bleeding": "none"}, "unknown": [], "acts": [], "from": "daughter, Tien Giang"}
+{"text": "có anh kia bị tông nằm giữa đường xe cứ né qua né lại", "asked": null, "expect": {"place": {"says": "giữa đường", "enough": false}, "happened": ["traffic"], "danger": ["traffic"]}, "unknown": [], "acts": [], "from": "passer-by calling from Saigon"}
+{"text": "em trai e bi hen tho rit len ma het thuoc xit roi 24 ngo 9 dao tan", "asked": null, "expect": {"place": {"says": "24 ngo 9 dao tan", "enough": true}, "happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "sister typing, Hanoi"}
+{"text": "be gai 4t bi bong nuoc soi o tay dang khoc thet", "asked": null, "expect": {"happened": ["burn"], "age": {"years": 4}, "awake": "yes"}, "unknown": [], "acts": [], "from": "mother typing, Hai Phong"}
+{"text": "alo tôi ở số 36 ngõ 191 phố Minh Khai bà nhà tôi năm nay bảy mươi tám tuổi huyết áp cao lâu rồi sáng nay ngủ dậy thì miệng méo sang một bên nói cứ líu cả lưỡi lại tay phải không cầm được cái cốc", "asked": null, "expect": {"place": {"says": "số 36 ngõ 191 phố Minh Khai", "enough": true}, "happened": ["stroke"], "age": {"years": 78}}, "unknown": [], "acts": [], "from": "old man, Hanoi"}
+{"text": "em là tài xế grab em đang chạy ngang cầu Sài Gòn thì thấy xe tải nó quẹt trúng hai mẹ con đi xe máy văng ra xe cộ vẫn chạy ầm ầm sát bên không ai chặn lại hết trơn", "asked": null, "expect": {"place": {"says": "cầu Sài Gòn", "enough": true}, "happened": ["traffic"], "people": 2, "danger": ["traffic"]}, "unknown": [], "acts": [], "from": "motorbike taxi driver, Saigon"}
+{"text": "chú ơi bố tui đi phun thuốc sâu từ trưa về đến chừ cứ nôn miết mồ hôi vã ra rồi nói nhảm gọi thì ừ mà nỏ biết chi cả chắc bị ngộ độc thuốc rồi chú nờ", "asked": null, "expect": {"happened": ["poison"], "awake": "dazed"}, "unknown": [], "acts": ["vomits"], "from": "farmer's son, Nghe An"}
+{"text": "dạ em gọi cho mệ em mệ 85 tuổi bước xuống bậc tam cấp bị trượt chân té chừ không đứng dậy được mà mệ vẫn tỉnh vẫn nói chuyện với em nhà em ở số 9 kiệt 14 đường Nguyễn Huệ", "asked": null, "expect": {"place": {"says": "số 9 kiệt 14 đường Nguyễn Huệ", "enough": true}, "happened": ["fall"], "age": {"years": 85}, "awake": "yes"}, "unknown": [], "acts": [], "from": "grandchild calling from Hue"}
+{"text": "bạn cùng phòng em nó buồn chuyện gì đó em đi học về thì thấy vỏ thuốc ngủ đầy bàn em lay nó không tỉnh thở thì chậm lắm lâu thiệt lâu mới thấy một hơi tụi em ở ký túc xá khu B đại học quốc gia phòng 312", "asked": null, "expect": {"place": {"says": "ký túc xá khu B đại học quốc gia phòng 312", "enough": true}, "happened": ["poison"], "awake": "no", "breathing": "odd"}, "unknown": [], "acts": [], "from": "student in dormitory, Thu Duc"}
+{"text": "tụi em đang đổ sàn thì giàn giáo sập anh thợ hồ rớt từ tầng 3 xuống đầu bể máu ra quá trời mà mấy thanh sắt trên kia còn lung lay coi chừng rớt xuống nữa địa chỉ là 88 Võ Văn Kiệt", "asked": null, "expect": {"place": {"says": "88 Võ Văn Kiệt", "enough": true}, "happened": ["fall", "injury", "bleeding"], "bleeding": "heavy", "danger": ["falling"]}, "unknown": [], "acts": [], "from": "construction worker, Saigon"}
+{"text": "cô ơi ông nhà tui bị suyễn mấy chục năm nay rồi bữa nay trời trở lạnh ổng lên cơn xịt thuốc ba bốn lần mà hổng đỡ giờ ổng ngồi chồm hổm thở dốc môi tím hết trơn", "asked": null, "expect": {"happened": ["breathing-trouble"], "breathing": "hard"}, "unknown": [], "acts": [], "from": "old wife, Dong Thap"}
+{"text": "anh oi em ship hang den so 5 ngo 102 pho Truong Dinh go cua khong ai mo em nhin qua khe cua thay co chu nam duoi san khong dong day goi to may lan cung khong thua ma cua thi khoa trong", "asked": null, "expect": {"place": {"says": "so 5 ngo 102 pho Truong Dinh", "enough": true}, "awake": "no"}, "unknown": [], "acts": [], "from": "delivery driver typing, Hanoi"}
+{"text": "em là giáo viên trường tiểu học Lê Lợi có bé học sinh lớp 4 đang chào cờ thì ngất xỉu em bế bé vào trong rồi gọi bé không trả lời may có cô y tá của trường đang ở ngay cạnh bé", "asked": null, "expect": {"place": {"says": "trường tiểu học Lê Lợi", "enough": true}, "happened": ["collapse"], "age": {"group": "child"}, "awake": "no"}, "unknown": [], "acts": ["doctor-here"], "from": "primary teacher, Vinh"}
+{"text": "dạ quán nhậu Hai Lúa đường Phạm Văn Đồng tụi nó uống xỉn cãi nhau rồi lấy chai bia đập lên đầu anh kia máu chảy quá trời tụi nó chưa chịu đi còn đang chửi bới đòi đánh tiếp nè", "asked": null, "expect": {"place": {"says": "quán nhậu Hai Lúa đường Phạm Văn Đồng", "enough": true}, "happened": ["injury", "bleeding"], "bleeding": "heavy", "danger": ["violence"]}, "unknown": [], "acts": [], "from": "waitress calling from Saigon"}
+{"text": "trời rét quá nhà bên cạnh họ đốt than sưởi trong phòng kín sáng ra gọi cửa không ai thưa phá cửa vào thì thấy bốn người nằm đó gọi không ai tỉnh chắc là ngộ độc khí than rồi em mở hết cửa sổ ra rồi", "asked": null, "expect": {"happened": ["poison"], "people": 4, "awake": "no"}, "unknown": [], "acts": [], "from": "neighbour, Lang Son"}
+{"text": "mẹ em bị tiểu đường type 2 sáng chích insulin xong không chịu ăn sáng giờ vã mồ hôi lạnh hỏi một đằng trả lời một nẻo em có cho uống nước đường rồi mà chưa thấy đỡ mẹ em 59 tuổi", "asked": null, "expect": {"happened": ["low-sugar"], "age": {"years": 59}, "awake": "dazed"}, "unknown": [], "acts": [], "from": "daughter calling from Saigon"}
+{"text": "thằng em tui sửa cái máy bơm thì bị giật văng ra giờ nó nằm ngay đó tui kêu quá trời mà nó không nhúc nhích cũng không trả lời dây điện thì còn chạm xuống nước chưa ai cúp cầu dao được", "asked": null, "expect": {"happened": ["electricity"], "awake": "no", "danger": ["electricity"]}, "unknown": [], "acts": [], "from": "farmer, Soc Trang"}
+{"text": "lúc đầu em tưởng ổng ngủ vì nghe ổng ngáy to lắm xong rồi tiếng ngáy nó cứ thưa dần lâu lâu mới khịt một cái em lay thì ổng mềm oặt không phản ứng gì hết em hoảng quá em gọi liền", "asked": null, "expect": {"awake": "no", "breathing": "odd"}, "unknown": [], "acts": [], "from": "roommate, Binh Duong"}
+{"text": "tôi sống một mình tôi bị đau ngực từ nửa đêm tới giờ như có ai đè tảng đá lên lan sang tay trái rồi vã mồ hôi tôi 71 tuổi có đặt stent năm ngoái rồi tôi vẫn còn tỉnh nhưng đi không nổi", "asked": null, "expect": {"happened": ["chest-pain"], "age": {"years": 71}, "awake": "yes"}, "unknown": [], "acts": ["alone"], "from": "old man alone, Da Lat"}
+{"text": "hai xe máy tông nhau ngay ngã tư Điện Biên Phủ với Nguyễn Tri Phương tui tưởng ba người bị à không hai người thôi có anh kia chảy máu ở chân xe vẫn chạy ào ào bên cạnh nên tui lấy cái ghế chặn lại", "asked": null, "expect": {"place": {"says": "ngã tư Điện Biên Phủ với Nguyễn Tri Phương", "enough": true}, "happened": ["traffic", "bleeding"], "people": 2, "bleeding": "some", "danger": ["traffic"]}, "unknown": [], "acts": [], "from": "coffee seller, Da Nang"}
+{"text": "ông ngoại em nằm viện mới về hai hôm nay không ăn uống gì sốt hầm hập người cứ lừ đừ gọi thì mở mắt ra một chút rồi lại lịm đi nhà em ở chung cư Đồng Tàu tòa A3 tầng 5 phòng 508 Hoàng Mai", "asked": null, "expect": {"place": {"says": "chung cư Đồng Tàu tòa A3 tầng 5 phòng 508 Hoàng Mai", "enough": true}, "happened": ["unwell"], "age": {"group": "old"}, "awake": "dazed"}, "unknown": [], "acts": [], "from": "granddaughter calling from Hanoi"}
+{"text": "chợ Cồn Đà Nẵng ngay dãy hàng cá có chị bán hàng bị dao cứa vào cổ tay máu nó phun ra từng đợt mấy chị em lấy khăn quấn chặt lắm rồi mà vẫn thấm ra hoài mặt chỉ tái mét", "asked": null, "expect": {"place": {"says": "chợ Cồn Đà Nẵng ngay dãy hàng cá", "enough": true}, "happened": ["injury", "bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "fish seller, Da Nang"}
+{"text": "hẻm 118/5 Phan Xích Long phường 2 Phú Nhuận", "asked": "place", "expect": {"place": {"says": "hẻm 118/5 Phan Xích Long phường 2 Phú Nhuận", "enough": true}}, "unknown": [], "acts": [], "from": "young woman, Saigon"}
+{"text": "dạ ở nhà", "asked": "place", "expect": {"place": {"says": "ở nhà", "enough": false}}, "unknown": [], "acts": [], "from": "boy of eight, My Tho"}
+{"text": "quan 7", "asked": "place", "expect": {"place": {"says": "quan 7", "enough": false}}, "unknown": [], "acts": [], "from": "student typing, Saigon"}
+{"text": "quốc lộ 14 km 82 gần trạm thu phí", "asked": "place", "expect": {"place": {"says": "quốc lộ 14 km 82 gần trạm thu phí", "enough": true}}, "unknown": [], "acts": [], "from": "truck driver, Gia Lai"}
+{"text": "gần cái chợ á", "asked": "place", "expect": {"place": {"says": "gần cái chợ", "enough": false}}, "unknown": [], "acts": [], "from": "girl of nine, Long Xuyen"}
+{"text": "số nhà tám mươi tư ngõ mười hai phố Đội Cấn quận Ba Đình", "asked": "place", "expect": {"place": {"says": "số nhà tám mươi tư ngõ mười hai phố Đội Cấn quận Ba Đình", "enough": true}}, "unknown": [], "acts": [], "from": "old woman, Hanoi"}
+{"text": "cháu không biết địa chỉ đâu mẹ cháu đi làm rồi", "asked": "place", "expect": {}, "unknown": ["place"], "acts": ["dont-know"], "from": "boy of eight, Hanoi"}
+{"text": "thôn Đông xã Hương Sơn", "asked": "place", "expect": {"place": {"says": "thôn Đông xã Hương Sơn", "enough": false}}, "unknown": [], "acts": [], "from": "farmer, Ha Tinh"}
+{"text": "k phai 56 dau la 65 nguyen trai thanh xuan", "asked": "place", "expect": {"place": {"says": "65 nguyen trai thanh xuan", "enough": true}}, "unknown": [], "acts": [], "from": "student typing, Hanoi"}
+{"text": "trường mầm non Hoa Sen lớp Lá 2 tầng trệt", "asked": "place", "expect": {"place": {"says": "trường mầm non Hoa Sen lớp Lá 2 tầng trệt", "enough": true}}, "unknown": [], "acts": [], "from": "nursery teacher, Vung Tau"}
+{"text": "chờ em chạy ra coi số nhà đã", "asked": "place", "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "guest in the house, Saigon"}
+{"text": "dạ bị té cầu thang", "asked": "happened", "expect": {"happened": ["fall"]}, "unknown": [], "acts": [], "from": "granddaughter calling from Saigon"}
+{"text": "không biết nữa về tới thấy nằm đó rồi", "asked": "happened", "expect": {}, "unknown": ["happened"], "acts": ["dont-know"], "from": "daughter back from work, Saigon"}
+{"text": "đang ăn cơm thì mặt xệ một bên nói ú ớ không ai hiểu", "asked": "happened", "expect": {"happened": ["stroke"]}, "unknown": [], "acts": [], "from": "son, Nam Dinh"}
+{"text": "phong dau chien ca", "asked": "happened", "expect": {"happened": ["burn"]}, "unknown": [], "acts": [], "from": "street food seller typing, Saigon"}
+{"text": "lên cơn động kinh như mọi lần đó", "asked": "happened", "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "mother, Quang Ngai"}
+{"text": "bị tụi nó lấy gậy đập vô đầu", "asked": "happened", "expect": {"happened": ["injury"]}, "unknown": [], "acts": [], "from": "teenager calling from Saigon"}
+{"text": "len con hen het thuoc xit r", "asked": "happened", "expect": {"happened": ["breathing-trouble"]}, "unknown": [], "acts": [], "from": "grandson typing, Hai Phong"}
+{"text": "hạ đường huyết chưa ăn gì từ sáng", "asked": "happened", "expect": {"happened": ["low-sugar"]}, "unknown": [], "acts": [], "from": "colleague, Hanoi office"}
+{"text": "di ung thuoc noi me day khap nguoi", "asked": "happened", "expect": {"happened": ["allergy"]}, "unknown": [], "acts": [], "from": "young man typing, Hue"}
+{"text": "eng nớ trượt chân bổ ngửa đập đầu xuống nền", "asked": "happened", "expect": {"happened": ["fall", "injury"]}, "unknown": [], "acts": [], "from": "construction worker, Quang Tri"}
+{"text": "thì con đang học bài trên lầu nghe cái rầm chạy xuống thấy mẹ nằm dưới chân cầu thang mẹ nói mẹ trượt chân té không cho con đụng vô mà không có chảy máu gì hết", "asked": "happened", "expect": {"happened": ["fall"], "awake": "yes", "bleeding": "none"}, "unknown": [], "acts": [], "from": "girl of twelve, Saigon"}
+{"text": "1 người thôi", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "shop owner, Hanoi"}
+{"text": "co minh ong thoi", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "neighbour typing, Saigon"}
+{"text": "ba người", "asked": "people", "expect": {"people": 3}, "unknown": [], "acts": [], "from": "bus passenger, Hue"}
+{"text": "chỉ có ba tôi bị thôi", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "son calling from Saigon"}
+{"text": "2 ng", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "student typing, Hanoi"}
+{"text": "em không biết được tối quá", "asked": "people", "expect": {}, "unknown": ["people"], "acts": ["dont-know"], "from": "motorbike rider, Lam Dong"}
+{"text": "dạ một mình mẹ em à", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "daughter, Vinh Long"}
+{"text": "co moi con e thoi", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "mother typing, Hanoi"}
+{"text": "7 nguoi tren xe ma chi 2 nguoi bi thoi", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "passenger typing, Thanh Hoa"}
+{"text": "có mình chú Bảy hà", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "nephew, Hau Giang"}
+{"text": "6", "asked": "people", "expect": {"people": 6}, "unknown": [], "acts": [], "from": "factory worker typing, Bac Ninh"}
+{"text": "để em đếm nha cái xe khách lật nghiêng em thấy tài xế nè hai cô ngồi ghế trước nè rồi còn một chú kẹt phía sau nữa là bốn người còn mấy người kia tự chui ra được không sao hết", "asked": "people", "expect": {"happened": ["traffic"], "people": 4}, "unknown": [], "acts": [], "from": "motorbike rider, Dong Nai"}
+{"text": "ngoài sáu chục", "asked": "age", "expect": {"age": {"years": 60}}, "unknown": [], "acts": [], "from": "neighbour, Tien Giang"}
+{"text": "mới 6 tháng", "asked": "age", "expect": {"age": {"years": 0.5}}, "unknown": [], "acts": [], "from": "mother calling from Saigon"}
+{"text": "ba mươi ba", "asked": "age", "expect": {"age": {"years": 33}}, "unknown": [], "acts": [], "from": "wife, Da Nang"}
+{"text": "năm tuổi", "asked": "age", "expect": {"age": {"years": 5}}, "unknown": [], "acts": [], "from": "father, Nha Trang"}
+{"text": "17t", "asked": "age", "expect": {"age": {"years": 17}}, "unknown": [], "acts": [], "from": "classmate typing, Hanoi"}
+{"text": "hổng biết người lạ mà", "asked": "age", "expect": {}, "unknown": ["age"], "acts": ["dont-know"], "from": "lottery seller, Saigon"}
+{"text": "hai tuổi rưỡi", "asked": "age", "expect": {"age": {"years": 2.5}}, "unknown": [], "acts": [], "from": "grandmother, Bac Giang"}
+{"text": "người lớn rồi", "asked": "age", "expect": {"age": {"group": "adult"}}, "unknown": [], "acts": [], "from": "boy of ten, Hue"}
+{"text": "tầm mười mấy tuổi thôi mặc đồng phục học sinh", "asked": "age", "expect": {"age": {"group": "teen"}}, "unknown": [], "acts": [], "from": "bus driver, Hanoi"}
+{"text": "chac tam 40", "asked": "age", "expect": {"age": {"years": 40}}, "unknown": [], "acts": [], "from": "passer-by typing, Da Nang"}
+{"text": "hai mốt tuổi sinh viên", "asked": "age", "expect": {"age": {"years": 21}}, "unknown": [], "acts": [], "from": "roommate calling from Hanoi"}
+{"text": "có", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": ["yes"], "from": "young man, Hanoi"}
+{"text": "chưa", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": ["no"], "from": "son calling from Saigon"}
+{"text": "dạ có mở mắt nhìn em mà", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": ["yes"], "from": "granddaughter, Ben Tre"}
+{"text": "lơ mơ lắm hỏi gì cũng ậm ừ", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "colleague calling from Hanoi"}
+{"text": "ko a oi e goi mai ko thua", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": ["no"], "from": "wife typing, Hai Duong"}
+{"text": "nó đang khóc nè", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "mother calling from Saigon"}
+{"text": "lúc nãy ngất giờ tỉnh rồi", "asked": "awake", "expect": {"happened": ["collapse"], "awake": "yes"}, "unknown": [], "acts": ["woke-up"], "from": "classmate calling from Hanoi"}
+{"text": "tinh nhung noi lung tung", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": [], "from": "roommate typing, Saigon"}
+{"text": "mới nói chuyện với em xong giờ im luôn rồi không trả lời nữa", "asked": "awake", "expect": {"awake": "no"}, "unknown": [], "acts": ["passed-out"], "from": "shop assistant, Can Tho"}
+{"text": "có mà nửa tỉnh nửa mê", "asked": "awake", "expect": {"awake": "dazed"}, "unknown": [], "acts": ["yes"], "from": "nephew calling from Hue"}
+{"text": "van tra loi e dc", "asked": "awake", "expect": {"awake": "yes"}, "unknown": [], "acts": [], "from": "daughter typing, Hanoi"}
+{"text": "có", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": ["yes"], "from": "daughter calling from Saigon"}
+{"text": "còn", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": ["yes"], "from": "son calling from Hanoi"}
+{"text": "dạ hông", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": ["no"], "from": "girl of ten, An Giang"}
+{"text": "hết rồi", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": ["no"], "from": "old man, Saigon"}
+{"text": "ổng không thở không thở gì hết", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "motorbike taxi driver, Saigon"}
+{"text": "thở đều", "asked": "breathing", "expect": {"breathing": "normal"}, "unknown": [], "acts": [], "from": "nurse's son, Hue"}
+{"text": "lâu lâu mới hớp một cái như con cá", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "fisherman, Phu Yen"}
+{"text": "nghe như ngáy vậy á", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "wife, Vinh Long"}
+{"text": "bác ấy không thờ nữa chị ơi", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": [], "from": "young neighbour, Hanoi"}
+{"text": "vẫn còn mà thoi thóp", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": ["yes"], "from": "old wife, Thanh Hoa"}
+{"text": "có có có nó đang thở nè", "asked": "breathing", "expect": {"breathing": "yes"}, "unknown": [], "acts": ["yes"], "from": "father, Binh Phuoc"}
+{"text": "co nhung tho gap lam", "asked": "breathing", "expect": {"breathing": "hard"}, "unknown": [], "acts": ["yes"], "from": "mother typing, Hanoi"}
+{"text": "chưa vẫn chưa thở lại", "asked": "breathing", "expect": {"breathing": "none"}, "unknown": [], "acts": ["no"], "from": "pool guard, Hanoi"}
+{"text": "em kề má vô mũi ổng thì nghe có hơi mà yếu xìu lâu lâu mới có một cái em đếm thử mười giây mà có đúng một hơi thôi nó kêu rột rột trong cổ nghe ghê lắm", "asked": "breathing", "expect": {"breathing": "odd"}, "unknown": [], "acts": [], "from": "security guard, Saigon"}
+{"text": "không", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": ["no"], "from": "wife calling from Hanoi"}
+{"text": "dạ hông có miếng nào", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": ["no"], "from": "grandchild, Tien Giang"}
+{"text": "hết rồi cầm được rồi", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": ["no"], "from": "father calling from Hanoi"}
+{"text": "chút xíu à", "asked": "bleeding", "expect": {"bleeding": "some"}, "unknown": [], "acts": [], "from": "shop owner, Saigon"}
+{"text": "cháy máu đầu nhiều lắm", "asked": "bleeding", "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "construction worker, Hanoi"}
+{"text": "em coi rồi không thấy máu đâu hết", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "sister, Can Tho"}
+{"text": "tối quá không thấy gì hết không biết có máu không", "asked": "bleeding", "expect": {}, "unknown": ["bleeding"], "acts": ["dont-know"], "from": "motorbike rider, Kon Tum"}
+{"text": "máu phun thành tia luôn", "asked": "bleeding", "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": [], "from": "butcher, Hanoi market"}
+{"text": "có ở chân máu chảy lai láng ra sàn", "asked": "bleeding", "expect": {"happened": ["bleeding"], "bleeding": "heavy"}, "unknown": [], "acts": ["yes"], "from": "housewife, Bac Lieu"}
+{"text": "cái đó nước ngọt đổ chứ không phải máu", "asked": "bleeding", "expect": {"bleeding": "none"}, "unknown": [], "acts": [], "from": "boy of fourteen, Saigon"}
+{"text": "không", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": ["no"], "from": "husband calling from Hanoi"}
+{"text": "dạ không anh ơi xung quanh không có gì", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": ["no"], "from": "daughter calling from Saigon"}
+{"text": "xe chạy vèo vèo sát bên lun á", "asked": "danger", "expect": {"danger": ["traffic"]}, "unknown": [], "acts": [], "from": "passer-by typing, Hai Duong"}
+{"text": "dây điện đứt còn nằm dưới đất kìa", "asked": "danger", "expect": {"danger": ["electricity"]}, "unknown": [], "acts": [], "from": "electrician's helper, Saigon"}
+{"text": "nước đang dâng lên tới đầu gối rồi", "asked": "danger", "expect": {"danger": ["water"]}, "unknown": [], "acts": [], "from": "grandfather, Hoi An"}
+{"text": "no con cam dao la het ngoai kia", "asked": "danger", "expect": {"danger": ["violence"]}, "unknown": [], "acts": [], "from": "girl typing, Dong Nai"}
+{"text": "em không rõ tối quá", "asked": "danger", "expect": {}, "unknown": ["danger"], "acts": ["dont-know"], "from": "young rider, Lao Cai"}
+{"text": "ko co j dau", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": ["no"], "from": "student typing, Hanoi"}
+{"text": "có chứ xe cộ chạy ào ào không ai né", "asked": "danger", "expect": {"danger": ["traffic"]}, "unknown": [], "acts": ["yes"], "from": "motorbike taxi driver, Hanoi"}
+{"text": "tường nứt gạch rơi lộp bộp", "asked": "danger", "expect": {"danger": ["falling"]}, "unknown": [], "acts": [], "from": "miner's wife, Quang Ninh"}
+{"text": "dạ tụi em kéo ảnh ra khỏi chỗ đó rồi lúc nãy thì còn khói với lửa nhưng mà bảo vệ họ xịt bình chữa cháy tắt hết rồi giờ thoáng lắm không còn gì nguy hiểm nữa đâu", "asked": "danger", "expect": {"danger": []}, "unknown": [], "acts": [], "from": "factory worker, Binh Duong"}
+{"text": "0912345678", "asked": "phone", "expect": {"phone": "0912345678"}, "unknown": [], "acts": [], "from": "wife typing, Hanoi"}
+{"text": "số này luôn á", "asked": "phone", "expect": {"phone": "this"}, "unknown": [], "acts": [], "from": "young woman, Saigon"}
+{"text": "không ba tám sáu năm năm bảy bảy không một", "asked": "phone", "expect": {"phone": "0386557701"}, "unknown": [], "acts": [], "from": "farmer, Nghe An"}
+{"text": "e ko nhớ sđt của mẹ", "asked": "phone", "expect": {}, "unknown": ["phone"], "acts": ["dont-know"], "from": "schoolgirl typing, Hanoi"}
+{"text": "dạ số là không bảy chín chín hai hai ba ba bốn bốn", "asked": "phone", "expect": {"phone": "0799223344"}, "unknown": [], "acts": [], "from": "student calling from Hue"}
+{"text": "máy bàn không hai bốn ba tám một hai ba bốn năm sáu", "asked": "phone", "expect": {"phone": "02438123456"}, "unknown": [], "acts": [], "from": "grandmother calling from Hanoi"}
+{"text": "sdt 0333 444 555", "asked": "phone", "expect": {"phone": "0333444555"}, "unknown": [], "acts": [], "from": "office worker typing, Saigon"}
+{"text": "đợi chút em hỏi chị em đã", "asked": "phone", "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "boy of eleven, Vinh"}
+{"text": "09 không một hai ba bốn năm sáu bảy", "asked": "phone", "expect": {"phone": "0901234567"}, "unknown": [], "acts": [], "from": "taxi driver, Nha Trang"}
+{"text": "so me chau la 0976 000 123", "asked": "phone", "expect": {"phone": "0976000123"}, "unknown": [], "acts": [], "from": "schoolboy typing, Hanoi"}
+{"text": "không chín bảy năm à nhầm không chín bảy sáu một hai ba ba hai một", "asked": "phone", "expect": {"phone": "0976123321"}, "unknown": [], "acts": [], "from": "old husband, Hue"}
+{"text": "ngưng thở rồi chị ơi chị ơi ngưng thở rồi", "asked": null, "expect": {"breathing": "none"}, "unknown": [], "acts": ["stopped-breathing"], "from": "wife during call, Saigon"}
+{"text": "ảnh thở lại rồi chị ơi", "asked": null, "expect": {"breathing": "yes"}, "unknown": [], "acts": ["breathes-again"], "from": "friend after compressions, Saigon"}
+{"text": "mẹ mở mắt ra rồi mẹ nhìn em", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": ["woke-up"], "from": "son during call, Hanoi"}
+{"text": "a ay tinh lai r", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": ["woke-up"], "from": "girlfriend typing, Hanoi"}
+{"text": "cục kẹo văng ra rồi nó khóc to lắm", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": ["thing-out"], "from": "grandmother during call, Hanoi"}
+{"text": "xương ra rồi chị ơi ba em thở lại được rồi", "asked": null, "expect": {"breathing": "yes"}, "unknown": [], "acts": ["thing-out", "breathes-again"], "from": "son during call, Saigon"}
+{"text": "no vua co giat xong gio het giat roi nam tho deu", "asked": null, "expect": {"happened": ["seizure"], "breathing": "normal"}, "unknown": [], "acts": ["fit-over"], "from": "sister typing, Hanoi"}
+{"text": "hồi nãy co giật gần 5 phút giờ ngừng giật rồi", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": ["fit-over"], "from": "teacher during call, Saigon"}
+{"text": "mặt ổng tím dần rồi nặng hơn hồi nãy", "asked": null, "expect": {}, "unknown": [], "acts": ["got-worse"], "from": "neighbour during call, Saigon"}
+{"text": "đỡ rồi cô ấy đỡ nhiều rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["got-better"], "from": "colleague during call, Hanoi"}
+{"text": "trời ơi nó nó lại co dật nữa kìa", "asked": null, "expect": {"happened": ["seizure"]}, "unknown": [], "acts": [], "from": "father during call, Hue"}
+{"text": "ba em thở lại được mấy cái rồi lại ngừng thở", "asked": null, "expect": {"breathing": "none"}, "unknown": [], "acts": ["stopped-breathing"], "from": "daughter during call, Can Tho"}
+{"text": "mệt quá em ấn nãy giờ thở không ra hơi luôn", "asked": null, "expect": {}, "unknown": [], "acts": ["tired"], "from": "gym trainer, Hanoi"}
+{"text": "cang ngay cang te moi tim ngat", "asked": null, "expect": {}, "unknown": [], "acts": ["got-worse"], "from": "nephew typing, Ca Mau"}
+{"text": "miếng thịt lòi ra rồi giờ ảnh nói chuyện được rồi", "asked": null, "expect": {"awake": "yes"}, "unknown": [], "acts": ["thing-out"], "from": "restaurant owner, Da Nang"}
+{"text": "em ấn mệt quá rồi tay em rã rời", "asked": null, "expect": {}, "unknown": [], "acts": ["tired"], "from": "young man giving compressions"}
+{"text": "tui sợ gãy xương ổng lắm", "asked": null, "expect": {}, "unknown": [], "acts": ["afraid"], "from": "old wife, Mekong delta"}
+{"text": "mệt lắm nhưng em vẫn đang ấn đây", "asked": null, "expect": {}, "unknown": [], "acts": ["tired", "doing"], "from": "brother giving compressions, Hanoi"}
+{"text": "tui già rồi quỳ không nổi", "asked": null, "expect": {}, "unknown": [], "acts": ["cannot"], "from": "old man, Hue"}
+{"text": "máy sốc tim tới rồi nè em mở ra rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["aed-here"], "from": "mall employee, Saigon"}
+{"text": "kiếm khắp nơi rồi không có máy sốt tim nào hết", "asked": null, "expect": {}, "unknown": [], "acts": ["no-aed"], "from": "receptionist calling from Saigon"}
+{"text": "chị nói chi rứa em nghe không ra", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "student calling from Hue"}
+{"text": "một hai ba bốn năm sáu bảy tám", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "man counting compressions aloud"}
+{"text": "vâng e hiểu r", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "young woman typing, Hanoi"}
+{"text": "đang thổi ngạt nè", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "pool guard, Saigon"}
+{"text": "anh nói lại đi em nghe không rõ", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "market seller, Saigon"}
+{"text": "noi lai dc k", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "student typing, Da Nang"}
+{"text": "chừng nào xe tới vậy", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "housewife, Can Tho"}
+{"text": "bao gio xe den a", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "daughter typing, Hanoi"}
+{"text": "khi mô xe mới tới rứa", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "wife calling from Hue"}
+{"text": "khoan khoan để em đặt máy xuống đã", "asked": null, "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "young father, Saigon"}
+{"text": "khoan da doi e ti", "asked": null, "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "teenager typing, Hanoi"}
+{"text": "mấy anh cấp cứu vô tới rồi thôi em cúp máy nha", "asked": null, "expect": {}, "unknown": [], "acts": ["crew-here", "bye"], "from": "daughter calling from Saigon"}
+{"text": "xe 115 dau truoc cua roi", "asked": null, "expect": {}, "unknown": [], "acts": ["crew-here"], "from": "student typing, Hanoi"}
+{"text": "điện thoại sắp hết pin em cúp máy nha", "asked": null, "expect": {}, "unknown": [], "acts": ["bye"], "from": "delivery driver, Hanoi"}
+{"text": "không có ai phụ em hết em có một mình à", "asked": null, "expect": {}, "unknown": [], "acts": ["alone"], "from": "young wife, Dong Nai"}
+{"text": "có chú Ba hàng xóm qua phụ rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["helper-here"], "from": "girl of fourteen, Saigon"}
+{"text": "bác sĩ trạm xá tới rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["doctor-here"], "from": "farmer, Quang Binh"}
+{"text": "em vừa chạy vừa nói nên thở không ra hơi chứ ảnh thì thở bình thường", "asked": null, "expect": {"breathing": "normal"}, "unknown": [], "acts": [], "from": "running friend, Saigon"}
+{"text": "em đang lật ảnh nằm nghiêng nè", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "roommate, Thu Duc"}
+{"text": "dạ dạ em làm liền", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "schoolgirl, Da Nang"}
+{"text": "ok a", "asked": null, "expect": {}, "unknown": [], "acts": ["ok"], "from": "student typing, Saigon"}
+{"text": "ồn quá không nghe gì hết chị nói to lên", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "street vendor, Hanoi"}
+{"text": "mọi người đang thay phiên nhau ấn rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["helper-here", "doing"], "from": "factory foreman, Bac Ninh"}
+{"text": "ổng không thở à không ổng còn thở ngực còn phập phồng", "asked": null, "expect": {"breathing": "yes"}, "unknown": [], "acts": [], "from": "security guard, Saigon"}
+{"text": "chị ơi ổng mới lả đi bất tỉnh luôn rồi", "asked": null, "expect": {"awake": "no"}, "unknown": [], "acts": ["passed-out"], "from": "nephew during call, Kien Giang"}
+{"text": "ko biet con tho hay ko", "asked": null, "expect": {}, "unknown": ["breathing"], "acts": ["dont-know"], "from": "teenager typing, Hanoi"}
+{"text": "lửa cháy lớn quá không biết bên trong có mấy người", "asked": null, "expect": {"danger": ["fire"]}, "unknown": ["people"], "acts": ["dont-know"], "from": "neighbour calling from Hanoi"}
+{"text": "không gãy không chảy máu gì chỉ hoảng thôi còn nói chuyện", "asked": null, "expect": {"awake": "yes", "bleeding": "none"}, "unknown": [], "acts": [], "from": "friend, Da Nang"}
+{"text": "không phải đột quỵ đâu bị hạ đường huyết á lấy đường cho uống rồi", "asked": null, "expect": {"happened": ["low-sugar"]}, "unknown": [], "acts": [], "from": "wife calling from Saigon"}
+{"text": "đường Láng à không đường Bưởi số 200", "asked": null, "expect": {"place": {"says": "đường Bưởi số 200", "enough": true}}, "unknown": [], "acts": [], "from": "taxi driver, Hanoi"}
+{"text": "nãy em nói 1 người mà giờ thấy thêm người nữa là hai", "asked": null, "expect": {"people": 2}, "unknown": [], "acts": [], "from": "motorbike rider, Dak Nong"}
