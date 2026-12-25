@@ -12,12 +12,31 @@ export type Text = { en: string; vi: string };
 /** A medical sentence always carries its sources. */
 export type Said = Text & { sources: readonly SourceId[] };
 
+/** Two skills are lessons although nothing can check them yet. */
+export type LessonId = PracticeId | "baby-choking" | "recovery-position";
+
+/** What people around will wrongly advise, and the short answer to them. The game uses the same. */
+export interface Advice {
+  id: string;
+  who: "relative" | "passer-by" | "vendor";
+  shout: Text;
+  reply: Text;
+  why: Said;
+}
+
 export interface Lesson {
-  id: PracticeId;
+  id: LessonId;
   /** The address: /lessons/<slug> */
   slug: string;
   title: Text;
+  /** What the learner will be able to do, in one sentence. */
+  able?: Text;
   steps: Step[];
+  /** What happens in the body, one sentence or two for each picture. */
+  inside?: { show: string; text: Said }[];
+  advice?: Advice[];
+  /** What to say to the ambulance in this emergency, in the first person. */
+  call?: { fact: "place" | "what" | "breathing" | "more" | "number"; say: Text }[];
   /** How to tell that this is happening. Shown as a card to come back to, not as a step. */
   signs: { how: "see" | "hear" | "ask"; text: Said }[];
   /** The same skill on somebody else: a child, a baby, a pregnant woman, a large person. */
@@ -70,6 +89,8 @@ export type Task =
   | { kind: "hold"; act: Text; seconds: number; let: Text; done: Said }
   /** Separate blows or pulls: a swing and a pause, a number of times. */
   | { kind: "strike"; act: Text; times: number; fast: Text; done: Said }
+  /** A short scene runs: press when the moment has come to act, and keep still while it has not. */
+  | { kind: "react"; act: Text; rounds: { show: string; press: boolean; right: Said; wrong: Said }[] }
   /** Choose from a few answers. All that are right have to be found; each answer is explained. */
   | { kind: "choose"; options: { text: Text; right: boolean; say: Said }[] }
   /** Put the steps into the right order. They are given here in the right one. */
