@@ -24,12 +24,9 @@ describe("the rules of the game", () => {
   });
 
   it("need every rule", () => {
-    const used = new Set<object>();
-    every((e, s, a) => {
-      for (const f of MANY) used.add(judge(e, s, a, f).why);
-    });
-    const dead = RULES.filter((r) => !used.has(r.why)).map((r) => r.key);
-    expect(dead).toEqual([]);
+    const counts = (r: (typeof RULES)[number]) =>
+      EMERGENCIES.some((e) => r.states.some((s) => STATES[e].includes(s) && r.acts.some((a) => MANY.some((f) => judge(e, s, a, f).why === r.why))));
+    expect(RULES.filter((r) => !counts(r)).map((r) => r.key)).toEqual([]);
   });
 
   it("never call a harmful habit right", () => {
