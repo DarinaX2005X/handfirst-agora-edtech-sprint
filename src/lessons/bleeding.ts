@@ -122,6 +122,12 @@ export const bleeding: Lesson = {
       line: said("The towel under your hands turns red. What now?", "Cái khăn dưới tay bạn đỏ dần. Giờ sao?", "who-first-aid", "icrc-first-aid"),
       say: text("More cloth on top. Press harder on the same spot.", "Đắp thêm khăn lên trên. Đè mạnh hơn, đúng chỗ đó."),
       why: said("Under the first cloth a clot is forming. Pulling the cloth off tears it away.", "Dưới lớp khăn đầu, máu đang đông lại. Gỡ khăn ra là bong mất.", "icrc-first-aid"),
+      wrong: said(
+        "One or two cloths, not a pile: a thick pile takes the force away. If it still comes through, you may be pressing beside the spot. Put your hands right where the blood comes from. On an arm or a leg a tourniquet comes next.",
+        "Một hai lớp thôi, đừng chồng cả đống: dày quá thì lực đè yếu đi. Máu vẫn thấm ra thì có khi bạn đang đè lệch. Đặt tay ngay chỗ máu chảy ra. Nếu là tay hoặc chân thì bước kế tiếp là ga rô.",
+        "anzcor-bleeding",
+        "rcuk-first-aid",
+      ),
       picture: "wound-soaked",
       task: {
         kind: "choose",
@@ -148,14 +154,14 @@ export const bleeding: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Lay him down with his legs up", "Cho nằm xuống, kê chân cao"), right: true, say: said("Yes. Then more blood goes to the heart and the brain.", "Đúng. Vậy máu về tim và lên não nhiều hơn.", "brc-bleeding", "sja-bleeding") },
+          { text: text("Lay him down with his legs up", "Cho nằm xuống, kê chân cao"), right: true, say: said("Yes. Lying down matters most. With the legs up a little more blood reaches the heart and the brain. Leave them flat if the legs, the back, the neck or the head may be hurt.", "Đúng. Quan trọng nhất là nằm xuống. Kê chân cao thì có thêm chút máu về tim và lên não. Nếu có thể bị thương ở chân, lưng, cổ hoặc đầu thì để chân nằm thẳng.", "brc-bleeding", "sja-bleeding", "ifrc-first-aid", "medline-bleeding") },
           { text: text("Cover him with a jacket", "Đắp áo khoác cho ấm"), right: true, say: said("Yes. Somebody who loses blood also loses warmth.", "Đúng. Người mất máu cũng mất nhiệt.", "who-first-aid", "brc-bleeding") },
           { text: text("Let go and look for a blanket", "Buông tay đi kiếm mền"), right: false, say: said("No. Ask somebody else. Your hands stay where they are.", "Không. Nhờ người khác kiếm. Tay bạn vẫn đè ở đó.", "brc-bleeding") },
-          { text: text("Let him walk to a taxi", "Dìu anh ấy đi ra taxi"), right: false, say: said("No. He lies down and you go on pressing until the ambulance is there.", "Không. Để anh ấy nằm, bạn đè tiếp tới khi xe cấp cứu tới.", "brc-bleeding", "sja-bleeding") },
+          { text: text("Let him walk to a taxi", "Dìu anh ấy đi ra taxi"), right: false, say: said("No. He lies down and you go on pressing until the ambulance is there. Only where no ambulance comes does somebody drive him, lying down, while you press the whole way.", "Không. Để anh ấy nằm, bạn đè tiếp tới khi xe cấp cứu tới. Chỗ nào không có xe cấp cứu thì mới nhờ người chở đi, cho nằm, còn bạn đè suốt dọc đường.", "brc-bleeding", "sja-bleeding", "who-first-aid") },
         ],
       },
     },
-    // Close: a wide cloth band around the upper arm, a hand's width above the wound, a short stick tied into the knot. One hand turns the stick.
+    // Close: the cut forearm. A cloth band about three fingers wide lies around it between the wound and the elbow, three to four fingers away from the wound and not on the elbow. A short stick is tied into the knot, and one hand turns it. Another hand still presses the towel on the wound.
     {
       id: "band",
       name: text("Tourniquet", "Ga rô"),
@@ -169,14 +175,17 @@ export const bleeding: Lesson = {
       ),
       say: text("Band above the wound, turn until it stops, never loosen.", "Cột phía trên vết thương, xoắn tới khi ngưng chảy, không nới."),
       why: said(
-        "The band sits five to seven centimetres above the wound, never on a joint. It hurts, and it has to. A scarf and a pen will do.",
-        "Cột cách vết thương năm tới bảy xăng-ti-mét về phía trên, không cột ngay khớp. Sẽ rất đau, nhưng phải vậy. Khăn choàng với cây viết cũng dùng được.",
+        "Above means between the wound and the body: five to seven centimetres from the wound and never on a joint. It hurts, and it has to. Without a real tourniquet a scarf and a pen will do, and the operator tells you how. Until the band is tight, somebody keeps pressing.",
+        "Phía trên tức là giữa vết thương và thân người: cách vết thương năm tới bảy xăng-ti-mét, không cột ngay khớp. Sẽ rất đau, nhưng phải vậy. Không có ga rô chuyên dụng thì khăn choàng với cây viết cũng được, điều phối viên sẽ chỉ bạn cách làm. Chưa siết xong thì vẫn phải có người đè.",
         "rcuk-first-aid",
         "sja-life-bleeding",
+        "sja-bleeding",
+        "medline-bleeding",
       ),
       wrong: said(
-        "Many people were taught to loosen it from time to time. Do not. The bleeding starts again, and only the hospital takes it off.",
-        "Nhiều người được dạy là lâu lâu phải nới ra. Đừng nới. Nới là máu chảy lại, chỉ bệnh viện mới được tháo.",
+        "A band that is only half tight can make it bleed more, so turn until the blood really stops. Many people were taught to loosen it from time to time. Do not. The bleeding starts again, and only the hospital takes it off.",
+        "Cột chưa đủ chặt thì máu có khi còn chảy nhiều hơn, nên phải xoắn tới khi ngưng hẳn. Nhiều người được dạy là lâu lâu phải nới ra. Đừng nới. Nới là máu chảy lại, chỉ bệnh viện mới được tháo.",
+        "anzcor-bleeding",
         "sja-life-bleeding",
         "rcuk-first-aid",
         "who-first-aid",
@@ -192,7 +201,7 @@ export const bleeding: Lesson = {
           text("Write down the time", "Ghi lại giờ"),
         ],
         slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
-        done: said("From here on nobody touches it until the hospital. Show the crew where it is and tell them the time.", "Từ giờ không ai được đụng vào tới khi vào bệnh viện. Chỉ cho nhân viên cấp cứu chỗ cột và giờ cột.", "who-first-aid", "rcuk-first-aid"),
+        done: said("From here on nobody loosens it until the hospital. If it bleeds again, turn it tighter or put a second band above the first. Show the crew where it is and tell them the time.", "Từ giờ không ai được nới ra tới khi vào bệnh viện. Máu chảy lại thì xoắn chặt thêm, hoặc cột thêm một dải nữa phía trên dải đầu. Chỉ cho nhân viên cấp cứu chỗ cột và giờ cột.", "who-first-aid", "rcuk-first-aid", "sja-life-bleeding"),
       },
     },
   ],
@@ -225,7 +234,7 @@ export const bleeding: Lesson = {
   others: [
     { who: text("A child", "Trẻ em"), text: said("The same: a clean cloth and steady pressure, without lifting it again and again.", "Cũng vậy: vải sạch và đè liên tục, không nhấc ra coi hoài.", "skds-parents") },
     { who: text("A pregnant woman who turns pale", "Phụ nữ mang thai bị tái xanh"), text: said("Lay her on her left side.", "Cho nằm nghiêng qua bên trái.", "who-first-aid") },
-    { who: text("A wound at the neck, the armpit or the groin", "Vết thương ở cổ, nách hoặc bẹn"), text: said("No tourniquet fits there. Push clean cloth deep into the wound and press on it.", "Mấy chỗ đó không cột ga rô được. Nhét vải sạch sâu vào vết thương rồi đè lên.", "icrc-first-aid", "acs-bleeding") },
+    { who: text("A wound at the neck, the armpit or the groin", "Vết thương ở cổ, nách hoặc bẹn"), text: said("No tourniquet fits there. Press with clean cloth right where the blood comes from. If the wound is deep, first push the cloth down to that spot, then press on it.", "Mấy chỗ đó không cột ga rô được. Lấy vải sạch đè ngay chỗ máu chảy ra. Vết thương sâu thì nhét vải xuống tận chỗ đó trước rồi mới đè lên.", "icrc-first-aid", "acs-bleeding") },
     { who: text("An open wound in the chest", "Vết thương hở ở ngực"), text: said("Do not cover it. Leave it open, press only where blood runs beside it, and call at once.", "Đừng bịt lại. Để hở, chỉ đè chỗ rìa đang chảy máu, và gọi cấp cứu ngay.", "rcuk-first-aid") },
     { who: text("If it is your own wound", "Nếu chính bạn bị thương"), text: said("Press with your other hand, lie down and call on speaker.", "Dùng tay kia đè lên, nằm xuống và gọi cấp cứu, bật loa ngoài.", "sja-bleeding", "brc-bleeding") },
   ],

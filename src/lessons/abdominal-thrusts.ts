@@ -76,16 +76,17 @@ export const abdominalThrusts: Lesson = {
         done: said("You stand firmly. Now the fist.", "Đứng vững rồi. Giờ nắm bàn tay lại.", "sja-choking"),
       },
     },
-    // From the front: the man's belly and lower ribs. The helper's fist moves over it; the belly button and the end of the breastbone can be seen under the thin shirt.
+    // From the front: the man's belly and lower ribs. The helper's fist moves over it, the thumb side towards the belly; the belly button and the end of the breastbone can be seen under the thin shirt.
     {
       id: "fist",
       name: text("Fist", "Nắm đấm"),
       title: text("Where does it go?", "Đặt nắm đấm ở đâu?"),
       line: said(
-        "Make a fist and pull it to the place between the belly button and the lower end of the breastbone. The other hand holds it.",
-        "Nắm bàn tay thành nắm đấm rồi kéo tới chỗ giữa rốn và đầu dưới xương ức. Tay kia nắm chặt bên ngoài.",
+        "Make a fist and pull it to the place between the belly button and the lower end of the breastbone. The thumb side lies against the belly. The other hand holds the fist.",
+        "Nắm bàn tay thành nắm đấm rồi kéo tới chỗ giữa rốn và đầu dưới xương ức. Phía ngón cái áp vào bụng. Tay kia nắm chặt bên ngoài.",
         "rcuk-children",
         "sja-choking",
+        "medline-choking",
       ),
       say: text("Fist above the belly button. Hold it with the other hand.", "Nắm đấm đặt trên rốn. Tay kia nắm chặt bên ngoài."),
       picture: "thrust-fist",
@@ -151,7 +152,7 @@ export const abdominalThrusts: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Lower him to the ground and begin compressions", "Đỡ nằm xuống đất và bắt đầu ép tim"), right: true, say: said("Yes. From now on it is cardiac arrest, and you know what to do.", "Đúng. Từ giờ coi như ngưng tim, và bạn biết phải làm gì rồi.", "rcuk-first-aid", "erc-everyone") },
+          { text: text("Lower him to the ground and begin compressions", "Đỡ nằm xuống đất và bắt đầu ép tim"), right: true, say: said("Yes. From now on you do the same as for cardiac arrest. If you see the food in the mouth, take it out, but do not search for it.", "Đúng. Từ giờ làm y như với người ngưng tim. Thấy miếng đồ ăn trong miệng thì lấy ra, không thấy thì đừng móc mò.", "rcuk-first-aid", "erc-everyone", "msd-choking") },
           { text: text("Hold him up and go on pulling", "Ráng giữ đứng và ép bụng tiếp"), right: false, say: said("No. Thrusts are for somebody who is awake.", "Không. Ép bụng chỉ dành cho người còn tỉnh.", "medline-choking", "rcuk-first-aid") },
           { text: text("Make sure the ambulance has been called", "Coi chắc là đã gọi cấp cứu chưa"), right: true, say: said("Yes, at the latest now. Speaker on, phone beside you.", "Đúng, trễ nhất là lúc này. Bật loa ngoài, để máy kế bên.", "rcuk-first-aid") },
         ],
@@ -204,6 +205,6 @@ export const abdominalThrusts: Lesson = {
   home: {
     things: text("A firm cushion", "Một cái gối cứng"),
     prepare: text("Hold the cushion in front of your belly, the fist in the middle, the other hand around it.", "Ôm gối trước bụng, đặt nắm đấm ở giữa, tay kia nắm chặt bên ngoài."),
-    safety: said("Pull into the cushion only. On a healthy person this can cause injuries.", "Chỉ ép vào gối. Ép lên người khỏe mạnh có thể gây chấn thương.", "rcuk-first-aid"),
+    safety: said("Never practise on a person, because thrusts can cause injuries. Take a thick cushion that swallows the jerk before it reaches your own belly. Leave this practice out if you are pregnant or were operated on the belly not long ago.", "Tuyệt đối không tập trên người, vì ép bụng có thể gây chấn thương. Chọn cái gối dày để lực giật không dội vào bụng bạn. Đang có bầu hoặc mới mổ bụng thì bỏ qua bài tập này.", "rcuk-first-aid", "rcuk-questions"),
   },
 };

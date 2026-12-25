@@ -210,6 +210,42 @@ export const SOURCES = {
     date: "2026-02-17",
     url: "https://medlineplus.gov/ency/article/000047.htm",
   },
+  "medline-bleeding": {
+    title: "Bleeding",
+    by: "US National Library of Medicine",
+    date: "2025-10-14",
+    url: "https://medlineplus.gov/ency/article/000045.htm",
+  },
+  "medline-unconscious": {
+    title: "Unconsciousness, first aid",
+    by: "US National Library of Medicine",
+    date: "2025-01-08",
+    url: "https://medlineplus.gov/ency/article/000022.htm",
+  },
+  "ifrc-first-aid": {
+    title: "International first aid, resuscitation, and education guidelines",
+    by: "International Federation of Red Cross and Red Crescent Societies",
+    date: "2020",
+    url: "https://www.ifrc.org/sites/default/files/2022-02/EN_GFARC_GUIDELINES_2020.pdf",
+  },
+  "anzcor-airway": {
+    title: "Guideline 4, airway",
+    by: "Australian and New Zealand Committee on Resuscitation",
+    date: "2021-04",
+    url: "https://www.anzcor.org/home/basic-life-support/guideline-4-airway",
+  },
+  "anzcor-bleeding": {
+    title: "Guideline 9.1.1, first aid for management of bleeding",
+    by: "Australian and New Zealand Committee on Resuscitation",
+    date: "2021-04",
+    url: "https://www.anzcor.org/home/first-aid/guideline-9-1-1-first-aid-for-management-of-bleeding",
+  },
+  "anzcor-spine": {
+    title: "Guideline 9.1.6, management of suspected spinal injury",
+    by: "Australian and New Zealand Committee on Resuscitation",
+    date: "2026-04",
+    url: "https://www.anzcor.org/home/first-aid/guideline-9-1-6-management-of-suspected-spinal-injury",
+  },
   "msd-choking": {
     title: "Choking",
     by: "MSD Manual",

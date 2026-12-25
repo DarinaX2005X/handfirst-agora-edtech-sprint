@@ -147,7 +147,7 @@ export const backBlows: Lesson = {
         kind: "choose",
         options: [
           { text: text("He calls the ambulance", "Nhờ anh ấy gọi cấp cứu"), right: true, say: said("Yes. As soon as there are two of you, one calls. If you are alone, call after the first five blows and five thrusts.", "Đúng. Có hai người thì một người gọi liền. Có một mình thì vỗ năm, ép năm xong rồi gọi.", "msd-choking", "rcuk-first-aid") },
-          { text: text("I go on with five thrusts on the belly", "Tôi chuyển qua ép bụng năm cái"), right: true, say: said("Yes. That is the next lesson. Five blows and five thrusts take turns.", "Đúng. Đó là bài kế tiếp. Vỗ năm cái, ép năm cái, cứ luân phiên.", "rcuk-first-aid", "sja-choking") },
+          { text: text("I go on with five thrusts on the belly", "Tôi chuyển qua ép bụng năm cái"), right: true, say: said("Yes. That is the next lesson. Five blows and five thrusts take turns. Only a baby and a pregnant woman get them on the breastbone and never on the belly.", "Đúng. Đó là bài kế tiếp. Vỗ năm cái, ép năm cái, cứ luân phiên. Riêng em bé và phụ nữ có bầu thì ấn ở xương ức, không bao giờ ép bụng.", "rcuk-first-aid", "sja-choking", "rcuk-questions") },
           { text: text("I put a finger into her mouth", "Tôi thò ngón tay vào móc họng"), right: false, say: said("No. A blind finger can push it deeper. Take out only what you can see.", "Không. Móc mò có thể đẩy nó xuống sâu hơn. Thấy rõ mới lấy ra.", "rcuk-first-aid", "skds-longan") },
         ],
       },
@@ -173,17 +173,19 @@ export const backBlows: Lesson = {
   ],
   others: [
     { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("The same, with less force for a small child. Kneel down so that you are at its height.", "Cũng vậy, trẻ nhỏ thì vỗ nhẹ tay hơn. Quỳ xuống cho ngang tầm bé.", "brc-choking", "medline-choking") },
-    { who: text("A baby under one year", "Em bé dưới một tuổi"), text: said("Quite different: face down on your forearm, the head lower than the chest.", "Khác hẳn: để bé nằm sấp trên cẳng tay, đầu thấp hơn ngực.", "rcuk-children", "sja-baby-choking") },
+    { who: text("A baby under one year", "Em bé dưới một tuổi"), text: said("Quite different: face down on your forearm, the head lower than the chest. Never press on the belly.", "Khác hẳn: để bé nằm sấp trên cẳng tay, đầu thấp hơn ngực. Không bao giờ ép bụng.", "rcuk-children", "sja-baby-choking", "brc-choking") },
+    { who: text("A pregnant woman, or somebody you cannot reach around", "Phụ nữ mang thai, hoặc người to quá ôm không hết"), text: said("The blows are the same. The thrusts after them go on the breastbone and not on the belly.", "Vỗ lưng thì y như vậy. Sau đó ấn ở xương ức chứ không ép bụng.", "rcuk-questions", "medline-choking") },
     { who: text("If you are choking and nobody is there", "Nếu chính bạn bị nghẹn mà không có ai"), text: said("Call and put the phone on speaker. Press your own fist sharply inwards and upwards above the belly button.", "Bấm gọi cấp cứu, bật loa ngoài. Tự lấy nắm đấm ép mạnh vào trong và lên trên, ngay phía trên rốn.", "medline-choking", "rcuk-first-aid") },
   ],
   stop: [
     said("As soon as she coughs, speaks or breathes, stop hitting.", "Hễ chị ấy ho được, nói được hay thở được thì ngưng vỗ.", "rcuk-first-aid", "rcuk-children"),
-    said("If five blows do not help, change to five thrusts on the belly.", "Vỗ năm cái không ra thì chuyển qua ép bụng năm cái.", "rcuk-first-aid"),
+    said("If five blows do not help, change to five thrusts on the belly. For a baby and a pregnant woman they go on the breastbone.", "Vỗ năm cái không ra thì chuyển qua ép bụng năm cái. Với em bé và phụ nữ có bầu thì ấn ở xương ức.", "rcuk-first-aid", "rcuk-children", "rcuk-questions"),
     said("If she goes limp, lower her to the ground, make sure the ambulance is called and begin compressions.", "Nếu chị ấy lả đi thì đỡ nằm xuống đất, chắc chắn đã gọi cấp cứu, rồi bắt đầu ép tim.", "rcuk-first-aid", "brc-choking"),
+    said("If she goes on coughing afterwards, swallows badly or still feels something in the throat, she has to see a doctor. A piece may still be inside.", "Ra rồi mà chị ấy còn ho hoài, nuốt khó hay thấy vướng trong cổ thì phải đi bác sĩ. Có thể còn sót một miếng bên trong.", "ifrc-first-aid", "skds-choking"),
   ],
   home: {
     things: text("A firm cushion and a chair with a back", "Một cái gối cứng và cái ghế có lưng dựa"),
     prepare: text("Stand the cushion up against the back of the chair. That is the back you hit.", "Dựng gối đứng dựa vào lưng ghế. Coi đó là cái lưng để vỗ."),
-    safety: text("Hit the cushion only, never a person.", "Chỉ vỗ vào gối, tuyệt đối không vỗ lên người."),
+    safety: text("Practise on the cushion only, never on a person who is not choking.", "Chỉ tập trên gối, tuyệt đối không tập trên người đang khỏe."),
   },
 };

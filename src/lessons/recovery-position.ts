@@ -18,12 +18,13 @@ export const recoveryPosition: Lesson = {
       name: text("Who", "Ai cần lật"),
       title: text("Who is turned over?", "Ai thì lật nằm nghiêng?"),
       line: said(
-        "Nobody here answers. The side is for somebody who breathes normally. Look at each one and decide.",
-        "Mấy người này đều gọi không trả lời. Nằm nghiêng là dành cho người còn thở bình thường. Nhìn từng người rồi quyết định.",
+        "Nobody here answers, so each of them needs an ambulance. The side is only for somebody who breathes normally. Look at each one and decide.",
+        "Mấy người này đều gọi không trả lời, nên ai cũng phải gọi cấp cứu. Nằm nghiêng chỉ dành cho người còn thở bình thường. Nhìn từng người rồi quyết định.",
+        "rcuk-bls",
         "rcuk-first-aid",
         "sja-recovery",
       ),
-      say: text("He does not answer but breathes normally: onto the side.", "Gọi không trả lời mà còn thở bình thường thì lật nghiêng."),
+      say: text("No answer: call the ambulance. Breathes normally: onto the side.", "Không trả lời thì gọi cấp cứu. Còn thở bình thường thì lật nghiêng."),
       picture: "side-who",
       task: {
         kind: "tell",
@@ -44,8 +45,8 @@ export const recoveryPosition: Lesson = {
           {
             show: "ladder",
             is: 1,
-            right: said("Yes. He fell from a ladder, and his neck may be hurt. Leave him as he lies while his airway is free, and hold his head still.", "Đúng. Anh này té thang, có thể bị thương ở cổ. Đường thở còn thông thì để yên như vậy và giữ đầu đừng cho xoay.", "rcuk-first-aid", "erc-everyone"),
-            wrong: said("He fell from a ladder, and his neck may be hurt. While his airway is free, leave him as he lies and hold his head still.", "Anh này té thang, có thể bị thương ở cổ. Đường thở còn thông thì để yên như vậy và giữ đầu đừng cho xoay.", "rcuk-first-aid", "erc-everyone"),
+            right: said("Yes. He fell from a ladder, and his neck may be hurt. Leave him as he lies while he breathes freely, and hold his head still. If he vomits, turn him at once.", "Đúng. Anh này té thang, có thể bị thương ở cổ. Còn thở thông thì để yên như vậy và giữ đầu đừng cho xoay. Bị ói thì lật liền.", "rcuk-first-aid", "erc-everyone", "medline-unconscious"),
+            wrong: said("He fell from a ladder, and his neck may be hurt. While he breathes freely, leave him as he lies and hold his head still. If he vomits, turn him at once.", "Anh này té thang, có thể bị thương ở cổ. Còn thở thông thì để yên như vậy và giữ đầu đừng cho xoay. Bị ói thì lật liền.", "rcuk-first-aid", "erc-everyone", "medline-unconscious"),
           },
         ],
       },
@@ -56,8 +57,8 @@ export const recoveryPosition: Lesson = {
       name: text("Near arm", "Tay gần"),
       title: text("The near arm goes out", "Tay gần đưa ra ngoài"),
       line: said(
-        "Kneel beside him and straighten his legs. Take his glasses off. Lay the arm next to you out at a right angle, the palm up.",
-        "Quỳ kế bên và duỗi thẳng hai chân anh ấy. Gỡ mắt kính ra. Đặt cánh tay phía bạn vuông góc với người, lòng bàn tay ngửa lên.",
+        "Kneel beside him and straighten his legs. Take his glasses off. Lay the arm next to you out at a right angle, the elbow bent and the palm up.",
+        "Quỳ kế bên và duỗi thẳng hai chân anh ấy. Gỡ mắt kính ra. Đặt cánh tay phía bạn vuông góc với người, gập khuỷu tay, lòng bàn tay ngửa lên.",
         "sja-recovery",
       ),
       say: text("The arm next to you out to the side, palm up.", "Tay phía bạn đưa ngang ra, lòng bàn tay ngửa."),
@@ -124,9 +125,9 @@ export const recoveryPosition: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Tilt it back and lift the chin", "Ngửa ra sau và nâng cằm"), right: true, say: said("Yes. The hand under the cheek helps you to hold it.", "Đúng. Bàn tay dưới má giúp giữ đầu ở tư thế đó.", "sja-recovery") },
+          { text: text("Tilt it back and lift the chin", "Ngửa ra sau và nâng cằm"), right: true, say: said("Yes. The hand under the cheek helps you to hold it. Now he has to breathe quietly and evenly. If he goes on snoring with long pauses, or gasps, that is not normal breathing: onto his back, and begin compressions.", "Đúng. Bàn tay dưới má giúp giữ đầu ở tư thế đó. Giờ anh ấy phải thở êm và đều. Nếu vẫn khò khè ngắt quãng hoặc ngáp cá thì đó không phải là thở bình thường: lật nằm ngửa và ép tim liền.", "sja-recovery", "brc-breathing", "rcuk-bls", "skds-seizure") },
           { text: text("Bend the chin to the chest", "Gập cằm xuống ngực"), right: false, say: said("No. This closes the airway. Tilt the head back.", "Không. Vậy là bít đường thở. Phải ngửa đầu ra sau.", "brc-breathing", "sja-recovery") },
-          { text: text("Turn him onto the back again", "Lật lại cho nằm ngửa"), right: false, say: said("No. On the side blood and vomit can run out.", "Không. Nằm nghiêng thì máu và đồ ói mới chảy ra ngoài được.", "sja-recovery", "brc-breathing") },
+          { text: text("Turn him onto the back again", "Lật lại cho nằm ngửa"), right: false, say: said("Not while he breathes normally. On the side blood and vomit can run out.", "Còn thở bình thường thì không. Nằm nghiêng thì máu và đồ ói mới chảy ra ngoài được.", "sja-recovery", "brc-breathing") },
         ],
       },
     },
@@ -141,12 +142,12 @@ export const recoveryPosition: Lesson = {
         "sja-recovery",
         "rcuk-children",
       ),
-      say: text("Stay with him. Look at his breathing every minute.", "Ở lại bên cạnh. Mỗi phút coi nhịp thở một lần."),
+      say: text("Stay with him. Keep looking at his breathing.", "Ở lại bên cạnh. Canh nhịp thở liên tục."),
       picture: "side-watch",
       task: {
         kind: "choose",
         options: [
-          { text: text("Look at his breathing at least every minute", "Ít nhất mỗi phút coi nhịp thở một lần"), right: true, say: said("Yes. If it stops or turns into gasps, roll him onto his back and begin compressions.", "Đúng. Nếu hết thở hoặc chuyển qua ngáp cá thì lật nằm ngửa và ép tim liền.", "rcuk-children", "rcuk-bls") },
+          { text: text("Keep looking at his breathing, at least every minute", "Canh nhịp thở liên tục, ít nhất mỗi phút coi một lần"), right: true, say: said("Yes. If it stops or turns into gasps, roll him onto his back and begin compressions.", "Đúng. Nếu hết thở hoặc chuyển qua ngáp cá thì lật nằm ngửa và ép tim liền.", "rcuk-children", "rcuk-bls") },
           { text: text("Give him something to drink", "Cho anh ấy uống nước"), right: false, say: said("No. Somebody who does not answer cannot swallow.", "Không. Người gọi không trả lời thì không nuốt được.", "skds-seizure", "rcuk-first-aid") },
           { text: text("Call again if anything changes", "Có gì thay đổi thì gọi lại"), right: true, say: said("Yes. The operator wants to know it.", "Đúng. Điều phối viên cần biết chuyện đó.", "nhs-call") },
           { text: text("Go home, he lies safely", "Đi về, anh ấy nằm vậy là ổn rồi"), right: false, say: said("No. His breathing can stop at any moment, and then he needs you.", "Không. Lúc nào anh ấy cũng có thể ngưng thở, và khi đó cần có bạn.", "sja-recovery", "rcuk-children") },
@@ -192,9 +193,9 @@ export const recoveryPosition: Lesson = {
     { fact: "more", say: text("I stay with him and watch his breathing.", "Tôi ở lại canh nhịp thở cho anh ấy.") },
   ],
   others: [
-    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Turn her onto her left side.", "Cho nằm nghiêng qua bên trái.", "who-first-aid") },
+    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Onto her left side. Kneel at her left, then she rolls the right way.", "Cho nằm nghiêng bên trái. Bạn quỳ ở bên trái chị ấy thì lật qua là đúng bên.", "who-first-aid", "ifrc-first-aid") },
     { who: text("A baby", "Em bé dưới một tuổi"), text: said("Hold it in your arms with the head tilted downwards.", "Bế bé trên tay, để đầu chúc xuống.", "sja-baby-recovery") },
-    { who: text("Somebody who fell or was hit by a car", "Người té từ trên cao hoặc bị xe đụng"), text: said("Turn him only if he vomits or the airway closes. Keep the head, the neck and the back in one line, best with a second helper at the head.", "Chỉ lật khi bị ói hoặc đường thở bị nghẹt. Giữ đầu, cổ, lưng thẳng một đường, tốt nhất có thêm một người giữ đầu.", "sja-recovery", "brc-breathing", "rcuk-first-aid") },
+    { who: text("Somebody who fell or was hit by a car", "Người té từ trên cao hoặc bị xe đụng"), text: said("While he breathes freely, leave him as he lies and hold the head still. If he vomits or cannot get air, turn him at once, even if you are alone: the airway comes before the neck. Keep the head, the neck and the back in one line, best with a second helper at the head.", "Còn thở thông thì để yên và giữ đầu đừng cho xoay. Bị ói hoặc nghẹt thở thì lật liền, dù chỉ có một mình: đường thở quan trọng hơn cái cổ. Giữ đầu, cổ, lưng thẳng một đường, tốt nhất có thêm một người giữ đầu.", "sja-recovery", "rcuk-first-aid", "medline-unconscious", "anzcor-spine") },
     { who: text("If the ambulance takes long", "Nếu chờ xe cấp cứu lâu"), text: said("After thirty minutes roll him onto the other side.", "Sau ba mươi phút thì lật qua bên kia.", "sja-recovery") },
   ],
   stop: [
