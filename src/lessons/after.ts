@@ -78,11 +78,7 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
     none: said("These were slow squeezes. Pull inwards and upwards in one jerk, then let go.", "Mấy lần này là siết từ từ. Hãy giật một cái vào trong và lên trên, rồi thả ra.", "rcuk-children", "sja-choking"),
     unsure: text("It could not be seen how sharp the pulls were.", "Chưa thấy rõ bạn giật có dứt khoát hay không."),
   },
-  heel: {
-    good: said("You hit with the heel of the hand. That is right.", "Bạn vỗ bằng gót bàn tay. Vậy là đúng.", "rcuk-children", "sja-choking"),
-    low: said("The flat hand came down first. Bend the wrist back and hit with the heel.", "Bạn vỗ bằng cả lòng bàn tay. Bẻ cổ tay ra sau và vỗ bằng gót bàn tay.", "sja-choking"),
-    unsure: text("Which part of your hand hit first could not be seen.", "Chưa thấy rõ phần nào của bàn tay chạm vào trước."),
-  },
+
   "held-time": {
     good: said("You held the pressure for {n} seconds. With a real person you go on until the crew takes over.", "Bạn đè được {n} giây. Với người thật thì phải đè tới khi xe cấp cứu tới thay.", "brc-bleeding"),
     low: said("You held it for {n} of {goal} seconds. Lean over your hands, then your weight presses and your arms tire later.", "Bạn đè được {n} trên {goal} giây. Chồm người lên trên tay, sức nặng sẽ đè giúp và tay lâu mỏi hơn.", "acs-bleeding"),
@@ -94,11 +90,7 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
     one: said("Your hands left the wound once. In that moment it would have begun to bleed again.", "Tay bạn rời vết thương một lần. Ngay lúc đó là máu chảy lại.", "skds-parents", "icrc-first-aid"),
     unsure: text("It could not be seen whether you let go.", "Chưa thấy rõ bạn có buông tay hay không."),
   },
-  order: {
-    good: text("Every step came at its place.", "Bước nào cũng đúng thứ tự."),
-    low: said("Something came in the wrong order. Machine on, bare chest, pads, hands off, shock, and push again.", "Có bước bị sai thứ tự. Bật máy, để trần ngực, dán, tránh ra, sốc, rồi ép lại.", "rcuk-bls"),
-    unsure: text("Not every step could be seen.", "Chưa thấy đủ các bước."),
-  },
+
   "pad-places": {
     good: said("Both pads are where they belong: below the right collarbone and on the left side.", "Hai miếng dán nằm đúng chỗ: dưới xương đòn phải và bên hông trái.", "rcuk-bls"),
     low: said("{n} of 2 pads were put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán {n} trên 2 miếng. Một miếng dưới xương đòn phải, miếng kia bên hông trái, dưới nách.", "rcuk-bls"),
@@ -126,8 +118,8 @@ const HANDS = {
   two: said("You pushed with both hands. That is right for any child over one year.", "Bạn ép bằng hai tay. Với trẻ trên một tuổi vậy là đúng.", "rcuk-children"),
   hidden: text("It could not be seen whether one hand or two were at work.", "Chưa thấy rõ bạn ép bằng một tay hay hai tay."),
   held: text("Both hands were on the towel.", "Cả hai tay đều đè trên khăn."),
-  alone: said("Mostly only one hand could be seen on the towel. Press with both.", "Phần lớn thời gian chỉ thấy một tay trên khăn. Hãy đè bằng cả hai tay.", "acs-bleeding"),
-  noHands: text("Your hands could not be seen on the towel.", "Chưa thấy tay bạn trên khăn."),
+  alone: said("One hand was on the towel and the other somewhere else. Press with both.", "Một tay đè trên khăn, tay kia ở chỗ khác. Hãy đè bằng cả hai tay.", "acs-bleeding"),
+  noHands: text("It could not be seen whether both hands were pressing.", "Chưa thấy rõ bạn có đè bằng cả hai tay hay không."),
 };
 
 const fill = (line: Line, finding: Pick<Finding, "value" | "goal" | "unit">): Line => {
@@ -164,9 +156,9 @@ const FIRST: Record<PracticeId, FindingId[]> = {
   compressions: ["longest-pause", "rate", "in-rhythm", "straight-arms", "count"],
   "child-compressions": ["longest-pause", "rate", "in-rhythm", "straight-arms", "count"],
   "baby-compressions": ["longest-pause", "rate", "in-rhythm", "count"],
-  "defibrillator-round": ["hands-off", "restart", "pad-places", "order", "rate", "straight-arms", "count"],
+  "defibrillator-round": ["hands-off", "restart", "pad-places", "rate", "straight-arms", "count"],
   "wound-pressure": ["lifted", "held-time", "hands"],
-  "back-blows": ["count", "swung", "heel"],
+  "back-blows": ["count", "swung"],
   "abdominal-thrusts": ["count", "sharp"],
 };
 
@@ -258,7 +250,6 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
   swing: { below: text("That was a pat. Swing back further.", "Vỗ nhẹ quá. Vung tay ra xa hơn."), inside: text("That was a real blow.", "Cú này được."), above: text("That was a real blow.", "Cú này được."), unknown: text("Hit when you are ready.", "Sẵn sàng thì vỗ.") },
   held: { below: text("Hold it.", "Giữ nguyên."), inside: text("Long enough for today.", "Hôm nay vậy là đủ."), above: text("Long enough for today.", "Hôm nay vậy là đủ."), unknown: text("Put both hands on the towel.", "Đặt hai tay lên khăn.") },
   left: { below: text("Hold it.", "Giữ nguyên."), inside: text("Hold it.", "Giữ nguyên."), above: text("Hold it.", "Giữ nguyên."), unknown: text("Not begun yet.", "Chưa bắt đầu.") },
-  round: { below: text("The first round.", "Vòng đầu."), inside: text("Go on.", "Làm tiếp đi."), above: text("Go on.", "Làm tiếp đi."), unknown: text("Not begun yet.", "Chưa bắt đầu.") },
 };
 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];

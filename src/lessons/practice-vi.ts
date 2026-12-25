@@ -23,7 +23,7 @@ export const sayVi: Same<typeof say> = {
     chair: "Một cái ghế có lưng dựa",
   },
   trouble: {
-    nobody: "Chưa thấy bạn đâu. Bạn vào khung hình đi.",
+    nobody: "Chưa thấy bạn đâu. Phải thấy cả mặt, vai và bàn tay trong khung hình.",
     "too-dark": "Chỗ này tối quá. Bật đèn phía trước mặt bạn.",
     "too-far": "Lại gần thêm chút.",
     "arms-hidden": "Để thấy cùng lúc vai, khuỷu tay và bàn tay.",

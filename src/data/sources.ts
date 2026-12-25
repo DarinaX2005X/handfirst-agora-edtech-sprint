@@ -300,6 +300,12 @@ export const SOURCES = {
     date: "2022-01-05",
     url: "https://bvnguyentriphuong.com.vn/hoi-suc-tich-cuc-chong-doc/goi-ho-tro-cap-cuu-nan-nhan-bi-tai-nan",
   },
+  "nguyen-tri-phuong-vessels": {
+    title: "Sơ cứu vết thương mạch máu",
+    by: "Bệnh viện Nguyễn Tri Phương, TP.HCM",
+    date: "2022-04-15",
+    url: "https://bvnguyentriphuong.com.vn/cap-cuu/so-cuu-vet-thuong-mach-mau",
+  },
   "center-115": {
     title: "Trung tâm Cấp cứu 115 TP.HCM: vì sao tổng đài hỏi kỹ",
     by: "Tuổi Trẻ",

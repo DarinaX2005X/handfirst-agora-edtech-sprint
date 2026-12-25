@@ -17,10 +17,8 @@ const FINDINGS: Record<FindingId, Pick<Finding, "unit" | "goal">> = {
   hands: { unit: "times" },
   swung: { unit: "times", goal: { min: 4 } },
   sharp: { unit: "times", goal: { min: 4 } },
-  heel: { unit: "share" },
   "held-time": { unit: "seconds", goal: { min: 60 } },
   lifted: { unit: "times", goal: { max: 0 } },
-  order: { unit: "times" },
   "pad-places": { unit: "times", goal: { min: 2 } },
   "time-to-shock": { unit: "seconds" },
   "hands-off": { unit: "times", goal: { max: 0 } },
@@ -54,7 +52,7 @@ describe("what a practice says afterwards", () => {
   });
 
   it("knows a line for every live number and everything that cannot be measured", () => {
-    for (const id of ["count", "rate", "pause", "arms", "swing", "held", "left", "round"] as ReadingId[])
+    for (const id of ["count", "rate", "pause", "arms", "swing", "held", "left"] as ReadingId[])
       for (const stands of ["below", "inside", "above", "unknown"] as const) expect(live({ id, value: 1, unit: "times", stands }).vi).toBeTruthy();
     for (const id of ["depth", "force", "release", "place-on-chest", "breaths", "place-on-back", "place-on-belly", "arms", "hand-part", "bleeding", "real-person"] as NotMeasured[])
       for (const p of PRACTICES) expect(notMeasured(id, p).en).toMatch(/\.$/);
@@ -88,6 +86,7 @@ describe("what a practice says afterwards", () => {
     const say = (recording: Parameters<typeof judgeRecording>[0], length: number | null = null) => after(judgeRecording(recording, { length }).result);
     expect(say(computedHold({ lifts: [[20, 1.2]] }), 60000).first.id).toBe("lifted");
     expect(say(computedHold(), 60000).first.mood).toBe("good");
+    expect(say(computedHold({ seconds: 70, oneHand: true }), 60000).all.find((t) => t.id === "hands")).toMatchObject({ mood: "change" });
     expect(say(computedThrusts({ pulls: ["slow", "slow", "slow", "slow", "sharp"] })).first.id).toBe("sharp");
     expect(say(computedThrusts()).first.mood).toBe("good");
     expect(say(computedBlows()).first.mood).toBe("good");

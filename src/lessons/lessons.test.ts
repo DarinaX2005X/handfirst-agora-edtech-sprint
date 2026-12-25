@@ -2,6 +2,8 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { SOURCES } from "@/data/sources";
+import { ADVICE } from "./advice";
+import { DIFFERENCES } from "./differences";
 import { MARKS, texts, words } from "./texts";
 import type { Lesson } from "./types";
 
@@ -76,4 +78,23 @@ describe.each(lessons.map((l) => [l.slug, l] as const))("%s", (_, lesson) => {
 it("finds the lessons", () => {
   expect(lessons.length).toBeGreaterThanOrEqual(1);
   expect(new Set(lessons.map((l) => l.slug)).size).toBe(lessons.length);
+});
+
+it("says openly where sources differ, with a source on both sides", () => {
+  const known = new Set<string>(lessons.map((l) => l.id));
+  for (const d of DIFFERENCES) {
+    for (const l of d.lessons) expect(known, d.id).toContain(l);
+    expect(d.taken.sources.some((s) => !d.other.sources.includes(s)), d.id).toBe(true);
+  }
+});
+
+it("has both languages and known sources in everything beside the lessons", () => {
+  for (const { at, node } of texts({ ADVICE, DIFFERENCES })) {
+    expect((node.en as string).trim() && (node.vi as string).trim(), at).toBeTruthy();
+    if (words(node.vi as string) > 3) expect(node.vi, at).toMatch(MARKS);
+    if ("sources" in node) {
+      expect((node.sources as string[]).length, at).toBeGreaterThan(0);
+      for (const s of node.sources as string[]) expect(SOURCES, `${at}: ${s}`).toHaveProperty(s);
+    }
+  }
 });
