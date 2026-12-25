@@ -107,7 +107,7 @@ export const DISPATCHER = {
   "side.awake": say("warm", "That is good news. Let {him} rest and do not let {him} stand up. Stay with {him}.", "Vậy là mừng rồi. Để người bệnh nằm nghỉ, đừng cho đứng dậy. Bạn ở bên cạnh nha.", "skds-seizure"),
 
   /* ---------------------------------------------------------------- choking */
-  "choke.cough": say("firm", "If {he} can cough, let {him} cough. Do not hit {him} yet.", "Còn ho được thì cứ để ho. Khoan vỗ lưng.", "rcuk-first-aid", "msd-choking", "nhi-trung-uong"),
+  "choke.cough": say("firm", "If {he} cough{s} loudly, let {him} cough. Do not hit {him} yet. When the cough gets weak, tell me at once.", "Còn ho to thì cứ để ho. Khoan vỗ lưng. Ho yếu đi thì báo tôi liền.", "rcuk-first-aid", "msd-choking", "nhi-trung-uong"),
   "choke.back": say("urgent", "Bend {him} forward. Hit {him} hard between the shoulder blades with the heel of your hand, up to five times.", "Cho cúi người tới trước. Dùng gót bàn tay vỗ mạnh giữa hai bả vai, tối đa năm cái.", "rcuk-first-aid", "brc-choking"),
   "choke.pull": say("urgent", "Nothing? Stand behind {him}, fist above the belly button, and pull sharply inwards and upwards, up to five times.", "Chưa ra hả? Đứng sau lưng, đặt nắm đấm phía trên rốn, giật mạnh vô trong và lên trên, tối đa năm cái.", "rcuk-first-aid", "sja-choking"),
   "choke.on": say("firm", "Five blows, five pulls, in turn, until it comes out. If {he} pass{es} out, tell me at once.", "Năm cái vỗ, năm cái giật, luân phiên tới khi văng ra. Nếu ngất đi thì báo tôi liền.", "rcuk-first-aid"),

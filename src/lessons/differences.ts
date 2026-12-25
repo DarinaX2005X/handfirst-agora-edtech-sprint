@@ -26,7 +26,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("Call first or look at the breathing first", "Gọi trước hay coi nhịp thở trước"),
     taken: said("Whoever does not answer is reason enough to call. Then look at the breathing with the phone on speaker.", "Gọi không trả lời là đủ để gọi cấp cứu. Sau đó bật loa ngoài và coi nhịp thở.", "rcuk-bls", "erc-everyone"),
     other: said("Older instructions look at the breathing first and call afterwards.", "Hướng dẫn cũ thì coi nhịp thở trước rồi mới gọi.", "brc-not-breathing", "sja-breasts"),
-    why: text("This is the main change of 2025. Many people are unsure about the breathing, and the operator can help them with it.", "Đây là thay đổi lớn nhất của năm 2025. Nhiều người không chắc nạn nhân còn thở hay không, và điều phối viên giúp được chuyện đó."),
+    why: said("This is the main change of 2025. Many people are unsure about the breathing, and the operator can help them with it.", "Đây là thay đổi lớn nhất của năm 2025. Nhiều người không chắc nạn nhân còn thở hay không, và điều phối viên giúp được chuyện đó.", "rcuk-bls"),
     watch: "rcuk-bls",
   },
   {
@@ -79,7 +79,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("A tourniquet at once or after pressing", "Cột ga rô liền hay đè trước"),
     taken: said("Press first. The tourniquet comes when an arm or a leg goes on bleeding dangerously under your pressure.", "Đè trước. Tay hoặc chân vẫn chảy máu nguy hiểm dù đã đè thì mới dùng ga rô.", "rcuk-first-aid", "who-first-aid"),
     other: said("The American leaflet uses a real tourniquet at once, when one is at hand and an arm or a leg bleeds dangerously. St John Ambulance names it for a limb that has been torn off.", "Tờ hướng dẫn của Mỹ dùng ga rô chuyên dụng liền, nếu có sẵn và tay hoặc chân đang chảy máu nguy hiểm. St John Ambulance nhắc tới ga rô khi tay hoặc chân bị đứt lìa.", "acs-bleeding", "sja-life-bleeding"),
-    why: text("Firm pressure stops most bleeding, and hands are always there. Nobody has to look for a band first.", "Đè mạnh là cầm được hầu hết, mà tay thì lúc nào cũng có sẵn. Không phải mất thời gian đi kiếm dây."),
+    why: said("Firm pressure stops most bleeding, and hands are always there. Nobody has to look for a band first.", "Đè mạnh là cầm được hầu hết, mà tay thì lúc nào cũng có sẵn. Không phải mất thời gian đi kiếm dây.", "sja-life-bleeding", "skds-bleeding"),
     watch: "rcuk-first-aid",
   },
   {
@@ -115,7 +115,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("Thrusts on the belly or on the chest", "Ép bụng hay ấn ngực"),
     taken: said("On the belly, for adults and for children from one year on.", "Ép bụng, với người lớn và trẻ từ một tuổi.", "rcuk-first-aid", "rcuk-children", "medline-choking", "korea-bls"),
     other: said("Australia and New Zealand do not teach thrusts on the belly. There everybody gets up to five sharp pushes on the chest, at the place for compressions.", "Úc và New Zealand không dạy ép bụng. Ở đó ai cũng được ấn ngực tối đa năm cái dứt khoát, ngay chỗ ép tim.", "anzcor-airway"),
-    why: text("Both can bring the thing out. Thrusts on the belly have caused injuries more often, so a doctor has to look afterwards. If the operator tells you to push on the chest, do that.", "Cách nào cũng có thể làm vật đó văng ra. Ép bụng gây chấn thương nhiều hơn, nên sau đó phải đi bác sĩ khám. Nếu điều phối viên kêu ấn ngực thì hãy làm theo."),
+    why: said("Both can bring the thing out. Thrusts on the belly have caused injuries more often, so a doctor has to look afterwards. If the operator tells you to push on the chest, do that.", "Cách nào cũng có thể làm vật đó văng ra. Ép bụng gây chấn thương nhiều hơn, nên sau đó phải đi bác sĩ khám. Nếu điều phối viên kêu ấn ngực thì hãy làm theo.", "anzcor-airway", "rcuk-first-aid"),
     watch: "rcuk-first-aid",
   },
   {
@@ -124,7 +124,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("Thrusts for a pregnant or very large person", "Người mang thai hoặc quá to bị nghẹn"),
     taken: said("On the middle of the breastbone.", "Ấn ở giữa xương ức.", "medline-choking", "korea-bls"),
     other: said("The Resuscitation Council UK puts the hands a little lower, over the lower end of the breastbone.", "Hội đồng Hồi sức Anh đặt tay thấp hơn một chút, ở đầu dưới xương ức.", "rcuk-questions"),
-    why: text("All of them agree on the main thing: on the breastbone and never on a pregnant belly. The middle is easier to find.", "Các nguồn đều giống nhau ở điều chính: ấn trên xương ức, không bao giờ ép bụng người mang thai. Chỗ giữa thì dễ tìm hơn."),
+    why: said("All of them agree on the main thing: on the breastbone and never on a pregnant belly. The middle is easier to find.", "Các nguồn đều giống nhau ở điều chính: ấn trên xương ức, không bao giờ ép bụng người mang thai. Chỗ giữa thì dễ tìm hơn.", "rcuk-questions", "medline-choking", "korea-bls"),
     watch: "medline-choking",
   },
   {
