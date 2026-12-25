@@ -129,11 +129,13 @@ export interface BlowsOptions extends ComputedOptions {
   every?: number;
   /** Milliseconds the hand stays on the cushion before it comes off again. */
   stay?: number;
+  /** Strikes at once, without laying the hand on the cushion first. */
+  atOnce?: boolean;
 }
 
 /** A hand laid on an upright cushion, then blows on the same place. Calculated. */
 export function computedBlows(options: BlowsOptions = {}): Recording {
-  const { fps = 30, noise = 0.0025, seed = 9, blows = ["swing", "swing", "swing", "swing", "swing"], every = 1300, stay = 150 } = options;
+  const { fps = 30, noise = 0.0025, seed = 9, blows = ["swing", "swing", "swing", "swing", "swing"], every = 1300, stay = 150, atOnce = false } = options;
   const chance = new Chance(seed);
   const cushion: Spot = [0.62, 0.55];
   const hang: Spot = [0.72, 0.72];
@@ -141,8 +143,8 @@ export function computedBlows(options: BlowsOptions = {}): Recording {
   const keys: [number, Spot][] = [
     [0, hang],
     [800, hang],
-    [1500, cushion],
-    [3000, cushion],
+    [1500, atOnce ? hang : cushion],
+    [3000, atOnce ? hang : cushion],
   ];
   const reps: number[] = [];
   let t = 3000;
@@ -151,7 +153,7 @@ export function computedBlows(options: BlowsOptions = {}): Recording {
     const hit = t + chance.around(every, every * 0.05);
     const from: Spot = [cushion[0] + back, cushion[1] - up];
     const there: Spot = [cushion[0] + chance.around(0, 0.012), cushion[1] + chance.around(0, 0.012)];
-    keys.push([hit - fall - 420, cushion], [hit - fall - 60, from], [hit - fall, from], [hit, there], [hit + stay, there]);
+    keys.push([hit - fall - 420, atOnce && !reps.length ? hang : cushion], [hit - fall - 60, from], [hit - fall, from], [hit, there], [hit + stay, there]);
     reps.push(Math.round(hit));
     t = hit + stay;
   }

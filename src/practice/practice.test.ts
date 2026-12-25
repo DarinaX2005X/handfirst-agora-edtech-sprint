@@ -131,6 +131,10 @@ describe("back blows, calculated movements", () => {
     for (let seed = 1; seed < 20; seed++) expect(judgeRecording(computedBlows({ seed, stay: 20 })).result.reps).toHaveLength(5);
   });
 
+  it("counts all five when nobody has laid a hand down first", () => {
+    for (let seed = 1; seed < 20; seed++) expect(judgeRecording(computedBlows({ seed, atOnce: true })).result.reps).toHaveLength(5);
+  });
+
   it("tells a pat from a blow", () => {
     const { result } = judgeRecording(computedBlows({ blows: ["swing", "pat", "swing", "pat", "swing"] }));
     expect(result.reps.map((r) => r.quality)).toEqual(["good", "weak", "good", "weak", "good"]);

@@ -84,10 +84,10 @@ compressions), nothing invented in a minute of two talking hands. Two thumbs on 
 **Defibrillator round.** The compressions as above. Pads, paper, hands off and the restart are only
 calculated.
 
-**Back blows.** One film with a trainer who strikes for real: 1 of the 1 blow after the hand had
-been laid down was counted. His hand reached 11 to 13 arm lengths a second; the hands of people who
+**Back blows.** One film with a trainer who strikes for real, two blows: both were counted, both
+as real swings, and the rules were made on them. His hand reached 11 to 13 arm lengths a second; the hands of people who
 talked mostly stayed below 6, and between them runs the border of a real swing. Everything else is
-calculated. A person who talks and waves close to the cushion produces false gentle blows: about ten in half a minute.
+calculated. A person who talks and waves close to the cushion produces false blows, most of them gentle: eight in half a minute.
 The speed in metres a second assumes an arm of 55 centimetres and sees only the movement across the picture.
 
 **Held pressure and abdominal thrusts.** Only calculated. In a film of thrusts on a real person the

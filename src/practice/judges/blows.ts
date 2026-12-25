@@ -8,6 +8,7 @@ import { type Judge, type JudgeNow, type JudgeSettings, Pace, Steady, stand } fr
  */
 const MOVES = 3.2;
 const SWINGS = 7;
+const SURE = 9;
 /** No arm is so fast: the point has jumped to something else. */
 const JUMP = 24;
 /** After a strike the hand stands still within a moment; a hand that sweeps past does not. */
@@ -18,7 +19,7 @@ const HIT = 0.4;
 /** A gentle one has to come closer, or every hand that talks would count. */
 const PAT = 0.28;
 /** Beside a hand that only holds the cushion, a real swing may land this far. */
-const BESIDE = 0.7;
+const BESIDE = 0.95;
 /** Between two blows the hand comes off the cushion by at least this. */
 const OFF = 0.22;
 /** Two blows cannot follow each other faster than this (ms). */
@@ -51,7 +52,6 @@ export class BlowsJudge implements Judge {
   private main: Side | null = null;
   private readonly showing: Partial<Record<Side, { t: number; p: Point }>> = {};
   private readonly reps: Rep[] = [];
-  private readonly misses: number[] = [];
   private events: PracticeEvent[] = [];
   private t = 0;
   private looked = 0;
@@ -173,10 +173,10 @@ export class BlowsJudge implements Judge {
     const now = past[past.length - 1];
     // One hand may hold the cushion while the other strikes without having been laid on it.
     const spot = track.spot ?? (this.main ? this.tracks[this.main].spot : null);
-    if (!now || !spot) return;
-    const away = far(now.p, spot, aspect) / size;
+    if (!now) return;
+    const away = spot ? far(now.p, spot, aspect) / size : null;
     const last = this.reps[this.reps.length - 1];
-    if (away > OFF && (!last || now.t - last.at > APART)) track.free = true;
+    if ((away === null || away > OFF) && (!last || now.t - last.at > APART)) track.free = true;
     if (!track.free) return;
     // The fastest moment shortly before the hand stood still.
     const before = past.filter((m) => now.t - m.t <= STOP_WITHIN + 100);
@@ -187,12 +187,13 @@ export class BlowsJudge implements Judge {
     if (top.v < MOVES || way < OFF) return;
     track.free = false;
     track.past = [now];
-    if (away > (!track.spot ? BESIDE : top.v < SWINGS ? PAT : HIT) || (!track.spot && top.v < SWINGS)) {
-      this.misses.push(now.t);
-      return;
-    }
+    // Somebody who strikes at once without laying the hand down first shows the place with the
+    // blow itself, and then only a blow that nobody makes while talking is believed.
+    const believed = away === null ? top.v >= SURE : track.spot ? away <= (top.v < SWINGS ? PAT : HIT) : away <= BESIDE && top.v >= SWINGS;
+    if (!believed) return;
+    if (!this.main) this.events.push({ type: "step", at: now.t, step: "touch", done: true });
     // The cushion gives way and moves a little with every blow.
-    track.spot = track.spot ? { x: spot.x + (now.p.x - spot.x) * 0.3, y: spot.y + (now.p.y - spot.y) * 0.3 } : now.p;
+    track.spot = track.spot ? { x: track.spot.x + (now.p.x - track.spot.x) * 0.3, y: track.spot.y + (now.p.y - track.spot.y) * 0.3 } : now.p;
     this.main = side;
     const at = before.find((m) => m.t > top.t && m.v < top.v * 0.5)?.t ?? now.t;
     const quality = top.v >= SWINGS ? "good" : "weak";
