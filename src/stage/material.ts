@@ -11,39 +11,21 @@ export type Light = {
   rimColor: { value: THREE.Color };
   shadowMap: { value: THREE.Texture | null };
   shadowMatrix: { value: THREE.Matrix4 };
-  shadowTexel: { value: number };
 };
 
 export const LIGHT_GLSL = /* glsl */ `
   uniform vec3 key;
   uniform vec3 rim;
   uniform vec3 rimColor;
-  uniform sampler2D shadowMap;
+  uniform highp sampler2DShadow shadowMap;
   uniform mat4 shadowMatrix;
-  uniform float shadowTexel;
 
-  float unpackDepth(vec4 v) { return dot(v, vec4(1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 16581375.0)); }
-
-  float reached(vec2 p, float z) {
-    // Bilinear comparison keeps the edge of a shadow clean at any size.
-    vec2 q = p / shadowTexel - 0.5;
-    vec2 f = fract(q);
-    vec2 a = (floor(q) + 0.5) * shadowTexel;
-    float s00 = step(z, unpackDepth(texture2D(shadowMap, a)));
-    float s10 = step(z, unpackDepth(texture2D(shadowMap, a + vec2(shadowTexel, 0.0))));
-    float s01 = step(z, unpackDepth(texture2D(shadowMap, a + vec2(0.0, shadowTexel))));
-    float s11 = step(z, unpackDepth(texture2D(shadowMap, a + vec2(shadowTexel))));
-    return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
-  }
-
+  /** One look into the shadow picture: the graphics card itself blends the four points around it. */
   float lightReaches(vec3 world, float bias) {
     vec4 q = shadowMatrix * vec4(world, 1.0);
     vec3 p = q.xyz / q.w * 0.5 + 0.5;
     if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
-    float t = shadowTexel * 1.2;
-    float s = reached(p.xy + vec2(-t, -t), p.z - bias) + reached(p.xy + vec2(t, -t), p.z - bias)
-            + reached(p.xy + vec2(-t, t), p.z - bias) + reached(p.xy + vec2(t, t), p.z - bias);
-    return s * 0.25;
+    return texture(shadowMap, vec3(p.xy, p.z - bias));
   }
 
   float crisp(float edge, float v, float soft) {
@@ -57,6 +39,7 @@ const vertex = /* glsl */ `
   #include <skinning_pars_vertex>
   attribute vec2 extra;
   uniform vec4 dent;
+  uniform vec4 breath;
   varying vec3 vWorld;
   varying vec3 vNormalW;
   varying float vShade;
@@ -68,6 +51,9 @@ const vertex = /* glsl */ `
     #include <skinnormal_vertex>
     #include <skinning_vertex>
     vec4 world = modelMatrix * vec4(transformed, 1.0);
+    // A breath lifts the chest.
+    float around = length((world.xyz - breath.xyz) * vec3(0.8, 0.5, 1.0));
+    world.y += breath.w * exp(-around * around * 34.0) * smoothstep(0.05, 0.2, world.y);
     // Where hands press, the body gives way.
     float near = length((world.xyz - dent.xyz) * vec3(1.0, 0.7, 1.0));
     world.y -= dent.w * exp(-near * near * 95.0) * smoothstep(0.02, 0.16, world.y);
@@ -123,6 +109,7 @@ export function clothFor(palette: Palette, light: Light) {
     uniforms: {
       ...light,
       dent: { value: new THREE.Vector4(0, 0, 0, 0) },
+      breath: { value: new THREE.Vector4(0.06, 0.2, 0, 0) },
       lit: { value: MATERIALS.map((m) => new THREE.Color(palette[m][0])) },
       shade: { value: MATERIALS.map((m) => new THREE.Color(palette[m][1])) },
     },
@@ -183,14 +170,14 @@ export function thingFor(litColor: string, shadeColor: string, light: Light, glo
   });
 }
 
-/** Draws distance from the light into a plain colour texture, which every phone supports. */
+/** Fills only the depth of the shadow picture; no colour is worked out. */
 export function depthMaterial() {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
+    colorWrite: false,
     vertexShader: /* glsl */ `
       #include <common>
       #include <skinning_pars_vertex>
-      varying float vDepth;
       void main() {
         vec3 transformed = position;
         #include <skinbase_vertex>
@@ -199,14 +186,7 @@ export function depthMaterial() {
           transformed = (instanceMatrix * vec4(transformed, 1.0)).xyz;
         #endif
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(transformed, 1.0);
-        vDepth = gl_Position.z / gl_Position.w * 0.5 + 0.5;
       }`,
-    fragmentShader: /* glsl */ `
-      varying float vDepth;
-      void main() {
-        vec4 enc = fract(vDepth * vec4(1.0, 255.0, 65025.0, 16581375.0));
-        enc -= enc.yzww * vec4(1.0 / 255.0, 1.0 / 255.0, 1.0 / 255.0, 0.0);
-        gl_FragColor = enc;
-      }`,
+    fragmentShader: "void main() {}",
   });
 }

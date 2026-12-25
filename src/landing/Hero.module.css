@@ -1,7 +1,6 @@
 .hero {
-  --top: 72px;
   position: relative;
-  height: max(640px, min(calc(100svh - var(--top)), 880px));
+  height: max(38rem, min(calc(100svh - var(--top)), 55rem));
   background: var(--wall);
   overflow: clip;
   isolation: isolate;
@@ -11,10 +10,10 @@
   position: absolute;
   inset: 6px 0 auto;
   font-weight: 900;
-  /* The name reaches from one margin to the other: HANDFIRST is 4.3 em wide. */
-  font-size: calc((100vw - 2 * var(--edge)) / 4.31);
+  font-size: var(--name);
   line-height: 0.8;
-  text-align: center;
+  text-align: var(--name-side);
+  padding-inline: var(--name-pad);
   white-space: nowrap;
   color: var(--paper);
 }
@@ -41,22 +40,23 @@
 .column {
   position: absolute;
   left: var(--edge);
-  top: calc(34px + (100vw - 2 * var(--edge)) / 4.31 * 0.8);
-  bottom: 36px;
+  top: calc(34px + var(--name) * 0.8);
+  bottom: 32px;
   width: min(440px, 38vw);
   display: flex;
   flex-direction: column;
 }
 
 .line {
-  font-size: clamp(17px, 1.42vw, 21px);
+  font-size: clamp(1.0625rem, 1.42vw, 1.3125rem);
   line-height: 1.42;
 }
 
 .ways {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 14px 24px;
   margin-top: 24px;
 }
 
@@ -70,9 +70,9 @@
   --ground: var(--floor-deep);
   margin-top: auto;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 26px;
+  gap: clamp(14px, 1.8vw, 26px);
   padding: 22px 26px 14px;
   border-radius: 20px;
   background: var(--floor-deep);
@@ -82,7 +82,7 @@
   min-height: 84px;
   min-width: 104px;
   margin-bottom: 8px;
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 
 @media (max-width: 760px) {
@@ -101,12 +101,13 @@
     position: relative;
     inset: auto;
     width: auto;
-    padding: calc(24px + (100vw - 2 * var(--edge)) / 4.31 * 0.8) var(--edge) 0;
+    padding: calc(24px + var(--name) * 0.8) var(--edge) 0;
   }
 
   .ways {
     margin-top: 20px;
     justify-content: space-between;
+    column-gap: 14px;
   }
 
   .push {

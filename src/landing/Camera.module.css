@@ -12,7 +12,7 @@
 }
 
 .words h2 {
-  font-size: clamp(38px, 4.1vw, 62px);
+  font-size: clamp(2.375rem, 4.1vw, 3.875rem);
 }
 
 .words p + p {
@@ -20,7 +20,7 @@
 }
 
 .words p {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .waiting {
@@ -37,7 +37,7 @@
 }
 
 .honest h3 {
-  font-size: 30px;
+  font-size: 1.875rem;
   margin-bottom: 10px;
 }
 
@@ -53,7 +53,7 @@
   }
 
   .words p {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 
   .honest {

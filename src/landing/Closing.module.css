@@ -18,11 +18,11 @@
 }
 
 .words h2 {
-  font-size: clamp(42px, 5.4vw, 82px);
+  font-size: clamp(2.625rem, 5.4vw, 5.125rem);
 }
 
 .words p {
-  font-size: 21px;
+  font-size: 1.3125rem;
   margin-bottom: 8px;
 }
 
@@ -36,6 +36,6 @@
   }
 
   .words p {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 }

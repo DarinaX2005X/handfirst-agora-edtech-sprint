@@ -14,12 +14,12 @@
 }
 
 .words h2 {
-  font-size: clamp(38px, 4.1vw, 62px);
+  font-size: clamp(2.375rem, 4.1vw, 3.875rem);
   margin-bottom: 22px;
 }
 
 .words p {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .words p + p {
@@ -28,7 +28,7 @@
 
 .countries {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.4rem), 1fr));
   gap: 6px;
   margin-top: 28px;
 }
@@ -39,11 +39,12 @@
   align-items: center;
   gap: 8px;
   min-height: 48px;
-  padding: 4px 14px;
+  min-width: 0;
+  padding: 4px 12px;
   border-radius: 11px;
   background: var(--paper-deep);
   text-align: left;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.1;
   transition: background-color 0.15s, color 0.15s;
@@ -61,7 +62,7 @@
 .countries b {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -88,7 +89,7 @@
 .number {
   font-family: var(--display);
   font-weight: 900;
-  font-size: 150px;
+  font-size: 9.375rem;
   line-height: 0.8;
   text-align: center;
   padding-top: 26px;
@@ -114,7 +115,7 @@
 .answer {
   position: relative;
   margin-top: 10px;
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 600;
   line-height: 1.22;
 }
@@ -153,7 +154,7 @@
 }
 
 .facts h3 {
-  font-size: 25px;
+  font-size: 1.5625rem;
 }
 
 .facts p {
@@ -173,11 +174,11 @@
   }
 
   .number {
-    font-size: 112px;
+    font-size: 7rem;
   }
 
   .answer {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
 }
 
@@ -193,11 +194,11 @@
   }
 
   .words p {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 
   .countries {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.2rem), 1fr));
   }
 
   .talk {
@@ -221,7 +222,7 @@
   }
 
   .facts h3 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
 
   .phone {

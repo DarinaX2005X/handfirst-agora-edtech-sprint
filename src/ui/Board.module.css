@@ -38,7 +38,7 @@
   background: var(--fruit);
   color: var(--ink);
   font-weight: 700;
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1.15;
   text-align: center;
   transform: translate(-50%, 24px);
@@ -74,14 +74,14 @@
   display: inline-block;
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(110px, 10.4vw, 156px);
+  font-size: clamp(6.875rem, 10.4vw, 9.75rem);
   line-height: 0.76;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .count span {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
@@ -117,7 +117,7 @@
 
 .beats p {
   margin-top: 10px;
-  font-size: 16px;
+  font-size: 1rem;
   text-align: right;
   color: var(--paper-deep);
 }
@@ -156,12 +156,12 @@
   }
 
   .count strong {
-    font-size: 88px;
+    font-size: 5.5rem;
     min-width: 1.6ch;
   }
 
   .hint {
-    font-size: 19px;
+    font-size: 1.1875rem;
     bottom: 12px;
     padding: 9px 16px 10px;
   }

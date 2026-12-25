@@ -42,7 +42,7 @@ export function pressing(down: number, top = 0.25, glance = 0): Pose {
 
 /** Flat on the back, head to the left of the picture. The breastbone lies at x = 0. */
 export const lying: Pose = {
-  hips: [0.3, 0.118, 0],
+  hips: [0.275, 0.118, 0],
   turn: [Q, -Q, 0],
   spine: [0, 0, 0],
   chest: [0, 0.03, 0],
@@ -259,4 +259,61 @@ export const BYSTANDERS: Record<"afraid" | "calling" | "waving" | "stepping" | "
     handL: { at: [0.3, 0.86, 0.5], fingers: [0.1, -0.25, 1], palm: [-0.1, 1, 0.2], elbow: [1, -0.4, -0.4], bend: EASY, spread: 0.6 },
     handR: { at: [-0.12, 1.13, 0.27], fingers: [1, 0.35, 0.05], palm: [0.1, 0, -1], elbow: [-1, -0.6, 0.1], bend: [0.2, 0.1, 0.1, 0.12, 0.14], spread: 0.5 },
   }),
+};
+
+/** Pressing somewhere else than in the middle: the hands follow, and the body goes with them a little. */
+export function pressingAt(x: number, z: number, down = 0): Pose {
+  const p = pressing(down);
+  const move = (h: HandPose): HandPose => ({ ...h, at: [h.at[0] + x, h.at[1], h.at[2] + z] });
+  return { ...p, hips: [p.hips[0] + x * 0.8, p.hips[1], p.hips[2] + z * 0.35], handL: move(p.handL), handR: move(p.handR) };
+}
+
+/** Kneeling beside the head, a hand on each shoulder. `shake` runs from -1 to 1. */
+export function shaking(shake: number): Pose {
+  const s = shake * 0.022;
+  return {
+    hips: [-0.17, 0.44, -0.55],
+    turn: [0, 0.5, 0],
+    spine: [0, 0.2, 0],
+    chest: [0, 0.12, 0],
+    neck: [-0.15, -0.05, 0],
+    head: [-0.3, 0.0, 0.05],
+    shoulders: [0.05, 0.05],
+    handL: { at: [-0.08, 0.215 + s * 0.4, -0.2 + s], fingers: [-0.45, -0.3, 0.9], palm: [-0.1, -1, -0.25], elbow: [1, 0.1, -0.2], bend: [0.2, 0.22, 0.24, 0.26, 0.3], spread: 0.4 },
+    handR: { at: [-0.2, 0.235 - s * 0.4, 0.1 + s], fingers: [0.3, -0.35, 0.9], palm: [0.05, -1, -0.35], elbow: [-1, 0.2, -0.1], bend: [0.2, 0.22, 0.24, 0.26, 0.3], spread: 0.4 },
+    footL: { at: [-0.04, 0.09, -0.86], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.12, -0.2, 1] },
+    footR: { at: [-0.3, 0.09, -0.86], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
+  };
+}
+
+/** Kneeling upright with the phone in the left hand, a finger of the right hand above it. */
+export function dialling(tap: number): Pose {
+  return {
+    hips: [0, 0.475, -0.42],
+    turn: [-0.1, 0.1, 0],
+    spine: [0, 0.1, 0],
+    chest: [0, 0.08, 0],
+    neck: [0, 0.18, 0],
+    head: [0.02, 0.22, 0],
+    shoulders: [0.03, 0.03],
+    handL: { at: [0.1, 0.735, -0.07], fingers: [-0.35, 0.75, 0.55], palm: [-0.35, 0.5, -0.8], elbow: [1, -0.7, -0.2], bend: [0.35, 0.3, 0.3, 0.34, 0.4] },
+    handR: { at: [-0.065, 0.76 - tap * 0.008, -0.11 + tap * 0.012], fingers: [0.75, 0.42, 0.5], palm: [0.4, -0.3, 0.85], elbow: [-1, -0.6, -0.1], bend: [0.6, 0.12, 0.95, 1, 1] },
+    footL: { at: [0.13, 0.075, -0.84], toe: [0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [0.12, -0.3, 1] },
+    footR: { at: [-0.13, 0.075, -0.84], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
+  };
+}
+
+/** Kneeling back with the hands on the own thighs, watching. */
+export const watching: Pose = {
+  hips: [0.1, 0.42, -0.62],
+  turn: [-0.2, 0.22, 0],
+  spine: [-0.05, 0.12, 0],
+  chest: [-0.05, 0.1, 0],
+  neck: [-0.15, 0.12, 0],
+  head: [-0.2, 0.16, 0.04],
+  shoulders: [0.02, 0.02],
+  handL: { at: [0.23, 0.4, -0.36], fingers: [-0.1, -0.35, 0.9], palm: [0, -1, -0.3], elbow: [1, 0, -0.4], bend: EASY },
+  handR: { at: [-0.01, 0.4, -0.34], fingers: [0.15, -0.35, 0.9], palm: [0, -1, -0.3], elbow: [-1, 0, -0.4], bend: EASY },
+  footL: { at: [0.23, 0.09, -0.95], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.12, -0.2, 1] },
+  footR: { at: [-0.03, 0.09, -0.95], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
 };

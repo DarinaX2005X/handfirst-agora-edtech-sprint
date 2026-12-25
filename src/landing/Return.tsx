@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { stand } from "@/lib/pace";
-import { play } from "@/stage/play";
 import type { Pad } from "@/stage/scenes/pad";
 import { Spring } from "@/stage/spring";
-import { Studio } from "@/stage/studio";
+import { useStage } from "@/stage/useStage";
 import { CLAIMS } from "@/data/sources";
 import { Action } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
@@ -26,53 +25,42 @@ export function Return() {
   const [left, setLeft] = useState(TIMES);
   const [rate, setRate] = useState<number | null>(null);
 
+  useStage(
+    canvas,
+    async () => {
+      const { Pad: Scene } = await import("@/stage/scenes/pad");
+      const scene = new Scene();
+      const spring = new Spring(620, 22);
+      let quiet = 0;
+      const frame = (dt: number, now: number) => {
+        const h = hand.current;
+        const goal = h.held || now - h.since < 100 ? 1 : 0;
+        const depth = spring.step(goal, dt);
+        if (goal && depth > 0.75 && !h.landed) {
+          h.landed = true;
+          scene.beat();
+        }
+        scene.press(depth);
+        scene.tick(dt);
+        quiet = goal || !spring.resting ? 0 : quiet + dt;
+        return quiet < 2.5;
+      };
+      return {
+        scene,
+        frame,
+        // The floor runs on under the words.
+        fit: (w, h) => aimAt(scene.camera, { x: 0, y: 0, w: w > 1000 ? w * 0.56 : w, h }, w, h),
+      };
+    },
+    (scene) => (stage.current = scene),
+  );
   useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    let gone = false;
-    let loop: ReturnType<typeof play> | undefined;
-    const near = new IntersectionObserver(
-      async ([e]) => {
-        if (!e.isIntersecting) return;
-        near.disconnect();
-        const { Pad: Scene } = await import("@/stage/scenes/pad");
-        const scene = new Scene();
-        await Studio.get().prepare(scene);
-        if (gone) return;
-        stage.current = scene;
-        const spring = new Spring(620, 22);
-        let quiet = 0;
-        loop = play(c, scene, (dt, now) => {
-          const h = hand.current;
-          const goal = h.held || now - h.since < 100 ? 1 : 0;
-          const depth = spring.step(goal, dt);
-          if (goal && depth > 0.75 && !h.landed) {
-            h.landed = true;
-            scene.beat();
-          }
-          scene.press(depth);
-          scene.tick(dt);
-          quiet = goal || !spring.resting ? 0 : quiet + dt;
-          return quiet < 2.5;
-        }, (w, h) => {
-          // The floor runs on under the words.
-          const wide = w > 760;
-          aimAt(scene.camera, { x: 0, y: 0, w: wide ? w * 0.56 : w, h }, w, h);
-        });
-        c.dataset.ready = "true";
-      },
-      { rootMargin: "700px" },
-    );
-    near.observe(c);
     const up = () => {
       hand.current.held = false;
     };
     addEventListener("pointerup", up);
     addEventListener("pointercancel", up);
     return () => {
-      gone = true;
-      near.disconnect();
-      loop?.stop();
       removeEventListener("pointerup", up);
       removeEventListener("pointercancel", up);
     };

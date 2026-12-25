@@ -22,20 +22,19 @@ export class Lamp {
     this.camera.position.copy(at).addScaledVector(dir, 6);
     this.camera.lookAt(at);
     this.camera.updateMatrixWorld();
-    this.target = new THREE.WebGLRenderTarget(SHADOW, SHADOW, {
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
-      generateMipmaps: false,
-    });
+    this.camera.layers.set(CASTS);
+    const depth = new THREE.DepthTexture(SHADOW, SHADOW, THREE.UnsignedIntType);
+    depth.minFilter = depth.magFilter = THREE.LinearFilter;
+    depth.compareFunction = THREE.LessEqualCompare;
+    this.target = new THREE.WebGLRenderTarget(SHADOW, SHADOW, { depthTexture: depth, generateMipmaps: false });
     this.light = {
       key: { value: dir },
       rim: { value: rimFrom.clone().normalize() },
       rimColor: { value: new THREE.Color(rimColor) },
-      shadowMap: { value: this.target.texture },
+      shadowMap: { value: depth },
       shadowMatrix: {
         value: new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse),
       },
-      shadowTexel: { value: 1 / SHADOW },
     };
   }
 }
@@ -45,7 +44,7 @@ export const CASTS = 1;
 
 let studio: Studio | null = null;
 
-/** One graphics context for the whole page; every canvas on the page receives a copy of its picture. */
+/** One graphics context for the whole page. Its canvas stands in the section that is being looked at. */
 export class Studio {
   readonly renderer: THREE.WebGLRenderer;
   private readonly depth = depthMaterial();
@@ -67,14 +66,18 @@ export class Studio {
     this.renderer.setPixelRatio(1);
     this.renderer.autoClear = false;
     this.renderer.info.autoReset = false;
-    this.grow(64, 64);
+    this.size(64, 64);
   }
 
-  private grow(w: number, h: number) {
-    if (w <= this.width && h <= this.height) return;
-    this.width = Math.max(this.width, w);
-    this.height = Math.max(this.height, h);
-    this.renderer.setSize(this.width, this.height, false);
+  get canvas() {
+    return this.renderer.domElement;
+  }
+
+  size(w: number, h: number) {
+    if (w === this.width && h === this.height) return;
+    this.width = w;
+    this.height = h;
+    this.renderer.setSize(w, h, false);
   }
 
   /** Compiles what a shot needs, so that its first frame does not stop the page. */
@@ -82,37 +85,32 @@ export class Studio {
     await this.renderer.compileAsync(shot.scene, shot.camera);
   }
 
-  draw(shot: Shot, to: HTMLCanvasElement) {
-    const w = to.width;
-    const h = to.height;
-    if (!w || !h) return;
-    this.grow(w, h);
+  /** Draws a shot into the live canvas, which has to have the right size already. */
+  render({ scene, camera, lamp }: Shot) {
     const r = this.renderer;
-    const { scene, camera, lamp } = shot;
-
-    lamp.camera.layers.set(CASTS);
     scene.overrideMaterial = this.depth;
     r.setRenderTarget(lamp.target);
-    r.setScissorTest(false);
-    r.setClearColor(0xffffff, 1);
     r.clear();
     r.render(scene, lamp.camera);
     scene.overrideMaterial = null;
 
     r.setRenderTarget(null);
-    r.setViewport(0, 0, w, h);
-    r.setScissor(0, 0, w, h);
-    r.setScissorTest(true);
     r.setClearColor(0x000000, 0);
     r.clear();
     const view = camera.view;
-    camera.aspect = view?.enabled ? view.fullWidth / view.fullHeight : w / h;
+    camera.aspect = view?.enabled ? view.fullWidth / view.fullHeight : this.width / this.height;
     camera.updateProjectionMatrix();
     r.render(scene, camera);
+  }
 
+  /** Draws a shot once and leaves the picture in an ordinary canvas. */
+  draw(shot: Shot, to: HTMLCanvasElement) {
+    if (!to.width || !to.height) return;
+    this.size(to.width, to.height);
+    this.render(shot);
     const pen = to.getContext("2d");
     if (!pen) return;
     pen.globalCompositeOperation = "copy";
-    pen.drawImage(r.domElement, 0, this.height - h, w, h, 0, 0, w, h);
+    pen.drawImage(this.canvas, 0, 0);
   }
 }

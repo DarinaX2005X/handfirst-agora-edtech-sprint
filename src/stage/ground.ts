@@ -126,11 +126,12 @@ export function wall(lamp: Lamp, colors: { foot: string; band: string; shadow: s
       uniform vec3 shadow;
       uniform vec3 face;
       uniform float solid;
+      uniform float rise;
       ${LIGHT_GLSL}
       void main() {
         float w = fwidth(vWorld.y);
-        float low = 1.0 - smoothstep(0.36 - w, 0.36 + w, vWorld.y);
-        float line = low * smoothstep(0.33 - w, 0.33 + w, vWorld.y);
+        float low = 1.0 - smoothstep(rise - w, rise + w, vWorld.y);
+        float line = low * smoothstep(rise - 0.03 - w, rise - 0.03 + w, vWorld.y);
         float open = crisp(0.5, lightReaches(vWorld, 0.002), 0.12);
         vec3 col = mix(foot, band, line);
         col = mix(col * 0.62, col, open);
@@ -148,6 +149,7 @@ export function wall(lamp: Lamp, colors: { foot: string; band: string; shadow: s
       shadow: { value: new THREE.Color(colors.shadow) },
       face: { value: new THREE.Color(colors.face ?? "#000000") },
       solid: { value: colors.face ? 1 : 0 },
+      rise: { value: 0.36 },
     },
   });
   return new THREE.Mesh(new THREE.PlaneGeometry(14, 6).translate(0, 3, -1.5), material);

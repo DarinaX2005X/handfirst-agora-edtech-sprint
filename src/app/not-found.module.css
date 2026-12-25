@@ -17,11 +17,11 @@
 }
 
 .words h1 {
-  font-size: clamp(38px, 5vw, 72px);
+  font-size: clamp(2.375rem, 5vw, 4.5rem);
 }
 
 .words p {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .words div {

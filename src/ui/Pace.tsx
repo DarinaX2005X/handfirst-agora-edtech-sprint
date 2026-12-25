@@ -13,11 +13,13 @@ export function Pace({ rate, note }: { rate: number | null; note?: string }) {
   const where = rate === null ? null : stand(rate);
   return (
     <div className={styles.pace} data-stand={where ?? "none"}>
-      <p className={styles.number}>
-        <strong>{rate ?? "–"}</strong>
-        <span>{t.unit}</span>
-      </p>
-      <p className={styles.verdict}>{note ?? (where ? t[where] : t.none)}</p>
+      <div className={styles.top}>
+        <p className={styles.number}>
+          <strong>{rate ?? "–"}</strong>
+          <span>{t.unit}</span>
+        </p>
+        <p className={styles.verdict}>{note ?? (where ? t[where] : t.none)}</p>
+      </div>
       <div
         className={styles.scale}
         style={{ "--a": at(RATE.min), "--b": at(RATE.max), "--at": at(rate ?? FROM) } as CSSProperties}

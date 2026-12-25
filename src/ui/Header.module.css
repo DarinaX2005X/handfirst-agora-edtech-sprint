@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  height: 72px;
+  height: var(--top);
   padding: 0 var(--edge);
   background: var(--wall);
 }
@@ -18,7 +18,7 @@
   text-decoration: none;
   font-family: var(--display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: 1.625rem;
   line-height: 1;
 }
 
@@ -51,9 +51,6 @@
 }
 
 @media (max-width: 860px) {
-  .header {
-    height: 60px;
-  }
   .nav {
     display: none;
   }

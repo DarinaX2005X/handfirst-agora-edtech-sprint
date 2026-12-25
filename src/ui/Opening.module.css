@@ -1,43 +1,67 @@
 .opening {
   position: fixed;
-  inset: 0;
-  z-index: 40;
+  inset: var(--top) 0 0;
+  z-index: 15;
   background: var(--wall);
+}
+
+/* The page behind it stands still until it is complete. */
+html:has(.opening:not([data-over])) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 /* The same place and size as the name on the first screen. */
 .opening p {
   position: absolute;
-  inset: 78px 0 auto;
+  inset: 6px 0 auto;
   font-family: var(--display);
   font-weight: 900;
-  font-size: calc((100vw - 2 * var(--edge)) / 4.31);
+  font-size: var(--name);
   line-height: 0.8;
-  text-align: center;
+  text-align: var(--name-side);
+  padding-inline: var(--name-pad);
   white-space: nowrap;
+}
+
+.opening b {
+  font-weight: inherit;
   color: var(--wall-deep);
 }
 
 .opening span {
   position: absolute;
   inset: 0;
+  padding-inline: inherit;
   color: var(--paper);
-  transition: clip-path 0.5s var(--out);
+  transition: clip-path 0.45s var(--out);
+}
+
+/* The name is pushed 110 times a minute, as a chest would be. */
+.opening:not([data-over]) p {
+  transform-origin: 50% 100%;
+  animation: pushed 0.5455s infinite;
+}
+
+@keyframes pushed {
+  0%,
+  92% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  38% {
+    transform: scaleY(0.93);
+    animation-timing-function: ease-out;
+  }
 }
 
 .opening[data-over] {
   background: transparent;
   pointer-events: none;
-  transition: background-color 0.5s 0.35s;
+  transition: background-color 0.45s 0.4s;
 }
 
-.opening[data-over] p {
-  color: transparent;
-  transition: color 0.1s 0.35s;
-}
-
-@media (max-width: 760px) {
-  .opening p {
-    top: 66px;
-  }
+.opening[data-over] b {
+  visibility: hidden;
+  transition: visibility 0s 0.4s;
 }

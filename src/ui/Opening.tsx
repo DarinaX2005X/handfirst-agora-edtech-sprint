@@ -1,52 +1,39 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FIRST, LATER, loadFigure } from "@/stage/figure";
+import { onArrival } from "@/stage/arrival";
 import { en } from "@/words/en";
 import styles from "./Opening.module.css";
 
-/** How long the page may wait for the things of its lower part once the first screen is there. */
-const PATIENCE = 2500;
+/** On a slow line the page opens with its first screen after this time, and the rest comes behind it. */
+const PATIENCE = 9000;
 
 /**
- * The first moments: the name fills with colour while everything arrives. It stands exactly where
- * the name of the first screen stands, so that nothing jumps when it goes.
+ * The first moments. The name takes colour push by push while the page is being built, and the page
+ * opens when all of it is there. The name stands exactly where the name of the first screen stands.
  */
-export function Opening({ ready }: { ready: boolean }) {
-  const [part, setPart] = useState(0.04);
-  const [rest, setRest] = useState(false);
+export function Opening() {
+  const [part, setPart] = useState(0);
+  const [tired, setTired] = useState(false);
   const [gone, setGone] = useState(false);
+  useEffect(() => onArrival(setPart), []);
   useEffect(() => {
-    let live = true;
-    let done = 0;
-    const all: Promise<unknown>[] = [document.fonts.ready, ...FIRST.map((n) => loadFigure(n)), ...LATER.map((n) => loadFigure(n))];
-    for (const p of all)
-      p.catch(() => undefined).then(() => {
-        done++;
-        if (live) setPart(0.04 + 0.9 * (done / all.length));
-      });
-    Promise.allSettled(all).then(() => live && setRest(true));
-    return () => {
-      live = false;
-    };
-  }, []);
-  useEffect(() => {
-    if (!ready || rest) return;
-    const wait = setTimeout(() => setRest(true), PATIENCE);
+    const wait = setTimeout(() => setTired(true), PATIENCE);
     return () => clearTimeout(wait);
-  }, [ready, rest]);
-  const over = ready && rest;
+  }, []);
+  const over = part >= 1 || (tired && part > 0);
   useEffect(() => {
     if (!over) return;
-    const wait = setTimeout(() => setGone(true), 900);
+    scrollTo({ top: location.hash ? scrollY : 0, behavior: "instant" });
+    const wait = setTimeout(() => setGone(true), 1000);
     return () => clearTimeout(wait);
   }, [over]);
   if (gone) return null;
   return (
     <div className={styles.opening} data-over={over || undefined} role="status" aria-label={en.loading}>
       <p aria-hidden="true">
-        {en.name}
-        <span style={{ clipPath: `inset(0 ${(1 - (over ? 1 : part)) * 100}% 0 0)` }}>{en.name}</span>
+        <b>{en.name}</b>
+        <span style={{ clipPath: `inset(-10% ${(1 - (over ? 1 : 0.03 + part * 0.94)) * 100}% -10% 0)` }}>{en.name}</span>
       </p>
       <noscript>
         <style>{`.${styles.opening}{display:none}`}</style>

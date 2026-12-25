@@ -1,11 +1,10 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { play } from "@/stage/play";
-import { DEEPEST, type Inside as Scene } from "@/stage/scenes/inside";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { DEEPEST } from "@/stage/scenes/inside";
 import { Spring, stroke } from "@/stage/spring";
 import { CLAIMS } from "@/data/sources";
-import { Studio } from "@/stage/studio";
+import { stillWanted, useStage } from "@/stage/useStage";
 import { SourceLine } from "@/ui/SourceLine";
 import { en } from "@/words/en";
 import { aimAt } from "./frame";
@@ -14,93 +13,93 @@ import styles from "./Inside.module.css";
 /** Resuscitation Council UK 2025: at least 5 cm, not more than 6 cm. */
 const DEEP = { min: 5, max: 6 };
 
-type Props = { onDepth?: (deepest: number) => void; compact?: boolean };
+type Props = { onDepth?: (deepest: number) => void; lesson?: boolean };
 
 /** The body from the inside. The hand on the ruler can be pulled down, and the blood answers. */
-export function InsideView({ onDepth, compact }: Props) {
+export function InsideView({ onDepth, lesson }: Props) {
   const t = en.inside;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const grip = useRef({ held: false, from: 0, start: 0, goal: 0, last: -1e9, unit: 40 });
-  const [shown, setShown] = useState(0);
+  const handle = useRef<HTMLDivElement>(null);
+  const figure = useRef<HTMLSpanElement>(null);
+  /** Many times a second, so it goes straight to the page. */
+  const write = (cm: number) => {
+    const b = box.current;
+    if (!b || !handle.current || !figure.current) return;
+    b.style.setProperty("--cm", cm.toFixed(3));
+    const text = cm.toFixed(1);
+    if (figure.current.textContent === text) return;
+    figure.current.textContent = text;
+    b.dataset.state = cm < DEEP.min - 0.05 ? "shallow" : cm > DEEP.max + 0.05 ? "deep" : "good";
+    handle.current.setAttribute("aria-valuenow", text);
+    handle.current.setAttribute("aria-valuetext", `${text} cm`);
+  };
   const told = useRef(onDepth);
   useEffect(() => {
     told.current = onDepth;
   });
 
-  useEffect(() => {
-    const c = canvas.current;
-    const b = box.current;
-    if (!c || !b) return;
-    let gone = false;
-    let loop: ReturnType<typeof play> | undefined;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const near = new IntersectionObserver(async ([e]) => {
-      if (!e.isIntersecting) return;
-      near.disconnect();
-      const { Inside } = await import("@/stage/scenes/inside");
-      const scene: Scene = new Inside();
+  useStage(
+    canvas,
+    async () => {
+      const { Inside: Scene } = await import("@/stage/scenes/inside");
+      const scene = new Scene();
       await scene.load();
-      await Studio.get().prepare(scene);
-      if (gone) return;
+      const still = stillWanted();
       const spring = new Spring(700, 40);
       let phase = 0;
       let landed = false;
       let deepest = 0;
-      loop = play(
-        c,
+      const frame = (dt: number, now: number) => {
+        const g = grip.current;
+        const visitor = g.held || now - g.last < 2600;
+        let cm: number;
+        if (visitor || !spring.resting) {
+          cm = Math.max(0, spring.step(g.held ? g.goal : 0, dt));
+          phase = 0;
+          deepest = Math.max(deepest, cm);
+          if (!g.held && deepest > 0.5) {
+            told.current?.(deepest);
+            deepest = 0;
+          }
+        } else {
+          if (!still) phase = (phase + (dt * 110) / 60) % 1;
+          cm = lesson ? 0 : stroke(phase) * 5.5;
+        }
+        if (cm > 4.4 && !landed) {
+          landed = true;
+          scene.beat();
+        }
+        if (cm < 2) landed = false;
+        scene.push(cm, dt);
+        scene.tick(dt);
+        write(cm);
+      };
+      return {
         scene,
-        (dt, now) => {
-          const g = grip.current;
-          const visitor = g.held || now - g.last < 2600;
-          let cm: number;
-          if (visitor || !spring.resting) {
-            cm = Math.max(0, spring.step(g.held ? g.goal : 0, dt));
-            phase = 0;
-            deepest = Math.max(deepest, cm);
-            if (!g.held && deepest > 0.5) {
-              told.current?.(deepest);
-              deepest = 0;
-            }
-          } else {
-            if (!still) phase = (phase + (dt * 110) / 60) % 1;
-            cm = stroke(phase) * 5.5;
-          }
-          if (cm > 4.4 && !landed) {
-            landed = true;
-            scene.beat();
-          }
-          if (cm < 2) landed = false;
-          scene.push(cm, dt);
-          scene.tick(dt);
-          b.style.setProperty("--cm", cm.toFixed(3));
-          setShown(Math.round(cm * 10) / 10);
-        },
-        (w, h) => {
+        frame,
+        fit: (w, h) => {
           const cam = scene.camera;
           cam.position.set(-0.55, 0.78, 2.7);
-          if (w > 900 && !compact) {
+          if (w > 860) {
             cam.fov = 17.5;
             cam.lookAt(-0.1, 0.4, 0);
-            aimAt(cam, { x: 0, y: 0, w: w * 0.66, h }, w, h);
+            // The words stand on the right of the landing page and on the left of the lesson.
+            aimAt(cam, lesson ? { x: w * 0.36, y: 0, w: w * 0.64, h } : { x: 0, y: 0, w: w * 0.66, h }, w, h);
           } else {
             cam.fov = w / h > 1 ? 17 : 21;
             cam.lookAt(-0.12, 0.33, 0);
             aimAt(cam, { x: 0, y: 0, w: w * 0.92, h }, w, h);
           }
-          grip.current.unit = parseFloat(getComputedStyle(b).getPropertyValue("--tall")) / DEEPEST;
+          if (box.current) grip.current.unit = parseFloat(getComputedStyle(box.current).getPropertyValue("--tall")) / DEEPEST;
         },
-      );
-      c.dataset.ready = "true";
-      b.dataset.ready = "true";
-    }, { rootMargin: "900px" });
-    near.observe(c);
-    return () => {
-      gone = true;
-      near.disconnect();
-      loop?.stop();
-    };
-  }, [compact]);
+      };
+    },
+    () => {
+      if (box.current) box.current.dataset.ready = "true";
+    },
+  );
 
   const hold = (e: React.PointerEvent) => {
     const g = grip.current;
@@ -120,13 +119,12 @@ export function InsideView({ onDepth, compact }: Props) {
     g.held = false;
     g.last = performance.now();
   };
-  const state = shown < DEEP.min ? "shallow" : shown > DEEP.max ? "deep" : "good";
 
   return (
     <div
       ref={box}
       className={styles.view}
-      data-state={state}
+      data-lesson={lesson || undefined}
       style={{ "--a": DEEP.min / DEEPEST, "--b": DEEP.max / DEEPEST, "--of": DEEPEST } as CSSProperties}
     >
       <canvas ref={canvas} role="img" aria-label={t.scene} />
@@ -136,14 +134,14 @@ export function InsideView({ onDepth, compact }: Props) {
         <span className={styles.six}>{t.six}</span>
       </div>
       <div
+        ref={handle}
         className={styles.grip}
         role="slider"
         tabIndex={0}
         aria-label={t.depth}
         aria-valuemin={0}
         aria-valuemax={DEEPEST}
-        aria-valuenow={shown}
-        aria-valuetext={`${shown} cm`}
+        aria-valuenow={0}
         aria-orientation="vertical"
         onPointerDown={hold}
         onPointerMove={pull}
@@ -167,7 +165,7 @@ export function InsideView({ onDepth, compact }: Props) {
         }}
       >
         <b>
-          {shown.toFixed(1)}
+          <span ref={figure}>0.0</span>
           <small>{t.cm}</small>
         </b>
       </div>

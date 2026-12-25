@@ -27,6 +27,7 @@ export class Rescue implements Shot {
   private readonly loose: Loose[] = [];
 
   private pad: THREE.Object3D | null = null;
+  private readonly back: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 
   /** `after`: the same place later, with a cushion where the man was lying. */
   constructor(private readonly after = false) {
@@ -37,8 +38,14 @@ export class Rescue implements Shot {
       new THREE.Vector3(-0.8, 0.35, -0.5),
       "#A6F2D9",
     );
-    this.scene.add(ground(this.lamp, this.pulse), wall(this.lamp));
+    this.back = wall(this.lamp);
+    this.scene.add(ground(this.lamp, this.pulse), this.back);
     this.things();
+  }
+
+  /** The height of the painted foot of the wall, in metres. */
+  foot(height: number) {
+    this.back.material.uniforms.rise.value = height;
   }
 
   async load() {

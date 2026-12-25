@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { SKILLS } from "@/data/skills";
 import { PRACTICES } from "@/practice/info";
 import type { PracticeId } from "@/practice/types";
-import { play } from "@/stage/play";
 import type { Place, Skills as Stage } from "@/stage/scenes/skills";
-import { Studio } from "@/stage/studio";
+import { stillWanted, useStage } from "@/stage/useStage";
 import { ActionLink } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { Switch } from "@/ui/Switch";
@@ -27,42 +26,28 @@ export function Skills() {
     stage.current?.show(skill, place);
   }, [skill, place]);
 
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    let gone = false;
-    let loop: ReturnType<typeof play> | undefined;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // The people of this section arrive when the visitor comes near.
-    const near = new IntersectionObserver(async ([e]) => {
-      if (!e.isIntersecting) return;
-      near.disconnect();
+  useStage(
+    canvas,
+    async () => {
       const { Skills: Scene } = await import("@/stage/scenes/skills");
       const scene = new Scene();
       await scene.load();
-      await Studio.get().prepare(scene);
-      if (gone) return;
-      scene.show(...wish.current, true);
-      stage.current = scene;
-      loop = play(
-        c,
+      const still = stillWanted();
+      return {
         scene,
-        (dt) => scene.tick(dt, still),
-        (w, h) => {
+        frame: (dt) => scene.tick(dt, still),
+        fit: (w, h) => {
           // On a wide page the canvas starts further left than the people, so that the floor has no edge.
           const extra = w > 700 ? innerWidth * 0.2 : 0;
           aimAt(scene.camera, { x: extra, y: 0, w: w - extra, h }, w, h);
         },
-      );
-      c.dataset.ready = "true";
-    }, { rootMargin: "900px" });
-    near.observe(c);
-    return () => {
-      gone = true;
-      near.disconnect();
-      loop?.stop();
-    };
-  }, []);
+      };
+    },
+    (scene) => {
+      scene.show(...wish.current, true);
+      stage.current = scene;
+    },
+  );
 
   const now = t.of[skill];
   return (

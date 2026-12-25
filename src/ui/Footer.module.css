@@ -9,18 +9,18 @@
 .name p {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(56px, 6vw, 92px);
+  font-size: clamp(3.5rem, 6vw, 5.75rem);
   line-height: 0.9;
   margin-top: 14px;
 }
 
 .name .made {
-  font: 500 18px / 1.5 var(--text);
+  font: 500 1.125rem / 1.5 var(--text);
   margin-top: 18px;
 }
 
 .footer h2 {
-  font-size: 23px;
+  font-size: 1.4375rem;
   margin-bottom: 14px;
 }
 
@@ -49,7 +49,7 @@
 .footer dd {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 23px;
+  font-size: 1.4375rem;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
@@ -71,6 +71,6 @@
   }
 
   .name p {
-    font-size: 68px;
+    font-size: 4.25rem;
   }
 }

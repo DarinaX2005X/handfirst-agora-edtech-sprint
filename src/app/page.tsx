@@ -9,11 +9,13 @@ import { Skills } from "@/landing/Skills";
 import { Sources } from "@/landing/Sources";
 import { Footer } from "@/ui/Footer";
 import { Header } from "@/ui/Header";
+import { Opening } from "@/ui/Opening";
 
 export default function Page() {
   return (
     <>
       <Header opening />
+      <Opening />
       <main>
         <Hero />
         <Skills />

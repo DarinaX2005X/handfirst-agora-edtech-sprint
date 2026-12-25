@@ -19,7 +19,7 @@
 }
 
 .head h2 {
-  font-size: clamp(38px, 4.1vw, 62px);
+  font-size: clamp(2.375rem, 4.1vw, 3.875rem);
 }
 
 .head p {
@@ -41,7 +41,7 @@
 }
 
 .list h3 {
-  font-size: clamp(24px, 2.05vw, 30px);
+  font-size: clamp(1.5rem, 2.05vw, 1.875rem);
   font-weight: 700;
 }
 
@@ -158,6 +158,6 @@ li[data-open] .more > div {
   }
 
   .list h3 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
 }
