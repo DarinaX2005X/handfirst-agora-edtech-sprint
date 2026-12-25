@@ -224,6 +224,10 @@
   line-height: 1.3;
 }
 
+.line[data-much] {
+  font-size: calc(var(--held) * 0.0222);
+}
+
 .line span {
   opacity: 0.32;
   transition: opacity 0.3s;

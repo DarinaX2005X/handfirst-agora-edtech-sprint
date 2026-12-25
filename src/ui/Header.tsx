@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import { ActionLink } from "./Action";
 import styles from "./Header.module.css";
 import { LESSON } from "./links";
@@ -10,7 +10,8 @@ import { Mark } from "./Mark";
 
 /** On the landing page the name joins the sign only when the large one has scrolled away. */
 export function Header({ opening }: { opening?: boolean }) {
-  const t = en.nav;
+  const words = useWords();
+  const t = words.nav;
   const [named, setNamed] = useState(!opening);
   useEffect(() => {
     if (!opening) return;
@@ -22,9 +23,9 @@ export function Header({ opening }: { opening?: boolean }) {
   }, [opening]);
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.home} aria-label={en.name} data-named={named || undefined}>
+      <Link href="/" className={styles.home} aria-label={words.name} data-named={named || undefined}>
         <Mark size={40} />
-        <span aria-hidden="true">{en.name}</span>
+        <span aria-hidden="true">{words.name}</span>
       </Link>
       <nav aria-label={t.label} className={styles.nav}>
         <Link href="/#skills">{t.skills}</Link>

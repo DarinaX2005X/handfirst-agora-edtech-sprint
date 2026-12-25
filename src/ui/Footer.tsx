@@ -1,18 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { NUMBERS } from "@/data/numbers";
+import { lessonAt } from "@/data/open";
 import { SKILLS } from "@/data/skills";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import styles from "./Footer.module.css";
 import { Mark } from "./Mark";
 
 export function Footer() {
-  const t = en.footer;
-  const nav = en.nav;
+  const words = useWords();
+  const t = words.footer;
+  const nav = words.nav;
   return (
     <footer className={styles.footer}>
       <div className={styles.name}>
         <Mark size={92} />
-        <p>{en.name}</p>
+        <p>{words.name}</p>
         <p className={styles.made}>{t.made}</p>
       </div>
       <nav aria-label={t.learn}>
@@ -20,7 +24,7 @@ export function Footer() {
         <ul>
           {SKILLS.map((s) => (
             <li key={s.id}>
-              <Link href={s.lesson ?? "/#skills"}>{en.skills.of[s.id].name}</Link>
+              <Link href={lessonAt(s.id) ?? "/#skills"}>{words.skills.of[s.id].name}</Link>
             </li>
           ))}
         </ul>
@@ -47,7 +51,7 @@ export function Footer() {
         <dl>
           {NUMBERS.map((n) => (
             <div key={n.id}>
-              <dt>{en.call.countries[n.id]}</dt>
+              <dt>{words.call.countries[n.id]}</dt>
               <dd>{n.number}</dd>
             </div>
           ))}

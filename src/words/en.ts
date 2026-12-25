@@ -196,16 +196,12 @@ export const en = {
     },
   },
   game: {
-    title: "Then a whole emergency at once",
-    line: "The game puts your skills into one street. Somebody collapses, people around you panic, and you decide: who calls, who runs for the defibrillator, who takes over when your arms get tired, and whether there is a doctor among them.",
-    level: "How hard it is",
-    levels: { easy: "Easy", medium: "Medium", hard: "Hard" },
-    of: {
-      easy: "One person stands by and does what you ask. The screen reminds you of the next step.",
-      medium: "Three people with their own ideas. You have to tell each of them what to do.",
-      hard: "A crowd, noise, a wrong address on the phone, and nobody reminds you of anything.",
-    },
-    scene: "An evening street with small shops. A woman kneels at the side of a man on the ground, and people stand around them.",
+    before: "One ordinary evening",
+    after: "somebody falls",
+    line: "The game puts your skills into a street in Ho Chi Minh City. People stand around and look at you, and you decide who calls, who runs for the defibrillator and who takes over when your arms get tired.",
+    play: "Play the easy level",
+    again: "See it again",
+    scene: "Three pictures from the game. A lively street in the evening. A man sinks to his knees and all colour leaves the street. He lies on the ground, and people stand around him.",
   },
   sourceLabel: "Source",
   sources: {

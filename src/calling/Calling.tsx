@@ -108,7 +108,7 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
           </p>
           <p className={styles.state}>{stage === "ringing" ? t.notDialled : stage === "talking" ? t.speaker : t.over}</p>
           {stage === "talking" && (
-            <p className={styles.line} aria-live="polite">
+            <p className={styles.line} aria-live="polite" data-much={(call.now?.text.length ?? 0) > 120 || undefined}>
               {parts.map((p, i) => (
                 <span key={i} data-said={!speaking || i <= state.part || undefined} data-place={"slot" in p || undefined}>
                   {p.text}{" "}
@@ -117,7 +117,7 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
             </p>
           )}
           {call.review && (
-            <p className={styles.line}>
+            <p className={styles.line} data-much={call.review.better.length > 120 || undefined}>
               <b>{t.better}</b>
               <span data-said="">{call.review.better}</span>
             </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { lessonAt } from "@/data/open";
 import { SKILLS } from "@/data/skills";
 import { PRACTICES } from "@/practice/info";
 import type { PracticeId } from "@/practice/types";
@@ -62,6 +63,7 @@ export function Skills() {
 
   const now = t.of[skill];
   const chosen = SKILLS.find((s) => s.id === skill)!;
+  const lesson = lessonAt(chosen.id);
   return (
     <section id="skills" className={styles.skills} aria-labelledby="skills-title">
       <header className={styles.head}>
@@ -100,8 +102,8 @@ export function Skills() {
         <div key={skill}>
           <p className={styles.what}>{now.what}</p>
           <SourceLine of={chosen.sources} />
-          {chosen.lesson && (
-            <ActionLink href={chosen.lesson} tone="paper" small>
+          {lesson && (
+            <ActionLink href={lesson} tone="paper" small>
               {t.open}
             </ActionLink>
           )}

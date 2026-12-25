@@ -1,91 +1,96 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { Level, Street } from "@/stage/scenes/street";
-import { kept } from "@/stage/keep";
-import { stillWanted, useStage } from "@/stage/useStage";
-import { Switch } from "@/ui/Switch";
-import { en } from "@/words/en";
+import { build } from "@/stage/arrival";
+import { ActionLink } from "@/ui/Action";
+import { useWords } from "@/words";
 import styles from "./Game.module.css";
 
+const MOMENTS = ["evening", "fall", "people"] as const;
+type Moment = (typeof MOMENTS)[number];
+/** An ordinary evening long enough to look around, and one second in which it ends. */
+const LASTS = { evening: 2600, fall: 1250 };
+
+/** The moment the game is about, told with three pictures of the game itself. */
 export function Game() {
-  const t = en.game;
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<Street | null>(null);
-  const [level, setLevel] = useState<Level>("medium");
-  const wish = useRef<Level>("medium");
+  const t = useWords().game;
+  const root = useRef<HTMLElement>(null);
+  // Without scripts, and for whoever wants no movement, the last picture and all the words stand there.
+  const [moment, setMoment] = useState<Moment>("people");
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
-    wish.current = level;
-    stage.current?.level(level);
-  }, [level]);
-
-  useStage(
-    "game",
-    canvas,
-    async () => {
-      await document.fonts.load("800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn Sửa xe máy");
-      const scene = await kept("street", async () => {
-        const s = new (await import("@/stage/scenes/street")).Street();
-        s.level(wish.current);
-        await s.load();
-        return s;
-      });
-      const still = stillWanted();
-      return {
-        scene,
-        frame: (dt) => scene.tick(dt, still),
-        states: [
-          () => {
-            scene.level("hard");
-            for (let i = 0; i < 20; i++) scene.tick(0.05);
-          },
-          () => {
-            scene.level(wish.current);
-            for (let i = 0; i < 20; i++) scene.tick(0.05);
-          },
-        ],
-        fit: (w, h) => {
-          scene.camera.fov = w / h > 1.4 ? 38 : 46;
-        },
-      };
-    },
-    (scene) => {
-      scene.level(wish.current);
-      stage.current = scene;
-    },
-  );
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    const look = (e: PointerEvent) => {
-      const box = c.getBoundingClientRect();
-      stage.current?.glance(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
-    };
-    c.addEventListener("pointermove", look);
-    return () => c.removeEventListener("pointermove", look);
+    const pictures = [...root.current!.querySelectorAll("img")];
+    build("game", async (step) => {
+      for (const [i, picture] of pictures.entries()) {
+        await picture.decode().catch(() => undefined);
+        step((i + 1) / pictures.length);
+      }
+    });
   }, []);
 
+  useEffect(() => {
+    const el = root.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    let told = false;
+    const stop = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+    };
+    const watch = new IntersectionObserver(
+      (all) => {
+        const e = all.at(-1)!;
+        if (e.intersectionRatio > 0.55 && !told) {
+          told = true;
+          timers = [
+            setTimeout(() => setMoment("fall"), LASTS.evening),
+            setTimeout(() => setMoment("people"), LASTS.evening + LASTS.fall),
+          ];
+        } else if (!e.isIntersecting) {
+          // Out of sight the evening begins anew.
+          stop();
+          told = false;
+          setMoment("evening");
+        }
+      },
+      { threshold: [0, 0.56] },
+    );
+    watch.observe(el);
+    return () => {
+      stop();
+      watch.disconnect();
+    };
+  }, [round]);
+
   return (
-    <section id="game" className={styles.game} aria-labelledby="game-title">
-      <div className={styles.street}>
-        <canvas ref={canvas} role="img" aria-label={t.scene} />
+    <section id="game" ref={root} className={styles.game} data-moment={moment} aria-labelledby="game-title">
+      <div className={styles.street} role="img" aria-label={t.scene}>
+        {MOMENTS.map((m) => (
+          <Image key={m} src={`/game/stills/${m}.webp`} alt="" fill sizes="100vw" loading="eager" data-picture={m} />
+        ))}
       </div>
       <div className={styles.words}>
-        <h2 id="game-title">{t.title}</h2>
-        <p>{t.line}</p>
-        <div className={styles.level}>
-          <Switch
-            label={t.level}
-            value={level}
-            onChange={setLevel}
-            options={[
-              ["easy", t.levels.easy],
-              ["medium", t.levels.medium],
-              ["hard", t.levels.hard],
-            ]}
-          />
-          <p aria-live="polite">{t.of[level]}</p>
+        <h2 id="game-title">
+          {t.before} <span>{t.after}</span>
+        </h2>
+        <div className={styles.then}>
+          <p>{t.line}</p>
+          <p className={styles.ways}>
+            <ActionLink href="/game" size="large">
+              {t.play}
+            </ActionLink>
+            <button
+              type="button"
+              onClick={() => {
+                setMoment("evening");
+                setRound(round + 1);
+              }}
+            >
+              {t.again}
+            </button>
+          </p>
         </div>
       </div>
     </section>
