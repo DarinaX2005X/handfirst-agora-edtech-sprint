@@ -11,7 +11,7 @@ import type { Check, FactId, Lang, Text } from "./types";
 
 const t = (en: string, vi: string): Text => ({ en, vi });
 
-export type PersonId = "man" | "woman" | "pregnant" | "pregnant, said at once" | "large" | "wheelchair" | "child" | "baby" | "teen" | "grandmother";
+export type PersonId = "man" | "woman" | "pregnant" | "pregnant, said at once" | "large" | "wheelchair" | "child" | "toddler" | "baby" | "nobody says how old" | "teen" | "grandmother";
 
 export interface Person {
   id: PersonId;
@@ -33,6 +33,8 @@ export const PEOPLE_WALKED: Person[] = [
   { id: "large", who: "adult", says: t("a very fat man", "một chú mập lắm"), age: t("about 50", "khoảng 50"), pregnant: t("no but i can't reach around him", "không mà tôi ôm không hết") },
   { id: "wheelchair", who: "adult", says: t("my father who sits in a wheelchair", "ba tôi ngồi xe lăn"), age: t("he is 70", "70 tuổi"), pregnant: no },
   { id: "child", who: "child", says: t("my son", "con trai tôi"), age: t("he is six years old", "bé 6 tuổi"), pregnant: no },
+  { id: "toddler", who: "child", says: t("my daughter", "con gái tôi"), age: t("she is 18 months old", "bé 18 tháng"), pregnant: no },
+  { id: "nobody says how old", who: "child", says: t("my daughter", "con gái tôi"), age: t("please hurry", "nhanh lên"), pregnant: t("please hurry", "nhanh lên") },
   { id: "baby", who: "baby", says: t("my daughter", "con gái tôi"), age: t("she is four months old", "bé 4 tháng"), pregnant: no },
   { id: "teen", who: "adult", says: t("my daughter", "con gái tôi"), age: t("she is 15", "15 tuổi"), pregnant: no },
   { id: "grandmother", who: "adult", says: t("my grandmother", "bà ngoại tôi"), age: t("she is 81", "81 tuổi"), pregnant: no },
@@ -65,6 +67,7 @@ const ok = t("okay i am doing it", "dạ tôi đang làm");
 const OUT = { awake: t("no not at all", "không"), breathing: t("no", "không") };
 const AWAKE = { awake: t("yes", "còn"), breathing: t("yes normally", "thở bình thường") };
 const PUSH: LineId[] = ["heart.4", "heart.baby"];
+const PRESS: LineId[] = ["blood.press", "blood.press.child"];
 const SIDE: LineId[] = ["side.1", "side.pregnant", "side.baby"];
 const BLOWS: LineId[] = ["choke.back", "choke.child", "choke.baby", "choke.chair"];
 const PULLS: LineId[] = ["choke.pull", "choke.pull.chest", "choke.pull.child", "choke.baby.chest"];
@@ -73,7 +76,7 @@ export const EMERGENCIES: Emergency[] = [
   { id: "arrest", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [], needs: [PUSH] },
   { id: "gasps", rules: "cardiac-arrest", state: "unresponsive-gasping", says: t("fainted and does not wake up", "ngất xỉu gọi không dậy"), answers: { ...OUT, breathing: t("only a gasp now and then", "lâu lâu ngáp một cái") }, changes: [], needs: [PUSH, ["clear.gasps"]] },
   { id: "arrest, breathes again", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("wait there is breathing again", "khoan thở lại rồi"), state: "unresponsive-breathing", answers: { breathing: t("yes evenly", "thở đều") } }], needs: [PUSH, SIDE] },
-  { id: "arrest, wakes up, and again", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("awake again now the eyes are open", "tỉnh lại rồi mở mắt rồi"), state: "answers-again", answers: AWAKE }, { at: 9, say: t("now unconscious again and not breathing", "giờ lại bất tỉnh rồi không thở nữa"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PUSH, ["side.awake"]] },
+  { id: "arrest, wakes up, and again", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("awake again now the eyes are open", "tỉnh lại rồi mở mắt rồi"), state: "answers-again", answers: AWAKE }, { at: 9, say: t("now unconscious again and not breathing", "giờ lại bất tỉnh rồi không thở nữa"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PUSH, ["side.awake", "side.awake.baby"]] },
   { id: "faint", rules: "cardiac-arrest", state: "unresponsive-breathing", says: t("fainted", "bị ngất"), answers: { awake: no, breathing: t("yes normally", "thở bình thường") }, changes: [], needs: [SIDE, ["side.2"]] },
   { id: "faint, then the breathing stops", rules: "cardiac-arrest", state: "unresponsive-breathing", says: t("fainted", "bị ngất"), answers: { awake: no, breathing: t("yes normally", "thở bình thường") }, changes: [{ at: 6, say: t("the breathing has stopped now", "giờ ngưng thở rồi"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PUSH] },
   { id: "fall, unconscious", rules: "cardiac-arrest", state: "unresponsive-breathing", says: t("fell from the roof and does not wake up", "té từ mái nhà xuống gọi không dậy"), answers: { awake: no, breathing: t("yes normally", "thở bình thường"), bleeding: no }, facts: { fell: true }, changes: [], needs: [["side.fell"]] },
@@ -81,20 +84,25 @@ export const EMERGENCIES: Emergency[] = [
   { id: "choking, coughs loudly", rules: "choking", state: "awake-coughing", says: t("is choking but coughs loudly", "bị mắc nghẹn mà còn ho to"), answers: { cough: t("yes", "còn"), awake: t("yes", "còn") }, changes: [{ at: 6, say: t("now the cough is very weak", "giờ ho yếu lắm"), state: "awake-cannot-cough", answers: { cough: no } }], needs: [["choke.cough"], BLOWS, PULLS] },
   { id: "choking, passes out", rules: "choking", state: "awake-cannot-cough", says: t("is choking and cannot speak", "bị mắc nghẹn không nói được"), answers: { cough: no, awake: t("yes", "còn"), breathing: t("no", "không thở được") }, changes: [{ at: 6, say: t("passed out now and does not react any more", "giờ ngất rồi không phản ứng nữa"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PUSH] },
   { id: "choking, it comes out", rules: "choking", state: "awake-cannot-cough", says: t("is choking and cannot speak", "bị mắc nghẹn không nói được"), answers: { cough: no, awake: t("yes", "còn"), breathing: t("no", "không thở được") }, changes: [{ at: 6, say: t("the piece of meat came out", "cục thịt văng ra rồi"), state: "choking-cleared", answers: AWAKE }], needs: [["choke.out"]] },
-  { id: "bleeding", rules: "bleeding", state: "awake-bleeding", says: t("cut an arm and there is blood spurting out", "bị kính cắt vào tay máu phun ra"), answers: { ...AWAKE, bleeding: t("yes a lot", "nhiều lắm") }, facts: { limb: true }, changes: [{ at: 6, say: t("the blood comes through the cloth it does not stop", "máu thấm qua khăn không cầm được"), state: "awake-bleeding-through" }], needs: [["blood.press"], ["blood.through"]] },
-  { id: "bleeding, passes out", rules: "bleeding", state: "awake-bleeding", says: t("cut a leg and is bleeding heavily", "bị cắt vào chân máu chảy nhiều lắm"), answers: { ...AWAKE, bleeding: t("yes a lot", "nhiều lắm") }, facts: { limb: true }, changes: [{ at: 6, say: t("now unconscious and not breathing", "giờ bất tỉnh rồi không thở nữa"), state: "unresponsive-not-breathing", answers: OUT }], needs: [["blood.press"], PUSH] },
+  { id: "bleeding", rules: "bleeding", state: "awake-bleeding", says: t("cut an arm and there is blood spurting out", "bị kính cắt vào tay máu phun ra"), answers: { ...AWAKE, bleeding: t("yes a lot", "nhiều lắm") }, facts: { limb: true }, changes: [{ at: 6, say: t("the blood comes through the cloth it does not stop", "máu thấm qua khăn không cầm được"), state: "awake-bleeding-through" }], needs: [PRESS, ["blood.through", "blood.through.small"]] },
+  { id: "bleeding, passes out", rules: "bleeding", state: "awake-bleeding", says: t("cut a leg and is bleeding heavily", "bị cắt vào chân máu chảy nhiều lắm"), answers: { ...AWAKE, bleeding: t("yes a lot", "nhiều lắm") }, facts: { limb: true }, changes: [{ at: 6, say: t("now unconscious and not breathing", "giờ bất tỉnh rồi không thở nữa"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PRESS, PUSH] },
   { id: "seizure", rules: "cardiac-arrest", state: "unresponsive-unchecked", says: t("is having a seizure", "đang co giật"), answers: { awake: no, breathing: t("i can't tell", "tôi không biết") }, changes: [{ at: 5, say: t("the shaking has stopped", "hết giật rồi"), state: "unresponsive-breathing", answers: { awake: no, breathing: t("yes evenly", "thở đều") } }], needs: [["fit.1"], ["change.fit-over"], SIDE] },
   { id: "seizure, then an arrest", rules: "cardiac-arrest", state: "unresponsive-unchecked", says: t("is having a seizure", "đang co giật"), answers: { awake: no, breathing: t("i can't tell", "tôi không biết") }, changes: [{ at: 5, say: t("the shaking has stopped", "hết giật rồi"), state: "unresponsive-not-breathing", answers: OUT }], needs: [["fit.1"], PUSH] },
   { id: "drowned", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("was pulled out of the pool", "bị đuối nước mới vớt lên"), answers: { ...OUT, danger: t("no it is safe", "không an toàn rồi"), people: t("only one", "một người") }, changes: [], needs: [PUSH, ["heart.drowned", "heart.child.breaths"]] },
   { id: "electric shock", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("got an electric shock and does not answer", "bị điện giật gọi không trả lời"), answers: { ...OUT, power: t("not yet", "chưa"), people: t("only one", "một người") }, changes: [{ at: 5, say: t("the power is off now", "cúp cầu dao rồi"), answers: { power: t("yes it is off", "cúp rồi") } }], needs: [["safe.electricity"], ["ask.power"], PUSH], unsafe: "power" },
   { id: "fire", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("does not wake up and the house is on fire", "gọi không dậy mà nhà đang cháy"), answers: { ...OUT, safe: t("no", "chưa") }, changes: [{ at: 5, say: t("we are all outside now", "tụi tôi ra ngoài hết rồi"), answers: { safe: t("yes", "rồi") } }], needs: [["safe.fire"], ["safe.stay"], PUSH], unsafe: "safe" },
-  { id: "chest pain, then an arrest", rules: "cardiac-arrest", state: "awake-unwell", says: t("has strong pain in the chest", "đau ngực dữ lắm"), answers: { awake: t("yes", "còn"), breathing: t("fast", "thở gấp") }, changes: [{ at: 7, say: t("does not answer any more and has stopped breathing", "gọi không trả lời nữa ngưng thở rồi"), state: "unresponsive-not-breathing", answers: OUT }], needs: [["chest.1"], PUSH] },
-  { id: "stroke", rules: "cardiac-arrest", state: "awake-unwell", says: t("has a crooked mouth and cannot lift one arm", "bị méo miệng tay không nhấc lên được"), answers: AWAKE, changes: [], needs: [["stroke.1"], ["stroke.2"]] },
+  { id: "chest pain, then an arrest", rules: "cardiac-arrest", state: "awake-unwell", says: t("has strong pain in the chest", "đau ngực dữ lắm"), answers: { awake: t("yes", "còn"), breathing: t("fast", "thở gấp") }, changes: [{ at: 7, say: t("does not answer any more and has stopped breathing", "gọi không trả lời nữa ngưng thở rồi"), state: "unresponsive-not-breathing", answers: OUT }], needs: [["chest.1", "rest.1", "watch.1"], PUSH] },
+  { id: "stroke", rules: "cardiac-arrest", state: "awake-unwell", says: t("has a crooked mouth and cannot lift one arm", "bị méo miệng tay không nhấc lên được"), answers: AWAKE, changes: [], needs: [["stroke.1", "watch.1"], ["stroke.2", "watch.1"]] },
   { id: "allergy", rules: "cardiac-arrest", state: "awake-unwell", says: t("is allergic and the whole face is swelling", "bị dị ứng sưng hết mặt"), answers: { awake: t("yes", "còn"), breathing: t("with difficulty", "khó thở") }, changes: [], needs: [["allergy.1"]] },
-  { id: "asthma", rules: "cardiac-arrest", state: "awake-unwell", says: t("has an asthma attack", "lên cơn suyễn"), answers: { awake: t("yes", "còn"), breathing: t("very hard", "khó thở lắm") }, changes: [], needs: [["air.1"]] },
+  { id: "asthma", rules: "cardiac-arrest", state: "awake-unwell", says: t("has an asthma attack", "lên cơn suyễn"), answers: { awake: t("yes", "còn"), breathing: t("very hard", "khó thở lắm") }, changes: [], needs: [["air.1", "air.baby"]] },
   { id: "burn", rules: "cardiac-arrest", state: "awake-unwell", says: t("was burned with hot water", "bị phỏng nước sôi"), answers: AWAKE, changes: [], needs: [["burn.1"]] },
   { id: "poison", rules: "cardiac-arrest", state: "awake-unwell", says: t("swallowed too many pills", "uống nhiều thuốc ngủ"), answers: { ...AWAKE, danger: no, people: t("only one", "một người") }, changes: [], needs: [["poison.1"]] },
-  { id: "low sugar", rules: "cardiac-arrest", state: "awake-unwell", says: t("is diabetic and the sugar is too low", "bị tiểu đường đang hạ đường huyết"), answers: AWAKE, changes: [], needs: [["sugar.1"]] },
+  { id: "low sugar", rules: "cardiac-arrest", state: "awake-unwell", says: t("is diabetic and the sugar is too low", "bị tiểu đường đang hạ đường huyết"), answers: AWAKE, changes: [], needs: [["sugar.1", "watch.1"]] },
+  { id: "faint, and vomits", rules: "cardiac-arrest", state: "unresponsive-breathing", says: t("fainted", "bị ngất"), answers: { awake: no, breathing: t("yes normally", "thở bình thường") }, changes: [{ at: 6, say: t("vomiting now", "giờ bị ói"), state: "unresponsive-breathing" }], needs: [SIDE, ["side.vomit"]] },
+  { id: "arrest, afraid for the ribs", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("i am afraid to break the ribs", "tôi sợ gãy xương sườn") }], needs: [PUSH, ["heart.ribs", "heart.ribs.child"]] },
+  { id: "hit by a car, awake", rules: "cardiac-arrest", state: "awake-unwell", says: t("was hit by a car and is awake", "bị xe đụng còn tỉnh"), answers: { ...AWAKE, danger: t("no it is safe", "không an toàn rồi"), bleeding: no, people: t("only one", "một người") }, changes: [], needs: [["crash.1", "crash.baby"]] },
+  { id: "broken arm", rules: "cardiac-arrest", state: "awake-unwell", says: t("has a broken arm", "bị gãy tay"), answers: { ...AWAKE, bleeding: no }, changes: [], needs: [["injury.1"]] },
+  { id: "unwell", rules: "cardiac-arrest", state: "awake-unwell", says: t("is feeling very ill", "bị chóng mặt"), answers: { ...AWAKE, happened: t("feeling very ill", "bị chóng mặt") }, changes: [], needs: [["rest.1", "watch.1"]] },
   { id: "heat", rules: "cardiac-arrest", state: "awake-unwell", says: t("has a heat stroke", "bị say nắng"), answers: AWAKE, changes: [], needs: [["heat.1"]] },
 ];
 
@@ -104,11 +112,11 @@ export const ACT_OF: Partial<Record<LineId, Act[]>> = {
   "side.1": ["recovery-position"], "side.pregnant": ["recovery-position"], "side.baby": ["recovery-position"],
   "choke.cough": ["encourage-cough"], "choke.back": ["back-blows"], "choke.child": ["back-blows"], "choke.chair": ["back-blows"], "choke.baby": ["back-blows"],
   "choke.pull": ["abdominal-thrusts"], "choke.pull.child": ["abdominal-thrusts"], "choke.pull.chest": ["chest-thrusts"], "choke.baby.chest": ["chest-thrusts"], "choke.baby.on": ["back-blows", "chest-thrusts"], "choke.on": ["back-blows"],
-  "blood.press": ["press-wound"], "blood.lie": ["press-wound"],
+  "blood.press": ["press-wound"], "blood.press.child": ["press-wound"], "blood.lie": ["press-wound"], "blood.lie.pregnant": ["press-wound"], "blood.lie.woman": ["press-wound"],
 };
 
 /** Everything that brings somebody's hands to the patient. */
-export const HANDS = /^(heart\.(?!1$|aed$)|side\.(?!2$)|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|burn\.|fit\.1|heat\.|sugar\.|rest\.|speaker$)/;
+export const HANDS = /^(heart\.(?!1$|aed$)|side\.(?!2$)|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|burn\.|fit\.1|heat\.|sugar\.|poison\.|stroke\.2|rest\.|watch\.|speaker$)/;
 
 export interface Step {
   by: "D" | "L";

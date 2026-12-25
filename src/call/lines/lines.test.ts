@@ -11,7 +11,7 @@ import { DISPATCHER, LINES, PEOPLE, type Line } from ".";
  */
 const TALK = new Set([
   "hello", "place.name", "place.home", "place.ask-somebody", "place.read", "place.right", "place.sent", "place.wrong", "place.two",
-  "ask.happened", "ask.happened.again", "ask.phone.again", "self.alone", "self.age", "clear.awake",
+  "ask.happened", "ask.happened.again", "ask.hurt", "ask.phone.again", "self.alone", "self.age", "clear.awake",
   "calm.1", "calm.2", "calm.3", "calm.hands", "still.there", "still.there.2", "thanks", "good", "again.short",
   "people.helper", "change.stopped", "end.near", "end.crew",
 ]);

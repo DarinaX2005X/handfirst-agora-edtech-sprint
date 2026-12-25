@@ -26,6 +26,8 @@ export const DISPATCHER = {
   /* ---------------------------------------------------------- the questions */
   "ask.happened": say("calm", "What has happened?", "Chuyện gì xảy ra vậy?"),
   "ask.happened.again": say("calm", "Tell me what you see. What happened to {him}?", "Kể cho tôi những gì bạn thấy. Người bệnh bị sao?"),
+  /** After a fire, gas or a crash, when everybody has got away and nobody was named yet. */
+  "ask.hurt": say("calm", "Is anybody hurt or unwell? Who is it, and what do you see?", "Có ai bị thương hay thấy khó chịu trong người không? Ai vậy, bạn thấy sao?"),
   "ask.awake": say("calm", "{Is} {he} awake? {Does} {he} answer you?", "Người bệnh còn tỉnh không? Gọi có trả lời không?", "erc-everyone", "rcuk-bls"),
   "ask.awake.again": say("firm", "Shake {his} shoulders and ask loudly: can you hear me? What {does} {he} do?", "Lay hai vai người bệnh rồi hỏi to: có nghe không? Người bệnh phản ứng sao?", "sja-cpr"),
   "ask.breathing": say("calm", "{Is} {he} breathing normally?", "Người bệnh thở có bình thường không?", "erc-everyone", "rcuk-bls"),
@@ -90,24 +92,25 @@ export const DISPATCHER = {
 
   /* ------------------------------------------------- the heart has stopped */
   "heart.1": say("firm", "{His} heart may have stopped. You can help {him} now, and I tell you how.", "Có thể tim người bệnh ngưng rồi. Bạn giúp được, tôi sẽ chỉ từng bước.", "rcuk-bls"),
-  "heart.2": say("firm", "Lay {him} flat on {his} back and kneel beside {his} chest.", "Để người bệnh nằm ngửa trên mặt phẳng, bạn quỳ sát bên ngực.", "sja-cpr", "erc-everyone", "skds-cardiac-arrest"),
+  "heart.2": say("firm", "Lay {him} flat on {his} back and kneel beside {his} chest.", "Để người bệnh nằm ngửa trên mặt phẳng, bạn quỳ sát bên ngực.", "sja-cpr", "erc-everyone", "skds-cardiac-arrest", "sja-child-cpr"),
   "heart.3": say("firm", "Put the heel of one hand in the middle of the chest and the other hand on top. Straight arms.", "Đặt gót bàn tay vô giữa ngực, tay kia chồng lên. Hai tay thẳng.", "rcuk-bls", "sja-cpr"),
-  "heart.4": say("urgent", "Push hard, five centimetres deep, almost twice a second. Let the chest come up again each time. Now!", "Ép mạnh, sâu năm phân, mỗi giây gần hai cái. Mỗi lần ép xong để ngực nảy lên lại. Bắt đầu đi!", "rcuk-bls"),
+  "heart.4": say("urgent", "Push hard, five centimetres deep, almost twice a second. Let the chest come up again each time. Now!", "Ép mạnh, sâu năm phân, mỗi giây gần hai cái. Mỗi lần ép xong để ngực nảy lên lại. Bắt đầu đi!", "rcuk-bls", "sja-child-cpr"),
   /** After heart.4. From about the middle of a pregnancy the belly presses on the big vessels. */
   "heart.pregnant": say("firm", "If one more person is free, let them move {his} belly with both hands to {his} left side. You go on pushing on the chest.", "Nếu còn dư một người thì nhờ họ dùng hai tay đẩy bụng bầu qua bên trái của người bệnh. Còn bạn vẫn ép tim tiếp.", "rcuk-special", "rcuk-questions"),
   /** Before heart.2, for somebody who sits in a wheelchair or another chair. */
   "heart.chair": say("urgent", "{He} {has} to lie on the floor for this. Put the brakes on, call others to help, hold the head and bring {him} down carefully.", "Muốn ép tim thì phải để nằm dưới sàn. Khóa bánh xe lại, kêu người phụ, đỡ đầu rồi cẩn thận đưa người bệnh xuống.", "rcuk-handling"),
   "heart.count": say("firm", "Count aloud with me. One, two, three, four. One, two, three, four.", "Đếm to cùng tôi. Một, hai, ba, bốn. Một, hai, ba, bốn.", "skds-street"),
-  "heart.on": say("firm", "Do not stop. Go on until {he} breathe{s} normally or the crew takes over.", "Đừng ngưng. Ép tới khi người bệnh thở lại bình thường hoặc có người của xe cấp cứu tới thay.", "rcuk-first-aid", "sja-cpr"),
+  "heart.on": say("firm", "Do not stop. Go on until {he} breathe{s} normally or the crew takes over.", "Đừng ngưng. Ép tới khi người bệnh thở lại bình thường hoặc có người của xe cấp cứu tới thay.", "rcuk-first-aid", "sja-cpr", "sja-baby-cpr", "sja-child-cpr"),
   "heart.aed": say("firm", "Is there a defibrillator near you? Send somebody to fetch it, and stay with {him} yourself.", "Gần đó có máy sốc tim không? Nhờ người chạy đi lấy, còn bạn ở lại với người bệnh.", "rcuk-bls", "sja-defibrillator"),
-  "heart.swap": say("firm", "Change over when somebody can help, every two minutes at the latest. No pause.", "Có người phụ thì thay phiên, trễ nhất hai phút đổi một lần. Đừng để hở lúc nào.", "msd-cpr", "sja-cpr", "skds-cardiac-arrest"),
+  "heart.swap": say("firm", "Change over when somebody can help, every two minutes at the latest. No pause.", "Có người phụ thì thay phiên, trễ nhất hai phút đổi một lần. Đừng để hở lúc nào.", "msd-cpr", "sja-cpr", "skds-cardiac-arrest", "rcuk-children"),
   "heart.child": say("firm", "For a child push with one hand, or with both if one is not enough. Push down a third of the chest.", "Trẻ em thì ép bằng một tay, không đủ sâu thì hai tay. Ép lún xuống một phần ba ngực.", "rcuk-children", "erc-everyone"),
   "heart.child.breaths": say("firm", "If you can do it, give five breaths first. Blow until the chest rises. If you cannot, only push.", "Nếu làm được thì thổi ngạt năm hơi trước, thổi tới khi thấy ngực nhô lên. Không được thì chỉ ép tim.", "rcuk-children", "sja-child-cpr"),
   /** The first step for a baby, in place of heart.2. */
   "heart.baby.lay": say("firm", "Lay the baby on its back on something firm, a table or the floor. The face looks straight up.", "Đặt bé nằm ngửa trên chỗ phẳng và cứng, như mặt bàn hay sàn nhà. Mặt bé hướng thẳng lên trần.", "sja-baby-cpr", "rcuk-children"),
   "heart.baby": say("firm", "Put both thumbs side by side in the middle of the chest, with your fingers around the body. Push down a third of the chest, almost twice a second.", "Đặt hai ngón cái kế nhau vô giữa ngực bé, các ngón kia ôm quanh người. Ấn lún một phần ba ngực, mỗi giây gần hai cái.", "rcuk-children", "sja-baby-cpr"),
   "heart.drowned": say("firm", "If you can do it, give five breaths first. Blow until the chest rises. If you cannot, only push.", "Nếu làm được thì thổi ngạt năm hơi trước, thổi tới khi thấy ngực nhô lên. Không được thì chỉ ép tim.", "rcuk-first-aid", "erc-everyone"),
-  "heart.ribs": say("warm", "To do nothing would be worse. A rib heals. Push on.", "Không làm gì mới là tệ nhất. Gãy xương sườn thì lành được. Ép tiếp đi.", "brc-not-breathing", "rcuk-bls"),
+  "heart.ribs": say("warm", "To do nothing would be worse. A rib heals. Push on.", "Không làm gì mới là tệ nhất. Gãy xương sườn thì lành được. Ép tiếp đi.", "brc-not-breathing", "rcuk-bls", "brc-child-not-breathing"),
+  "heart.ribs.child": say("warm", "The ribs of a small child are flexible and seldom break. To do nothing would be worse. Push on.", "Xương sườn trẻ nhỏ mềm nên ít khi gãy. Không làm gì mới là tệ nhất. Ép tiếp đi.", "brc-baby-not-breathing", "brc-child-not-breathing"),
   "heart.tired": say("firm", "I know it is hard. Who can take over? Until then, do not stop.", "Tôi biết mệt lắm. Có ai thay được không? Chưa có thì đừng ngưng.", "sja-cpr", "rcuk-bls"),
   "heart.cannot": say("firm", "Then call out loudly for somebody who can. I explain it to them.", "Vậy bạn kêu to nhờ người khác làm. Tôi sẽ chỉ cho họ.", "rcuk-bls"),
   "heart.stop": say("firm", "Stop pushing and look. {Is} {he} breathing evenly?", "Ngưng ép rồi nhìn thử. Người bệnh thở đều chưa?", "rcuk-first-aid"),
@@ -115,17 +118,18 @@ export const DISPATCHER = {
   "aed.none": say("firm", "Then your hands are the most important thing. Push on.", "Vậy đôi tay của bạn là quan trọng nhất. Ép tiếp đi.", "erc-everyone"),
 
   /* --------------------------------------------------- unconscious, breathes */
-  "side.1": say("firm", "{He} breathe{s}, that is good. Roll {him} onto {his} side and tilt the head back a little.", "Còn thở là tốt. Cho nằm nghiêng qua một bên, đầu hơi ngửa ra sau.", "sja-recovery", "rcuk-first-aid"),
-  "side.pregnant": say("firm", "{He} breathe{s}, that is good. Roll {him} onto {his} left side and tilt the head back a little.", "Còn thở là tốt. Cho nằm nghiêng qua bên trái, đầu hơi ngửa ra sau.", "ifrc-first-aid", "who-first-aid"),
-  "side.baby": say("firm", "The baby breathes, that is good. Hold it in your arms, the head a little lower than the body.", "Bé còn thở là tốt. Bế bé trên tay, để đầu hơi thấp hơn người.", "sja-baby-recovery"),
+  "side.1": say("firm", "{He} breathe{s}, that is good. Roll {him} onto {his} side and tilt the head back a little.", "Còn thở là tốt. Cho nằm nghiêng qua một bên, đầu hơi ngửa ra sau.", "sja-recovery", "rcuk-first-aid", "rcuk-children"),
+  "side.pregnant": say("firm", "{He} breathe{s}, that is good. Roll {him} onto {his} left side and tilt the head back a little.", "Còn thở là tốt. Cho nằm nghiêng qua bên trái, đầu hơi ngửa ra sau.", "ifrc-first-aid", "who-first-aid", "rcuk-children"),
+  "side.baby": say("firm", "The baby breathes, that is good. Hold it in your arms, the head a little lower than the body.", "Bé còn thở là tốt. Bế bé trên tay, để đầu hơi thấp hơn người.", "sja-baby-recovery", "brc-baby-breathing"),
   "side.2": say("firm", "Watch {his} chest all the time. If the breathing changes, tell me at once.", "Nhìn ngực người bệnh liên tục. Thở khác đi là báo tôi liền.", "rcuk-children", "sja-recovery", "nhs-call"),
-  "side.fell": say("firm", "Leave {him} as {he} lie{s} and hold the head still with both hands. Watch the breathing.", "Để yên như vậy, hai tay giữ đầu cho khỏi nhúc nhích. Canh chừng nhịp thở.", "rcuk-first-aid", "sja-spine"),
-  "side.vomit": say("urgent", "Turn {him} onto {his} side now, so that it can run out of the mouth.", "Lật nằm nghiêng ngay cho chất ói chảy ra ngoài.", "sja-recovery", "brc-breathing"),
-  "side.awake": say("warm", "That is good news. Let {him} rest and do not let {him} stand up. Stay with {him}.", "Vậy là mừng rồi. Để người bệnh nằm nghỉ, đừng cho đứng dậy. Bạn ở bên cạnh nha.", "skds-seizure"),
+  "side.fell": say("firm", "Leave {him} as {he} lie{s} and hold the head still with both hands. Watch the breathing.", "Để yên như vậy, hai tay giữ đầu cho khỏi nhúc nhích. Canh chừng nhịp thở.", "rcuk-first-aid", "sja-spine", "rcuk-children", "anzcor-spine"),
+  "side.vomit": say("urgent", "Turn {him} onto {his} side now, so that it can run out of the mouth.", "Lật nằm nghiêng ngay cho chất ói chảy ra ngoài.", "sja-recovery", "brc-breathing", "rcuk-children", "brc-baby-breathing"),
+  "side.awake": say("warm", "That is good news. Let {him} rest and do not let {him} stand up. Stay with {him}.", "Vậy là mừng rồi. Để người bệnh nằm nghỉ, đừng cho đứng dậy. Bạn ở bên cạnh nha.", "skds-seizure", "anzcor-shock"),
+  "side.awake.baby": say("warm", "That is good news. Hold the baby in your arms, keep it warm and talk to it.", "Vậy là mừng rồi. Bế bé trên tay, giữ ấm và nói chuyện với bé nha.", "anzcor-shock", "brc-children-poisoning"),
 
   /* ---------------------------------------------------------------- choking */
-  "choke.cough": say("firm", "If {he} cough{s} loudly, let {him} cough. Do not hit {him} yet. When the cough gets weak, tell me at once.", "Còn ho to thì cứ để ho. Khoan vỗ lưng. Ho yếu đi thì báo tôi liền.", "rcuk-first-aid", "msd-choking", "nhi-trung-uong"),
-  "choke.back": say("urgent", "Bend {him} forward. Hit {him} hard between the shoulder blades with the heel of your hand, up to five times.", "Cho cúi người tới trước. Dùng gót bàn tay vỗ mạnh giữa hai bả vai, tối đa năm cái.", "rcuk-first-aid", "brc-choking"),
+  "choke.cough": say("firm", "If {he} cough{s} loudly, let {him} cough. Do not hit {him} yet. When the cough gets weak, tell me at once.", "Còn ho to thì cứ để ho. Khoan vỗ lưng. Ho yếu đi thì báo tôi liền.", "rcuk-first-aid", "msd-choking", "nhi-trung-uong", "rcuk-children", "sja-baby-choking"),
+  "choke.back": say("urgent", "Bend {him} forward. Hit {him} hard between the shoulder blades with the heel of your hand, up to five times.", "Cho cúi người tới trước. Dùng gót bàn tay vỗ mạnh giữa hai bả vai, tối đa năm cái.", "rcuk-first-aid", "brc-choking", "anzcor-airway"),
   "choke.child": say("urgent", "Kneel beside the child and bend it forward. Hit between the shoulder blades with the heel of your hand, up to five times, not as hard as with an adult.", "Quỳ kế bên, cho bé cúi người tới trước. Dùng gót bàn tay vỗ giữa hai bả vai, tối đa năm cái, nhẹ tay hơn người lớn.", "rcuk-children", "brc-choking", "medline-choking"),
   /** After choke.back, for somebody in a wheelchair. */
   "choke.chair": say("urgent", "{He} can stay in the chair. Bend {him} forward and hit {him} hard between the shoulder blades with the heel of your hand, up to five times.", "Cứ để ngồi trên xe lăn. Cho cúi người tới trước, dùng gót bàn tay vỗ mạnh giữa hai bả vai, tối đa năm cái.", "arc-choking", "rcuk-first-aid"),
@@ -133,40 +137,60 @@ export const DISPATCHER = {
   "ask.pregnant": say("firm", "{Is} {he} pregnant, or so big that your arms do not reach around {him}?", "Người bệnh có bầu không, hay to quá bạn ôm không hết?", "rcuk-questions", "medline-choking"),
   "choke.pull": say("urgent", "Nothing? Stand behind {him}, fist above the belly button, and pull sharply inwards and upwards, up to five times.", "Chưa ra hả? Đứng sau lưng, đặt nắm đấm phía trên rốn, giật mạnh vô trong và lên trên, tối đa năm cái.", "rcuk-first-aid", "sja-choking"),
   /** For a pregnant woman, and for somebody whom one cannot reach around. Never the belly. */
-  "choke.pull.chest": say("urgent", "Nothing? Get behind {him}, fist in the middle of the breastbone and never on the belly. Pull sharply straight back, up to five times.", "Chưa ra hả? Vòng ra sau lưng, đặt nắm đấm ngay giữa xương ức, tuyệt đối không ép bụng. Giật mạnh thẳng về phía sau, tối đa năm cái.", "medline-choking", "korea-bls", "ifrc-first-aid", "arc-choking"),
+  "choke.pull.chest": say("urgent", "Nothing? Get behind {him}, fist in the middle of the breastbone and never on the belly. Pull sharply straight back, up to five times.", "Chưa ra hả? Vòng ra sau lưng, đặt nắm đấm ngay giữa xương ức, tuyệt đối không ép bụng. Giật mạnh thẳng về phía sau, tối đa năm cái.", "medline-choking", "korea-bls", "ifrc-first-aid", "arc-choking", "anzcor-airway"),
   "choke.pull.child": say("urgent", "Nothing? Kneel behind the child, fist above the belly button, and pull sharply inwards and upwards, up to five times, not as hard as with an adult.", "Chưa ra hả? Quỳ sau lưng bé, đặt nắm đấm phía trên rốn, giật mạnh vô trong và lên trên, tối đa năm cái, nhẹ tay hơn người lớn.", "rcuk-children", "msd-choking"),
-  "choke.on": say("firm", "Five blows, five pulls, in turn, until it comes out. If {he} pass{es} out, tell me at once.", "Năm cái vỗ, năm cái giật, luân phiên tới khi văng ra. Nếu ngất đi thì báo tôi liền.", "rcuk-first-aid"),
+  "choke.on": say("firm", "Five blows, five pulls, in turn, until it comes out. If {he} pass{es} out, tell me at once.", "Năm cái vỗ, năm cái giật, luân phiên tới khi văng ra. Nếu ngất đi thì báo tôi liền.", "rcuk-first-aid", "rcuk-children"),
   "choke.baby": say("urgent", "Lay the baby face down on your forearm, the head low. Give up to five blows between the shoulder blades.", "Để bé nằm sấp trên cẳng tay, đầu thấp. Vỗ giữa hai bả vai, tối đa năm cái.", "rcuk-children", "nhi-trung-uong"),
   "choke.baby.chest": say("urgent", "Turn the baby over. Push sharply in the middle of the chest with both thumbs, up to five times.", "Lật bé ngửa lên. Dùng hai ngón cái ấn mạnh giữa ngực, tối đa năm cái.", "rcuk-children", "sja-baby-choking"),
   "choke.baby.on": say("firm", "Five blows on the back, five pushes on the chest, in turn, until the baby cries or coughs. If it goes limp, tell me at once.", "Vỗ lưng năm cái, ấn ngực năm cái, luân phiên tới khi bé khóc hay ho được. Bé lả đi thì báo tôi liền.", "rcuk-children", "sja-baby-choking"),
-  "choke.out": say("relieved", "Very good. A doctor still has to look at {him}, so the ambulance comes.", "Tốt lắm. Vẫn phải cho bác sĩ khám, nên xe vẫn tới.", "rcuk-first-aid"),
+  "choke.out": say("relieved", "Very good. A doctor still has to look at {him}, so the ambulance comes.", "Tốt lắm. Vẫn phải cho bác sĩ khám, nên xe vẫn tới.", "rcuk-first-aid", "sja-baby-choking", "sja-child-choking"),
 
   /* --------------------------------------------------------------- bleeding */
   "blood.press": say("urgent", "Press on the wound with both hands and a clean cloth, as hard as you can. Do not lift it to look.", "Lấy vải sạch đè lên vết thương bằng hai tay, đè hết sức. Đừng nhấc ra coi.", "acs-bleeding", "rcuk-first-aid", "skds-parents"),
-  "blood.lie": say("firm", "Lay {him} down and keep {him} warm. Go on pressing.", "Cho nằm xuống và giữ ấm. Vẫn đè tiếp nha.", "sja-bleeding", "brc-bleeding", "who-first-aid"),
-  "blood.through": say("urgent", "Put more cloth on top and press harder, right on the spot. If it is an arm or a leg and you have a tourniquet, tie it above the wound.", "Đắp thêm vải rồi đè mạnh hơn, ngay chỗ máu ra. Nếu là tay hoặc chân mà có dây ga rô thì cột phía trên vết thương.", "who-first-aid", "rcuk-first-aid"),
-  "blood.thing": say("firm", "If something is stuck in the wound, leave it there and press beside it.", "Nếu có vật gì cắm trong vết thương thì để yên, đè hai bên thôi.", "sja-bleeding", "skds-bleeding"),
-  "blood.small": say("calm", "Put a clean cloth on it and hold it firmly.", "Lấy vải sạch đặt lên rồi giữ chặt.", "sja-bleeding", "skds-parents"),
+  /** For a baby and a child, and for a son or a daughter whose age is not known yet. */
+  "blood.press.child": say("urgent", "Press on the wound with a clean cloth, firmly enough to stop the blood, and do not let go.", "Lấy vải sạch đè lên vết thương, đè đủ mạnh để cầm máu, rồi giữ luôn, đừng buông tay.", "anzcor-bleeding", "brc-children-bleeding"),
+  "blood.lie": say("firm", "Lay {him} down and keep {him} warm. Go on pressing.", "Cho nằm xuống và giữ ấm. Vẫn đè tiếp nha.", "sja-bleeding", "brc-bleeding", "who-first-aid", "anzcor-bleeding", "brc-children-bleeding"),
+  /** In the second half of a pregnancy nobody lies flat on the back. */
+  "blood.lie.pregnant": say("firm", "Lay {him} down on {his} left side and keep {him} warm. Go on pressing.", "Cho nằm nghiêng bên trái và giữ ấm. Vẫn đè tiếp nha.", "who-first-aid"),
+  /** For a woman of whom nobody has said it. */
+  "blood.lie.woman": say("firm", "Lay {him} down and keep {him} warm. If {he} {is} pregnant, then on {his} left side. Go on pressing.", "Cho nằm xuống và giữ ấm, có bầu thì nằm nghiêng bên trái. Vẫn đè tiếp nha.", "sja-bleeding", "who-first-aid", "anzcor-bleeding", "brc-children-bleeding"),
+  "blood.through": say("urgent", "Put more cloth on top and press harder, right on the spot. If it is an arm or a leg and you have a tourniquet, tie it above the wound.", "Đắp thêm vải rồi đè mạnh hơn, ngay chỗ máu ra. Nếu là tay hoặc chân mà có dây ga rô thì cột phía trên vết thương.", "who-first-aid", "rcuk-first-aid", "arc-child-tourniquet"),
+  /** Without a tourniquet: under two years nobody has shown that one works. */
+  "blood.through.small": say("urgent", "Put more cloth on top and press harder, right on the spot. Do not let go.", "Đắp thêm vải rồi đè mạnh hơn, ngay chỗ máu ra. Đừng buông tay.", "arc-child-tourniquet", "anzcor-bleeding"),
+  "blood.thing": say("firm", "If something is stuck in the wound, leave it there and press beside it.", "Nếu có vật gì cắm trong vết thương thì để yên, đè hai bên thôi.", "sja-bleeding", "skds-bleeding", "anzcor-bleeding", "brc-children-bleeding"),
+  "blood.small": say("calm", "Put a clean cloth on it and hold it firmly.", "Lấy vải sạch đặt lên rồi giữ chặt.", "sja-bleeding", "skds-parents", "anzcor-bleeding"),
 
   /* ---------------------------------------------------- the other problems */
-  "stroke.1": say("firm", "It may be a stroke. Ask {him} to smile and to lift both arms. What do you see?", "Có thể là đột quỵ. Kêu người bệnh cười và giơ hai tay lên. Bạn thấy sao?", "skds-stroke", "sja-stroke"),
-  "stroke.2": say("firm", "Let {him} lie down comfortably. Give {him} nothing to eat, to drink or to swallow.", "Cho nằm thoải mái. Đừng cho ăn, uống hay nuốt thuốc gì hết.", "skds-stroke", "sja-stroke"),
-  "fit.1": say("firm", "Do not hold {him} down and put nothing into the mouth. Move hard things away and look at the clock.", "Đừng đè giữ, đừng nhét gì vô miệng. Dẹp đồ cứng ra xa rồi coi đồng hồ.", "skds-seizure", "sja-seizure"),
-  "fit.2": say("firm", "Tell me as soon as the shaking stops. Then we look at the breathing.", "Hết giật thì báo tôi liền. Lúc đó mình coi nhịp thở.", "skds-seizure", "sja-seizure", "rcuk-bls"),
-  "burn.1": say("firm", "Hold the burn under cool running water, for twenty minutes. No ice, no toothpaste, no cream.", "Xả nước mát lên chỗ phỏng, đủ hai mươi phút. Đừng dùng nước đá, kem đánh răng hay thoa gì hết.", "sja-burns", "nhs-burns", "bach-mai-burns"),
-  "burn.2": say("calm", "Take off rings and clothes near it. Leave what sticks to the skin.", "Tháo nhẫn và quần áo gần đó ra. Cái gì dính vô da thì để yên.", "sja-burns", "nhs-burns"),
+  "stroke.1": say("firm", "It may be a stroke. Ask {him} to smile and to lift both arms. What do you see?", "Có thể là đột quỵ. Kêu người bệnh cười và giơ hai tay lên. Bạn thấy sao?", "skds-stroke", "sja-stroke", "anzcor-stroke"),
+  "stroke.2": say("firm", "Let {him} sit or lie the way it is comfortable. Give {him} nothing to eat, to drink or to swallow.", "Cho ngồi hay nằm sao cho thoải mái. Đừng cho ăn, uống hay nuốt thuốc gì hết.", "skds-stroke", "sja-stroke", "anzcor-stroke"),
+  "fit.1": say("firm", "Do not hold {him} down and put nothing into the mouth. Move hard things away and look at the clock.", "Đừng đè giữ, đừng nhét gì vô miệng. Dẹp đồ cứng ra xa rồi coi đồng hồ.", "skds-seizure", "sja-seizure", "nhs-febrile", "brc-children-seizure"),
+  "fit.2": say("firm", "Tell me as soon as the shaking stops. Then we look at the breathing.", "Hết giật thì báo tôi liền. Lúc đó mình coi nhịp thở.", "skds-seizure", "sja-seizure", "rcuk-bls", "nhs-febrile"),
+  "burn.1": say("firm", "Hold the burn under cool running water, for twenty minutes. No ice, no toothpaste, no cream.", "Xả nước mát lên chỗ phỏng, đủ hai mươi phút. Đừng dùng nước đá, kem đánh răng hay thoa gì hết.", "sja-burns", "nhs-burns", "bach-mai-burns", "brc-children-burns", "anzcor-burns"),
+  "burn.warm": say("firm", "Only the burn gets the water. Cover the rest of {his} body and keep {him} warm, because small children get cold quickly.", "Chỉ xả nước lên chỗ phỏng thôi. Chỗ khác thì đắp lại cho ấm, vì trẻ nhỏ dễ bị lạnh lắm.", "anzcor-burns"),
+  "burn.2": say("calm", "Take off rings and clothes near it. Leave what sticks to the skin.", "Tháo nhẫn và quần áo gần đó ra. Cái gì dính vô da thì để yên.", "sja-burns", "nhs-burns", "anzcor-burns"),
   "chest.1": say("firm", "Let {him} sit down on the floor and lean back, the way it is most comfortable. Stay with {him}.", "Cho ngồi xuống sàn, dựa lưng sao cho dễ chịu nhất. Bạn ở bên cạnh nha.", "sja-heart-attack", "rcuk-first-aid"),
   "chest.2": say("calm", "If you have aspirin, and {he} {is} an adult and not allergic to it, let {him} chew three hundred milligrams slowly.", "Nếu có aspirin, mà người bệnh là người lớn và không bị dị ứng, thì cho nhai chậm ba trăm miligam.", "rcuk-first-aid", "sja-heart-attack"),
-  "air.1": say("firm", "Let {him} sit up straight, the way it is easiest to breathe.", "Cho ngồi thẳng lưng, sao cho dễ thở nhất.", "nhs-asthma", "who-first-aid"),
-  "air.2": say("calm", "If {he} {has} an inhaler of {his} own, help {him} to use it now.", "Nếu người bệnh có thuốc xịt của mình thì giúp họ xịt ngay.", "rcuk-first-aid", "nhs-asthma", "sja-asthma"),
-  "allergy.1": say("urgent", "{Does} {he} have an adrenaline pen? Press it into the outer side of the thigh, as it says on the pen.", "Người bệnh có bút tiêm adrenaline không? Tiêm vô mặt ngoài đùi, làm đúng như hướng dẫn trên bút.", "rcuk-first-aid", "sja-allergy"),
-  "allergy.2": say("firm", "Let {him} lie down. If breathing is hard, {he} may sit with {his} legs stretched out.", "Cho nằm xuống. Nếu khó thở thì cho ngồi, duỗi hai chân ra.", "rcuk-first-aid"),
-  "crash.1": say("firm", "Do not move {him}. Tell {him} to keep the head still.", "Đừng di chuyển người bị nạn. Dặn họ giữ yên đầu.", "sja-spine", "sja-traffic", "rcuk-first-aid"),
-  "injury.1": say("calm", "Let {him} keep still. Support the place with your hands, so that it does not move.", "Dặn người bị thương nằm yên. Bạn lấy tay đỡ chỗ đau cho khỏi xê dịch.", "sja-fractures"),
-  "poison.1": say("firm", "Do not make {him} vomit, and give {him} nothing to eat or to drink. Keep the packet or the bottle for the crew.", "Đừng móc họng cho ói, đừng cho ăn uống gì. Giữ lại vỏ thuốc hay chai để đưa cho người của xe cấp cứu.", "sja-poisoning"),
-  "sugar.1": say("calm", "If {he} {is} awake and can swallow, give {him} something sweet, juice or sugar water. If not, nothing into the mouth.", "Nếu còn tỉnh và nuốt được thì cho uống nước trái cây hay nước đường. Không thì đừng cho gì vô miệng.", "rcuk-first-aid", "sja-low-sugar"),
-  "heat.1": say("firm", "Bring {him} into the shade, take off what you can, and cool {him} with water and a fan.", "Đưa vô chỗ mát, cởi bớt đồ, lấy nước với quạt làm mát ngay.", "rcuk-first-aid", "sja-heatstroke"),
-  "rest.1": say("calm", "Let {him} lie or sit as it is comfortable, and stay with {him}.", "Cho nằm hay ngồi sao cho dễ chịu, và bạn ở bên cạnh.", "icrc-first-aid", "nhs-call"),
+  /** For a woman of whom nobody has said whether she is pregnant. No guideline for lay people offers aspirin in a pregnancy. */
+  "chest.2.woman": say("calm", "If you have aspirin, and {he} {is} an adult, not pregnant and not allergic to it, let {him} chew three hundred milligrams slowly.", "Nếu có aspirin, mà người bệnh là người lớn, không có bầu và không bị dị ứng, thì cho nhai chậm ba trăm miligam.", "rcuk-first-aid", "sja-heart-attack", "nhs-aspirin-pregnancy"),
+  "air.1": say("firm", "Let {him} sit up straight, the way it is easiest to breathe.", "Cho ngồi thẳng lưng, sao cho dễ thở nhất.", "nhs-asthma", "who-first-aid", "anzcor-asthma"),
+  "air.baby": say("firm", "Hold the baby upright in your arms. That makes it easier to breathe.", "Bế bé thẳng người lên, như vậy bé dễ thở hơn.", "nhs-bronchiolitis"),
+  "air.2": say("calm", "If {he} {has} an inhaler of {his} own, help {him} to use it now.", "Nếu người bệnh có thuốc xịt của mình thì giúp họ xịt ngay.", "rcuk-first-aid", "nhs-asthma", "sja-asthma", "anzcor-asthma", "brc-children-asthma"),
+  "allergy.1": say("urgent", "{Does} {he} have an adrenaline pen? Press it into the outer side of the thigh, as it says on the pen.", "Người bệnh có bút tiêm adrenaline không? Tiêm vô mặt ngoài đùi, làm đúng như hướng dẫn trên bút.", "rcuk-first-aid", "sja-allergy", "anzcor-allergy", "brc-children-allergy"),
+  "allergy.2": say("firm", "Let {him} lie down. If breathing is hard, {he} may sit with {his} legs stretched out.", "Cho nằm xuống. Nếu khó thở thì cho ngồi, duỗi hai chân ra.", "rcuk-first-aid", "ascia-allergy"),
+  "allergy.2.pregnant": say("firm", "Let {him} lie on {his} left side. If breathing is hard, {he} may sit with {his} legs stretched out.", "Cho nằm nghiêng bên trái. Nếu khó thở thì cho ngồi, duỗi hai chân ra.", "nhs-allergy", "ascia-allergy"),
+  "allergy.2.woman": say("firm", "Let {him} lie down, on {his} left side if {he} {is} pregnant. If breathing is hard, {he} may sit with {his} legs stretched out.", "Cho nằm xuống, có bầu thì nằm nghiêng bên trái. Nếu khó thở thì cho ngồi, duỗi hai chân ra.", "nhs-allergy", "ascia-allergy"),
+  "allergy.baby": say("firm", "Hold the baby flat in your arms, not upright.", "Bế bé nằm ngang trên tay, đừng dựng bé thẳng lên.", "ascia-allergy"),
+  "crash.1": say("firm", "Do not move {him}. Tell {him} to keep the head still.", "Đừng di chuyển người bị nạn. Dặn họ giữ yên đầu.", "sja-spine", "sja-traffic", "rcuk-first-aid", "anzcor-spine"),
+  "crash.baby": say("firm", "Do not move the baby. If it sits in a car seat, leave it in there.", "Đừng di chuyển bé. Nếu bé đang ngồi trong ghế trẻ em trên xe thì cứ để yên trong ghế.", "anzcor-spine"),
+  "injury.1": say("calm", "Let {him} keep still. Support the place with your hands, so that it does not move.", "Dặn người bị thương nằm yên. Bạn lấy tay đỡ chỗ đau cho khỏi xê dịch.", "sja-fractures", "brc-children-bones"),
+  "poison.1": say("firm", "Do not make {him} vomit, and give {him} nothing to eat or to drink. Keep the packet or the bottle for the crew.", "Đừng móc họng cho ói, đừng cho ăn uống gì. Giữ lại vỏ thuốc hay chai để đưa cho người của xe cấp cứu.", "sja-poisoning", "anzcor-poisoning", "brc-children-poisoning"),
+  "sugar.1": say("calm", "If {he} {is} awake and can swallow, give {him} something sweet, juice or sugar water. If not, nothing into the mouth.", "Nếu còn tỉnh và nuốt được thì cho uống nước trái cây hay nước đường. Không thì đừng cho gì vô miệng.", "rcuk-first-aid", "sja-low-sugar", "anzcor-low-sugar", "nice-pregnancy-diabetes"),
+  /** For a baby. How much sugar it gets is decided by its doctors, no guideline for lay people names it. */
+  "sugar.plan": say("firm", "If {his} diabetes team has shown you what to do, do exactly that.", "Nếu bác sĩ điều trị tiểu đường đã chỉ cách xử trí cho người bệnh thì bạn làm đúng như vậy.", "nice-children-low-sugar"),
+  "heat.1": say("firm", "Bring {him} into the shade, take off what you can, and cool {him} with water and a fan.", "Đưa vô chỗ mát, cởi bớt đồ, lấy nước với quạt làm mát ngay.", "rcuk-first-aid", "sja-heatstroke", "anzcor-heat"),
+  "rest.1": say("calm", "Let {him} lie or sit as it is comfortable, and stay with {him}.", "Cho nằm hay ngồi sao cho dễ chịu, và bạn ở bên cạnh.", "icrc-first-aid", "nhs-call", "anzcor-shock"),
+  /** Where no source knows more for this person: nothing is tried, but nobody is left alone. */
+  "watch.1": say("warm", "Keep {him} warm, talk to {him} calmly and watch {his} breathing. If anything changes, tell me at once.", "Giữ ấm, nói chuyện nhẹ nhàng cho người bệnh yên tâm và canh nhịp thở. Có gì khác là báo tôi liền.", "anzcor-shock"),
 
   /* ------------------------------------------------------------- the people */
   "people.door": say("calm", "Send somebody down to the street to wave to the ambulance.", "Nhờ người ra đầu đường đón xe cấp cứu.", "nguyen-tri-phuong-115"),
@@ -178,6 +202,8 @@ export const DISPATCHER = {
 
   /* ---------------------------------------------------------------- the end */
   "end.wait": say("calm", "You have told me what I need. Stay with {him}, and tell me at once if anything changes.", "Tôi có đủ thông tin rồi. Bạn ở bên người bệnh, có gì thay đổi là báo tôi liền.", "nhs-call"),
+  /** In place of end.wait, when nobody was named who is hurt. */
+  "end.unhurt": say("calm", "Stay where it is safe until the crew comes. If somebody is hurt or feels unwell, tell me at once.", "Cứ ở chỗ an toàn chờ xe tới. Có ai bị thương hay thấy khó chịu thì báo tôi liền.", "usfa-escape", "sja-duties"),
   "end.near": say("calm", "They are almost there. I stay with you.", "Xe gần tới rồi. Tôi vẫn ở đây."),
   "end.crew": say("relieved", "Good, now they take over. Tell them what you have told me. You can hang up.", "Tốt rồi, giờ có họ lo. Bạn kể lại cho họ những gì đã nói với tôi. Bạn cúp máy được rồi."),
 } as const satisfies Record<string, Line>;

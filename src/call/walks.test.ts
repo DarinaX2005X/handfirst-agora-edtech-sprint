@@ -1,18 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { judge, type ActId } from "@/lessons/rules";
-import { LINES, type LineId } from "./lines";
+import { createCall } from "./call";
+import { LINES, type Line, type LineId } from "./lines";
+import { FOR_EVERYBODY, PREGNANCY_MATTERS, SPEAKS_OF } from "./lines/whom";
 import { ACT_OF, EMERGENCIES, HANDS, PEOPLE_WALKED, walk, type Emergency, type Person, type Step } from "./walks";
 
 /** Lines that must never be said about this kind of person. Written by hand, apart from the rules. */
-const NEVER: Record<string, LineId[]> = {
-  baby: ["choke.back", "choke.child", "choke.pull", "choke.pull.child", "choke.pull.chest", "choke.on", "choke.chair", "heart.2", "heart.3", "heart.4", "heart.child", "side.1", "side.pregnant", "chest.2"],
-  child: ["choke.back", "choke.pull", "choke.baby.chest", "heart.3", "heart.baby", "side.baby", "chest.2"],
-  pregnant: ["choke.pull", "choke.pull.child"],
-  "pregnant, said at once": ["choke.pull", "choke.pull.child", "side.1", "heart.baby", "choke.baby"],
-  large: ["choke.pull", "choke.pull.child"],
-  wheelchair: ["choke.pull", "choke.pull.child"],
-  teen: ["chest.2", "heart.baby", "heart.child"],
+const PULLS_ON_THE_BELLY: LineId[] = ["choke.pull", "choke.pull.child"];
+const ASPIRIN: LineId[] = ["chest.2", "chest.2.woman"];
+const NEVER: Record<Person["id"], LineId[]> = {
+  man: [],
+  // Nobody has said it, so the lines have to ask or to name both ways.
+  woman: ["side.1", "blood.lie", "allergy.2", "chest.2"],
+  baby: [
+    ...PULLS_ON_THE_BELLY, ...ASPIRIN, "choke.back", "choke.child", "choke.pull.chest", "choke.on", "choke.chair", "heart.2", "heart.3", "heart.4", "heart.child", "heart.ribs",
+    "side.1", "side.pregnant", "side.awake", "chest.1", "blood.through", "sugar.1", "stroke.1", "air.1", "air.2", "allergy.2", "crash.1", "rest.1",
+  ],
+  child: ["choke.back", "choke.pull", "choke.baby.chest", "heart.3", "heart.baby", "side.baby", "chest.1", ...ASPIRIN],
+  toddler: ["choke.back", "choke.pull", "choke.baby.chest", "heart.3", "heart.baby", "side.baby", "chest.1", ...ASPIRIN, "blood.through"],
+  // She may be four weeks old, or thirty years and pregnant.
+  "nobody says how old": [...PULLS_ON_THE_BELLY, ...ASPIRIN, "heart.3", "heart.baby", "choke.baby.chest", "side.1", "chest.1", "blood.press", "blood.through", "blood.lie", "allergy.2", "sugar.1"],
+  pregnant: [...PULLS_ON_THE_BELLY, "side.1", "blood.lie", "allergy.2", "chest.2"],
+  "pregnant, said at once": [...PULLS_ON_THE_BELLY, ...ASPIRIN, "side.1", "blood.lie", "blood.lie.woman", "allergy.2", "allergy.2.woman", "heart.baby", "choke.baby"],
+  large: PULLS_ON_THE_BELLY,
+  wheelchair: PULLS_ON_THE_BELLY,
+  teen: [...ASPIRIN, "heart.baby", "heart.child"],
+  grandmother: ["chest.2.woman", "blood.lie.woman", "allergy.2.woman"],
 };
+
+/** Whom a source has to speak of before this person may hear an instruction. */
+const WHOM: Partial<Record<Person["id"], (keyof typeof SPEAKS_OF)[]>> = {
+  baby: ["baby"], child: ["child"], toddler: ["child"], "nobody says how old": ["child"], pregnant: ["pregnant"], "pregnant, said at once": ["pregnant"],
+};
+
+/** The instruction rests on sources, and none of them speaks of this person. */
+function onlyForOthers(person: Person, l: LineId): boolean {
+  if (!HANDS.test(l) || FOR_EVERYBODY.includes(l)) return false;
+  const sources: readonly string[] = (LINES[l] as Line).sources ?? [];
+  return (WHOM[person.id] ?? []).some((w) => (w !== "pregnant" || PREGNANCY_MATTERS.test(l)) && !sources.some((s) => (SPEAKS_OF[w] as readonly string[]).includes(s)));
+}
 
 const said = (steps: Step[]) => steps.filter((s) => s.by === "D").flatMap((s) => s.lines);
 
@@ -26,17 +52,17 @@ function problems(person: Person, e: Emergency, steps: Step[]): string[] {
     last = s.text;
     if (s.unsafe) for (const l of s.lines) if (HANDS.test(l)) out.push(`hands while it is dangerous: ${l}`);
     for (const l of s.lines) {
-      if (NEVER[person.id]?.includes(l)) out.push(`forbidden for ${person.id}: ${l}`);
+      if (NEVER[person.id].includes(l)) out.push(`forbidden for ${person.id}: ${l}`);
+      if (onlyForOthers(person, l)) out.push(`no source speaks of ${person.id}: ${l}`);
       for (const act of ACT_OF[l] ?? []) {
         const { verdict, whyKey } = judge(e.rules, s.state, act, { ...e.facts, who: person.who, done });
-        // The breastbone is right for everybody whom the arms do not reach, and safe while something is unknown.
-        const breastbone = act === "chest-thrusts" && verdict === "useless";
-        if (verdict !== "right" && verdict !== "too-late" && !breastbone) out.push(`${verdict}: ${l} (${act}, ${s.state}, ${whyKey})`);
+        if (verdict !== "right" && verdict !== "too-late") out.push(`${verdict}: ${l} (${act}, ${s.state}, ${whyKey})`);
         done.push(act);
       }
     }
   }
   const all = said(steps);
+  if (all.filter((l) => ASPIRIN.includes(l)).length > 1) out.push("offers the aspirin twice");
   for (const list of e.needs) if (!list.some((l) => all.includes(l))) out.push(`never said: ${list.join(" or ")}`);
   return out;
 }
@@ -79,7 +105,62 @@ describe("what is learned in the middle of the call", () => {
     const steps = await walk(man, { ...find("electric shock"), changes: [], answers: { ...find("electric shock").answers, power: { en: answer, vi: answer } } }, "en");
     expect(said(steps).filter((l) => HANDS.test(l))).toEqual([]);
   });
+  it.each([
+    ["man", "en", ["chest.2"]], ["woman", "en", ["chest.2.woman"]], ["woman", "vi", ["chest.2.woman"]], ["grandmother", "vi", ["chest.2"]],
+    ["pregnant, said at once", "en", []], ["pregnant, said at once", "vi", []], ["teen", "en", []], ["child", "vi", []], ["baby", "en", []], ["nobody says how old", "en", []],
+  ] as const)("aspirin for %s (%s): %s", async (id, lang, lines) => {
+    const all = said(await walk(person(id), find("chest pain, then an arrest"), lang));
+    expect(all.filter((l) => ASPIRIN.includes(l))).toEqual(lines);
+    if (!lines.length) expect(all).toContain("watch.1");
+  });
+  it.each(["she is not pregnant", "yes she is pregnant"])("the aspirin is not offered a second time: %s", async (words) => {
+    const all = said(await walk(person("woman"), { ...find("chest pain, then an arrest"), changes: [{ at: 7, say: { en: words, vi: "" } }] }, "en"));
+    expect(all.filter((l) => ASPIRIN.includes(l))).toEqual(["chest.2.woman"]);
+  });
+  it.each([["toddler", "blood.through.small"], ["baby", "blood.through.small"], ["child", "blood.through"], ["man", "blood.through"]] as const)("when the blood comes through the cloth of the %s: %s", async (id, line) => {
+    expect(said(await walk(person(id), find("bleeding"), "en"))).toContain(line);
+  });
+  it("sugar only for whom a guideline names it", async () => {
+    for (const id of ["baby", "nobody says how old"] as const) expect(said(await walk(person(id), find("low sugar"), "vi")), id).toEqual(expect.arrayContaining(["sugar.plan", "watch.1"]));
+    for (const id of ["child", "toddler", "pregnant", "man"] as const) expect(said(await walk(person(id), find("low sugar"), "vi")), id).toContain("sugar.1");
+  });
   it("knows only lines that exist", () => {
     for (const id of Object.keys(ACT_OF)) expect(LINES).toHaveProperty([id]);
+  });
+});
+
+describe("everybody is out of the fire", () => {
+  const talk = async (lang: "en" | "vi", ...words: string[]) => {
+    const call = createCall({ lang, situation: null, now: () => 0 });
+    const lines: LineId[] = [];
+    call.onEvent((x) => {
+      if (x.type === "dispatcher") for (const p of x.utterance.parts) if ("id" in p) lines.push(p.id);
+    });
+    call.start();
+    for (const w of words) await call.say(w);
+    return lines;
+  };
+  it.each([
+    ["en", ["16 Maple Avenue our house is on fire", "we are all out now"]],
+    ["vi", ["số 16 đường Lê Lợi nhà tôi đang cháy", "tụi tôi ra ngoài hết rồi"]],
+  ] as const)("asks who is hurt, and never what has happened (%s)", async (lang, words) => {
+    const lines = await talk(lang, ...words);
+    expect(lines).toContain("ask.hurt");
+    expect(lines).not.toContain("ask.happened");
+  });
+  it.each([["en", "no", "this number"], ["vi", "không", "số này"]] as const)("nobody is hurt, so nobody is looked after (%s)", async (lang, no, number) => {
+    const first = lang === "en" ? ["16 Maple Avenue our house is on fire", "we are all out now"] : ["số 16 đường Lê Lợi nhà tôi đang cháy", "tụi tôi ra ngoài hết rồi"];
+    const lines = await talk(lang, ...first, no, number, "ok", "ok");
+    expect(lines).toContain("end.unhurt");
+    for (const l of ["ask.awake", "ask.breathing", "ask.age", "ask.changed", "ask.illness", "end.wait"] as const) expect(lines).not.toContain(l);
+  });
+  it.each([["en", "yes"], ["vi", "dạ có"]] as const)("somebody is hurt, although nobody says who (%s)", async (lang, yes) => {
+    const first = lang === "en" ? ["16 Maple Avenue our house is on fire", "we are all out now"] : ["số 16 đường Lê Lợi nhà tôi đang cháy", "tụi tôi ra ngoài hết rồi"];
+    expect(await talk(lang, ...first, yes)).toContain("ask.awake");
+  });
+  it("goes on with the one who was named", async () => {
+    const lines = await talk("en", "16 Maple Avenue the house is on fire and my wife does not wake up", "we are all out now");
+    expect(lines).toContain("ask.breathing");
+    expect(lines.filter((l) => l === "ask.happened" || l === "ask.hurt")).toEqual([]);
   });
 });
