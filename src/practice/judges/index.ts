@@ -1,13 +1,20 @@
 import type { PracticeId, Recording, Way } from "../types";
 import type { PracticeEvent, PracticeResult } from "../types";
 import { CompressionsJudge } from "./compressions";
+import { DefibrillatorJudge } from "./defibrillator";
 import type { Judge, JudgeSettings } from "./judge";
 import { PhoneCompressionsJudge } from "./phone";
+import { PressureJudge } from "./pressure";
 
 export function judgeFor(id: PracticeId, way: Way, settings: JudgeSettings): Judge {
   switch (id) {
     case "compressions":
-      return way === "phone" ? new PhoneCompressionsJudge(settings) : new CompressionsJudge(settings);
+    case "child-compressions":
+      return way === "phone" ? new PhoneCompressionsJudge(settings, id) : new CompressionsJudge(settings, id);
+    case "defibrillator-round":
+      return new DefibrillatorJudge(settings);
+    case "wound-pressure":
+      return new PressureJudge(settings);
   }
   throw new Error(`Nothing can judge ${id} by ${way} yet`);
 }

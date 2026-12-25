@@ -26,6 +26,8 @@ export interface JudgeNow {
   /** The practice has reached its end by itself. */
   over: boolean;
   sight: Sight | null;
+  /** Places whose colour the next looks should bring: x, y and radius, all from 0 to 1 (radius in heights). */
+  watch?: [number, number, number][];
 }
 
 export interface JudgeSettings {

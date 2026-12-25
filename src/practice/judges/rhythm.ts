@@ -11,6 +11,9 @@ const PAUSE = 1500;
 /** The guidelines allow ten seconds for two breaths or for the defibrillator. */
 export const LONGEST_PAUSE = { max: 10 };
 
+/** A movement with less than this part of the usual strength is not a compression. */
+const WEAK = 0.3;
+
 /** Counting, rate and pauses of compressions. It does not know whether a camera or a phone found them. */
 export class Rhythm {
   readonly reps: Rep[] = [];
@@ -20,6 +23,7 @@ export class Rhythm {
   private waiting: number[] = [];
   private pausedAt: number | null = null;
   private stretch: number[] = [];
+  private readonly drops: number[] = [];
 
   constructor(private readonly needed = 3) {}
 
@@ -35,7 +39,9 @@ export class Rhythm {
     return this.pausedAt !== null;
   }
 
-  beat(at: number): void {
+  /** `drop` is how far the movement went, in any unit that stays the same. */
+  beat(at: number, drop: number): void {
+    if (this.isWeak(drop)) return;
     if (this.stretch.length && this.pausedAt === null) {
       this.add(at);
       return;
@@ -57,6 +63,14 @@ export class Rhythm {
     this.stretch = [];
     for (const w of this.waiting) this.add(w);
     this.waiting = [];
+  }
+
+  /** After a few it is known how strong they are. Much weaker ones are steps in the room or a trembling point. */
+  private isWeak(drop: number): boolean {
+    if (this.drops.length >= 8 && drop < median(this.drops)! * WEAK) return true;
+    this.drops.push(drop);
+    if (this.drops.length > 40) this.drops.shift();
+    return false;
   }
 
   /** Call it for every picture or sample, so that a stop is noticed without a movement. */

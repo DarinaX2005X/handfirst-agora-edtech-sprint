@@ -83,6 +83,7 @@ export type HintCode =
   | "good-rhythm"
   | "go-on"
   | "straighten-arms"
+  | "whole-body"
   | "swing-more"
   | "press-again"
   | "both-hands"
@@ -167,13 +168,16 @@ export type FindingId =
   | "in-rhythm"
   | "longest-pause"
   | "straight-arms"
+  | "hands"
   | "swung"
   | "heel"
   | "held-time"
   | "lifted"
   | "order"
   | "pad-places"
-  | "time-to-shock";
+  | "time-to-shock"
+  | "hands-off"
+  | "restart";
 
 /** Things that matter for a real person and that nothing here can measure. The screen names them. */
 export type NotMeasured = "depth" | "force" | "release" | "place-on-chest" | "breaths" | "place-on-back" | "arms" | "hand-part" | "bleeding" | "real-person";
@@ -299,6 +303,8 @@ export interface Look {
   thing?: { outline: number[]; sure: number } | null;
   /** How strongly the picture changes inside the thing, 0 to 1. */
   stir?: number;
+  /** Mean red, green and blue, 0 to 1, at the places the practice asked about, one after another. */
+  patches?: number[];
   /** Mean brightness, 0 to 1. */
   light?: number;
   /** Milliseconds of work for this picture. */

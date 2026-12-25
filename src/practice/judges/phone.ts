@@ -1,5 +1,4 @@
 import { Beats } from "../beats";
-import { median } from "../body";
 import type { Move, PracticeEvent, PracticeId, PracticeResult, TroubleCode } from "../types";
 import { type Judge, type JudgeNow, type JudgeSettings, Steady } from "./judge";
 import { Rhythm } from "./rhythm";
@@ -14,9 +13,6 @@ const AIM = 1.2;
 const LEAST = 0.0002;
 /** m/s². A phone that lies still trembles less than this. */
 const STILL = 0.35;
-
-/** A push that arrives with less than this part of the usual strength is not a push. */
-const WEAK = 0.3;
 
 type Vector = [number, number, number];
 
@@ -38,7 +34,6 @@ export class PhoneCompressionsJudge implements Judge {
   private t = 0;
   private events: PracticeEvent[] = [];
   private ready = false;
-  private readonly drops: number[] = [];
   now: JudgeNow = { enough: false, trouble: ["phone-moved"], hint: null, readings: [], step: null, began: null, over: false, sight: null };
 
   constructor(
@@ -70,7 +65,7 @@ export class PhoneCompressionsJudge implements Judge {
     this.place = (this.place + this.speed * dt) * leak;
 
     const beat = this.beats.push(t, this.place);
-    if (beat && this.isPress(beat.drop)) this.rhythm.beat(beat.at);
+    if (beat) this.rhythm.beat(beat.at, beat.drop);
     this.rhythm.tick(t);
     // Somebody who begins at once does not have to wait for the phone to lie still.
     if (!this.ready && (this.quiet.push(t, this.shake < STILL) || this.rhythm.began !== null)) {
@@ -111,15 +106,6 @@ export class PhoneCompressionsJudge implements Judge {
       seen: this.ready ? 1 : 0,
       next: this.rhythm.next(),
     };
-  }
-
-  /** After a few pushes it is known how strong they arrive; steps in the room and a moved cushion are weaker. */
-  private isPress(drop: number): boolean {
-    const usual = this.drops.length >= 8 ? median(this.drops)! : 0;
-    if (drop < usual * WEAK) return false;
-    this.drops.push(drop);
-    if (this.drops.length > 40) this.drops.shift();
-    return true;
   }
 
   /** The direction in which the phone moves most: it may lie in any way under the cushion. */

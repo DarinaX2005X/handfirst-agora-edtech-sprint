@@ -1,7 +1,7 @@
 import type { Look, Point, Sight } from "./types";
 
-/** The points of MediaPipe Pose that a look keeps, in this order. The other eighteen are never used. */
-export const KEPT = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28] as const;
+/** The points of MediaPipe Pose that a look keeps, in this order. The others are never used. */
+export const KEPT = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 17, 18, 19, 20] as const;
 
 export const NOSE = 0;
 export const EAR = { left: 1, right: 2 } as const;
@@ -10,6 +10,10 @@ export const ELBOW = { left: 5, right: 6 } as const;
 export const WRIST = { left: 7, right: 8 } as const;
 export const HIP = { left: 9, right: 10 } as const;
 export const KNEE = { left: 11, right: 12 } as const;
+
+/** Roots of the little finger and of the forefinger. */
+export const LITTLE = { left: 15, right: 16 } as const;
+export const FORE = { left: 17, right: 18 } as const;
 
 export type Side = "left" | "right";
 export const SIDES: Side[] = ["left", "right"];
@@ -21,9 +25,18 @@ export interface Spot extends Point {
 
 export function spot(look: Look, index: number): Spot | null {
   const p = look.pose;
-  if (!p) return null;
   const i = index * 4;
+  if (!p || i >= p.length) return null;
   return { x: p[i], y: p[i + 1], z: p[i + 2], sure: p[i + 3] };
+}
+
+/** The middle of a hand: between the wrist and the roots of the fingers. */
+export function palm(look: Look, side: Side): Spot | null {
+  const w = spot(look, WRIST[side]);
+  const l = spot(look, LITTLE[side]);
+  const f = spot(look, FORE[side]);
+  if (!w || !l || !f) return null;
+  return { x: (w.x + l.x + f.x) / 3, y: (w.y + l.y + f.y) / 3, z: w.z, sure: w.sure };
 }
 
 /** Distance as the eye sees it: x is stretched by the shape of the picture. Heights are the unit. */

@@ -28,6 +28,7 @@ class Camera implements Source {
   private frame = 0;
   private run = 0;
   private took: number[] = [];
+  private watched: [number, number, number][] = [];
 
   constructor(
     private readonly practice: PracticeId,
@@ -73,11 +74,16 @@ class Camera implements Source {
       }
       return;
     }
-    if (run === this.run) this.watch(run, tell);
+    if (run === this.run) this.follow(run, tell);
+  }
+
+  watch(places: [number, number, number][]): void {
+    this.watched = places;
   }
 
   pause(): void {
     this.run++;
+    this.watched = [];
     this.video.cancelVideoFrameCallback?.(this.frame);
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
@@ -115,7 +121,7 @@ class Camera implements Source {
     progress(1);
   }
 
-  private watch(run: number, tell: Tell): void {
+  private follow(run: number, tell: Tell): void {
     const { video } = this;
     const began = performance.now();
     const width = WIDTH;
@@ -139,7 +145,7 @@ class Camera implements Source {
       this.busy = true;
       try {
         const picture = await createImageBitmap(video, { resizeWidth: width, resizeHeight: height, resizeQuality: "low" });
-        const order: EyeOrder = { type: "look", picture, t: now - began };
+        const order: EyeOrder = { type: "look", picture, t: now - began, watch: this.watched };
         this.eye.postMessage(order, [picture]);
       } catch {
         this.busy = false;

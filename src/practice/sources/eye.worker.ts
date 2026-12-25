@@ -18,11 +18,12 @@ let last = 1;
 let lastHands: Look["hands"] = [];
 let small: OffscreenCanvasRenderingContext2D | null = null;
 let light = 0.5;
+let copy: OffscreenCanvasRenderingContext2D | null = null;
 
 self.onmessage = async ({ data }: MessageEvent<EyeOrder>) => {
   try {
     if (data.type === "open") await open(data);
-    else look(data.picture, data.t);
+    else look(data.picture, data.t, data.watch);
   } catch (error) {
     answer({ type: "broken", why: String(error) });
   }
@@ -49,7 +50,7 @@ async function open(order: Extract<EyeOrder, { type: "open" }>): Promise<void> {
       runningMode: "VIDEO",
       numPoses: 1,
       minPoseDetectionConfidence: 0.5,
-      minPosePresenceConfidence: 0.5,
+      minPosePresenceConfidence: 0.75,
       minTrackingConfidence: 0.5,
     });
   }
@@ -72,7 +73,7 @@ async function open(order: Extract<EyeOrder, { type: "open" }>): Promise<void> {
   answer({ type: "open" });
 }
 
-function look(picture: ImageBitmap, t: number): void {
+function look(picture: ImageBitmap, t: number, watch: [number, number, number][]): void {
   const began = performance.now();
   // MediaPipe stops for good when a time does not grow.
   const at = (last = Math.max(last + 1, t));
@@ -91,9 +92,10 @@ function look(picture: ImageBitmap, t: number): void {
     }));
   }
   if (turn % 15 === 1) light = brightness(picture);
+  const patches = watch.length ? colours(picture, watch) : undefined;
   picture.close();
   const work = performance.now() - began;
-  answer({ type: "look", look: { t: Math.round(t), pose: points, hands: lastHands, light, work: Math.round(work * 10) / 10 } });
+  answer({ type: "look", look: { t: Math.round(t), pose: points, hands: lastHands, light, ...(patches ? { patches } : {}), work: Math.round(work * 10) / 10 } });
 }
 
 function brightness(picture: ImageBitmap): number {
@@ -103,6 +105,32 @@ function brightness(picture: ImageBitmap): number {
   let sum = 0;
   for (let i = 0; i < data.length; i += 4) sum += data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
   return rough(sum / (data.length / 4) / 255);
+}
+
+/** Mean colour inside circles, read from a small copy of the picture. */
+function colours(picture: ImageBitmap, places: [number, number, number][]): number[] {
+  const w = 160;
+  const h = Math.round((w * picture.height) / picture.width);
+  if (!copy || copy.canvas.height !== h) copy = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
+  copy.drawImage(picture, 0, 0, w, h);
+  return places.flatMap(([x, y, r]) => {
+    const x0 = Math.max(0, Math.floor(x * w - r * h));
+    const y0 = Math.max(0, Math.floor((y - r) * h));
+    const x1 = Math.min(w, Math.ceil(x * w + r * h));
+    const y1 = Math.min(h, Math.ceil((y + r) * h));
+    if (x1 <= x0 || y1 <= y0) return [0, 0, 0];
+    const { data } = copy!.getImageData(x0, y0, x1 - x0, y1 - y0);
+    const sum = [0, 0, 0];
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const px = x0 + ((i / 4) % (x1 - x0)) + 0.5 - x * w;
+      const py = y0 + Math.floor(i / 4 / (x1 - x0)) + 0.5 - y * h;
+      if (Math.hypot(px, py) > r * h) continue;
+      for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+      n++;
+    }
+    return sum.map((v) => rough(n ? v / n / 255 : 0));
+  });
 }
 
 function fine(n: number): number {

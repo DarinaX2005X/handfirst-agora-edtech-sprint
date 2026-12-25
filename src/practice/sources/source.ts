@@ -4,6 +4,8 @@ import type { FailureCode, Look, Move } from "../types";
 export interface Source {
   readonly stream: MediaStream | null;
   start(tell: (news: SourceNews) => void): Promise<void>;
+  /** The judge wants to know the colour at these places from now on. */
+  watch?(places: [number, number, number][]): void;
   /** Stops giving numbers and lets the camera go; what has been loaded stays. */
   pause(): void;
   close(): void;

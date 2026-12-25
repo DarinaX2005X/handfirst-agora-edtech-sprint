@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computedCompressions } from "./computed/compressions";
+import { computedHold, computedRound } from "./computed/round";
 import { judgeRecording } from "./judges";
 import type { PracticeResult, Recording } from "./types";
 
@@ -44,5 +45,70 @@ describe("compressions, calculated movements", () => {
     const { result } = judgeRecording(computedCompressions([{ rest: 20000 }]));
     expect(result.reps).toHaveLength(0);
     expect(value(result, "count").verdict).toBe("unsure");
+  });
+});
+
+describe("compressions on a child, calculated movements", () => {
+  it("counts with one hand and says that it was one", () => {
+    const run = { ...computedCompressions([{ reps: 30, rate: 112 }], { oneHand: true }), practice: "child-compressions" as const };
+    const { result } = judgeRecording(run);
+    expect(result.reps).toHaveLength(30);
+    expect(value(result, "hands").value).toBe(1);
+  });
+
+  it("does not take one hand for an adult", () => {
+    const { result } = judgeRecording(computedCompressions([{ reps: 30, rate: 112 }], { oneHand: true }));
+    expect(result.reps).toHaveLength(0);
+  });
+});
+
+describe("a round with a defibrillator, calculated movements", () => {
+  const steps = (run: Recording) =>
+    judgeRecording(run)
+      .events.filter((e) => e.type === "step" && e.done)
+      .map((e) => e.type === "step" && e.step);
+
+  it("follows the whole round in order", () => {
+    const run = computedRound();
+    expect(steps(run)).toEqual(["compress", "pad-one", "pad-two", "clear", "shock", "compress"]);
+    const { result } = judgeRecording(run);
+    expect(result.findings.map((f) => [f.id, f.verdict])).toEqual([
+      ["count", "good"],
+      ["rate", "good"],
+      ["straight-arms", "good"],
+      ["pad-places", "good"],
+      ["time-to-shock", "good"],
+      ["hands-off", "good"],
+      ["restart", "good"],
+    ]);
+  });
+
+  it("does not go on when the first pad lies in the wrong place", () => {
+    expect(steps(computedRound({ miss: -0.2 }))).toEqual(["compress"]);
+  });
+
+  it("notices a hand on the cushion before the shock", () => {
+    expect(value(judgeRecording(computedRound({ touch: true })).result, "hands-off").verdict).toBe("not-yet");
+  });
+
+  it("notices a late restart", () => {
+    expect(value(judgeRecording(computedRound({ late: 13000 })).result, "restart").verdict).toBe("not-yet");
+  });
+
+  it("says it is not sure when the paper cannot be told from the cushion", () => {
+    expect(value(judgeRecording(computedRound({ sameColour: true })).result, "pad-places").verdict).toBe("unsure");
+  });
+});
+
+describe("held pressure, calculated movements", () => {
+  it("measures a minute without letting go", () => {
+    const { result } = judgeRecording(computedHold(), { length: 60000 });
+    expect(value(result, "held-time").verdict).toBe("good");
+    expect(value(result, "lifted").value).toBe(0);
+  });
+
+  it("notices every time the hands let go", () => {
+    const { result } = judgeRecording(computedHold({ seconds: 80, lifts: [[15, 1.2], [32, 2.5], [50, 0.8]] }), { length: 60000 });
+    expect(value(result, "lifted").value).toBe(3);
   });
 });
