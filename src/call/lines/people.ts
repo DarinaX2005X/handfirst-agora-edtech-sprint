@@ -1,6 +1,7 @@
+import type { SourceId } from "@/data/sources";
 import type { Line, MoodId, SpeakerId } from "./types";
 
-const say = (who: SpeakerId, mood: MoodId, en: string, vi: string): Line => ({ who, mood, en, vi });
+const say = (who: SpeakerId, mood: MoodId, en: string, vi: string, ...sources: SourceId[]): Line => ({ who, mood, en, vi, ...(sources.length ? { sources } : {}) });
 
 /**
  * The people of the street, the ill person, a doctor and the crew. What they shout by themselves is
@@ -41,7 +42,7 @@ export const PEOPLE = {
 
   /* ------------------------------------------- "Make room, please" */
   "room.yes": say("man", "firm", "Step back, everybody! Let them work!", "Lùi ra bà con ơi! Cho người ta làm!"),
-  "room.yes.2": say("woman", "worried", "Come on, move back, {he} need{s} air.", "Thôi lùi ra đi, cho thoáng."),
+  "room.yes.2": say("woman", "worried", "Come on, move back, they need room.", "Thôi lùi ra đi, cho người ta có chỗ làm.", "skds-seizure"),
   "room.no": say("old-woman", "worried", "I only want to see how {he} {is}.", "Tui coi coi có sao không thôi mà."),
   "room.bikes": say("man", "firm", "I'll move the bikes away.", "Để tui dắt mấy chiếc xe ra."),
 
@@ -82,16 +83,16 @@ export const PEOPLE = {
   "ill.f.thanks": say("ill-woman", "relieved", "It came out. Thank you.", "Ra rồi. Cám ơn bạn."),
 
   /* ------------------------------------------- a doctor takes over, and the crew */
-  "doctor.go-on": say("doctor", "firm", "You are doing that well. Go on pushing, I look after the breathing.", "Bạn làm vậy là đúng. Cứ ép tiếp, tôi lo phần thở."),
+  "doctor.go-on": say("doctor", "firm", "Good that you have begun. Go on pushing, I look after the breathing.", "Bạn bắt đầu ép vậy là tốt. Cứ ép tiếp, tôi lo phần thở.", "rcuk-bls"),
   "doctor.since": say("doctor", "firm", "How long ago did it begin?", "Bị bao lâu rồi?"),
   "doctor.done": say("doctor", "firm", "What have you done up to now?", "Nãy giờ bạn đã làm gì rồi?"),
-  "doctor.swap": say("doctor", "firm", "We change now. One, two, three.", "Mình đổi. Một, hai, ba."),
+  "doctor.swap": say("doctor", "firm", "We change now. One, two, three.", "Mình đổi. Một, hai, ba.", "sja-cpr"),
   "crew.hello": say("crew", "calm", "Hello, we take over now. What has happened?", "Chào bạn, giờ để tụi tôi. Chuyện gì xảy ra?"),
   "crew.when": say("crew", "calm", "When did it begin?", "Bắt đầu lúc nào?"),
   "crew.done": say("crew", "calm", "What have you done?", "Bạn đã làm gì rồi?"),
   "crew.shocks": say("crew", "calm", "Did the machine give a shock? How many times?", "Máy có sốc điện không? Mấy lần?"),
   "crew.know": say("crew", "calm", "Do you know of any illness or medicine?", "Có biết người bệnh có bệnh gì, uống thuốc gì không?"),
-  "crew.keep-on": say("crew", "firm", "Go on pushing until I say stop.", "Bạn cứ ép tiếp, khi nào tôi nói ngưng hãy ngưng."),
+  "crew.keep-on": say("crew", "firm", "Go on pushing until I say stop.", "Bạn cứ ép tiếp, khi nào tôi nói ngưng hãy ngưng.", "skds-street"),
   "crew.stop": say("crew", "firm", "Stop. Thank you, we have {him}.", "Ngưng. Cám ơn bạn, để tụi tôi."),
-  "crew.thanks": say("crew", "warm", "That was a clear report. It helps us a lot.", "Bạn kể rõ lắm. Vậy tụi tôi đỡ mất thời gian."),
+  "crew.thanks": say("crew", "warm", "Thank you for telling us. That helps.", "Cám ơn bạn đã kể lại. Vậy tụi tôi đỡ mất thời gian."),
 } as const satisfies Record<string, Line>;
