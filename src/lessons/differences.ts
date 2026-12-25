@@ -79,7 +79,7 @@ export const DIFFERENCES: readonly Difference[] = [
     about: text("A tourniquet at once or after pressing", "Cột ga rô liền hay đè trước"),
     taken: said("Press first. The tourniquet comes when an arm or a leg goes on bleeding dangerously under your pressure.", "Đè trước. Tay hoặc chân vẫn chảy máu nguy hiểm dù đã đè thì mới dùng ga rô.", "rcuk-first-aid", "who-first-aid"),
     other: said("The American leaflet uses a real tourniquet at once, when one is at hand and an arm or a leg bleeds dangerously. St John Ambulance names it for a limb that has been torn off.", "Tờ hướng dẫn của Mỹ dùng ga rô chuyên dụng liền, nếu có sẵn và tay hoặc chân đang chảy máu nguy hiểm. St John Ambulance nhắc tới ga rô khi tay hoặc chân bị đứt lìa.", "acs-bleeding", "sja-life-bleeding"),
-    why: said("Firm pressure stops most bleeding, and hands are always there. Nobody has to look for a band first.", "Đè mạnh là cầm được hầu hết, mà tay thì lúc nào cũng có sẵn. Không phải mất thời gian đi kiếm dây.", "sja-life-bleeding", "skds-bleeding"),
+    why: said("Firm pressure stops most bleeding, and hands are always there. Nobody has to look for a band first.", "Đè mạnh là cầm được hầu hết, mà tay thì lúc nào cũng có sẵn. Không phải mất thời gian đi kiếm dây.", "sja-life-bleeding"),
     watch: "rcuk-first-aid",
   },
   {
