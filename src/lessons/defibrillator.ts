@@ -54,7 +54,7 @@ export const defibrillator: Lesson = {
         kind: "act",
         act: text("Switch it on", "Bật máy"),
         times: 1,
-        done: said("It speaks. Do what it says, and go on pushing meanwhile.", "Máy nói rồi đó. Làm theo lời máy, và trong lúc đó vẫn ép tiếp.", "rcuk-bls"),
+        done: said("It speaks. Do what it says, and go on pushing until it tells you to take your hands off.", "Máy nói rồi đó. Làm theo lời máy, và cứ ép tiếp tới khi máy kêu bỏ tay ra.", "rcuk-bls", "erc-everyone"),
       },
     },
     // The second helper has scissors at the hem of the shirt. The chest is half bare and shiny with sweat. The first helper goes on pushing.
@@ -87,7 +87,7 @@ export const defibrillator: Lesson = {
       title: text("Two pads, two places", "Hai miếng, hai chỗ"),
       line: said(
         "One pad goes below his right collarbone, the other on his left side below the armpit. Right and left are his, and the drawing on each pad shows the place.",
-        "Một miếng dán dưới xương đòn phải, miếng kia dán bên hông trái, dưới nách. Phải trái là tính theo người nằm, và trên mỗi miếng đều có hình chỉ chỗ.",
+        "Một miếng dán dưới xương đòn phải, miếng kia dán bên sườn trái, ngay dưới nách. Phải trái là tính theo người nằm, và trên mỗi miếng đều có hình chỉ chỗ.",
         "rcuk-bls",
         "erc-everyone",
       ),
@@ -103,7 +103,7 @@ export const defibrillator: Lesson = {
         act: text("Put the pad on", "Dán miếng này"),
         times: 2,
         again: text("Good. Now the one on his left side.", "Được rồi. Giờ tới miếng bên trái."),
-        done: said("Both are in place. The machine now looks for the heart rhythm.", "Đủ hai miếng rồi. Giờ máy sẽ phân tích nhịp tim.", "rcuk-bls"),
+        done: said("Both are in place. When the machine says that it is looking at the heart, everybody takes their hands off, also the one who pushes.", "Đủ hai miếng rồi. Khi máy báo đang phân tích nhịp tim thì mọi người bỏ tay ra, cả người đang ép cũng vậy.", "rcuk-bls", "sja-defibrillator"),
       },
     },
     // Three scenes at the same place: a relative still holds the man's hand; everybody has moved back and shows empty hands; the first helper is just putting her hands back on the chest.
@@ -112,8 +112,8 @@ export const defibrillator: Lesson = {
       name: text("Hands off", "Tránh ra"),
       title: text("Is everybody away?", "Mọi người tránh ra hết chưa?"),
       line: said(
-        "The machine wants to give a shock. Look along his whole body and say loudly: stand clear. Press only when nobody touches him.",
-        "Máy báo cần sốc điện. Nhìn hết từ đầu tới chân anh ấy rồi hô to: tránh ra. Chỉ bấm khi không còn ai chạm vào.",
+        "The machine wants to give a shock, and some machines do it without a button. Look along his whole body and say loudly: stand clear. Press only when nobody touches him.",
+        "Máy báo cần sốc điện, và có loại máy tự sốc, không cần bấm nút. Nhìn hết từ đầu tới chân anh ấy rồi hô to: tránh ra. Chỉ bấm khi không còn ai chạm vào.",
         "rcuk-bls",
         "sja-defibrillator",
       ),
@@ -212,7 +212,7 @@ export const defibrillator: Lesson = {
           text("Push again at once", "Ép tim lại liền"),
         ],
         slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),
-        done: said("That is the whole round. Between all these steps somebody keeps pushing.", "Đủ một vòng rồi đó. Giữa các bước này lúc nào cũng phải có người ép tim.", "rcuk-bls"),
+        done: said("That is the whole round. Somebody keeps pushing until the machine says hands off, and again right after the shock.", "Đủ một vòng rồi đó. Lúc nào cũng có người ép tim cho tới khi máy kêu tránh ra, và sốc xong là ép lại liền.", "rcuk-bls", "sja-defibrillator"),
       },
     },
   ],
@@ -236,13 +236,13 @@ export const defibrillator: Lesson = {
   others: [
     { who: text("A child under about eight years, or under 25 kilos", "Trẻ dưới khoảng tám tuổi, hoặc dưới 25 ký"), text: said("One pad in the middle of the chest, the other on the back between the shoulder blades. Switch the child mode on. If there is none, use it as it is.", "Một miếng dán giữa ngực, miếng kia dán sau lưng, giữa hai bả vai. Bật chế độ trẻ em. Máy không có chế độ đó thì cứ dùng như thường.", "rcuk-children", "sja-child-cpr") },
     { who: text("A baby", "Em bé dưới một tuổi"), text: said("The same: one pad in front, one on the back, child mode on.", "Cũng vậy: một miếng phía trước, một miếng sau lưng, bật chế độ trẻ em.", "rcuk-children", "sja-baby-cpr") },
-    { who: text("A woman with large breasts", "Phụ nữ ngực lớn"), text: said("Lift the left breast towards the middle, so that the second pad sticks to the side of the chest, below the armpit.", "Nâng bầu ngực trái vào giữa để dán miếng thứ hai vào bên hông, ngay dưới nách.", "sja-breasts", "erc-everyone") },
+    { who: text("A woman with large breasts", "Phụ nữ ngực lớn"), text: said("Lift the left breast towards the middle, so that the second pad sticks to the side of the chest, below the armpit.", "Nâng bầu ngực trái vào giữa để dán miếng thứ hai vào bên sườn, ngay dưới nách.", "sja-breasts", "erc-everyone") },
     { who: text("Somebody lying in the rain or on metal", "Người nằm dưới mưa hoặc trên sàn kim loại"), text: said("Dry the chest. With well stuck pads and nobody touching him the shock is safe.", "Lau khô ngực. Miếng dán dính chắc và không ai chạm vào thì sốc điện vẫn an toàn.", "rcuk-questions") },
     { who: text("If you are alone", "Nếu bạn chỉ có một mình"), text: said("Do not leave him to look for a machine. Call and push.", "Đừng bỏ người bệnh để đi tìm máy. Gọi cấp cứu và ép tim.", "sja-defibrillator") },
   ],
   stop: [
     said("When he moves, opens his eyes and breathes normally, stop and turn him onto the side. The pads stay on.", "Khi anh ấy cử động, mở mắt và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn. Vẫn để nguyên miếng dán.", "sja-defibrillator"),
-    said("When the crew arrives, go on until their hands replace yours, and leave the machine on.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn, và đừng tắt máy.", "skds-street", "rcuk-bls"),
+    said("When the crew arrives, go on until their hands replace yours, and leave the machine on.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn, và đừng tắt máy.", "skds-street", "sja-defibrillator"),
   ],
   home: {
     things: text("A firm cushion and two sheets of paper", "Một cái gối cứng và hai tờ giấy"),

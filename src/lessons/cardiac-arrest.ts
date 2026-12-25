@@ -69,8 +69,8 @@ export const cardiacArrest: Lesson = {
       },
       say: { en: "Call the ambulance now. Put the phone on speaker.", vi: "Gọi cấp cứu ngay. Bật loa ngoài." },
       why: {
-        en: "The operator helps you to judge the breathing and tells you what to do, while an ambulance is being sent.",
-        vi: "Điều phối viên giúp bạn coi nhịp thở và chỉ bạn phải làm gì, trong lúc xe cấp cứu được điều tới.",
+        en: "In many places the operator helps you to judge the breathing and tells you what to do, while an ambulance is being sent. If nobody guides you, do not wait and go on to the next step.",
+        vi: "Ở nhiều nơi, điều phối viên giúp bạn coi nhịp thở và chỉ bạn phải làm gì, trong lúc xe cấp cứu được điều tới. Không ai hướng dẫn thì đừng chờ, cứ làm bước kế tiếp.",
         sources: ["rcuk-bls", "erc-everyone", "center-115"],
       },
       wrong: {
@@ -93,9 +93,9 @@ export const cardiacArrest: Lesson = {
       name: { en: "Breath", vi: "Nhịp thở" },
       title: { en: "Is he breathing normally?", vi: "Anh ấy thở bình thường không?" },
       line: {
-        en: "Tilt his head back and lift his chin. Look at the chest for up to ten seconds, and listen.",
-        vi: "Ngửa đầu anh ấy ra sau rồi nâng cằm lên. Nhìn ngực và lắng nghe, tối đa mười giây.",
-        sources: ["sja-cpr"],
+        en: "He has to lie on his back. Tilt his head back and lift his chin. Look at the chest for up to ten seconds, and listen.",
+        vi: "Phải để anh ấy nằm ngửa. Ngửa đầu anh ấy ra sau rồi nâng cằm lên. Nhìn ngực và lắng nghe, tối đa mười giây.",
+        sources: ["sja-cpr", "msd-cpr"],
       },
       say: { en: "Tilt the head. Look at the chest, ten seconds at most.", vi: "Ngửa đầu, nâng cằm. Nhìn ngực, tối đa mười giây." },
       why: {
@@ -200,7 +200,7 @@ export const cardiacArrest: Lesson = {
         vi: "Hai tay giữ thẳng, vai ở ngay phía trên bàn tay. Kéo cái mốc xuống khoảng 5 tới 6 xăng-ti-mét rồi thả ra hết. Làm đúng ba lần.",
         sources: ["rcuk-bls"],
       },
-      say: { en: "Arms straight. Push deep, then let go completely.", vi: "Hai tay thẳng. Ép sâu, rồi thả lên hết." },
+      say: { en: "Arms straight. Push deep, then let the chest come up.", vi: "Hai tay thẳng. Ép sâu, rồi để ngực nở lên hết." },
       why: {
         en: "A push sends the blood to the brain. When the chest comes all the way up, the blood flows back to the heart for the next push.",
         vi: "Mỗi lần ép đẩy máu lên não. Khi ngực nở lên hết, máu chảy về lại tim cho lần ép kế tiếp.",
@@ -216,7 +216,7 @@ export const cardiacArrest: Lesson = {
         kind: "depth",
         times: 3,
         shallow: { en: "Too shallow. Deeper than 5 centimetres.", vi: "Cạn quá. Phải sâu hơn 5 xăng-ti-mét." },
-        deep: { en: "Too deep. Stay above 6 centimetres.", vi: "Sâu quá. Đừng quá 6 xăng-ti-mét." },
+        deep: { en: "Too deep. Not more than 6 centimetres.", vi: "Sâu quá. Đừng quá 6 xăng-ti-mét." },
         good: { en: "Good.", vi: "Được rồi." },
         done: {
           en: "That is how far a real chest has to move. A cushion cannot show you this, so remember it.",
@@ -295,8 +295,8 @@ export const cardiacArrest: Lesson = {
     {
       show: "heart-stopped",
       text: said(
-        "The heart has stopped, and no blood reaches the brain. After about five minutes without help the brain is damaged.",
-        "Tim ngưng đập, máu không lên não nữa. Khoảng năm phút mà không ai cứu thì não bị tổn thương.",
+        "The heart has stopped, and no blood reaches the brain. After about five minutes without help, damage to the brain is likely.",
+        "Tim ngưng đập, máu không lên não nữa. Quá khoảng năm phút mà không ai cứu thì não dễ bị tổn thương.",
         "rcuk-questions",
         "msd-cpr",
       ),
@@ -371,27 +371,35 @@ export const cardiacArrest: Lesson = {
   ],
   others: [
     {
+      who: { en: "Somebody who sits or lies face down", vi: "Người đang ngồi hoặc nằm sấp" },
+      text: {
+        en: "Lay him flat on his back on the ground first. Only then can you see the chest and push.",
+        vi: "Trước hết đặt người đó nằm ngửa xuống sàn. Có vậy bạn mới coi được ngực và ép tim được.",
+        sources: ["erc-everyone", "msd-cpr", "skds-cardiac-arrest"],
+      },
+    },
+    {
       who: { en: "A child older than one year", vi: "Trẻ trên một tuổi" },
       text: {
-        en: "Five breaths first. Then one hand or two, at the same speed, a third of the depth of the chest.",
-        vi: "Thổi ngạt năm hơi trước. Rồi ép bằng một hoặc hai tay, cùng tốc độ, sâu một phần ba bề dày của ngực.",
+        en: "Five breaths first, if you can give them. Then one hand or two, at the same speed, a third of the depth of the chest.",
+        vi: "Thổi ngạt năm hơi trước, nếu bạn thổi được. Rồi ép bằng một hoặc hai tay, cùng tốc độ, sâu một phần ba bề dày của ngực.",
         sources: ["rcuk-children"],
       },
     },
     {
       who: { en: "A baby", vi: "Em bé dưới một tuổi" },
       text: {
-        en: "Five breaths first. Then two thumbs on the breastbone, with the hands around the chest.",
-        vi: "Thổi ngạt năm hơi trước. Rồi ép bằng hai ngón cái trên xương ức, hai bàn tay ôm quanh ngực.",
+        en: "Five breaths first, if you can give them. Then two thumbs on the breastbone, with the hands around the chest.",
+        vi: "Thổi ngạt năm hơi trước, nếu bạn thổi được. Rồi ép bằng hai ngón cái trên xương ức, hai bàn tay ôm quanh ngực.",
         sources: ["rcuk-children"],
       },
     },
     {
       who: { en: "A woman who is clearly pregnant", vi: "Phụ nữ mang thai bụng đã lớn" },
       text: {
-        en: "Push in the same place. If there is a second helper, he pushes the belly to her left side with his hands while you go on.",
-        vi: "Vẫn ép đúng chỗ đó. Nếu có thêm người, nhờ người đó dùng tay đẩy bụng bầu qua bên trái của chị ấy trong lúc bạn ép tiếp.",
-        sources: ["rcuk-special"],
+        en: "Push in the same place and just as deep, and use a defibrillator as on anybody else. If one more helper is free, he moves the belly with both hands towards her left side while you go on.",
+        vi: "Vẫn ép đúng chỗ đó, sâu như vậy, và dùng máy sốc tim như với mọi người. Nếu còn dư một người, nhờ người đó dùng hai tay đẩy bụng bầu qua bên trái của chị ấy trong lúc bạn ép tiếp.",
+        sources: ["rcuk-special", "rcuk-questions"],
       },
     },
     {

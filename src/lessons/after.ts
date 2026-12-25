@@ -54,7 +54,7 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
     unsure: text("It could not be seen how steady you were.", "Chưa thấy rõ bạn ép có đều hay không."),
   },
   "longest-pause": {
-    good: said("Your longest pause was {n} seconds. Up to ten seconds is all right.", "Lần ngưng lâu nhất của bạn là {n} giây. Dưới mười giây là được.", "msd-cpr-doctors"),
+    good: said("Your longest pause was {n} seconds. The shorter the better, and never longer than ten.", "Lần ngưng lâu nhất của bạn là {n} giây. Càng ngắn càng tốt, đừng bao giờ quá mười giây.", "msd-cpr-doctors", "rcuk-bls"),
     none: text("You did not stop once.", "Bạn không ngưng lần nào."),
     high: said("Your hands rested for {n} seconds. With a real person no pause is longer than ten.", "Tay bạn nghỉ tới {n} giây. Với người thật thì không lần nào được ngưng quá mười giây.", "msd-cpr-doctors"),
     unsure: text("The pauses could not be measured.", "Chưa đo được các lần ngưng."),
@@ -92,9 +92,9 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
   },
 
   "pad-places": {
-    good: said("Both pads are where they belong: below the right collarbone and on the left side.", "Hai miếng dán nằm đúng chỗ: dưới xương đòn phải và bên hông trái.", "rcuk-bls"),
-    low: said("{n} of 2 pads were put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán {n} trên 2 miếng. Một miếng dưới xương đòn phải, miếng kia bên hông trái, dưới nách.", "rcuk-bls"),
-    unsure: said("You put both pads down, but the camera did not see exactly where. Check it yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng, nhưng máy quay chưa thấy rõ dán ở đâu. Tự kiểm lại: dưới xương đòn phải, và bên hông trái dưới nách.", "rcuk-bls"),
+    good: said("Both pads are where they belong: below the right collarbone and on the left side below the armpit.", "Hai miếng dán nằm đúng chỗ: dưới xương đòn phải và bên sườn trái, dưới nách.", "rcuk-bls"),
+    low: said("{n} of 2 pads were put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán {n} trên 2 miếng. Một miếng dưới xương đòn phải, miếng kia bên sườn trái, dưới nách.", "rcuk-bls"),
+    unsure: said("You put both pads down, but the camera did not see exactly where. Check it yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng, nhưng máy quay chưa thấy rõ dán ở đâu. Tự kiểm lại: dưới xương đòn phải, và bên sườn trái, dưới nách.", "rcuk-bls"),
   },
   "time-to-shock": {
     good: said("{n} seconds lay between your last push and the shock. If you are two, one goes on pushing while the other puts the pads on.", "Từ lần ép cuối tới lúc sốc là {n} giây. Nếu có hai người thì một người dán, người kia vẫn ép.", "rcuk-bls"),

@@ -62,7 +62,7 @@ export const sayVi: Same<typeof say> = {
     touch: "Đặt tay lên giữa gối",
     fist: "Ôm gối sát bụng, đặt nắm đấm lên gối, tay kia nắm chặt bên ngoài",
     "pad-one": "Miếng thứ nhất: dưới xương đòn phải",
-    "pad-two": "Miếng thứ hai: bên hông trái, dưới nách",
+    "pad-two": "Miếng thứ hai: bên sườn trái, dưới nách",
     clear: "Bỏ tay ra",
     shock: "Bấm nút sốc điện",
     hold: "Đè xuống và đừng buông",

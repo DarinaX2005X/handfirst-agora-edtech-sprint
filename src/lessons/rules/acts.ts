@@ -282,7 +282,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "pads", acts: ["place-pads"], states: ARREST, aed: ["here"], verdict: "right", skill: "defibrillator-round",
-    why: said("One below the right collarbone, one on the left side below the armpit, while somebody goes on pushing.", "Một miếng dưới xương đòn phải, một miếng bên hông trái dưới nách, trong lúc người kia vẫn ép.", "rcuk-bls"),
+    why: said("One below the right collarbone, one on the left side below the armpit, while somebody goes on pushing.", "Một miếng dưới xương đòn phải, một miếng bên sườn trái dưới nách, trong lúc người kia vẫn ép.", "rcuk-bls"),
   },
   {
     key: "clear", acts: ["stand-clear"], states: ARREST, aed: ["analysing", "shock-advised"], verdict: "right", skill: "defibrillator-round",
