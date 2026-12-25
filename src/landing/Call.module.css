@@ -1,36 +1,35 @@
 .call {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(28px, 5vw, 88px);
-  padding: 104px var(--edge) 0;
+  padding: 84px var(--edge) 0;
   background: var(--paper);
   color: var(--ink);
   overflow: clip;
 }
 
-.words {
-  padding-bottom: 96px;
-  align-self: center;
-}
-
-.words h2 {
+.call h2 {
   font-size: clamp(2.375rem, 4.1vw, 3.875rem);
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
-.words p {
-  font-size: 1.25rem;
+.call .line {
+  margin-bottom: clamp(16px, 2.6svh, 28px);
+  font-size: 1.1875rem;
+  font-weight: 400;
 }
 
-.words p + p {
-  margin-top: 14px;
+/* The arm comes up from behind this ground, so the number one chooses here stands on the phone above it. */
+.where {
+  position: relative;
+  z-index: 2;
+  margin: 0 calc(var(--edge) * -1);
+  padding: 22px var(--edge) 26px;
+  background: var(--floor);
+  color: var(--paper);
 }
 
 .countries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.4rem), 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 28px;
 }
 
 .countries button {
@@ -40,9 +39,9 @@
   gap: 8px;
   min-height: 48px;
   min-width: 0;
-  padding: 4px 12px;
+  padding: 4px 14px;
   border-radius: 11px;
-  background: var(--paper-deep);
+  background: var(--floor-light);
   text-align: left;
   font-size: 1rem;
   font-weight: 500;
@@ -51,12 +50,12 @@
 }
 
 .countries button:hover {
-  background: #ffbdb2;
+  background: #82244a;
 }
 
 .countries button[aria-checked="true"] {
-  background: var(--floor);
-  color: var(--paper);
+  background: var(--fruit);
+  color: var(--ink);
 }
 
 .countries b {
@@ -66,171 +65,34 @@
   font-variant-numeric: tabular-nums;
 }
 
-.talk {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-  align-items: end;
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 32px;
+  margin-top: 12px;
 }
 
-.phone {
-  position: relative;
-  z-index: 1;
-  min-height: 640px;
-  padding: 44px 34px;
-  border-radius: 46px 46px 0 0;
-  background: var(--floor);
-  box-shadow:
-    inset 0 0 0 10px var(--floor-deep),
-    14px 0 0 #2a0615;
-  color: var(--paper);
-}
-
-.number {
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 9.375rem;
-  line-height: 0.8;
-  text-align: center;
-  padding-top: 26px;
-  font-variant-numeric: tabular-nums;
-}
-
-.speakerOn {
-  margin: 20px auto 0;
-  width: fit-content;
-  padding: 7px 18px 8px;
-  border-radius: 10px;
-  background: var(--wall);
+.foot > a {
+  padding: 8px 0;
   font-weight: 650;
-  line-height: 1.2;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
-.ask {
-  margin-top: 58px;
-  font-weight: 600;
-  color: var(--leaf);
-}
-
-.answer {
-  position: relative;
-  margin-top: 10px;
-  font-size: 2.125rem;
-  font-weight: 600;
-  line-height: 1.22;
-}
-
-.answer i {
-  font-style: normal;
-  opacity: 0;
-  transition: opacity 0.18s;
-}
-
-.answer i[data-said] {
-  opacity: 1;
-}
-
-.facts {
-  display: grid;
-  gap: 12px;
-  padding: 0 0 72px;
-}
-
-.facts li {
-  --in: 0px;
-  position: relative;
-  margin-left: -34px;
-  padding: 16px 24px 18px 88px;
-  min-height: 84px;
-  border-radius: 0 18px 18px 0;
-  background: var(--paper-deep);
-  transform: translateX(-26px);
-  transition: transform 0.6s var(--spring), background-color 0.3s;
-}
-
-.facts li[data-known] {
-  background: var(--fruit);
-  transform: none;
-}
-
-.facts h3 {
-  font-size: 1.5625rem;
-}
-
-.facts p {
-  line-height: 1.3;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.facts li[data-known] p {
-  opacity: 1;
-}
-
-@media (max-width: 1100px) {
-  .phone {
-    min-height: 560px;
-    padding: 36px 26px;
-  }
-
-  .number {
-    font-size: 7rem;
-  }
-
-  .answer {
-    font-size: 1.5625rem;
+@media (max-width: 1180px) {
+  .countries {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.2rem), 1fr));
   }
 }
 
 @media (max-width: 860px) {
   .call {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 72px;
-    gap: 44px;
+    padding-top: 64px;
   }
 
-  .words {
-    padding-bottom: 0;
-  }
-
-  .words p {
-    font-size: 1.125rem;
-  }
-
-  .countries {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.2rem), 1fr));
-  }
-
-  .talk {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .facts {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 0 0 26px;
-    order: -1;
-  }
-
-  .facts li,
-  .facts li[data-known] {
-    margin: 0;
-    min-height: 104px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    transform: none;
-  }
-
-  .facts h3 {
-    font-size: 1.3125rem;
-  }
-
-  .phone {
-    min-height: 480px;
-    box-shadow: inset 0 0 0 9px var(--floor-deep);
-  }
-
-  .ask {
-    margin-top: 40px;
+  .where {
+    margin-top: 26px;
   }
 }
