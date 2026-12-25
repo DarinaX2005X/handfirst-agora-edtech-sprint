@@ -164,6 +164,7 @@
 
 /* The phone and the hand around it: only as wide as the phone itself, so that the columns stand by the phone. */
 .held {
+  pointer-events: none;
   grid-area: phone;
   height: 0;
   margin: calc(var(--held) * -0.128) 0 0 calc(var(--held) * -0.3115);
