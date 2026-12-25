@@ -125,7 +125,7 @@ export function Lab() {
         </label>
       </div>
 
-      <div className={styles.stage}>
+      <div className={styles.stage} data-way={way}>
         <div className={styles.picture} data-replay={replaying}>
           <video ref={video} playsInline muted />
           <canvas ref={over} />
@@ -146,7 +146,7 @@ export function Lab() {
           <p ref={cost} className={styles.cost} />
         </section>
       </div>
-      <canvas ref={graph} className={styles.graph} aria-label="The movement of the last twelve seconds, a mark at every counted repetition" />
+      <canvas ref={graph} hidden={way === "phone"} className={styles.graph} aria-label="The movement of the last twelve seconds, a mark at every counted repetition" />
 
       {state?.result && (
         <section className={styles.result}>
@@ -216,7 +216,7 @@ function describe(event: PracticeEvent): string {
   const at = `${(event.at / 1000).toFixed(2)} s`;
   switch (event.type) {
     case "rep":
-      return `${at}  number ${event.n}, ${event.quality}${event.rate ? `, ${Math.round(event.rate)} a minute` : ""}${event.swing ? `, swing ${event.swing.toFixed(1)}` : ""}${event.hand ? `, ${event.hand}` : ""}`;
+      return `${at}  number ${event.n}, ${event.quality}${event.rate ? `, ${Math.round(event.rate)} a minute` : ""}${event.swing ? `, swing ${event.swing.toFixed(1)}` : ""}`;
     case "pause":
       return event.over ? `${at}  went on after ${(event.length / 1000).toFixed(1)} s` : `${at}  stopped`;
     case "step":

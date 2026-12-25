@@ -14,6 +14,9 @@ const LEAST = 0.0002;
 /** m/s². A phone that lies still trembles less than this. */
 const STILL = 0.35;
 
+/** Milliseconds without a push after which the phone may lie in the wrong place. */
+const QUIET = 8000;
+
 type Vector = [number, number, number];
 
 /**
@@ -34,6 +37,7 @@ export class PhoneCompressionsJudge implements Judge {
   private t = 0;
   private events: PracticeEvent[] = [];
   private ready = false;
+  private readyAt: number | null = null;
   now: JudgeNow = { enough: false, trouble: ["phone-moved"], hint: null, readings: [], step: null, began: null, over: false, sight: null };
 
   constructor(
@@ -76,7 +80,9 @@ export class PhoneCompressionsJudge implements Judge {
 
     const { target, length } = this.settings;
     const began = this.rhythm.began;
-    const trouble: TroubleCode[] = this.ready ? [] : ["phone-moved"];
+    this.readyAt ??= this.ready ? t : null;
+    const waited = began === null && this.readyAt !== null && t - this.readyAt > QUIET;
+    const trouble: TroubleCode[] = !this.ready ? ["phone-moved"] : waited ? ["phone-too-quiet"] : [];
     this.now = {
       enough: this.ready,
       trouble,

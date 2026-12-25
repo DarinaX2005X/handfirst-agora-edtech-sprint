@@ -1,8 +1,8 @@
 import type { Move } from "../types";
 import type { Source, SourceNews } from "./source";
 
-/** iPhones ask the person first, and only when a finger has just touched the screen. */
-type Asking = typeof DeviceMotionEvent & { requestPermission?: () => Promise<"granted" | "denied"> };
+/** iPhones, and Chrome since 2026, ask the person first, and only when a finger has just touched the screen. */
+type Asking = typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
 
 /**
  * The motion sensor of the phone. The screen is kept on, because a phone whose screen goes dark
@@ -13,18 +13,24 @@ class Phone implements Source {
   private off: (() => void) | null = null;
   private lock: WakeLockSentinel | null = null;
   private allowed = false;
+  private run = 0;
 
   async start(tell: (news: SourceNews) => void): Promise<void> {
     this.pause();
+    const run = ++this.run;
     if (!window.isSecureContext) return tell({ type: "failed", failure: "needs-https" });
     if (typeof DeviceMotionEvent === "undefined") return tell({ type: "failed", failure: "motion-missing" });
     const ask = (DeviceMotionEvent as Asking).requestPermission;
+    let answer = "granted";
     if (ask && !this.allowed) {
-      const answer = await ask.call(DeviceMotionEvent).catch(() => "denied" as const);
-      if (answer !== "granted") return tell({ type: "failed", failure: "motion-refused" });
-      this.allowed = true;
+      answer = await ask.call(DeviceMotionEvent).catch(() => "denied");
+      if (answer === "denied") return tell({ type: "failed", failure: "motion-refused" });
+      this.allowed = answer === "granted";
     }
-    this.lock = (await navigator.wakeLock?.request("screen").catch(() => null)) ?? null;
+    const lock = (await navigator.wakeLock?.request("screen").catch(() => null)) ?? null;
+    // Stopped while the phone was still asking.
+    if (run !== this.run) return void lock?.release().catch(() => undefined);
+    this.lock = lock;
 
     const began = performance.now();
     let opened = false;
@@ -50,7 +56,7 @@ class Phone implements Source {
     // A laptop knows the event but never sends it.
     const silence = setTimeout(() => {
       this.pause();
-      tell({ type: "failed", failure: "motion-missing" });
+      tell({ type: "failed", failure: answer === "granted" ? "motion-missing" : "motion-refused" });
     }, 2500);
     window.addEventListener("devicemotion", hear);
     this.off = () => {
@@ -60,6 +66,7 @@ class Phone implements Source {
   }
 
   pause(): void {
+    this.run++;
     this.off?.();
     this.off = null;
     void this.lock?.release().catch(() => undefined);

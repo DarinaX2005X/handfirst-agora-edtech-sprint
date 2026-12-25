@@ -42,6 +42,12 @@
   background: #222;
   aspect-ratio: 16 / 9;
 }
+.stage[data-way="phone"] {
+  grid-template-columns: 1fr;
+}
+.stage[data-way="phone"] .picture {
+  display: none;
+}
 .picture video,
 .picture canvas {
   position: absolute;

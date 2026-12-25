@@ -75,6 +75,8 @@ class Camera implements Source {
     this.video.srcObject = stream;
     try {
       const playing = this.video.play();
+      // It is waited for below; until then a stop in between must not become a loud error.
+      playing.catch(() => undefined);
       if (!this.eye) tell({ type: "loading", part });
       await opening;
       await playing;
@@ -218,7 +220,7 @@ export function cameraSource(practice: PracticeId, video: HTMLVideoElement | nul
 function why(error: unknown): FailureCode {
   const name = error instanceof DOMException ? error.name : "";
   if (name === "NotAllowedError" || name === "SecurityError") return "camera-refused";
-  if (name === "NotFoundError" || name === "OverconstrainedError") return "camera-missing";
+  if (name === "NotFoundError" || name === "OverconstrainedError" || name === "NotSupportedError") return "camera-missing";
   if (name === "NotReadableError" || name === "AbortError") return "camera-busy";
   return "broken";
 }

@@ -71,13 +71,8 @@ export type TroubleCode =
   | "nobody"
   | "too-dark"
   | "too-far"
-  | "too-close"
   | "arms-hidden"
   | "hands-hidden"
-  | "cushion-missing"
-  | "cushion-moved"
-  | "sheets-missing"
-  | "several-people"
   | "phone-moved"
   | "phone-too-quiet";
 
@@ -120,8 +115,7 @@ export type ReadingId =
   | "arms"
   | "swing"
   | "held"
-  | "left"
-  | "round";
+  | "left";
 
 export interface PracticeState {
   stage: Stage;
@@ -139,14 +133,14 @@ export interface PracticeState {
   result: PracticeResult | null;
 }
 
-export type StepCode = "compress" | "touch" | "fist" | "switch-on" | "pad-one" | "pad-two" | "clear" | "shock" | "hold" | "blows" | "thrusts";
+export type StepCode = "compress" | "touch" | "fist" | "pad-one" | "pad-two" | "clear" | "shock" | "hold" | "blows" | "thrusts";
 
 /* ----------------------------------------------------------------- events */
 
 /** Things that happen at one moment. A sound, a pulse or a mark on the screen hangs on these. */
 export type PracticeEvent =
   /** One compression, blow or thrust. `at` is the moment of the deepest point or the strike. */
-  | { type: "rep"; at: number; n: number; quality: RepQuality; rate: number | null; swing?: number; hand?: HandPart }
+  | { type: "rep"; at: number; n: number; quality: RepQuality; rate: number | null; swing?: number }
   /** The movement stopped (`length` 0), or has begun again after a gap (`length` in milliseconds). */
   | { type: "pause"; at: number; length: number; over: boolean }
   | { type: "step"; at: number; step: StepCode; done: boolean }
@@ -155,7 +149,6 @@ export type PracticeEvent =
   | { type: "finished"; at: number; result: PracticeResult };
 
 export type RepQuality = "good" | "too-fast" | "too-slow" | "weak" | "unsure";
-export type HandPart = "heel" | "flat" | "fist" | "unsure";
 
 /* ----------------------------------------------------------------- result */
 
@@ -177,10 +170,8 @@ export type FindingId =
   | "hands"
   | "swung"
   | "sharp"
-  | "heel"
   | "held-time"
   | "lifted"
-  | "order"
   | "pad-places"
   | "time-to-shock"
   | "hands-off"
@@ -194,7 +185,6 @@ export interface Rep {
   quality: RepQuality;
   rate: number | null;
   swing?: number;
-  hand?: HandPart;
 }
 
 export interface PracticeResult {
