@@ -83,8 +83,8 @@ export const DISPATCHER = {
   "safe.electricity": say("urgent", "Do not touch {him} yet. First switch off the power at the main switch.", "Khoan đụng vô người bệnh. Cúp cầu dao điện trước đã.", "sja-electric"),
   "safe.water": say("urgent", "Do not go into the water. Stay on land and throw something that floats.", "Đừng xuống nước. Đứng trên bờ rồi quăng cho họ vật gì nổi được.", "rcuk-first-aid", "erc-everyone"),
   "safe.gas": say("urgent", "Go out into the fresh air at once, all of you.", "Tất cả ra ngoài chỗ thoáng ngay.", "sja-fumes"),
-  /** When ask.safe gets a no because somebody is still in the fire, the smoke or the gas. */
-  "safe.stay": say("urgent", "Stay outside and do not go back in. Tell the firefighters that {he} {is} still inside, and where.", "Bạn ở ngoài, đừng quay vô trong. Báo cho lính cứu hỏa biết còn người kẹt bên trong và kẹt ở chỗ nào.", "usfa-escape", "sja-fumes"),
+  /** When ask.safe gets a no after fire, smoke or gas: the caller may be inside himself, or somebody else is. */
+  "safe.stay": say("urgent", "If you are still inside, get out now. Once you are outside, do not go back in. Tell the firefighters who is still inside, and where.", "Nếu bạn còn ở trong thì ra ngoài ngay. Ra rồi thì đừng quay vô nữa. Báo cho lính cứu hỏa biết còn ai kẹt bên trong và kẹt ở chỗ nào.", "usfa-escape", "sja-fumes"),
   "safe.violence": say("urgent", "Go to a safe place first. Can you hear me from there?", "Bạn tránh tới chỗ an toàn trước. Tới đó còn nghe tôi không?", "sja-duties"),
   "safe.falling": say("urgent", "Move away from there. Go back only when nothing can fall any more.", "Tránh xa chỗ đó ra. Khi nào không còn gì rơi xuống nữa mới quay lại.", "sja-duties", "nguyen-tri-phuong-115"),
 
@@ -103,6 +103,8 @@ export const DISPATCHER = {
   "heart.swap": say("firm", "Change over when somebody can help, every two minutes at the latest. No pause.", "Có người phụ thì thay phiên, trễ nhất hai phút đổi một lần. Đừng để hở lúc nào.", "msd-cpr", "sja-cpr", "skds-cardiac-arrest"),
   "heart.child": say("firm", "For a child push with one hand, or with both if one is not enough. Push down a third of the chest.", "Trẻ em thì ép bằng một tay, không đủ sâu thì hai tay. Ép lún xuống một phần ba ngực.", "rcuk-children", "erc-everyone"),
   "heart.child.breaths": say("firm", "If you can do it, give five breaths first. Blow until the chest rises. If you cannot, only push.", "Nếu làm được thì thổi ngạt năm hơi trước, thổi tới khi thấy ngực nhô lên. Không được thì chỉ ép tim.", "rcuk-children", "sja-child-cpr"),
+  /** The first step for a baby, in place of heart.2. */
+  "heart.baby.lay": say("firm", "Lay the baby on its back on something firm, a table or the floor. The face looks straight up.", "Đặt bé nằm ngửa trên chỗ phẳng và cứng, như mặt bàn hay sàn nhà. Mặt bé hướng thẳng lên trần.", "sja-baby-cpr", "rcuk-children"),
   "heart.baby": say("firm", "Put both thumbs side by side in the middle of the chest, with your fingers around the body. Push down a third of the chest, almost twice a second.", "Đặt hai ngón cái kế nhau vô giữa ngực bé, các ngón kia ôm quanh người. Ấn lún một phần ba ngực, mỗi giây gần hai cái.", "rcuk-children", "sja-baby-cpr"),
   "heart.drowned": say("firm", "If you can do it, give five breaths first. Blow until the chest rises. If you cannot, only push.", "Nếu làm được thì thổi ngạt năm hơi trước, thổi tới khi thấy ngực nhô lên. Không được thì chỉ ép tim.", "rcuk-first-aid", "erc-everyone"),
   "heart.ribs": say("warm", "To do nothing would be worse. A rib heals. Push on.", "Không làm gì mới là tệ nhất. Gãy xương sườn thì lành được. Ép tiếp đi.", "brc-not-breathing", "rcuk-bls"),
