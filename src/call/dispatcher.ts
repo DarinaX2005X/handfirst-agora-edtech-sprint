@@ -97,7 +97,7 @@ const PLANS: Record<PlanId, LineId[]> = {
   side: ["side.1", "side.2"],
   still: ["side.fell", "side.2"],
   choking: ["choke.back", "choke.pull", "choke.on"],
-  "choking-baby": ["choke.baby", "choke.baby.chest", "choke.on"],
+  "choking-baby": ["choke.baby", "choke.baby.chest", "choke.baby.on"],
   blood: ["blood.press", "blood.lie", "blood.thing"],
   stroke: ["stroke.1", "ask.last-well", "stroke.2"],
   fit: ["fit.1", "fit.2"],
