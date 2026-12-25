@@ -1,0 +1,169 @@
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { LeadView, MyView, Shown } from "../types";
+import { fileStore } from "./file";
+import { join, lead, leadChange, leadEnd, leave, look, make, me, myChange } from "./groups";
+import { Refused } from "./refused";
+import { setStore } from "./store";
+
+let folder = "";
+const key = (n: number) => String(n).padStart(22, "k");
+const day = (from = 0) => new Date(Date.now() + from * 86_400_000).toISOString().slice(0, 10);
+const aClass = (n = 1) => ({ kind: "class", key: key(n), name: "Kitchen team, Tuesday", lead: "Hạnh", day: day(9), skills: ["compressions"] });
+const run = (at = Date.now() - 1000, rate = 92): Shown => ({ p: "compressions", at, way: "camera", v: { count: 88, rate } });
+const why = async (work: Promise<unknown>) => {
+  try {
+    await work;
+  } catch (e) {
+    if (e instanceof Refused) return e.why;
+    throw e;
+  }
+  return "taken";
+};
+
+beforeEach(async () => {
+  folder = await mkdtemp(path.join(tmpdir(), "handfirst-"));
+  setStore(fileStore(folder));
+});
+afterEach(async () => {
+  vi.useRealTimers();
+  setStore(null);
+  await rm(folder, { recursive: true, force: true });
+});
+
+describe("a class", () => {
+  it("goes from the trainer to a learner and back", async () => {
+    const made = (await make(aClass())) as LeadView;
+    expect(made.code).toMatch(/^[BCDFGHJKMNPQRTVWXYZ2346789]{6}$/);
+    expect(await look(made.code)).toMatchObject({ name: "Kitchen team, Tuesday", lead: "Hạnh", people: 0, practised: 0 });
+    const { place, view } = await join(made.code, { key: key(7), name: "  Tuấn \u202e " });
+    expect(view.me.name).toBe("Tuấn");
+    expect(view.others).toEqual([]);
+    const mine = `${place}.${key(7)}`;
+    await myChange(mine, { show: [run()] });
+    const seen = await lead(key(1));
+    expect(seen.people).toHaveLength(1);
+    expect(seen.people[0].shown[0]).toMatchObject({ p: "compressions", v: { rate: 92 } });
+    expect(JSON.stringify(seen)).not.toContain(key(7));
+    await leave(mine);
+    expect((await lead(key(1))).people).toEqual([]);
+    expect(await why(me(mine))).toBe("nothing");
+  });
+
+  it("keeps no key in the store", async () => {
+    const made = (await make(aClass())) as LeadView;
+    await join(made.code, { key: key(7), name: "Tuấn" });
+    for (const file of await readdir(folder)) {
+      const text = await readFile(path.join(folder, file), "utf8");
+      expect(text).not.toContain(key(1));
+      expect(text).not.toContain(key(7));
+    }
+  });
+
+  it("makes one class of the same request sent twice, also at the same moment", async () => {
+    const both = (await Promise.all([make(aClass()), make(aClass()), make(aClass())])) as LeadView[];
+    expect(new Set(both.map((x) => x.code)).size).toBe(1);
+    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(1);
+  });
+
+  it("loses nobody when a whole class joins and shows at once, and lets no more in than fit", async () => {
+    const { code } = (await make(aClass())) as LeadView;
+    const all = await Promise.allSettled(Array.from({ length: 30 }, (_, i) => join(code, { key: key(100 + i), name: `Learner ${i}` })));
+    const inside = all.flatMap((x, i) => (x.status === "fulfilled" ? [`${x.value.place}.${key(100 + i)}`] : []));
+    expect(inside.length).toBe(25);
+    await Promise.all(inside.map((t, i) => myChange(t, { show: [run(Date.now() - 1000 - i)] })));
+    const { people } = await lead(key(1));
+    expect(people).toHaveLength(25);
+    expect(people.every((p) => p.shown.length === 1)).toBe(true);
+  }, 30_000);
+
+  it("counts the same learner and the same practice once", async () => {
+    const { code } = (await make(aClass())) as LeadView;
+    const twice = await Promise.all([join(code, { key: key(7), name: "Tuấn" }), join(code, { key: key(7), name: "Tuấn" })]);
+    const mine = `${twice[0].place}.${key(7)}`;
+    const one = run();
+    await Promise.all([myChange(mine, { show: [one] }), myChange(mine, { show: [one, one] })]);
+    const { people } = await lead(key(1));
+    expect(people).toHaveLength(1);
+    expect(people[0].shown).toHaveLength(1);
+    expect((await myChange(mine, { hide: { p: one.p, at: one.at } })).me.shown).toEqual([]);
+  });
+
+  it("opens nothing for a guessed, a replaced or a foreign key", async () => {
+    const { code } = (await make(aClass())) as LeadView;
+    const { place } = await join(code, { key: key(7), name: "Tuấn" });
+    expect(await why(look("BBBBBB"))).toBe("nothing");
+    expect(await why(look("../../x"))).toBe("nothing");
+    expect(await why(lead(key(2)))).toBe("nothing");
+    expect(await why(lead(key(7)))).toBe("nothing");
+    expect(await why(lead(place))).toBe("nothing");
+    expect(await why(me(`${place}.${key(8)}`))).toBe("nothing");
+    expect(await why(myChange(`${place}.${key(8)}`, { renew: true }))).toBe("nothing");
+    const { code: fresh } = await leadChange(key(1), { renew: true });
+    expect(fresh).not.toBe(code);
+    expect(await why(look(code))).toBe("nothing");
+    expect(await why(join(code, { key: key(9), name: "Late" }))).toBe("nothing");
+    // Whoever was in it stays in it.
+    expect((await me(`${place}.${key(7)}`)).me.name).toBe("Tuấn");
+    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(1);
+  });
+
+  it("is gone twelve months after its day", async () => {
+    vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
+    const { code } = (await make(aClass())) as LeadView;
+    vi.setSystemTime(Date.now() + 370 * 86_400_000);
+    expect((await look(code)).name).toBe("Kitchen team, Tuesday");
+    vi.setSystemTime(Date.now() + 10 * 86_400_000);
+    expect(await why(look(code))).toBe("nothing");
+    expect(await why(lead(key(1)))).toBe("nothing");
+    expect(await readdir(folder)).toEqual([]);
+  });
+
+  it("is deleted at once when the trainer ends it", async () => {
+    const { code } = (await make(aClass())) as LeadView;
+    await leadEnd(key(1));
+    expect(await why(look(code))).toBe("nothing");
+    expect(await readdir(folder)).toEqual([]);
+  });
+
+  it("refuses what cannot be a class or a practice", async () => {
+    for (const bad of [{ name: "" }, { name: "x".repeat(61) }, { day: "2026-02-31" }, { day: day(900) }, { skills: ["knitting"] }, { skills: "compressions" }, { key: "short" }, { lead: 5 }])
+      expect(await why(make({ ...aClass(), ...bad }))).toBe("wrong");
+    const { code } = (await make(aClass())) as LeadView;
+    const { place } = await join(code, { key: key(7), name: "Tuấn" });
+    const mine = `${place}.${key(7)}`;
+    for (const bad of [{ show: "x" }, { show: [{}] }, { show: [run(Date.now() + 9e8)] }, { show: [{ ...run(), p: "__proto__" }] }, { show: Array.from({ length: 21 }, () => run()) }])
+      expect(await why(myChange(mine, bad))).toBe("wrong");
+    const { me: self } = await myChange(mine, { show: [{ ...run(), v: { rate: 9999, count: Number.NaN, evil: 3, "longest-pause": 1.234 }, note: "<script>" }] });
+    expect(self.shown[0]).toEqual({ p: "compressions", at: expect.any(Number), way: "camera", v: { "longest-pause": 1.23 } });
+  });
+});
+
+describe("a family", () => {
+  it("shows that the others have practised, and nothing that was measured", async () => {
+    const made = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
+    expect(made.maker).toBe(true);
+    const { place } = await join(made.code, { key: key(2), name: "Minh" });
+    const [lan, minh] = [`${place}.${key(1)}`, `${place}.${key(2)}`];
+    await myChange(minh, { show: [run()] });
+    const seen = await me(lan);
+    expect(seen.others[0]).toMatchObject({ name: "Minh", shown: [{ p: "compressions", v: {} }] });
+    const round = { at: Date.now() - 5, who: [seen.me.id, "stranger"], lasted: 121.26, still: 6, changes: [2.4] };
+    await Promise.all([myChange(lan, { round }), myChange(lan, { round })]);
+    const after = await me(minh);
+    expect(after.rounds).toEqual([{ ...round, who: [seen.me.id], lasted: 121.3 }]);
+    expect(await why(lead(key(1)))).toBe("nothing");
+    expect((await myChange(minh, { remove: seen.me.id })).others).toHaveLength(1);
+    await leave(lan);
+    await leave(minh);
+    expect(await readdir(folder)).toEqual([]);
+  });
+
+  it("has room for six", async () => {
+    const { code } = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
+    for (let i = 2; i <= 6; i++) await join(code, { key: key(i), name: `P${i}` });
+    expect(await why(join(code, { key: key(7), name: "P7" }))).toBe("full");
+  });
+});
