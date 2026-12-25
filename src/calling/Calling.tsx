@@ -102,7 +102,7 @@ function OneCall({ situation, number, full, again, other, children }: Props) {
       </div>
       <div className={styles.held}>
         <Held on={stage === "talking"}>
-        <div className={styles.face} data-stage={stage}>
+        <div className={styles.face} data-call={stage}>
           <p className={styles.number} data-small={stage !== "ringing" || undefined} data-long={number.length > 3 || undefined}>
             {number}
           </p>

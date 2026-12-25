@@ -188,7 +188,7 @@
   transition: font-size 0.5s var(--spring);
 }
 
-.face[data-stage="ringing"] {
+.face[data-call="ringing"] {
   align-content: center;
   grid-template-rows: auto auto;
 }
