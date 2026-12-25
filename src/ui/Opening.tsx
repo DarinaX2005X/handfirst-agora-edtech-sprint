@@ -35,7 +35,8 @@ export function Opening({ home }: { home?: boolean }) {
   const over = useRef(false);
   useEffect(() => {
     if (!progress.open || over.current) return;
-    if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
+    // Not every part behind a # is the name of a section, so it is looked up as a name and never as a selector.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     // One more moment, so that the last words of the progress are seen to be complete.
     const fall = setTimeout(() => {
       // Somebody who arrives in the middle of the page does not see the first picture.

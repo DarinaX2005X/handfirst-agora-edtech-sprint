@@ -238,6 +238,7 @@ export const en = {
     game: "The street of the game",
     closing: "The last screen",
     lesson: "The lesson",
+    class: "The class",
   },
   lesson: {
     back: "Back",
