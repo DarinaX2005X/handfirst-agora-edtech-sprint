@@ -2,13 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import type { Practice } from "@/practice/types";
+import { watchScene, watchStates } from "@/stage/ready";
 import { Spring } from "@/stage/spring";
 import { useStage } from "@/stage/useStage";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import { drawLines } from "./lines";
 
 /** Stands where the camera picture will be: a drawn learner who moves with the numbers of an example. */
 export function ExamplePicture({ practice, onNear }: { practice: Practice; onNear?: () => void }) {
+  const words = useWords();
   const canvas = useRef<HTMLCanvasElement>(null);
   const lines = useRef<HTMLCanvasElement>(null);
   const near = useRef(onNear);
@@ -33,11 +35,10 @@ export function ExamplePicture({ practice, onNear }: { practice: Practice; onNea
   }, [practice]);
 
   useStage(
+    "camera",
     canvas,
     async () => {
-      const { Watch } = await import("@/stage/scenes/watch");
-      const scene = new Watch();
-      await scene.load();
+      const scene = await watchScene();
       const soft = new Spring(1600, 78);
       let down = false;
       const frame = (dt: number) => {
@@ -56,6 +57,7 @@ export function ExamplePicture({ practice, onNear }: { practice: Practice; onNea
       return {
         scene,
         frame,
+        states: watchStates(scene),
         fit: (w, h) => {
           scene.camera.fov = w / h > 1.2 ? 28 : 31;
           scene.camera.aspect = w / h;
@@ -69,7 +71,7 @@ export function ExamplePicture({ practice, onNear }: { practice: Practice; onNea
 
   return (
     <>
-      <canvas ref={canvas} role="img" aria-label={en.board.example} />
+      <canvas ref={canvas} role="img" aria-label={words.board.example} />
       <canvas ref={lines} aria-hidden="true" />
     </>
   );

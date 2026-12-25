@@ -1,68 +1,228 @@
+/* Lengths: the fall takes 1.15 s, one push 60 / 110 s. */
 .opening {
   position: fixed;
-  inset: var(--top) 0 0;
-  z-index: 15;
-  background: var(--wall);
+  inset: 0;
+  z-index: 100;
+  overflow: clip;
+  color: var(--paper);
 }
 
 /* The page behind it stands still until it is complete. */
-html:has(.opening:not([data-over])) {
+html:has(.opening[data-stage="loading"]) {
   overflow: hidden;
-  scrollbar-gutter: stable;
-  background: var(--wall);
+  background: var(--floor);
 }
 
-/* The same place and size as the name on the first screen. */
-.opening p {
+/* Much larger than the window, so that it can tilt while it falls. */
+.ground {
   position: absolute;
-  inset: 6px 0 auto;
+  left: -30vw;
+  top: -30vh;
+  width: 160vw;
+  height: 190vh;
+  background: var(--floor);
+  transform-origin: 50% 0;
+}
+
+/* The hands come down from the upper edge, the name lies below them. */
+.middle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding-bottom: clamp(20px, 5svh, 56px);
+}
+
+.push {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-height: 0;
+  margin-bottom: clamp(14px, 3svh, 32px);
+}
+
+.push img {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: 50% 0;
+}
+
+/* Each push runs outwards over the floor. */
+.push i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 420px;
+  height: 130px;
+  margin-left: -210px;
+  border-radius: 50%;
+  border: 5px solid var(--shirt);
+  opacity: 0;
+  animation: ring 1.6364s linear infinite;
+  animation-delay: 0.2s;
+}
+
+.push i:nth-child(2) {
+  animation-delay: 0.7455s;
+}
+
+.push i:nth-child(3) {
+  animation-delay: 1.2909s;
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(4.4);
+    opacity: 0;
+  }
+}
+
+.name {
+  position: relative;
   font-family: var(--display);
   font-weight: 900;
   font-size: var(--name);
   line-height: 0.8;
-  text-align: var(--name-side);
   padding-inline: var(--name-pad);
+  text-align: var(--name-side);
   white-space: nowrap;
 }
 
-.opening b {
+.name b {
   font-weight: inherit;
-  color: var(--wall-deep);
+  color: var(--floor-light);
 }
 
-.opening span {
+/* Two pieces slide against each other, and between them more and more of the name shows. */
+.name > span {
+  position: absolute;
+  inset: -6% 0;
+  overflow: hidden;
+  transform: translateX(calc((var(--part) - 1) * 100%));
+  transition: transform 0.35s linear;
+}
+
+.name > span > span {
   position: absolute;
   inset: 0;
-  padding-inline: inherit;
-  color: var(--paper);
-  transition: clip-path 0.45s var(--out);
+  top: calc(6% / 1.12);
+  padding-inline: var(--name-pad);
+  transform: translateX(calc((1 - var(--part)) * 100%));
+  transition: transform 0.35s linear;
 }
 
-/* The name is pushed 110 times a minute, as a chest would be. */
-.opening:not([data-over]) p {
-  transform-origin: 50% 100%;
-  animation: pushed 0.5455s infinite;
+.what {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  width: min(calc(var(--name) * 4.31), calc(100% - 2 * var(--edge)));
+  margin: clamp(14px, 2.4svh, 26px) 0 0 var(--edge);
+  font-size: 1.375rem;
+  font-weight: 600;
 }
 
-@keyframes pushed {
-  0%,
-  92% {
-    transform: none;
-    animation-timing-function: ease-in;
-  }
-  38% {
-    transform: scaleY(0.93);
-    animation-timing-function: ease-out;
-  }
+.what strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.opening[data-over] {
-  background: transparent;
+/* The ground falls to where the floor of the first picture lies, with the same slant. */
+.opening[data-stage="falling"] {
   pointer-events: none;
-  transition: background-color 0.45s 0.4s;
 }
 
-.opening[data-over] b {
-  visibility: hidden;
-  transition: visibility 0s 0.4s;
+.opening[data-stage="falling"] .ground {
+  animation: fall 1.15s forwards;
+}
+
+@keyframes fall {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.62, 0, 0.36, 1);
+  }
+  72% {
+    transform: translateY(calc(30vh + var(--floor-y, 110vh))) rotate(var(--floor-tilt, 0deg));
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translateY(calc(30vh + var(--floor-y, 110vh))) rotate(var(--floor-tilt, 0deg));
+    opacity: 0;
+  }
+}
+
+.opening[data-stage="falling"] .push {
+  animation: lift 0.5s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+
+@keyframes lift {
+  100% {
+    transform: translateY(-110%);
+  }
+}
+
+.opening[data-stage="falling"] .what {
+  animation: drop 0.62s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+
+@keyframes drop {
+  100% {
+    transform: translateY(70vh);
+  }
+}
+
+/* The name rises to its place on the wall. Its way is measured from the middle of this screen. */
+.opening[data-stage="falling"] .name {
+  animation: rise 0.86s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+
+@keyframes rise {
+  100% {
+    transform: translateY(var(--rise, 0px));
+  }
+}
+
+.opening[data-plain][data-stage="falling"] .ground {
+  animation: leave 0.8s cubic-bezier(0.62, 0, 0.36, 1) forwards;
+}
+
+.opening[data-plain][data-stage="falling"] .name {
+  animation: drop 0.7s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+
+@keyframes leave {
+  100% {
+    transform: translateY(150vh) rotate(-3deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .middle {
+    padding-bottom: 18svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening[data-stage="falling"] {
+    opacity: 0;
+    transition: opacity 0.4s !important;
+  }
+}
+
+.opening[data-stage="falling"] .push i {
+  animation: none;
 }

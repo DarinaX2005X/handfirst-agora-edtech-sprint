@@ -18,12 +18,12 @@ type View = { from: [number, number, number]; at: [number, number, number]; fov:
 
 const VIEWS: Record<Moment, View> = {
   found: { from: [-1.25, 1.05, 2.9], at: [0.2, 0.36, 0], fov: 27 },
-  answer: { from: [-1.35, 0.95, 1.75], at: [-0.12, 0.42, -0.12], fov: 28 },
-  call: { from: [-1.1, 0.98, 2.2], at: [0.02, 0.5, -0.12], fov: 27 },
+  answer: { from: [-1.25, 1.0, 1.95], at: [-0.1, 0.47, -0.16], fov: 29 },
+  call: { from: [-1.1, 0.98, 2.3], at: [0.02, 0.56, -0.12], fov: 29 },
   breath: { from: [-0.42, 0.62, 1.75], at: [-0.03, 0.26, -0.05], fov: 24 },
   hands: { from: [-0.12, 1.5, 1.15], at: [0, 0.2, 0], fov: 26 },
   speed: { from: [-1.35, 0.95, 2.35], at: [0.06, 0.52, -0.1], fov: 26 },
-  goon: { from: [1.0, 1.15, 3.0], at: [0.22, 0.62, -0.2], fov: 30 },
+  goon: { from: [1.0, 1.2, 3.3], at: [0.24, 0.74, -0.2], fov: 32 },
 };
 
 /** The middle of the lower half of the breastbone of the lying man. */
@@ -68,9 +68,9 @@ export class LessonRoom implements Shot {
   private down = 0;
   private presence = 0;
   private beaten = false;
-  /** The visitor's own pushes; the woman shows the speed by herself while `auto` is on. */
-  pressing = false;
-  auto = true;
+  private pressed = false;
+  /** She shows the speed by herself until the learner begins to push. */
+  private auto = true;
 
   constructor() {
     const light = this.lamp.light;
@@ -114,8 +114,11 @@ export class LessonRoom implements Shot {
     });
     this.nam.mesh.position.set(0.82, 0, -0.78);
     this.nam.mesh.rotation.y = -0.35;
-    this.held.position.set(0.055, -0.062, 0.012);
-    this.held.rotation.set(0, 0.15, -0.78);
+    // It lies in the palm, the screen towards her, along the fingers.
+    const along = new THREE.Vector3(Math.SQRT1_2, -Math.SQRT1_2, 0);
+    const palm = new THREE.Vector3(-Math.SQRT1_2, -Math.SQRT1_2, 0);
+    this.held.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), palm, along));
+    this.held.position.copy(along).multiplyScalar(0.1).addScaledVector(palm, 0.026);
     this.lan.bones[bone("handL")].add(this.held);
     const s = (p: Parameters<typeof solve>[1]) => solve(this.lan, p);
     this.poses = {
@@ -133,7 +136,9 @@ export class LessonRoom implements Shot {
     this.tick(0);
   }
 
-  show(moment: Moment, atOnce = false) {
+  show(picture: string, atOnce = false) {
+    if (!(picture in VIEWS)) return;
+    const moment = picture as Moment;
     if (moment === this.moment && !atOnce) return;
     this.before = this.stand()[0];
     this.moment = moment;
@@ -147,6 +152,15 @@ export class LessonRoom implements Shot {
     }
   }
 
+  /** Every picture of the lesson, to be drawn once before it begins. */
+  states() {
+    const all = (Object.keys(VIEWS) as Moment[]).map((m) => () => {
+      this.show(m, true);
+      this.tick(0.05);
+    });
+    return [...all, () => this.show("found", true)];
+  }
+
   /** The number on both phones. */
   dial(number: string) {
     for (const p of [this.mobile, this.held]) {
@@ -157,17 +171,26 @@ export class LessonRoom implements Shot {
     this.tapped = 1;
   }
 
+  /** The learner's own push. Returns false when the hands are down already. */
+  push() {
+    if (this.pressed) return false;
+    this.auto = false;
+    this.pressed = true;
+    this.pulse.beat(1);
+    return true;
+  }
+
+  release() {
+    this.pressed = false;
+  }
+
   jolt() {
     this.shake = 1;
   }
 
-  breathe(kind: Breathing) {
-    this.breathing = kind;
+  breathe(kind: string) {
+    this.breathing = kind as Breathing;
     this.breathAt = 0;
-  }
-
-  beat() {
-    this.pulse.beat(1);
   }
 
   /** Brings the hands to where the pointer touches the man, 0 to 1 across the picture. */
@@ -231,7 +254,7 @@ export class LessonRoom implements Shot {
         this.down = stroke(u);
         if (u > 0.36 && !this.beaten) this.pulse.beat(0.85);
         this.beaten = u > 0.36;
-      } else this.down = Math.min(1.08, Math.max(0, this.spring.step(this.pressing ? 1 : 0, dt)));
+      } else this.down = Math.min(1.08, Math.max(0, this.spring.step(this.pressed ? 1 : 0, dt)));
     } else this.down = 0;
 
     this.blend = Math.min(1, this.blend + dt / 0.75);

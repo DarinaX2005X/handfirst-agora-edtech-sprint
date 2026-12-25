@@ -245,15 +245,15 @@ export class Skills implements Shot {
     return {
       compressions: {
         person: { ...base, helper: h(pressing(0), pressing(1)), other: flat, dent: [0, 0.24, 0, 0.055] },
-        home: { ...base, helper: h(pressing(0, 0.155), pressing(1, 0.155)), other: null, props: ["cushion"], dent: [0, 0.15, 0, 0.06] },
+        home: { ...base, helper: h(pressing(0, 0.136), pressing(1, 0.136)), other: null, props: ["cushion"], dent: [0, 0.15, 0, 0.06] },
       },
       "child-compressions": {
         person: { ...base, build: CHILD, view: CLOSE, helper: h(pressingWithOne(0, 0.172, "forehead"), pressingWithOne(1, 0.172, "forehead")), other: flat, dent: [0, 0.165, 0, 0.045] },
-        home: { ...base, view: CLOSE, helper: h(pressingWithOne(0, 0.125, "knee"), pressingWithOne(1, 0.125, "knee")), other: null, props: ["small"], dent: [0.02, 0.12, 0, 0.04] },
+        home: { ...base, view: CLOSE, helper: h(pressingWithOne(0, 0.106, "knee"), pressingWithOne(1, 0.106, "knee")), other: null, props: ["small"], dent: [0.02, 0.12, 0, 0.04] },
       },
       "baby-compressions": {
         person: { ...base, build: BABY, view: CLOSE, helper: h(pressingWithThumbs(0, 0.15), pressingWithThumbs(1, 0.15)), other: flat, props: ["blanket"], dent: [0, 0.15, 0.02, 0.025] },
-        home: { ...base, view: CLOSE, helper: h(pressingWithThumbs(0, 0.12), pressingWithThumbs(1, 0.12)), other: null, props: ["roll"], dent: [0, 0.12, 0, 0.025] },
+        home: { ...base, view: CLOSE, helper: h(pressingWithThumbs(0, 0.106), pressingWithThumbs(1, 0.106)), other: null, props: ["roll"], dent: [0, 0.12, 0, 0.025] },
       },
       "defibrillator-round": {
         person: {

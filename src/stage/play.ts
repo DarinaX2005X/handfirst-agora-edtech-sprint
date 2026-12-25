@@ -6,6 +6,8 @@ const BUDGET = 1_600_000;
 const GAP = 14;
 /** So long after the last scroll the picture comes to life. */
 const REST = 130;
+/** A canvas whose size changes is stretched until it has been at rest for this long. */
+const SETTLE = 180;
 
 type Frame = (dt: number, now: number) => boolean | void;
 type View = {
@@ -20,12 +22,14 @@ type View = {
   dirty: boolean;
   watch?: IntersectionObserver;
   shape?: ResizeObserver;
+  settle?: ReturnType<typeof setTimeout>;
 };
 
 export type Loop = { stop(): void; once(): void };
 
 const views = new Set<View>();
 let live: View | null = null;
+let holder: HTMLDivElement | null = null;
 let request = 0;
 let last = 0;
 let quality = 1;
@@ -33,14 +37,15 @@ let late = 0;
 let drawn = 0;
 let scrolledAt = -1e9;
 let listening = false;
-
-const scrolling = (now: number) => now - scrolledAt < REST;
+let asleep = false;
 
 function listen() {
   if (listening) return;
   listening = true;
   addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true, capture: true });
 }
+
+const pixels = (v: View) => [Math.round(v.w * v.ratio), Math.round(v.h * v.ratio)] as const;
 
 function measure(v: View) {
   const w = v.still.clientWidth;
@@ -51,44 +56,65 @@ function measure(v: View) {
   v.w = w;
   v.h = h;
   v.ratio = ratio;
+  // The one buffer is as large as the largest section needs it, so that moving on never makes a new one.
+  Studio.get().reserve(...pixels(v));
   v.fit?.(w, h);
-  v.dirty = true;
   return true;
 }
 
-/** Leaves the last picture of a section in its own canvas, so that nothing goes empty when the live one moves on. */
+const draw = (v: View) => Studio.get().render(v.shot, ...pixels(v));
+
+/** Leaves the picture of a section in its own canvas, so that nothing goes empty when the live one moves on. */
 function photograph(v: View) {
-  const w = Math.round(v.w * v.ratio);
-  const h = Math.round(v.h * v.ratio);
+  const [w, h] = pixels(v);
   if (!w || !h) return;
   if (v.still.width !== w || v.still.height !== h) {
     v.still.width = w;
     v.still.height = h;
   }
-  Studio.get().draw(v.shot, v.still);
+  draw(v);
+  Studio.get().copy(v.still);
+  v.still.style.visibility = "";
 }
 
+/** Puts the live canvas over the section `v`. */
 function stand(v: View) {
-  const { canvas } = Studio.get();
-  if (live && live !== v) photograph(live);
+  const { canvas, size } = Studio.get();
+  if (live && live !== v && views.has(live)) photograph(live);
   live = v;
+  if (!holder) {
+    holder = document.createElement("div");
+    holder.setAttribute("aria-hidden", "true");
+    holder.append(canvas);
+  }
   const s = v.still;
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = `position:absolute;left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${v.w}px;height:${v.h}px;pointer-events:none;z-index:${getComputedStyle(s).zIndex}`;
-  Studio.get().size(Math.round(v.w * v.ratio), Math.round(v.h * v.ratio));
-  Studio.get().render(v.shot);
-  if (canvas.previousElementSibling !== s) s.after(canvas);
+  const look = getComputedStyle(s);
+  holder.style.cssText = `position:absolute;overflow:hidden;pointer-events:none;left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${v.w}px;height:${v.h}px;z-index:${look.zIndex};background:${look.backgroundColor}`;
+  // Whatever the section says about its own canvas must not reach the live one.
+  canvas.style.cssText = `position:absolute;inset:0 auto auto 0;opacity:1;transition:none;max-width:none;width:${size.w / v.ratio}px;height:${size.h / v.ratio}px`;
+  draw(v);
+  if (holder.previousElementSibling !== s) s.after(holder);
+  s.style.visibility = "hidden";
+}
+
+/** Takes the live canvas away when its section has gone and no other one is in sight. */
+function leave() {
+  if (!live || !holder || choose()) return;
+  if (views.has(live)) live.still.style.visibility = "";
+  live = null;
+  holder.remove();
 }
 
 function choose() {
   let best: View | null = null;
-  for (const v of views) if (v.part > 0 && (!best || v.part > best.part * 1.15)) best = v;
+  // A canvas marked with data-off lies behind another picture and rests.
+  for (const v of views) if (v.part > 0 && !("off" in v.still.dataset) && (!best || v.part > best.part * 1.15)) best = v;
   return best;
 }
 
 function run(now: number) {
   request = requestAnimationFrame(run);
-  if (scrolling(now)) {
+  if (now - scrolledAt < REST) {
     last = now;
     return;
   }
@@ -96,7 +122,10 @@ function run(now: number) {
   if (gap < GAP) return;
   last = now;
   const v = choose();
-  if (!v) return;
+  if (!v) {
+    if (live && "off" in live.still.dataset) leave();
+    return;
+  }
   if (v !== live) {
     v.dirty = false;
     v.frame(0, now);
@@ -107,7 +136,7 @@ function run(now: number) {
   const changed = v.frame(Math.min(0.05, gap / 1000), now) !== false;
   if (!changed && !v.dirty) return;
   if (v.dirty) stand(v);
-  else Studio.get().render(v.shot);
+  else draw(v);
   v.dirty = false;
   drawn++;
   // Many late pictures mean that this device needs a smaller one.
@@ -116,15 +145,33 @@ function run(now: number) {
     quality *= 0.72;
     late = 0;
     drawn = 0;
-    measure(v);
+    if (measure(v)) v.dirty = true;
   }
 }
 
 function wake() {
   cancelAnimationFrame(request);
-  if (![...views].some((v) => v.part > 0)) return;
+  if (asleep || ![...views].some((v) => v.part > 0)) return;
   last = performance.now();
   request = requestAnimationFrame(run);
+}
+
+/** While the page is being made ready nothing plays, so that all the time goes into the making. */
+export function sleep(on: boolean) {
+  asleep = on;
+  wake();
+}
+
+/** The section that will be seen first when the page opens gets its live picture beforehand. */
+export function settle() {
+  for (const v of views) {
+    const box = v.still.getBoundingClientRect();
+    const w = Math.min(innerWidth, box.right) - Math.max(0, box.left);
+    const h = Math.min(innerHeight, box.bottom) - Math.max(0, box.top);
+    v.part = Math.max(0, w) * Math.max(0, h);
+  }
+  const v = choose();
+  if (v) stand(v);
 }
 
 /**
@@ -138,23 +185,23 @@ export function play(still: HTMLCanvasElement, shot: Shot, frame: Frame, fit?: (
   measure(v);
   frame(0, performance.now());
   photograph(v);
-  if (live && live !== v) {
-    // The live canvas has lent its size for the photograph.
-    const { w, h, ratio } = live;
-    Studio.get().size(Math.round(w * ratio), Math.round(h * ratio));
-    Studio.get().render(live.shot);
-  }
+  if (live && views.has(live)) live.dirty = true;
   v.shape = new ResizeObserver(() => {
-    if (!measure(v)) return;
-    if (v !== live) {
-      v.dirty = false;
-      photograph(v);
-      if (live) live.dirty = true;
-    }
+    if (v.still.clientWidth === v.w && v.still.clientHeight === v.h) return;
+    clearTimeout(v.settle);
+    v.settle = setTimeout(() => {
+      if (!measure(v)) return;
+      if (v === live) v.dirty = true;
+      else {
+        photograph(v);
+        if (live) live.dirty = true;
+      }
+    }, SETTLE);
   });
   v.watch = new IntersectionObserver(
     ([e]) => {
       v.part = e.intersectionRect.height * e.intersectionRect.width;
+      if (v === live && !v.part && !v.still.clientWidth) leave();
       wake();
     },
     { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
@@ -165,11 +212,13 @@ export function play(still: HTMLCanvasElement, shot: Shot, frame: Frame, fit?: (
   return {
     stop() {
       views.delete(v);
+      clearTimeout(v.settle);
       v.watch?.disconnect();
       v.shape?.disconnect();
+      still.style.visibility = "";
       if (live === v) {
         live = null;
-        Studio.get().canvas.remove();
+        holder?.remove();
       }
       wake();
     },

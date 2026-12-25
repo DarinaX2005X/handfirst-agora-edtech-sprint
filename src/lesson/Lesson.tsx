@@ -1,0 +1,143 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useRef, useState } from "react";
+import type { Lesson } from "@/lessons/types";
+import { LessonRoom } from "@/stage/scenes/lesson";
+import { kept, warmUp } from "@/stage/keep";
+import { insideScene, insideStates, watchScene, watchStates } from "@/stage/ready";
+import { stillWanted, useStage } from "@/stage/useStage";
+import { Action } from "@/ui/Action";
+import { Mark } from "@/ui/Mark";
+import { Opening } from "@/ui/Opening";
+import { SourceLine } from "@/ui/SourceLine";
+import { useText, useWords } from "@/words";
+import styles from "./Lesson.module.css";
+import { Practice, practiceOf } from "./Practice";
+import { Room } from "./room";
+import { Task } from "./tasks";
+
+/** One lesson: its steps in one continuous scene, and the practice at the end of them. */
+export function LessonScreen({ lesson }: { lesson: Lesson }) {
+  const words = useWords();
+  const say = useText();
+  const t = words.lesson;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const [room, setRoom] = useState<LessonRoom | null>(null);
+  const [at, setAt] = useState(0);
+  /** The board of the practice lies over the room. */
+  const [covered, setCovered] = useState(false);
+  const [done, setDone] = useState<ReadonlySet<string>>(new Set());
+  const practice = practiceOf(lesson);
+  const last = lesson.steps.length - (practice ? 0 : 1);
+  const step = at < lesson.steps.length ? lesson.steps[at] : null;
+
+  useStage(
+    "lesson",
+    canvas,
+    async () => {
+      await document.fonts.load("800 60px 'Phudu Variable'");
+      const scene = await kept("lesson", async () => {
+        const s = new LessonRoom();
+        await s.load();
+        return s;
+      });
+      // The body from the inside and the board belong to this page as well.
+      const inside = await insideScene();
+      await warmUp(inside, insideStates(inside));
+      const watch = await watchScene();
+      await warmUp(watch, watchStates(watch));
+      const still = stillWanted();
+      return {
+        scene,
+        frame: (dt) => scene.tick(dt, still),
+        states: scene.states(),
+      };
+    },
+    setRoom,
+  );
+
+  const id = step?.id ?? "practice";
+  const finish = useCallback(() => setDone((all) => (all.has(id) ? all : new Set(all).add(id))), [id]);
+  const go = (to: number) => {
+    const next = Math.min(last, Math.max(0, to));
+    setAt(next);
+    const picture = lesson.steps[next]?.picture;
+    if (picture && picture !== "inside") room?.show(picture);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    // The keyboard and the reader go along to the new step.
+    requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));
+  };
+  const ready = done.has(id);
+  const names = [...lesson.steps.map((s) => ({ id: s.id, name: say(s.name) })), ...(practice ? [{ id: "practice", name: t.cushion }] : [])];
+
+  return (
+    <Room.Provider value={room}>
+      <Opening />
+      <header className={styles.top}>
+        <Link href="/" className={styles.home} aria-label={words.name}>
+          <Mark size={34} />
+          <span aria-hidden="true">{words.name}</span>
+        </Link>
+        <p>{say(lesson.title)}</p>
+      </header>
+      <main className={styles.lesson} data-step={step ? step.picture : "practice"}>
+        <canvas
+          ref={canvas}
+          className={styles.room}
+          aria-hidden="true"
+          data-off={covered || step?.picture === "inside" ? "" : undefined}
+        />
+        {step ? (
+          <div className={styles.part} key={step.id}>
+            <h1 ref={title} tabIndex={-1}>
+              {say(step.title)}
+            </h1>
+            <p className={styles.line}>{say(step.line)}</p>
+            <Task task={step.task} done={finish} />
+            {(step.why || step.wrong) && (
+              <details className={styles.why}>
+                <summary>{t.why}</summary>
+                {step.why && <p>{say(step.why)}</p>}
+                {step.wrong && <p>{say(step.wrong)}</p>}
+              </details>
+            )}
+            {step.line.sources.length > 0 && (
+              <div className={styles.source}>
+                <SourceLine of={step.line.sources} />
+              </div>
+            )}
+          </div>
+        ) : (
+          practice && <Practice lesson={lesson} id={practice} onCover={setCovered} />
+        )}
+      </main>
+      <nav className={styles.way} aria-label={say(lesson.title)}>
+        {at > 0 ? (
+          <button type="button" className={styles.back} onClick={() => go(at - 1)}>
+            {t.back}
+          </button>
+        ) : (
+          <span />
+        )}
+        <ol>
+          {names.map((s, i) => (
+            <li key={s.id}>
+              <button type="button" aria-current={i === at ? "step" : undefined} data-done={done.has(s.id) || i < at || undefined} onClick={() => go(i)}>
+                <span>{s.name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        {at < last ? (
+          <Action tone={ready ? "shirt" : "floor"} onClick={() => go(at + 1)}>
+            {at === 0 ? t.begin : ready ? t.next : t.skip}
+          </Action>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </Room.Provider>
+  );
+}

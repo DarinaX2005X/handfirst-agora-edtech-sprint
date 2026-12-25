@@ -56,7 +56,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: var(--top);
+  /* The page keeps its width when the bar for scrolling comes and goes. */
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--wall) var(--floor-deep);
   background: var(--floor-deep);
 }
 

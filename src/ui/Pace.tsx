@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { RATE, stand } from "@/lib/pace";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import styles from "./Pace.module.css";
 
 const FROM = 60;
@@ -9,7 +9,7 @@ const at = (rate: number) => (Math.min(TO, Math.max(FROM, rate)) - FROM) / (TO -
 
 /** The speed of the pushes on a scale, with the part to stay in marked. */
 export function Pace({ rate, note }: { rate: number | null; note?: string }) {
-  const t = en.pace;
+  const t = useWords().pace;
   const where = rate === null ? null : stand(rate);
   return (
     <div className={styles.pace} data-stand={where ?? "none"}>

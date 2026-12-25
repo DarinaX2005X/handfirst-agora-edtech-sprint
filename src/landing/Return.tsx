@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { stand } from "@/lib/pace";
 import type { Pad } from "@/stage/scenes/pad";
 import { Spring } from "@/stage/spring";
+import { kept } from "@/stage/keep";
 import { useStage } from "@/stage/useStage";
 import { CLAIMS } from "@/data/sources";
 import { Action } from "@/ui/Action";
@@ -26,10 +27,10 @@ export function Return() {
   const [rate, setRate] = useState<number | null>(null);
 
   useStage(
+    "again",
     canvas,
     async () => {
-      const { Pad: Scene } = await import("@/stage/scenes/pad");
-      const scene = new Scene();
+      const scene = await kept("pad", async () => new (await import("@/stage/scenes/pad")).Pad());
       const spring = new Spring(620, 22);
       let quiet = 0;
       const frame = (dt: number, now: number) => {
@@ -48,6 +49,7 @@ export function Return() {
       return {
         scene,
         frame,
+        states: [() => scene.press(1), () => scene.press(0)],
         // The floor runs on under the words.
         fit: (w, h) => aimAt(scene.camera, { x: 0, y: 0, w: w > 1000 ? w * 0.56 : w, h }, w, h),
       };

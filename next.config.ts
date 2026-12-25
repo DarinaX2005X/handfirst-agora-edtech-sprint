@@ -8,6 +8,10 @@ const config: NextConfig = {
   reactStrictMode: false,
   devIndicators: false,
   poweredByHeader: false,
+  // Figures carry a version in their address, so a second visit takes them from the browser.
+  headers: async () => [
+    { source: "/figures/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+  ],
 };
 
 export default config;

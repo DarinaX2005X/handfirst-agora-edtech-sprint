@@ -1,40 +1,83 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { onArrival } from "@/stage/arrival";
-import { en } from "@/words/en";
+import { type CSSProperties, useEffect, useState } from "react";
+import { onArrival, type Progress } from "@/stage/arrival";
+import { useWords } from "@/words";
 import styles from "./Opening.module.css";
 
-/** On a slow line the page opens with its first screen after this time, and the rest comes behind it. */
-const PATIENCE = 9000;
+/** How long the way from this screen into the page takes; the same as in the styles. */
+const FALL = 1150;
 
 /**
- * The first moments. The name takes colour push by push while the page is being built, and the page
- * opens when all of it is there. The name stands exactly where the name of the first screen stands.
+ * The first moments of every page: a screen of its own while everything the page can show is made
+ * ready. A hand pushes a cushion at the speed of compressions, and the name takes colour with what
+ * has really been loaded. Then this ground falls into its place as the floor of the first picture.
+ *
+ * All movement here is left to the graphics card (transform and opacity only), so it goes on evenly
+ * while the page behind it is being built.
  */
-export function Opening() {
-  const [part, setPart] = useState(0);
-  const [tired, setTired] = useState(false);
-  const [gone, setGone] = useState(false);
-  useEffect(() => onArrival(setPart), []);
+export function Opening({ home }: { home?: boolean }) {
+  const words = useWords();
+  const t = words.loading;
+  const [progress, setProgress] = useState<Progress>({ part: 0, name: null, open: false });
+  const [stage, setStage] = useState<"loading" | "falling" | "gone">("loading");
+  const [plain, setPlain] = useState(!home);
   useEffect(() => {
-    const wait = setTimeout(() => setTired(true), PATIENCE);
-    return () => clearTimeout(wait);
+    // The sections below announce themselves in the same moment, so the first look comes just after it.
+    let off: (() => void) | undefined;
+    const wait = setTimeout(() => (off = onArrival(setProgress)), 0);
+    return () => {
+      clearTimeout(wait);
+      off?.();
+    };
   }, []);
-  const over = part >= 1 || (tired && part > 0);
   useEffect(() => {
-    if (!over) return;
-    scrollTo({ top: location.hash ? scrollY : 0, behavior: "instant" });
-    const wait = setTimeout(() => setGone(true), 1000);
-    return () => clearTimeout(wait);
-  }, [over]);
-  if (gone) return null;
+    if (!progress.open) return;
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
+    // One more moment, so that the last words of the progress are seen to be complete.
+    const fall = setTimeout(() => {
+      // Somebody who arrives in the middle of the page does not see the first picture.
+      setPlain(!home || scrollY > 40);
+      setStage("falling");
+    }, 180);
+    const end = setTimeout(() => setStage("gone"), 180 + FALL);
+    return () => {
+      clearTimeout(fall);
+      clearTimeout(end);
+    };
+  }, [progress.open, home]);
+  if (stage === "gone") return null;
+  const name = progress.name && progress.name in t ? t[progress.name as keyof typeof t] : null;
   return (
-    <div className={styles.opening} data-over={over || undefined} role="status" aria-label={en.loading}>
-      <p aria-hidden="true">
-        <b>{en.name}</b>
-        <span style={{ clipPath: `inset(-10% ${(1 - (over ? 1 : 0.03 + part * 0.94)) * 100}% -10% 0)` }}>{en.name}</span>
-      </p>
+    <div
+      className={styles.opening}
+      data-stage={stage}
+      data-plain={plain || undefined}
+      role="status"
+      aria-label={t.label}
+      style={{ "--part": progress.part } as CSSProperties}
+    >
+      <div className={styles.ground} />
+      <div className={styles.middle} aria-hidden="true">
+        <div className={styles.push}>
+          <i />
+          <i />
+          <i />
+          {/* Drawn from the same figures as everything else; it moves by itself while the page is built. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hands.webp" alt="" width={720} height={600} fetchPriority="high" />
+        </div>
+        <p className={styles.name} data-opening-name="">
+          <b>{words.name}</b>
+          <span>
+            <span>{words.name}</span>
+          </span>
+        </p>
+        <p className={styles.what}>
+          <span>{name}</span>
+          <strong>{Math.round(progress.part * 100)}%</strong>
+        </p>
+      </div>
       <noscript>
         <style>{`.${styles.opening}{display:none}`}</style>
       </noscript>

@@ -1,11 +1,23 @@
-import { SOURCES } from "@/data/sources";
+import { NUMBERS } from "@/data/numbers";
+import { SKILLS } from "@/data/skills";
+import { CLAIMS, SOURCES, type SourceId } from "@/data/sources";
 import { en } from "@/words/en";
 import styles from "./Sources.module.css";
+
+/** What this page itself rests on. Every lesson names its own sources at each step. */
+const HERE = new Set<SourceId>([
+  ...Object.values(CLAIMS).flat(),
+  ...SKILLS.flatMap((s) => s.sources),
+  ...NUMBERS.map((n) => n.source),
+]);
 
 export function Sources() {
   const t = en.sources;
   const groups = new Map<string, { title: string; url: string }[]>();
-  for (const s of Object.values(SOURCES)) groups.set(s.by, [...(groups.get(s.by) ?? []), s]);
+  for (const id of HERE) {
+    const s = SOURCES[id];
+    groups.set(s.by, [...(groups.get(s.by) ?? []), s]);
+  }
   return (
     <section id="sources" className={styles.sources} aria-labelledby="sources-title">
       <div className={styles.words}>
@@ -15,7 +27,7 @@ export function Sources() {
       </div>
       <dl className={styles.list}>
         {[...groups].map(([by, items]) => (
-          <div key={by}>
+          <div key={by} data-many={items.length > 6 || undefined}>
             <dt>{by}</dt>
             {items.map((s) => (
               <dd key={s.url}>

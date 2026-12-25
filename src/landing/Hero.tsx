@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { pace } from "@/lib/pace";
 import { Rescue } from "@/stage/scenes/rescue";
 import { Spring, stroke } from "@/stage/spring";
+import { kept } from "@/stage/keep";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { Action, ActionLink } from "@/ui/Action";
 import { LESSON } from "@/ui/links";
@@ -40,10 +41,15 @@ export function Hero() {
   }, []);
 
   useStage(
+    "first",
     canvas,
     async () => {
-      const scene = new Rescue();
-      await Promise.all([scene.load(), document.fonts.load("800 60px 'Phudu Variable'")]);
+      await document.fonts.load("800 60px 'Phudu Variable'");
+      const scene = await kept("rescue", async () => {
+        const s = new Rescue();
+        await s.load();
+        return s;
+      });
       const still = stillWanted();
       const spring = new Spring(900, 46);
       let phase = 0;
@@ -82,7 +88,7 @@ export function Hero() {
         }
         scene.tick(dt);
       };
-      return { scene, frame, fit: (w, h) => fitHero(scene, w, h, canvas.current) };
+      return { scene, frame, fit: (w, h) => fitHero(scene, w, h, canvas.current), states: [() => scene.press(1)] };
     },
     () => setReady(true),
   );

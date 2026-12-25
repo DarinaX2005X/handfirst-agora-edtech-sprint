@@ -1,5 +1,6 @@
 /** Turns the described bodies into compact files the browser can load: npm run figures */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { MeshoptSimplifier } from "meshoptimizer";
@@ -28,6 +29,14 @@ for (const spec of FIGURES)
     build(spec.name, joint, parts.flatMap((p) => (isLeft(p) ? [p, mirror(p)] : [p])));
   }
 for (const [name, parts] of Object.entries(ORGANS)) if (!only || only === name) build(name, {}, parts);
+
+// Browsers keep the figures for good; a changed figure gets a new address.
+const mark = createHash("sha1");
+for (const file of readdirSync(out).sort()) mark.update(readFileSync(path.join(out, file)));
+writeFileSync(
+  path.resolve(import.meta.dirname, "../../src/stage/figures.version.ts"),
+  `/** Written by scripts/figures/build.ts. */\nexport const FIGURES = "${mark.digest("hex").slice(0, 10)}";\n`,
+);
 
 function build(name: string, joint: Record<string, V3>, mirrored: Part[]) {
   const started = Date.now();

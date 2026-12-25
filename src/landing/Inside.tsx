@@ -4,9 +4,10 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { DEEPEST } from "@/stage/scenes/inside";
 import { Spring, stroke } from "@/stage/spring";
 import { CLAIMS } from "@/data/sources";
+import { insideScene, insideStates } from "@/stage/ready";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { SourceLine } from "@/ui/SourceLine";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import { aimAt } from "./frame";
 import styles from "./Inside.module.css";
 
@@ -17,7 +18,7 @@ type Props = { onDepth?: (deepest: number) => void; lesson?: boolean };
 
 /** The body from the inside. The hand on the ruler can be pulled down, and the blood answers. */
 export function InsideView({ onDepth, lesson }: Props) {
-  const t = en.inside;
+  const t = useWords().inside;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const grip = useRef({ held: false, from: 0, start: 0, goal: 0, last: -1e9, unit: 40 });
@@ -41,11 +42,10 @@ export function InsideView({ onDepth, lesson }: Props) {
   });
 
   useStage(
+    "inside",
     canvas,
     async () => {
-      const { Inside: Scene } = await import("@/stage/scenes/inside");
-      const scene = new Scene();
-      await scene.load();
+      const scene = await insideScene();
       const still = stillWanted();
       const spring = new Spring(700, 40);
       let phase = 0;
@@ -79,16 +79,16 @@ export function InsideView({ onDepth, lesson }: Props) {
       return {
         scene,
         frame,
+        states: insideStates(scene),
         fit: (w, h) => {
           const cam = scene.camera;
           cam.position.set(-0.55, 0.78, 2.7);
-          if (w > 860) {
+          if (w > 860 && !lesson) {
             cam.fov = 17.5;
             cam.lookAt(-0.1, 0.4, 0);
-            // The words stand on the right of the landing page and on the left of the lesson.
-            aimAt(cam, lesson ? { x: w * 0.36, y: 0, w: w * 0.64, h } : { x: 0, y: 0, w: w * 0.66, h }, w, h);
+            aimAt(cam, { x: 0, y: 0, w: w * 0.66, h }, w, h);
           } else {
-            cam.fov = w / h > 1 ? 17 : 21;
+            cam.fov = lesson ? 18.5 : w / h > 1 ? 17 : 21;
             cam.lookAt(-0.12, 0.33, 0);
             aimAt(cam, { x: 0, y: 0, w: w * 0.92, h }, w, h);
           }
@@ -174,7 +174,7 @@ export function InsideView({ onDepth, lesson }: Props) {
 }
 
 export function Inside() {
-  const t = en.inside;
+  const t = useWords().inside;
   return (
     <section id="learn" className={styles.inside} aria-labelledby="inside-title">
       <InsideView />

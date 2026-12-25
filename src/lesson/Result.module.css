@@ -1,0 +1,113 @@
+.result {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  padding: 32px var(--edge) 28px;
+  background: var(--wall);
+}
+
+.result header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 48px;
+}
+
+.result h1 {
+  font-size: clamp(2.25rem, 3.5vw, 3.375rem);
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.main strong {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3.5rem, 5.6vw, 5.25rem);
+  line-height: 0.86;
+  font-variant-numeric: tabular-nums;
+}
+
+.main span + strong {
+  margin-left: 24px;
+}
+
+.last {
+  margin-left: auto;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 18px;
+}
+
+.columns > div {
+  padding: 22px 24px 26px;
+  border-radius: 20px;
+  color: var(--ink);
+}
+
+.change {
+  background: var(--fruit);
+}
+
+.good {
+  background: var(--leaf);
+}
+
+.columns .blind {
+  background: var(--wall-deep);
+  color: var(--paper);
+}
+
+.columns h2 {
+  font-size: 1.625rem;
+  margin-bottom: 14px;
+}
+
+.columns ul + h2 {
+  margin-top: 24px;
+}
+
+.columns li + li {
+  margin-top: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font-weight: 650;
+}
+
+.row b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.625rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.row small {
+  font: 650 1rem var(--text);
+}
+
+.change li p {
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.result footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 8px;
+}

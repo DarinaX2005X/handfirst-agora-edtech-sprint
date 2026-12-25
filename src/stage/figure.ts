@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BONES, PARENTS } from "./bones";
+import { FIGURES } from "./figures.version";
 
 type Header = {
   count: number;
@@ -18,7 +19,7 @@ const loaded = new Map<string, Promise<FigureData>>();
 export function loadFigure(name: string, base = "/figures/"): Promise<FigureData> {
   const known = loaded.get(name);
   if (known) return known;
-  const wait = fetch(`${base}${name}.bin`)
+  const wait = fetch(`${base}${name}.bin?v=${FIGURES}`)
     .then((r) => {
       if (!r.ok) throw new Error(`The figure ${name} did not load (${r.status})`);
       // The files are stored packed, whatever the server does.
@@ -29,10 +30,6 @@ export function loadFigure(name: string, base = "/figures/"): Promise<FigureData
   loaded.set(name, wait);
   return wait;
 }
-
-/** Everything the first page draws with, the first screen first. */
-export const FIRST = ["lan", "minh"];
-export const LATER = ["heart", "brain", "minh-bare", "nam", "mai"];
 
 export function readFigure(buffer: ArrayBuffer): FigureData {
   const length = new DataView(buffer).getUint32(0, true);

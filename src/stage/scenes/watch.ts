@@ -9,7 +9,7 @@ import { cushion, dent, mandarin, stool } from "../props";
 import { CASTS, Lamp, type Shot } from "../studio";
 import { pressing } from "./poses";
 
-const TOP = 0.155;
+const TOP = 0.138;
 type Spot = { x: number; y: number };
 
 /** A learner at home, as the camera of a laptop on the floor sees her. */
@@ -69,7 +69,7 @@ export class Watch implements Shot {
   set(depth: number, soft: boolean) {
     const [a, b] = soft ? this.bent : this.straight;
     wear(this.lan, a, b, depth);
-    dent(this.pad, 0, TOP - 0.01, 0, depth * 0.055);
+    dent(this.pad, 0, 0.145, 0, depth * 0.055);
   }
 
   beat() {

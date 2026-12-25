@@ -48,8 +48,8 @@ let studio: Studio | null = null;
 export class Studio {
   readonly renderer: THREE.WebGLRenderer;
   private readonly depth = depthMaterial();
-  private width = 0;
-  private height = 0;
+  /** Pixels of the one buffer. It only grows, because a new one costs a visible stop. */
+  readonly size = { w: 0, h: 0 };
 
   static get(): Studio {
     studio ??= new Studio();
@@ -66,18 +66,18 @@ export class Studio {
     this.renderer.setPixelRatio(1);
     this.renderer.autoClear = false;
     this.renderer.info.autoReset = false;
-    this.size(64, 64);
+    this.reserve(64, 64);
   }
 
   get canvas() {
     return this.renderer.domElement;
   }
 
-  size(w: number, h: number) {
-    if (w === this.width && h === this.height) return;
-    this.width = w;
-    this.height = h;
-    this.renderer.setSize(w, h, false);
+  reserve(w: number, h: number) {
+    if (w <= this.size.w && h <= this.size.h) return;
+    this.size.w = Math.max(w, this.size.w);
+    this.size.h = Math.max(h, this.size.h);
+    this.renderer.setSize(this.size.w, this.size.h, false);
   }
 
   /** Compiles what a shot needs, so that its first frame does not stop the page. */
@@ -85,9 +85,10 @@ export class Studio {
     await this.renderer.compileAsync(shot.scene, shot.camera);
   }
 
-  /** Draws a shot into the live canvas, which has to have the right size already. */
-  render({ scene, camera, lamp }: Shot) {
+  /** Draws a shot into the upper left corner of the buffer, w by h pixels. */
+  render({ scene, camera, lamp }: Shot, w: number, h: number) {
     const r = this.renderer;
+    r.setScissorTest(false);
     scene.overrideMaterial = this.depth;
     r.setRenderTarget(lamp.target);
     r.clear();
@@ -95,22 +96,30 @@ export class Studio {
     scene.overrideMaterial = null;
 
     r.setRenderTarget(null);
+    r.setViewport(0, this.size.h - h, w, h);
+    r.setScissor(0, this.size.h - h, w, h);
+    r.setScissorTest(true);
     r.setClearColor(0x000000, 0);
     r.clear();
     const view = camera.view;
-    camera.aspect = view?.enabled ? view.fullWidth / view.fullHeight : this.width / this.height;
+    camera.aspect = view?.enabled ? view.fullWidth / view.fullHeight : w / h;
     camera.updateProjectionMatrix();
     r.render(scene, camera);
+  }
+
+  /** Copies what has just been drawn into an ordinary canvas of the same size. */
+  copy(to: HTMLCanvasElement) {
+    const pen = to.getContext("2d");
+    if (!pen) return;
+    pen.globalCompositeOperation = "copy";
+    pen.drawImage(this.canvas, 0, 0, to.width, to.height, 0, 0, to.width, to.height);
   }
 
   /** Draws a shot once and leaves the picture in an ordinary canvas. */
   draw(shot: Shot, to: HTMLCanvasElement) {
     if (!to.width || !to.height) return;
-    this.size(to.width, to.height);
-    this.render(shot);
-    const pen = to.getContext("2d");
-    if (!pen) return;
-    pen.globalCompositeOperation = "copy";
-    pen.drawImage(this.canvas, 0, 0);
+    this.reserve(to.width, to.height);
+    this.render(shot, to.width, to.height);
+    this.copy(to);
   }
 }

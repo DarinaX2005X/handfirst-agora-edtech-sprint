@@ -148,6 +148,19 @@
   font: 650 1rem var(--text);
 }
 
+/* Inside the lesson it fills the picture, and the ruler stands beside the hands on the right. */
+.view[data-lesson] {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  background: var(--wall-dark);
+}
+
+.view[data-lesson] .ruler,
+.view[data-lesson] .grip {
+  left: 91%;
+}
+
 @media (max-width: 900px) {
   .inside {
     display: flex;
@@ -179,5 +192,18 @@
   .five,
   .six {
     left: 28px;
+  }
+}
+
+@media (max-width: 860px) {
+  .view[data-lesson] {
+    --rise: 24%;
+    --tall: 150px;
+    height: 100%;
+  }
+
+  .view[data-lesson] .ruler,
+  .view[data-lesson] .grip {
+    left: 78%;
   }
 }

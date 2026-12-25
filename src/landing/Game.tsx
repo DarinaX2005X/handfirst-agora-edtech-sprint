@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Level, Street } from "@/stage/scenes/street";
+import { kept } from "@/stage/keep";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { Switch } from "@/ui/Switch";
 import { en } from "@/words/en";
@@ -20,17 +21,30 @@ export function Game() {
   }, [level]);
 
   useStage(
+    "game",
     canvas,
     async () => {
-      const { Street: Scene } = await import("@/stage/scenes/street");
       await document.fonts.load("800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn Sửa xe máy");
-      const scene = new Scene();
-      scene.level(wish.current);
-      await scene.load();
+      const scene = await kept("street", async () => {
+        const s = new (await import("@/stage/scenes/street")).Street();
+        s.level(wish.current);
+        await s.load();
+        return s;
+      });
       const still = stillWanted();
       return {
         scene,
         frame: (dt) => scene.tick(dt, still),
+        states: [
+          () => {
+            scene.level("hard");
+            for (let i = 0; i < 20; i++) scene.tick(0.05);
+          },
+          () => {
+            scene.level(wish.current);
+            for (let i = 0; i < 20; i++) scene.tick(0.05);
+          },
+        ],
         fit: (w, h) => {
           scene.camera.fov = w / h > 1.4 ? 38 : 46;
         },

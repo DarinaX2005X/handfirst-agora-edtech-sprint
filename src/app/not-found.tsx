@@ -3,6 +3,7 @@ import { CushionFloor } from "@/landing/CushionFloor";
 import { ActionLink } from "@/ui/Action";
 import { Footer } from "@/ui/Footer";
 import { Header } from "@/ui/Header";
+import { Opening } from "@/ui/Opening";
 import { LESSON } from "@/ui/links";
 import { en } from "@/words/en";
 import styles from "./not-found.module.css";
@@ -13,6 +14,7 @@ export default function NotFound() {
   const t = en.missing;
   return (
     <>
+      <Opening />
       <Header />
       <main className={styles.missing}>
         <CushionFloor />

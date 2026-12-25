@@ -5,6 +5,7 @@ import { SKILLS } from "@/data/skills";
 import { PRACTICES } from "@/practice/info";
 import type { PracticeId } from "@/practice/types";
 import type { Place, Skills as Stage } from "@/stage/scenes/skills";
+import { kept } from "@/stage/keep";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { ActionLink } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
@@ -27,11 +28,15 @@ export function Skills() {
   }, [skill, place]);
 
   useStage(
+    "skills",
     canvas,
     async () => {
-      const { Skills: Scene } = await import("@/stage/scenes/skills");
-      const scene = new Scene();
-      await scene.load();
+      const scene = await kept("skills", async () => {
+        const { Skills: Scene } = await import("@/stage/scenes/skills");
+        const s = new Scene();
+        await s.load();
+        return s;
+      });
       const still = stillWanted();
       return {
         scene,
@@ -41,6 +46,12 @@ export function Skills() {
           const extra = w > 700 ? innerWidth * 0.2 : 0;
           aimAt(scene.camera, { x: extra, y: 0, w: w - extra, h }, w, h);
         },
+        states: SKILLS.flatMap(({ id }) =>
+          (["person", "home"] as const).map((place) => () => {
+            scene.show(id, place, true);
+            scene.tick(0.5);
+          }),
+        ).concat(() => scene.show(...wish.current, true)),
       };
     },
     (scene) => {
@@ -50,37 +61,28 @@ export function Skills() {
   );
 
   const now = t.of[skill];
+  const chosen = SKILLS.find((s) => s.id === skill)!;
   return (
     <section id="skills" className={styles.skills} aria-labelledby="skills-title">
       <header className={styles.head}>
         <h2 id="skills-title">{t.title}</h2>
         <p>{t.line}</p>
       </header>
-      <ul className={styles.list}>
-        {SKILLS.map((s) => {
-          const words = t.of[s.id];
-          const open = s.id === skill;
-          return (
-            <li key={s.id} data-open={open || undefined}>
-              <h3>
-                <button type="button" aria-expanded={open} aria-controls={`skill-${s.id}`} onClick={() => setSkill(s.id)}>
-                  {words.name}
-                </button>
-              </h3>
-              <div className={styles.more} id={`skill-${s.id}`} inert={!open}>
-                <div>
-                  <p>{words.what}</p>
-                  <SourceLine of={s.sources} />
-                  {s.lesson && (
-                    <ActionLink href={s.lesson} tone="paper" small>
-                      {t.open}
-                    </ActionLink>
-                  )}
-                </div>
-              </div>
-            </li>
-          );
-        })}
+      <ul className={styles.list} role="tablist" aria-label={t.title} aria-orientation="vertical">
+        {SKILLS.map((s) => (
+          <li key={s.id} role="presentation">
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${s.id}`}
+              aria-selected={s.id === skill}
+              aria-controls="skill"
+              onClick={() => setSkill(s.id)}
+            >
+              {t.of[s.id].name}
+            </button>
+          </li>
+        ))}
       </ul>
       <div className={styles.stage}>
         <canvas ref={canvas} role="img" aria-label={`${now.name}. ${place === "person" ? now.what : now.things}`} />
@@ -94,24 +96,35 @@ export function Skills() {
           ]}
         />
       </div>
-      <dl className={styles.facts}>
-        <div>
-          <dt>{t.home}</dt>
-          <dd>{now.things}</dd>
+      <div className={styles.about} id="skill" role="tabpanel" aria-labelledby={`tab-${skill}`}>
+        <div key={skill}>
+          <p className={styles.what}>{now.what}</p>
+          <SourceLine of={chosen.sources} />
+          {chosen.lesson && (
+            <ActionLink href={chosen.lesson} tone="paper" small>
+              {t.open}
+            </ActionLink>
+          )}
         </div>
-        {PRACTICES[skill] && (
-          <>
-            <div>
-              <dt>{t.counts}</dt>
-              <dd>{now.checks}</dd>
-            </div>
-            <div>
-              <dt>{t.cannot}</dt>
-              <dd>{now.cannot}</dd>
-            </div>
-          </>
-        )}
-      </dl>
+        <dl key={`${skill}-facts`}>
+          <div>
+            <dt>{t.home}</dt>
+            <dd>{now.things}</dd>
+          </div>
+          {PRACTICES[skill] && (
+            <>
+              <div>
+                <dt>{t.counts}</dt>
+                <dd>{now.checks}</dd>
+              </div>
+              <div>
+                <dt>{t.cannot}</dt>
+                <dd>{now.cannot}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+      </div>
     </section>
   );
 }

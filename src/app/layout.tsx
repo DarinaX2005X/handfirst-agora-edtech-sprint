@@ -15,7 +15,11 @@ export const viewport: Viewport = { themeColor: "#15907f" };
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {/* The first thing a visitor sees should not have to wait for the styles. */}
+        <link rel="preload" as="image" href="/hands.webp" fetchPriority="high" />
+        {children}
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Spring } from "@/stage/spring";
+import { kept } from "@/stage/keep";
 import { useStage } from "@/stage/useStage";
 import { en } from "@/words/en";
 import styles from "./CushionFloor.module.css";
@@ -12,9 +13,8 @@ export function CushionFloor({ from = 0.42 }: { from?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hand = useRef({ held: false, since: -1e9, landed: true });
 
-  useStage(canvas, async () => {
-    const { Rescue } = await import("@/stage/scenes/rescue");
-    const scene = new Rescue(true);
+  useStage("closing", canvas, async () => {
+    const scene = await kept("after", async () => new (await import("@/stage/scenes/rescue")).Rescue(true));
     const spring = new Spring(620, 24);
     let quiet = 0;
     const frame = (dt: number, now: number) => {
@@ -37,7 +37,7 @@ export function CushionFloor({ from = 0.42 }: { from?: number }) {
       const y = h * from;
       aimAt(scene.camera, { x: 0, y, w, h: h - y }, w, h);
     };
-    return { scene, frame, fit };
+    return { scene, frame, fit, states: [() => scene.press(1), () => scene.press(0)] };
   });
   useEffect(() => {
     const up = () => {

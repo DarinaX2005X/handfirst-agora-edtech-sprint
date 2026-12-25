@@ -14,8 +14,8 @@ import { Opening } from "@/ui/Opening";
 export default function Page() {
   return (
     <>
+      <Opening home />
       <Header opening />
-      <Opening />
       <main>
         <Hero />
         <Skills />

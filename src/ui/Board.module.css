@@ -115,6 +115,15 @@
   grid-area: beats;
 }
 
+.beats button {
+  margin-top: 6px;
+  min-height: 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .beats p {
   margin-top: 10px;
   font-size: 1rem;

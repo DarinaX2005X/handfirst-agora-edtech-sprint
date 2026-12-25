@@ -53,6 +53,22 @@
   margin-top: 8px;
 }
 
+/* The many pages on single countries stand side by side. */
+.list > div[data-many] dd {
+  display: inline;
+  margin: 0;
+}
+
+.list > div[data-many] {
+  display: block;
+  columns: 1;
+}
+
+.list > div[data-many] dd a {
+  display: inline-block;
+  margin: 6px 16px 0 0;
+}
+
 .list a {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;

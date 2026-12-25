@@ -1,5 +1,12 @@
 type Spot = { x: number; y: number };
-export type Drawn = { arms: Spot[][]; thing: Spot[] | null; bent: boolean; flash: number };
+export type Drawn = {
+  arms: Spot[][];
+  thing: Spot[] | null;
+  bent: boolean;
+  flash: number;
+  /** Where something has still to be put. */
+  places?: { x: number; y: number; r: number; done: boolean }[];
+};
 
 /** Draws what the code sees over the picture: both arms and the outline of the cushion. */
 export function drawLines(canvas: HTMLCanvasElement, d: Drawn) {
@@ -23,6 +30,15 @@ export function drawLines(canvas: HTMLCanvasElement, d: Drawn) {
     pen.strokeStyle = "#FFF6F0";
     pen.lineWidth = unit * (0.6 + d.flash * 0.7);
     pen.stroke();
+  }
+  for (const p of d.places ?? []) {
+    pen.beginPath();
+    pen.arc(p.x * w, p.y * h, p.r * w, 0, Math.PI * 2);
+    pen.strokeStyle = p.done ? "#A6F2D9" : "#FFB13D";
+    pen.lineWidth = unit;
+    pen.setLineDash(p.done ? [] : [unit * 2.4, unit * 2.2]);
+    pen.stroke();
+    pen.setLineDash([]);
   }
   const tone = d.bent ? "#FFB13D" : "#A6F2D9";
   for (const arm of d.arms) {

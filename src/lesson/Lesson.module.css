@@ -1,0 +1,279 @@
+.top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  padding: 0 var(--edge);
+  background: var(--wall-deep);
+  font-weight: 600;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4375rem;
+  line-height: 1;
+}
+
+/* The words lie on a page of their own beside the picture, so that nothing in it ever crosses them. */
+.lesson {
+  --panel: clamp(380px, 37vw, 600px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: max(600px, calc(100svh - 60px - 84px));
+  background: var(--wall);
+  overflow: clip;
+}
+
+.room {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -2;
+  width: calc(100% - var(--panel) + 30px);
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.room[data-ready] {
+  opacity: 1;
+}
+
+.part {
+  width: var(--panel);
+  padding: 36px clamp(24px, 3vw, 52px) 28px var(--edge);
+  border-radius: 0 30px 30px 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.part h1:focus {
+  outline: none;
+}
+
+.part h1 {
+  font-size: clamp(2.25rem, 3.5vw, 3.375rem);
+}
+
+.line {
+  margin-top: 16px;
+  font-size: 1.1875rem;
+  line-height: 1.42;
+}
+
+.why {
+  margin-top: 18px;
+}
+
+.why summary {
+  width: fit-content;
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  list-style: none;
+}
+
+.why summary::-webkit-details-marker {
+  display: none;
+}
+
+.why p {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.source {
+  width: fit-content;
+  margin-top: 16px;
+}
+
+.source p {
+  margin: 0;
+}
+
+.way {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 24px;
+  height: 84px;
+  padding: 0 var(--edge);
+  background: var(--floor-deep);
+}
+
+.way > :last-child {
+  justify-self: end;
+}
+
+.back {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.way ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.way li button {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding-top: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--paper-deep);
+}
+
+.way li button::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--floor-light);
+  transition:
+    background-color 0.3s,
+    transform 0.3s var(--spring);
+}
+
+.way li button:hover::before {
+  transform: scaleY(1.7);
+}
+
+.way li button[data-done]::before {
+  background: var(--leaf);
+}
+
+.way li button[aria-current]::before {
+  background: var(--fruit);
+}
+
+.way li button[aria-current] {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+@media (max-height: 820px) and (min-width: 861px) {
+  .part {
+    padding-block: 24px 18px;
+  }
+
+  .line {
+    margin-top: 12px;
+    font-size: 1.125rem;
+  }
+
+  .why {
+    margin-top: 10px;
+  }
+
+  .source {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 860px) {
+  .top {
+    height: 52px;
+  }
+
+  .lesson {
+    min-height: calc(100svh - 52px - 76px);
+    grid-template-rows: auto 1fr;
+    background: var(--floor);
+  }
+
+  .room {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    width: 100%;
+    height: 40svh;
+    min-height: 290px;
+    background: var(--wall);
+  }
+
+  .lesson[data-step="inside"] {
+    background: var(--wall-dark);
+  }
+
+  .lesson[data-step="practice"] {
+    grid-template-rows: 1fr;
+  }
+
+  .lesson[data-step="practice"] .room {
+    display: none;
+  }
+
+  .part {
+    position: relative;
+    z-index: 1;
+    width: auto;
+    margin-top: -26px;
+    padding: 26px var(--edge) 26px;
+    border-radius: 26px 26px 0 0;
+  }
+
+  .part h1 {
+    font-size: 2.125rem;
+  }
+
+  .line {
+    margin-top: 10px;
+    font-size: 1.125rem;
+  }
+
+  .way {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    height: 76px;
+  }
+
+  .way ol {
+    gap: 3px;
+  }
+
+  .way li button {
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .way li button::before {
+    inset: 16px 0 auto;
+  }
+
+  .way li span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

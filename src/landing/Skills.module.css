@@ -2,20 +2,20 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(360px, 5fr) 7fr;
+  grid-template-columns: minmax(340px, 5fr) 7fr;
   grid-template-areas:
     "head stage"
     "list stage"
-    "list facts";
+    "about about";
   grid-template-rows: auto 1fr auto;
   column-gap: clamp(28px, 4vw, 72px);
-  padding: 104px var(--edge) 96px;
+  padding: 96px var(--edge) 88px;
   background: var(--floor);
 }
 
 .head {
   grid-area: head;
-  margin-bottom: 36px;
+  margin-bottom: 30px;
 }
 
 .head h2 {
@@ -23,7 +23,7 @@
 }
 
 .head p {
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .list {
@@ -31,62 +31,49 @@
   align-self: start;
 }
 
-.list li {
-  border-radius: 16px;
-  transition: background-color 0.25s;
-}
-
-.list li[data-open] {
-  background: var(--floor-light);
-}
-
-.list h3 {
-  font-size: clamp(1.5rem, 2.05vw, 1.875rem);
-  font-weight: 700;
-}
-
-.list h3 button {
+/* The names stand still and only the chosen one steps forward, so that nothing on the page moves its place. */
+.list button {
+  position: relative;
   width: 100%;
-  min-height: 58px;
-  padding: 10px 22px 8px;
+  min-height: 52px;
+  padding: 8px 20px 6px;
   text-align: left;
-  font: inherit;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
   line-height: 1;
-  border-radius: 16px;
-  transition: background-color 0.2s, padding 0.3s var(--out);
+  transition: transform 0.45s var(--spring);
 }
 
-.list li:not([data-open]) h3 button:hover {
-  background: color-mix(in srgb, var(--floor-light) 55%, transparent);
-  padding-left: 30px;
+.list button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 14px;
+  background: var(--fruit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--out);
 }
 
-.more {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.4s var(--out);
+.list button:hover {
+  transform: translateX(10px);
 }
 
-li[data-open] .more {
-  grid-template-rows: 1fr;
+.list button[aria-selected="true"] {
+  color: var(--ink);
+  transform: translateX(10px);
 }
 
-.more > div {
-  overflow: hidden;
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-  padding: 0 22px;
-}
-
-li[data-open] .more > div {
-  padding-bottom: 26px;
+.list button[aria-selected="true"]::before {
+  transform: none;
 }
 
 .stage {
   grid-area: stage;
   position: relative;
-  min-height: 480px;
+  min-height: 580px;
   display: grid;
   justify-items: center;
   align-items: end;
@@ -96,11 +83,10 @@ li[data-open] .more > div {
   position: absolute;
   /* The floor of the scene runs under the list and out to the edge of the page. */
   z-index: -1;
-  inset: -60px calc(-1 * var(--edge)) 0 auto;
+  inset: -40px calc(-1 * var(--edge)) 0 auto;
   width: calc(100% + var(--edge) + 20vw);
-  height: calc(100% + 60px);
+  height: calc(100% + 40px);
   opacity: 0;
-  transition: opacity 0.5s;
   pointer-events: none;
 }
 
@@ -108,31 +94,60 @@ li[data-open] .more > div {
   opacity: 1;
 }
 
-.facts {
-  grid-area: facts;
+.about {
+  grid-area: about;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  /* Room for the longest skill, so that changing between them moves nothing. */
+  min-height: 176px;
+  padding-top: 30px;
+}
+
+.about > * {
+  animation: turn 0.4s var(--out);
+}
+
+@keyframes turn {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+.what {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.about a:last-child:not(p a) {
+  margin-top: 16px;
+}
+
+.about dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 28px;
-  padding-top: 26px;
 }
 
-.facts dt {
+.about dt {
   font-weight: 700;
   color: var(--leaf);
 }
 
-.facts dd {
+.about dd {
   line-height: 1.35;
 }
 
-.facts dd::first-letter {
+.about dd::first-letter {
   text-transform: uppercase;
 }
 
 @media (max-width: 900px) {
   .skills {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "stage" "facts" "list";
+    grid-template-areas: "head" "stage" "about" "list";
     grid-template-rows: none;
     padding: 72px var(--edge) 64px;
   }
@@ -151,13 +166,20 @@ li[data-open] .more > div {
     height: 100%;
   }
 
-  .facts {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 22px 0 26px;
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 20px;
+    min-height: 26rem;
+    padding: 22px 0 14px;
   }
 
-  .list h3 {
-    font-size: 1.5625rem;
+  .about dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .list button {
+    font-size: 1.5rem;
   }
 }
