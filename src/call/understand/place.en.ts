@@ -143,6 +143,9 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
     const onlyUnit = !c.street && !c.land && !c.area && !caps && !names;
     const worth = bare || c.street || c.land || c.area || caps > 0 || (c.number && t.slice(i, j).some((k) => UNIT.has(k.t))) || (paired && names <= 4);
     if (worth && !(onlyUnit && !c.number)) chunks.push(c);
+    // "She coughs loudly 16 Maple Avenue": unknown small words in front of a house number are not the address.
+    const first = tags.indexOf("num", c.i);
+    if (first > c.i && first < c.j && c.street && tags.slice(c.i, first).every((g) => g === "name" || g === "generic")) c.i = first;
     i = Math.max(i, j - 1);
   }
 
