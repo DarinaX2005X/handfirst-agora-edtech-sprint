@@ -1,5 +1,6 @@
 import type { ActId, Age, DangerId, FactId, FactValues, ProblemId, Said, Understanding, Who } from "../types";
 import { group, last, panic, phoneOf } from "./en";
+import { cues, VI_CUES, VI_ILL, type Cue } from "./cues";
 import { chairVi, coughVi, grownVi, largeVi, pregnantVi } from "./person";
 import { placeVi } from "./place.vi";
 import { isCheck, type Line, type Mark } from "./text";
@@ -17,9 +18,9 @@ function subject(line: Line, i: number): "self" | "other" | null {
   for (let k = i - 1; k >= 0 && k > i - 9; k--) {
     if (line.toks[k].t === "|") return null;
     if (after(line, k, "tôi|em|con|cháu|mình|tao")) {
-      if (before(line, k, `(?:${KIN})(?: (?:nội|ngoại|gái|trai|họ|ruột|hàng xóm|cùng phòng|nhà|của|dâu|rể|bạn|lớn|út|cả|nhỏ))*`)) return "other";
+      if (before(line, k, `(?:${KIN})(?: (?:nội|ngoại|gái|trai|họ|ruột|hàng xóm|cùng phòng|nhà|của|dâu|rể|bạn|lớn|út|cả|nhỏ|xã|cố|đồng nghiệp|học))*`)) return "other";
       if (before(line, k, "hàng xóm|cùng phòng|của|nhà")) return "other";
-      if (after(line, k, "em (?:trai|gái|bé|họ|dâu|rể|nó)|con (?:trai|gái|em|tôi|bé|dâu|rể)|cháu (?:trai|gái|em|tôi|bé|nó)")) return "other";
+      if (after(line, k, "(?:em|cháu|con) (?:ấy|nó)|em (?:trai|gái|bé|họ|dâu|rể|nó)|con (?:trai|gái|em|tôi|bé|dâu|rể)|cháu (?:trai|gái|em|tôi|bé|nó)")) return "other";
       if (after(line, k + 1, "(?:{adv} )*(?:thấy|biết|nghe|gọi|kêu|hỏi|lay|nhìn|coi|đếm|sờ|kề|nghĩ|tưởng)")) return null;
       return "self";
     }
@@ -110,16 +111,16 @@ const PROBLEM: Rule<ProblemId>[] = [
   ["bị (?:{adv} )*(?:tông|xe)|(?:xe|xe máy|xe tải|ô tô|xe hơi|xe khách|container|xe buýt|xe container|taxi|tàu|tàu hoả|tàu hỏa|xe ben|xe ôm|xe điện) (?:{adv} |một |khách |máy |tải |buýt |container |từ đâu |hơi |con |ben )*(?:tông|đụng|đâm|quẹt|quệt|cán|húc|va|đè|lật|đổ|chạm|ủi|lao|ngã|trượt|té|mất lái|tông nhau)", "traffic"],
   ["tai nạn (?:{adv} )*(?:giao thông|xe|ô tô|xe máy|liên hoàn|trên đường)|đụng xe|tông xe|(?:ngã|té) xe|lật xe|xe lật|tai nạn ~5 (?:xe|đường|quốc lộ|cao tốc)", "traffic"],
   ["(?:ngã|té|trượt chân|trượt|rơi|rớt|vấp|bổ ngửa|bổ|lộn cổ|trật chân)(?: (?:{adv} |từ |xuống |khỏi |ngửa |sấp |lộn |cầu thang|giàn giáo|mái|cây|tầng|lầu|nhà tắm|sân|đau|trong|ở|giường|nóc|thang|đất|nhà|máy|ngựa|ban công|lan can|than|bậc|nền|sàn|hố|võng|ghế|gác|cửa sổ))*(?! (?:ba|tư|sáu|bảy|năm|\\d))", "fall"],
-  ["(?:gục|đổ gục|ngã gục|gục ngã|gục xuống|ngã quỵ|khuỵu|khuỵu xuống|ngã lăn ra|ngã lăn|lăn ra|đổ rạp|đổ sập|xỉu|ngất xỉu|ngất|đột tử|lả đi|quỵ|quỵ xuống|lăn đùng|ngã lăn đùng|ngã vật|ngã khuỵu|đổ người)", "collapse"],
+  ["(?:gục|đổ gục|ngã gục|gục ngã|gục xuống|ngã quỵ|khuỵu|khuỵu xuống|ngã lăn ra|ngã lăn|lăn ra|đổ rạp|đổ sập|xỉu|ngất xỉu|ngất|đột tử|lả đi|(?<!đột )quỵ|quỵ xuống|lăn đùng|ngã lăn đùng|ngã vật|ngã khuỵu|đổ người)", "collapse"],
   ["(?:gãy|nát|dập|vỡ|đứt|đứt lìa|trẹo|trật|bong gân|lòi|giập|bể) (?:{adv} |cả |mất |kín |hở |nát |xuống |đôi |phải |trái )*(?:{body}|xương|sọ|khớp)", "injury"],
   ["(?:{body}|xương) (?:{adv} |phải |trái |bên |cũng |bị )*(?:gãy|nát|dập|vỡ|đứt|đứt lìa|lòi|trẹo|trật|sưng vù|biến dạng|lủng|thủng|giập|bể)", "injury"],
   ["(?:đập|va|trúng|đụng|u|nứt|bể|chấn thương|vỡ|toác|toạc|rách|cụng|cộc|bị thương|đánh|đập vào) (?:{adv} |vào |phải |xuống |ở |cả )*(?:đầu|mặt|trán|gáy|cổ)(?! (?:ngực|bụng|tim))|đầu (?:{adv} )*(?:đập|va|bể|vỡ|toác|toạc|rách|trúng|sưng|chấn thương)", "injury"],
   ["(?:cứa|cưa|đâm|chém|cắt|thái|xiên|đạp|dẫm|giẫm|kẹp|cuốn) (?:{adv} |vào |trúng |phải |một |nhát |cho |nhau |trong )*(?:{body}|dao|kính|thủy tinh|đinh|miểng)|đứt (?:{adv} )*(?:tay|chân|gân|ngón)|(?:dao|kính|cưa|mảnh chai|miểng|máy cưa|máy cắt|cửa|thủy tinh) (?:{adv} )*(?:cứa|đâm|cắt|chém|trúng|kẹp)|bị (?:{adv} )*(?:đâm|chém|bắn|đánh|chém trúng|thương)(?! (?:răng|thức|xe))", "injury"],
   ["lấy (?:cây|gậy|chai bia|chai|ghế|đá|gạch|búa|dao) ~3 (?:đập|đánh|đâm|chém|phang|vào đầu)|vết thương|chấn thương|bị thương", "injury"],
-  ["ngộ độc|trúng độc|uống (?:{adv} |nhầm |phải |cả |làm |mấy |một |nhiều |chai |vỉ |lọ |hết |đống |nắm |quá nhiều |\\d+ |viên )*(?:thuốc|hoá chất|hóa chất|axit|xăng|tẩy|nước tẩy|javen|dầu hoả|dầu hỏa|nước rửa)(?! (?:rồi mà|đâu|huyết áp|đều))|(?:uống )?thuốc (?:trừ sâu|sâu|chuột|diệt cỏ|ngủ|rầy|cỏ|tẩy)|quá liều|sốc thuốc|phê thuốc|(?:khí|hơi) (?:{adv} )*(?:gas|ga|than|độc)|ngạt (?:khí|khói)|nuốt (?:{adv} |nhầm |phải |một |cục )*(?:thuốc|pin|hoá chất|hóa chất)|ăn (?:nhầm|phải) (?:nấm|lá|cá nóc)|nấm độc|cá nóc", "poison"],
+  ["ngộ độc|trúng độc|uống (?:{adv} |nhầm |phải |cả |làm |mấy |một |nhiều |chai |vỉ |lọ |hết |đống |nắm |quá nhiều |\\d+ |viên )*(?:thuốc|hoá chất|hóa chất|axit|xăng|tẩy|nước tẩy|javen|dầu hoả|dầu hỏa|nước rửa|nước lau|nước lau nhà|nước giặt|nước xả|thuốc tẩy)(?! (?:rồi mà|đâu|huyết áp|đều))|(?:uống )?thuốc (?:trừ sâu|sâu|chuột|diệt cỏ|ngủ|rầy|cỏ|tẩy)|quá liều|sốc thuốc|phê thuốc|(?:khí|hơi) (?:{adv} )*(?:gas|ga|than|độc)|ngạt (?:khí|khói)|nuốt (?:{adv} |nhầm |phải |một |cục )*(?:thuốc|pin|hoá chất|hóa chất)|ăn (?:nhầm|phải) (?:nấm|lá|cá nóc)|nấm độc|cá nóc", "poison"],
   ["(?:hạ|tụt|xuống|giảm|thiếu) (?:đường|đường huyết)|đường huyết (?:{adv} )*(?:hạ|thấp|tụt|xuống)|tiểu đường|đái tháo đường|(?:chích|tiêm) insulin", "low-sugar"],
   ["say (?:nắng|nóng)|sốc nhiệt|trúng nắng|cảm nắng", "heat"],
-  ["đau (?:{adv} |quặn )*(?:bụng|dạ dày|ruột thừa|lưng|bao tử)|(?:đau|nhức) đầu|sốt(?! (?:tim|ruột|điện))|tiêu chảy|đi ngoài|nôn (?:mửa|ói)|ói mửa|chóng mặt|hoa mắt|(?:cao|tụt|tăng|lên|hạ) huyết áp|mệt lả|xây xẩm|choáng|bị (?:ốm|cảm|cúm|bệnh)|trúng gió|ngộ độc thực phẩm", "unwell"],
+  ["đau (?:{adv} |quặn )*(?:bụng|dạ dày|ruột thừa|lưng|bao tử)|(?:đau|nhức) đầu|sốt(?! (?:tim|ruột|điện))|tiêu chảy|đi ngoài|nôn (?:mửa|ói)|ói mửa|chóng mặt|hoa mắt|(?:cao|tụt|tăng|lên|hạ) huyết áp|mệt lả|xây xẩm|choáng|bị (?:ốm|cảm(?! ơn)|cúm|bệnh)|trúng gió|ngộ độc thực phẩm", "unwell"],
 ];
 
 const DANGER: Rule<DangerId>[] = [
@@ -143,6 +144,32 @@ function marks<V>(line: Line, list: Rule<V>[]): Mark<V>[] {
 }
 function outer<V>(list: Mark<V>[]): Mark<V>[] {
   return list.filter((a) => !list.some((b) => b !== a && b.i <= a.i && b.j >= a.j && (b.j - b.i > a.j - a.i || (b.strong && !a.strong))));
+}
+
+/** "Không phải đột quỵ", "suýt": what is denied is no cue. */
+const DENIED = "(?:không phải|không bị|không|chưa|đâu phải|suýt|sợ|như|giống như|chứ không phải)(?: (?:là|bị|có|do|tại|{kin}))*(?: [^ |]+)?$";
+/** What one problem explains, another one does not need to. */
+function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, has: (s: string) => boolean): boolean {
+  const any = (...list: ProblemId[]) => list.some((x) => seen.has(x));
+  switch (p) {
+    case "collapse": return !any("fall", "traffic", "choking", "drowning", "electricity", "seizure", "poison", "injury") && !has("cầu thang|mái nhà|giàn giáo|từ trên");
+    case "stroke": return !any("electricity", "traffic", "fall", "injury", "burn", "allergy", "heat", "seizure", "low-sugar");
+    case "seizure": return !any("electricity", "stroke", "low-sugar", "choking") || has("co giật|động kinh|kinh phong");
+    case "choking": return !any("drowning", "allergy", "stroke", "chest-pain") || has("hóc|nghẹn|mắc ngang|chặn ngang");
+    case "injury": return !any("choking", "burn", "electricity", "traffic") || has("gãy|lòi|đứt|rách|bể|dập|nát");
+    case "burn": return !any("heat", "allergy", "electricity") || has("bỏng|phỏng");
+    case "breathing-trouble": return !any("choking", "drowning", "poison");
+    case "allergy": return !any("poison", "choking", "burn");
+    case "poison": return !any("allergy", "low-sugar", "burn");
+    case "heat": return !any("burn", "seizure", "traffic", "injury", "electricity", "allergy");
+    case "chest-pain": return !any("injury", "burn", "traffic", "fall", "electricity", "choking");
+    case "drowning": return !any("burn", "low-sugar", "traffic", "poison") && !has("nước (?:ngọt|đường|mắm|sôi|nóng|tẩy|rửa)");
+    case "fall": return !any("traffic", "drowning", "electricity", "burn", "seizure", "stroke", "choking");
+    case "low-sugar": return !any("traffic", "fall", "injury");
+    case "electricity": return !any("traffic");
+    case "traffic": return !any("burn", "heat", "injury", "electricity") || has("tông|đụng|cán|lật xe|xe lật");
+    default: return true;
+  }
 }
 
 const UNSURE = "{not} (?:{adv} |thể |có |phải )*(?:biết|rõ|chắc|nhớ|xác định|thấy rõ|để ý|coi|kiểm tra|dám chắc|thuộc)(?: được)?(?! (?:gì hết|trời|ai))|chịu(?= $)|(?:em|tôi|con|cháu) không (?:thấy|nhìn) (?:gì|được|rõ)|(?:tối|xa) (?:{adv} )*không (?:{adv} )*(?:thấy|nhìn)";
@@ -232,7 +259,7 @@ export function understandVi(said: Said): Understanding {
   /* Bleeding. */
   const blood = outer(marks(line, BLEEDING)).filter((m) => {
     if (inDoubt(m) || before(line, m.i, "hiến|nhóm|loại|xét nghiệm|mỡ|đường|nhồi|đường trong|truyền|bệnh")) return false;
-    if (m.value === "some" && after(line, m.j, "não|cơ tim|lên|đông|nhiễm|cam")) return false;
+    if (m.value === "some" && after(line, m.j, "não|cơ tim|lên|đông|nhiễm")) return false;
     return true;
   });
   let bloodNow = last(line, blood, "heavy", turned);
@@ -275,7 +302,7 @@ export function understandVi(said: Said): Understanding {
     if (begins("xỉu") && before(line, m.i, "mệt|muốn|suýt|chút|mệt muốn")) continue;
     if (m.value === "bleeding" && (!bloodNow || bloodNow.value === "none")) continue;
     if (m.value === "fall" && m.j - m.i === 1 && begins("rơi|rớt|bổ|trượt")) continue;
-    if (m.value === "injury" && begins("bị thương|bị đánh") && seen.size) continue;
+    if (m.value === "injury" && begins("bị thương|bị đánh") && (seen.size || before(line, m.i, "người|nạn nhân"))) continue;
     if (m.value === "injury" && inside(line, m.i, m.j, "mặt") && inside(line, m.i, m.j, "sưng")) continue;
     if (m.value === "stroke" && inside(line, m.i, m.j, "nằm|ngã|gãy")) continue;
     if (!seen.has(m.value)) seen.set(m.value, m);
@@ -293,6 +320,17 @@ export function understandVi(said: Said): Understanding {
   drop("collapse", seen.has("drowning"));
   drop("breathing-trouble", seen.has("drowning") || seen.has("choking"));
   drop("choking", seen.has("drowning"));
+  // What the rules do not know by name may still be described: see cues.ts.
+  // Without tone marks every word may be five others: then the rules proper have to do.
+  const bareText = line.toks.filter((k) => k.open).length > line.toks.length * 0.6;
+  if ((!asked || asked === "happened") && !bareText) {
+    const add = (list: readonly Cue[]) => {
+      for (const m of about(cues(line, list, v, v(DENIED)))) if (!seen.has(m.value) && allowed(m.value, seen, has)) seen.set(m.value, m);
+    };
+    add(VI_CUES);
+    if (!seen.size) add(VI_ILL);
+    if (seen.has("bleeding") && !bloodNow) bloodNow = { ...seen.get("bleeding")!, value: has("{lot}|ướt|đẫm|hết cả|lòm|không hết|tùm lum|băng huyết") ? "heavy" : "some" };
+  }
   drop("poison", seen.has("low-sugar") || (seen.has("allergy") && !has("ngộ độc|uống")));
   drop("injury", seen.has("choking"));
   if (breathNow?.value === "hard" && awakeNow?.value !== "no" && has("{not} (?:{adv} |thể )*thở (?:được|nổi|ra)|thở (?:{adv} )*không (?:nổi|được|ra|vào)|khó thở|ngạt thở|nghẹt thở") && !["choking", "drowning"].some((p) => seen.has(p as ProblemId))) seen.set("breathing-trouble", { ...breathNow, value: "breathing-trouble" });

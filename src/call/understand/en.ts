@@ -1,6 +1,7 @@
 import type { ActId, Age, DangerId, FactId, FactValues, Lang, ProblemId, Said, Understanding, Who } from "../types";
 import { numbersEn } from "./numbers";
 import { isCheck } from "./text";
+import { cues, EN_CUES, EN_ILL, type Cue } from "./cues";
 import { chairEn, coughEn, grownEn, largeEn, pregnantEn } from "./person";
 import { placeEn } from "./place.en";
 import { REAL } from "./en.real";
@@ -339,6 +340,29 @@ function outer<V>(list: Mark<V>[]): Mark<V>[] {
 /* --------------------------------------------------------------- yes and no */
 
 const PAST = w("(?:was|were|had been|used to be) (?:{adv} |fine |ok |okay |still )*(?:{breath}|talking|awake|conscious|okay|ok|fine|normal|speaking|answering)");
+/** "It isn't a stroke", "nobody stabbed him": what is denied is no cue. */
+const DENIED = words("(?:not|no|never|nobody|without|did not|only|like(?: he is| she is)?)(?: a| an| the| his| her| my| from)*(?: [^ |]+)?$");
+/** What one problem explains, another one does not need to. */
+function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, line: Line): boolean {
+  const has = (...list: ProblemId[]) => list.some((x) => seen.has(x));
+  switch (p) {
+    case "collapse": return !has("fall", "traffic", "choking", "drowning", "electricity", "seizure", "poison", "injury") && !line.has(w("ladder|stairs|balcony|roof"));
+    case "stroke": return !has("electricity", "traffic", "fall", "injury", "burn", "allergy", "heat", "seizure", "low-sugar");
+    case "seizure": return !has("electricity", "stroke") || line.has(w("fit|fits|seizure"));
+    case "choking": return !has("drowning", "allergy") || line.has(w("stuck|lodged|wrong way|wrong pipe"));
+    case "injury": return !has("choking", "burn", "electricity");
+    case "traffic": return !line.has(w("traffic is|in traffic"));
+    case "burn": return !has("heat", "allergy") || line.has(w("skin|blisters?|scald|scalded"));
+    case "breathing-trouble": return !has("choking", "drowning", "poison");
+    case "allergy": return !has("poison", "choking");
+    case "poison": return !has("allergy") || line.has(w("pills?|tablets?|bleach|cleaner"));
+    case "heat": return !has("burn", "seizure", "traffic", "injury", "electricity");
+    case "chest-pain": return !has("injury", "burn", "traffic", "fall", "electricity") || line.has(w("heart attack|angina"));
+    case "fall": return !has("traffic", "drowning", "electricity", "burn", "seizure", "injury");
+    default: return true;
+  }
+}
+
 const UNSURE =
   w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue");
 
@@ -487,6 +511,15 @@ export function understandEn(said: Said): Understanding {
     if (m.value === "electricity" && /in$/.test(before)) continue;
     if (m.value === "unwell" && doubt(m)) continue;
     if (!seen.has(m.value)) seen.set(m.value, m);
+  }
+  // What the rules do not know by name may still be described: see cues.ts.
+  if (!asked || asked === "happened") {
+    const add = (list: readonly Cue[]) => {
+      for (const m of about(cues(line, list, w, DENIED))) if (!seen.has(m.value) && allowed(m.value, seen, line)) seen.set(m.value, m);
+    };
+    add(EN_CUES);
+    if (!seen.size) add(EN_ILL);
+    if (seen.has("bleeding") && !bloodNow) bloodNow = { ...seen.get("bleeding")!, value: line.has(w("spurt|spurts|spurting|everywhere|soaked|soaking|drenched|all over|keeps? coming|comming|will not stop|pad after|a lot|pouring|flooding|running red")) ? "heavy" : "some" };
   }
   if (breathNow?.value === "hard" && awakeNow?.value !== "no" && !line.has(w("(?:{breath}) (?:{adv} )*(?:fast|heavily|heavy|quickly|quick|rapidly)|wheezing|panting")) && !seen.has("choking") && !seen.has("allergy") && !seen.has("drowning")) seen.set("breathing-trouble", { ...breathNow, value: "breathing-trouble" });
   if (bloodNow?.value === "none") seen.delete("bleeding");
@@ -822,7 +855,7 @@ function rx(s: string): RegExp {
 /* -------------------------------------------------------------------- who */
 
 function whoEn(line: Line): Who | null {
-  const f = line.all(w("(?:my|our|the|a|an|this|some|his|her) (?:own |old |little |older |younger |elder |big |young |elderly |small )*(?<p>father|mother|brother|sister|wife|husband|son|daughter|baby|man|woman|lady|boy|girl|child|kid|friend|guy|grandmother|grandfather|customer|guest|patient|uncle|aunt|neighbour|neighbor|colleague|driver|rider|mate|buddy|flatmate|student|teacher|partner|boyfriend|girlfriend|toddler|cousin|coworker|boss|tenant|passenger|stranger|worker|person|fellow|nephew|niece|tourist)"));
+  const f = line.all(w("(?:my|our|the|a|an|this|some|his|her) (?:own |old |little |older |younger |elder |big |young |elderly |small |fat |huge |large |pregnant |poor |strange |unknown |tall |blind |deaf |disabled |middle aged |(?:very|really|heavily|quite|extremely) [^ |]+ )*(?<p>father|mother|brother|sister|wife|husband|son|daughter|baby|man|woman|lady|boy|girl|child|kid|friend|guy|grandmother|grandfather|customer|guest|patient|uncle|aunt|neighbour|neighbor|colleague|driver|rider|mate|buddy|flatmate|student|teacher|partner|boyfriend|girlfriend|toddler|cousin|coworker|boss|tenant|passenger|stranger|worker|person|fellow|nephew|niece|tourist)"));
   const good = f.filter((x) => !/(not|with)$/.test(line.words(Math.max(0, x.i - 1), x.i)) && !/^(is fine|is ok|is okay|is on|is at work)/.test(line.words(x.j, x.j + 2)));
   const x = good[0] ?? null;
   const he = line.has(w("he|him|his"));
