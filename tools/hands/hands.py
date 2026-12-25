@@ -38,7 +38,10 @@ scene = bpy.context.scene
 for side in ("R", "L"):
     keep = [b for b in rig["bones"] if b.endswith("." + side) and any(k in b for k in ("lowerarm", "wrist", "metacarpal", "finger"))]
     w = {b: dict((int(i), float(x)) for i, x in weights[b]) for b in keep if b in weights}
-    inside = {i for b in w for i, x in w[b].items() if x > 0.35}
+    total = {}
+    for b in w:
+        for i, x in w[b].items(): total[i] = total.get(i, 0) + x
+    inside = {i for i, x in total.items() if x > 0.5}
     used = [f for f in faces if all(v in inside for v, _ in f)]
     ids = sorted({v for f in used for v, _ in f}); back = {v: k for k, v in enumerate(ids)}
     me = bpy.data.meshes.new(f"skin-{side}")
@@ -74,22 +77,26 @@ for side in ("R", "L"):
     elbow, wrist = joint(rig["bones"][f"lowerarm01.{side}"]["head"]), joint(rig["bones"][f"wrist.{side}"]["head"])
     axis = (wrist - elbow); L = axis.length; axis.normalize()
     t = lambda p: (p - elbow).dot(axis) / L  # noqa: E731
-    seg, rows = 56, 46
+    seg, rows = 56, 92
     pts, quads = [], []
     ref = Vector((0, 1, 0)).cross(axis).normalized(); ref2 = axis.cross(ref)
     ring_r = {}
     for r in range(rows + 1):
-        q = -0.12 + r / rows * 0.80
-        near = [co(i) for i in lower if abs(t(co(i)) - max(0.06, min(q, 0.95))) < 0.07]
+        q = -1.80 + r / rows * 2.0  # goes on past the elbow, out of the picture
+        near = [co(i) for i in lower if abs(t(co(i)) - max(0.10, min(q, 0.95))) < 0.07]
         centre = elbow + axis * (q * L)
         for s in range(seg):
             a = s / seg * math.tau
             d = ref * math.cos(a) + ref2 * math.sin(a)
             base = max((((p - centre) - axis * (p - centre).dot(axis)).dot(d) for p in near), default=0.04)
-            fold = noise.noise(Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, q * 15 + (3 if side == "L" else 0)))) * 0.0065
-            fold += noise.noise(Vector((math.cos(a) * 2.4, math.sin(a) * 2.4, q * 31))) * 0.003
-            hem = 0.0035 * (math.exp(-((q - 0.655) / 0.012) ** 2) + math.exp(-((q - 0.60) / 0.008) ** 2) * -0.7)
-            pts.append(centre + d * (base * 1.03 + 0.0085 + fold * (1 - max(0, (q - 0.6) / 0.09) * 0.75) + hem))
+            base = min(base, 0.044 + 0.006 * max(0, -q))
+            o = 3 if side == "L" else 0
+            slant = q * 9 + 0.9 * noise.noise(Vector((math.cos(a) * 0.8 + o, math.sin(a) * 0.8, q * 3)))
+            ridge = 1 - abs(noise.noise(Vector((math.cos(a) * 0.9 + o, math.sin(a) * 0.9, slant)))) * 2.2
+            fold = max(0, ridge) ** 3 * 0.0085 * (0.7 + 0.6 * noise.noise(Vector((math.cos(a + 1) * 1.3, math.sin(a + 1) * 1.3, q * 4 + o))))
+            fold += noise.noise(Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, q * 8 + o))) * 0.004
+            hem = 0.0035 * (1.8 * math.exp(-((q - 0.175) / 0.02) ** 2) + math.exp(-((q - 0.12) / 0.008) ** 2) * -0.7)
+            pts.append(centre + d * (base * (0.97 + 0.10 * max(0, -q)) + 0.005 + fold * 0.55 * (1 - max(0, (q - 0.12) / 0.09) * 0.75) + hem))
     n0 = len(pts)
     for r in range(rows):
         for s in range(seg):
@@ -123,7 +130,31 @@ for side in ("R", "L"):
         if name == "skin":  # what the sleeve hides is not needed
             import bmesh
             bm = bmesh.new(); bm.from_mesh(ob.data)
-            bmesh.ops.delete(bm, geom=[v for v in bm.verts if t(v.co) < 0.42], context="VERTS"); bm.to_mesh(ob.data); bm.free()
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if t(v.co) < 0.02], context="VERTS"); bm.to_mesh(ob.data); bm.free()
+        if name == "skin":
+            # red: blood near the surface (knuckles, tips), green: palm, blue: nail
+            col = ob.data.color_attributes.new("COLOR_0", "BYTE_COLOR", "POINT")
+            J = lambda f, k, e: joint(rig["bones"][f"finger{f}-{k}.{side}"][e])  # noqa: E731
+            tips = {f: (J(f, 3, "head"), J(f, 3, "tail")) for f in range(1, 6)}
+            knuckles = [J(f, k, "head") for f in range(1, 6) for k in (1, 2, 3)]
+            back = {}
+            for f, (a, c) in tips.items():
+                pa, pm, pc = J(f, 1, "head"), J(f, 2, "head"), J(f, 3, "tail")
+                d = (c - a).normalized(); away = pm - (pa + pc) / 2
+                back[f] = (away - d * away.dot(d)).normalized()  # the back is on the outer side of the bend
+            hand_back = back[3]
+            for v in ob.data.vertices:
+                red = max(math.exp(-((v.co - k).length / 0.0085) ** 2) for k in knuckles) * 0.55 * max(0, v.normal.dot(hand_back))
+                nail = 0.0
+                for f, (a, c) in tips.items():
+                    d = c - a; L3 = d.length; d = d / L3; q = v.co - a; tt = q.dot(d) / L3
+                    off = q - d * q.dot(d)
+                    if off.length < 0.014 and tt > 0:
+                        red = max(red, 0.75 * min(1, max(0, (tt - 0.35) / 0.5)))
+                        r = {1: 0.0075, 5: 0.0052}.get(f, 0.0062)
+                        far = max(abs(off.dot(back[f].cross(d))) / r, abs(tt - 0.80) / 0.30)
+                        if v.normal.dot(back[f]) > 0.35: nail = max(nail, min(1, max(0, (1.06 - far) / 0.1)))
+                col.data[v.index].color = (red, max(0, min(1, -v.normal.dot(hand_back) * 1.4)), nail, 1)
         bpy.context.view_layer.objects.active = ob; ob.select_set(True)
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
         mat = bpy.data.materials.get(name) or bpy.data.materials.new(name); mat.use_nodes = True
@@ -132,4 +163,4 @@ for side in ("R", "L"):
         ob.parent = rigob; ob.modifiers.new("arm", "ARMATURE").object = rigob
         print(ob.name, len(ob.data.vertices))
 
-bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_animations=False, export_skins=True, export_influence_nb=4)
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_animations=False, export_skins=True, export_influence_nb=4, export_vertex_color="ACTIVE")
