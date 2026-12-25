@@ -8,8 +8,12 @@ export const RATE = { min: 100, max: 120 };
 const SLACK = 3;
 /** Without a compression for so long the hands have stopped. */
 const PAUSE = 1500;
-/** The guidelines allow ten seconds for two breaths or for the defibrillator. */
-export const LONGEST_PAUSE = { max: 10 };
+/**
+ * Compressions stop only for breaths or when the defibrillator says so, and in a practice of
+ * nothing but compressions there is neither. That no pause belongs there is medicine; the two
+ * seconds are our own choice for the practice: they forgive a hand that slips.
+ */
+export const LONGEST_PAUSE = { max: 2 };
 
 /** A movement with less than this part of the usual strength is not a compression. */
 const WEAK = 0.3;

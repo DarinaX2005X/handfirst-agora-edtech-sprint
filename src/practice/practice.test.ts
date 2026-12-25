@@ -26,6 +26,12 @@ describe("compressions, calculated movements", () => {
     expect(events.filter((e) => e.type === "pause").map((e) => e.type === "pause" && e.over)).toEqual([false, true]);
   });
 
+  it("forgives a hand that slips, and not a rest of five seconds", () => {
+    const rest = (ms: number) => value(judgeRecording(computedCompressions([{ reps: 12, rate: 110 }, { rest: ms }, { reps: 12, rate: 110 }])).result, "longest-pause").verdict;
+    expect(rest(1000)).toBe("good");
+    expect(rest(5000)).toBe("not-yet");
+  });
+
   it("does not call a time out of sight a pause", () => {
     const run = computedCompressions([{ reps: 40, rate: 110 }]);
     const looks = run.looks!.map((l) => (l.t > 9000 && l.t < 13000 ? { ...l, pose: null, hands: [] } : l));
