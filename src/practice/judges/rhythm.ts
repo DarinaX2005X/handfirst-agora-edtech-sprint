@@ -44,6 +44,10 @@ export class Rhythm {
     if (before !== undefined && at - before > PAUSE) this.waiting = [];
     this.waiting.push(at);
     if (this.waiting.length < this.needed) return;
+    if (!even(this.waiting)) {
+      this.waiting.shift();
+      return;
+    }
     if (this.pausedAt !== null) {
       const length = this.waiting[0] - this.pausedAt;
       this.pauses.push({ at: this.pausedAt, length });
@@ -158,6 +162,12 @@ export class Rhythm {
     }
     return out;
   }
+}
+
+/** A start is believed when the first movements come at even distances. */
+function even(times: number[]): boolean {
+  const gaps = times.slice(1).map((t, i) => t - times[i]);
+  return Math.max(...gaps) < 1200 && Math.max(...gaps) < 1.7 * Math.min(...gaps);
 }
 
 function rateOf(times: number[]): number | null {

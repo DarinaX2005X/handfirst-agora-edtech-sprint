@@ -15,6 +15,8 @@ export interface Beat {
 export interface BeatOptions {
   /** The smallest travel that is a movement at all, in the unit of the signal. */
   least: number;
+  /** One movement never counts for more than this when the usual travel is learned. */
+  most?: number;
   /** The part of the usual travel after which a turn is believed. */
   part?: number;
   /** Two lowest points closer than this (ms) are one. */
@@ -32,11 +34,13 @@ export class Beats {
   private drops: number[] = [];
   private lastBeat = -1e6;
   private readonly least: number;
+  private readonly most: number;
   private readonly part: number;
   private readonly closest: number;
 
   constructor(options: BeatOptions) {
     this.least = options.least;
+    this.most = options.most ?? Infinity;
     this.part = options.part ?? 0.35;
     this.closest = options.closest ?? 260;
   }
@@ -82,7 +86,7 @@ export class Beats {
         if (drop >= turn && at - this.lastBeat >= this.closest) {
           beat = { at, drop };
           this.lastBeat = at;
-          this.drops.push(Math.min(drop, this.least * 5));
+          this.drops.push(Math.min(drop, this.most));
           if (this.drops.length > 7) this.drops.shift();
         }
       }

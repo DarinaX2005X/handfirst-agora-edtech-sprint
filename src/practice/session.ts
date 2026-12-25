@@ -1,6 +1,8 @@
 import { PRACTICES } from "./info";
 import { judgeFor } from "./judges";
 import type { Judge } from "./judges/judge";
+import { cameraSource } from "./sources/camera";
+import { phoneSource } from "./sources/phone";
 import { replaySource } from "./sources/replay";
 import type { Source, SourceNews } from "./sources/source";
 import type { Practice, PracticeEvent, PracticeId, PracticeInfo, PracticeOptions, PracticeResult, PracticeState, Recording, Sight, Way } from "./types";
@@ -45,7 +47,8 @@ export class Session implements Practice {
   }
 
   async start(): Promise<void> {
-    this.source ??= await this.makeSource();
+    // Without waiting for anything first: an iPhone asks for the sensor only straight after a touch.
+    this.source ??= this.makeSource();
     await this.run();
   }
 
@@ -61,9 +64,6 @@ export class Session implements Practice {
   close(): void {
     this.source?.close();
     this.source = null;
-    this.states.clear();
-    this.happenings.clear();
-    this.sights.clear();
   }
 
   onState(listener: (s: PracticeState) => void): () => void {
@@ -85,11 +85,11 @@ export class Session implements Practice {
     return this.kept;
   }
 
-  private async makeSource(): Promise<Source> {
+  private makeSource(): Source {
     const { replay, replaySpeed, video } = this.options;
     if (replay) return replaySource(replay, replaySpeed ?? 1);
-    if (this.way === "phone") return (await import("./sources/phone")).phoneSource();
-    return (await import("./sources/camera")).cameraSource(this.info.id, video ?? null);
+    if (this.way === "phone") return phoneSource();
+    return cameraSource(this.info.id, video ?? null);
   }
 
   private async run(): Promise<void> {

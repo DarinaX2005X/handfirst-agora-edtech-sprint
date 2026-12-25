@@ -1,0 +1,130 @@
+.lab {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+.lab h1 {
+  font: 700 28px/1.2 system-ui, sans-serif;
+  margin: 0 0 8px;
+}
+.lab h2 {
+  font: 700 20px/1.2 system-ui, sans-serif;
+  margin: 24px 0 8px;
+}
+.lab button,
+.lab select,
+.lab input {
+  font: inherit;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 20px;
+}
+.picture {
+  position: relative;
+  background: #222;
+  aspect-ratio: 16 / 9;
+}
+.picture video,
+.picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+.picture[data-replay="true"] video {
+  display: none;
+}
+.say {
+  font-size: 24px;
+  line-height: 1.25;
+  min-height: 60px;
+  margin: 0 0 12px;
+}
+.now dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.now dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #ddd;
+}
+.now dd {
+  margin: 0;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.now dd small {
+  display: block;
+  font-size: 13px;
+  color: #555;
+}
+.now div[data-stands="below"] dd,
+.now div[data-stands="above"] dd {
+  color: #b3261e;
+}
+.cost {
+  color: #555;
+  font-size: 14px;
+}
+.graph {
+  width: 100%;
+  height: 110px;
+  margin-top: 16px;
+  background: #f4f4f4;
+}
+.result table {
+  border-collapse: collapse;
+}
+.result th,
+.result td {
+  text-align: left;
+  padding: 6px 20px 6px 0;
+  border-bottom: 1px solid #ddd;
+  font-weight: 400;
+}
+.result tr[data-verdict="not-yet"] td:last-child {
+  color: #b3261e;
+}
+.save {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin: 16px 0;
+}
+.save input {
+  min-width: 260px;
+}
+.lines {
+  max-height: 260px;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #444;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .stage {
+    grid-template-columns: 1fr;
+  }
+}

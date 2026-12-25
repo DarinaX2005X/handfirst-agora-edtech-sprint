@@ -2,11 +2,12 @@ import type { PracticeId, Recording, Way } from "../types";
 import type { PracticeEvent, PracticeResult } from "../types";
 import { CompressionsJudge } from "./compressions";
 import type { Judge, JudgeSettings } from "./judge";
+import { PhoneCompressionsJudge } from "./phone";
 
 export function judgeFor(id: PracticeId, way: Way, settings: JudgeSettings): Judge {
   switch (id) {
     case "compressions":
-      if (way === "camera") return new CompressionsJudge(settings);
+      return way === "phone" ? new PhoneCompressionsJudge(settings) : new CompressionsJudge(settings);
   }
   throw new Error(`Nothing can judge ${id} by ${way} yet`);
 }
