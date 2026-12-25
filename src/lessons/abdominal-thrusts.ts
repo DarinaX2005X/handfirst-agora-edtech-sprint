@@ -205,6 +205,6 @@ export const abdominalThrusts: Lesson = {
   home: {
     things: text("A firm cushion", "Một cái gối cứng"),
     prepare: text("Hold the cushion in front of your belly, the fist in the middle, the other hand around it.", "Ôm cái gối trước bụng, đặt nắm đấm vào giữa gối, tay kia nắm chặt bên ngoài."),
-    safety: said("Never practise on a person, because thrusts can cause injuries. Take a thick cushion that swallows the jerk before it reaches your own belly. Leave this practice out if you are pregnant or were operated on the belly not long ago.", "Tuyệt đối không tập trên người, vì ép bụng có thể gây chấn thương. Chọn cái gối dày để lực giật không dội vào bụng bạn. Đang có bầu hoặc mới mổ bụng thì bỏ qua bài tập này.", "rcuk-first-aid", "rcuk-questions"),
+    safety: said("Never practise on a person, because thrusts can cause injuries. Take a thick cushion, so that the force does not reach your own belly. Do not do this practice if you are pregnant or had an operation on your belly not long ago.", "Tuyệt đối không tập trên người, vì ép bụng có thể gây chấn thương. Chọn cái gối dày để lực giật không dội vào bụng bạn. Đang có bầu hoặc mới mổ bụng thì bỏ qua bài tập này.", "rcuk-first-aid", "rcuk-questions"),
   },
 };

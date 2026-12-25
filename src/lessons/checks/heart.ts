@@ -53,13 +53,13 @@ export const HEART: Check[] = [
     id: "market-jerking",
     topic: "compressions",
     story: text(
-      "At the market a woman falls between the baskets. Her arms and legs jerk for about twenty seconds. Then she lies still. Somebody hands you a spoon.",
+      "At the market a woman falls between the baskets. Her arms and legs shake hard for about twenty seconds. Then she lies still. Somebody hands you a spoon.",
       "Ngoài chợ, một chị té giữa mấy cái rổ. Tay chân giật chừng hai mươi giây rồi nằm im. Có người đưa cho bạn cái muỗng.",
     ),
     question: text("What is the first thing now?", "Giờ việc đầu tiên là gì?"),
     answers: [
       { text: text("Put the spoon between her teeth", "Nhét muỗng vào giữa hai hàm răng"), right: false, say: said("Nothing goes into the mouth, neither during a seizure nor afterwards.", "Không nhét gì vào miệng hết, lúc đang giật hay hết giật cũng vậy.", "skds-seizure", "icrc-first-aid") },
-      { text: text("Look whether she breathes normally", "Coi chị ấy có thở bình thường không"), right: true, say: said("Yes. A short jerking can also be the beginning of a cardiac arrest.", "Đúng. Giật một lúc ngắn cũng có thể là lúc tim vừa ngưng.", "rcuk-bls", "skds-seizure") },
+      { text: text("Look whether she breathes normally", "Coi chị ấy có thở bình thường không"), right: true, say: said("Yes. Shaking for a short time can also be the beginning of a cardiac arrest.", "Đúng. Giật một lúc ngắn cũng có thể là lúc tim vừa ngưng.", "rcuk-bls", "skds-seizure") },
       { text: text("Turn her onto the side and leave her in peace", "Cho nằm nghiêng rồi để yên cho nghỉ"), right: false, say: said("Only if she breathes normally. You have not looked yet.", "Chỉ khi chị ấy thở bình thường. Bạn chưa coi mà.", "rcuk-first-aid", "skds-seizure") },
     ],
     then: { story: text("You look for ten seconds. Her chest does not move.", "Bạn nhìn mười giây. Ngực chị ấy không nhúc nhích."), do: push(30, "Push for thirty seconds.", "Ép tim ba mươi giây.") },

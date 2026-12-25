@@ -44,7 +44,7 @@ export const backBlows: Lesson = {
         "medline-choking",
         "rcuk-first-aid",
       ),
-      say: text("Strong cough: let her cough. No sound: help now.", "Còn ho mạnh thì để ho. Không ra tiếng thì giúp liền."),
+      say: text("Strong cough: let her cough. Weak or silent: help now.", "Còn ho mạnh thì để ho. Ho yếu hoặc không ra tiếng thì giúp liền."),
       wrong: said("Do not hit somebody who still coughs loudly. Stay close and tell him to go on coughing.", "Đừng vỗ lưng người còn đang ho lớn. Đứng sát bên và kêu họ ho tiếp.", "nhi-trung-uong", "msd-choking"),
       picture: "choking-cough",
       task: {

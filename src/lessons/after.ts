@@ -74,9 +74,9 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
   },
   sharp: {
     good: text("{n} pulls were short and sharp.", "{n} lần giật vừa ngắn vừa dứt khoát."),
-    low: said("Only {n} pulls were sharp. Do not squeeze slowly, pull inwards and upwards in one jerk.", "Chỉ có {n} lần giật dứt khoát. Đừng siết từ từ, hãy giật một cái vào trong và lên trên.", "rcuk-children", "sja-choking"),
-    one: said("Only one pull was sharp. Do not squeeze slowly, pull inwards and upwards in one jerk.", "Chỉ có một lần giật dứt khoát. Đừng siết từ từ, hãy giật một cái vào trong và lên trên.", "rcuk-children", "sja-choking"),
-    none: said("These were slow squeezes. Pull inwards and upwards in one jerk, then let go.", "Mấy lần này là siết từ từ. Hãy giật một cái vào trong và lên trên, rồi thả ra.", "rcuk-children", "sja-choking"),
+    low: said("Only {n} pulls were sharp. Do not squeeze slowly, pull inwards and upwards in one fast movement.", "Chỉ có {n} lần giật dứt khoát. Đừng siết từ từ, hãy giật một cái vào trong và lên trên.", "rcuk-children", "sja-choking"),
+    one: said("Only one pull was sharp. Do not squeeze slowly, pull inwards and upwards in one fast movement.", "Chỉ có một lần giật dứt khoát. Đừng siết từ từ, hãy giật một cái vào trong và lên trên.", "rcuk-children", "sja-choking"),
+    none: said("These were slow squeezes. Pull inwards and upwards in one fast movement, then let go.", "Mấy lần này là siết từ từ. Hãy giật một cái vào trong và lên trên, rồi thả ra.", "rcuk-children", "sja-choking"),
     unsure: text("It could not be seen how sharp the pulls were.", "Chưa thấy rõ bạn giật có dứt khoát hay không."),
   },
 

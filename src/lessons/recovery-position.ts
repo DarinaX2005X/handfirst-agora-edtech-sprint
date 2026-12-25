@@ -204,7 +204,7 @@ export const recoveryPosition: Lesson = {
   ],
   home: {
     things: text("A friend who plays along, or a rolled blanket", "Một người bạn chịu đóng vai, hoặc cái mền cuộn lại"),
-    prepare: text("Your friend lies on the back on a soft floor and lets the body go limp.", "Người đó nằm ngửa trên sàn êm, thả lỏng cả người."),
+    prepare: text("Your friend lies on the back on a soft floor and relaxes the whole body.", "Người đó nằm ngửa trên sàn êm, thả lỏng cả người."),
     safety: text("Roll slowly and hold the head. Do not practise with somebody whose back or neck hurts.", "Lật từ từ và đỡ đầu. Đừng tập với người đang đau lưng, đau cổ."),
   },
 };

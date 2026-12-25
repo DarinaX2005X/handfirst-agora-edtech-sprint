@@ -64,7 +64,7 @@ const list = {
     "relative",
     ["Put a spoon between his teeth or he will bite his tongue off!", "Nhét cái muỗng vô miệng lẹ lên, không thôi ảnh cắn đứt lưỡi!"],
     ["Nothing into the mouth. Take the chairs away and look at the clock.", "Đừng nhét gì vô miệng. Dẹp ghế ra giùm em rồi coi đồng hồ đi."],
-    ["A spoon can break teeth and block the airway. Move hard things away, let the jerking pass, and then look at the breathing.", "Nhét muỗng có thể làm gãy răng và bít đường thở. Dẹp đồ cứng ra xa, chờ hết giật rồi coi nhịp thở."],
+    ["A spoon can break teeth and block the airway. Move hard things away, wait until the shaking stops, and then look at the breathing.", "Nhét muỗng có thể làm gãy răng và bít đường thở. Dẹp đồ cứng ra xa, chờ hết giật rồi coi nhịp thở."],
     "skds-seizure",
     "icrc-first-aid",
     "who-first-aid",
