@@ -21,7 +21,7 @@ const UNIT = set("floor flat unit apartment apt room block house building level 
 const AREA = set("district ward village barangay town city county province region suburb area quarter neighbourhood commune hamlet township estate colony nagar");
 const JOIN = set("on in near opposite corner of the and between after before past at by beside behind direction towards toward next to front outside inside crossing junction just from intersection with kilometre kilometer km mile kilometres exit across along off around under above");
 /** Words that stand before a kind of place without giving it a name: "the football pitch". */
-const GENERIC = set("football bus train police petrol swimming shopping primary secondary high old big local main public next nearest small little other same wrong back front ground first second third top left right parking construction building our");
+const GENERIC = set("uniform month pitch january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday football bus train police petrol swimming shopping primary secondary high old big local main public next nearest small little other same wrong back front ground first second third top left right parking construction building our");
 /** Streets by name only: "drive away", "on the way". */
 const LOOSE = set("way drive close row court square circus trail route walk place lane terrace");
 
@@ -162,6 +162,53 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
     if (/(works|work|worked|studies|calling|call) (?:at|in|for|from) (?:the |a )*$/.test(line.words(Math.max(0, c.i - 4), c.i) + " ") && !/calling from/.test(line.words(Math.max(0, c.i - 4), c.i))) return false;
     return strong(c) || (where(c.i) && (c.named || c.land || c.street)) || (asked === "place" && (c.named || c.land || c.street || c.area || c.number));
   });
+
+  /*
+   * "We are at …", "it is the …": what follows is the place, whatever strange names are in it. The words go
+   * on until somebody begins to speak about a person again.
+   */
+  const intro = line.all(/(?<= )(?:(?:we|i|they|he|she|you) (?:are|am|is|were|stay|stays|live|lives|was) (?:right |all |now |here |just |still |staying |calling |standing |sitting )*(?:at|in|on|near|by|outside|inside|behind|opposite|from|front of|in front of|next to|between)|were at|address is|place is|(?:come|came|drive|get|go|send [^ |]+ |send [^ |]+ [^ |]+ )(?:to|here to)|it is(?= (?:the |a |an |at |in |on )?(?:[^ |]+ ){1,8}?(?:on|at|in|near|behind|opposite|road|street|rue|hostel|hotel|hall|homestay|village|entrance|gate|km|kilometre|\\d+) )|it is(?= (?:the |a )?(?:\\d+ )(?:[^ |]+ )+$))(?= )/dg);
+  for (const f of intro) {
+    let j = f.j;
+    while (j < n && j - f.j < 16) {
+      const w = t[j].t;
+      const next = t[j + 1]?.t ?? "";
+      if (w === "|" || used(j)) break;
+      if (/^(he|she|i|we|they|you|please|because|but|so|who|hurry|quickly|quick|fast|hello|help|now|when|where|if|that|there)$/.test(w)) break;
+      if (w === "it" || (w === "my" && j > f.j + 1) || (w === "and" && /^(he|she|i|we|they|it|my|there|the|his|her|please|now|somebody|nobody|a)$/.test(next))) break;
+      if (/^(is|are|was|has|have|had|does|do|did|can|will|needs|fell|collapsed|says|said)$/.test(w)) break;
+      j++;
+    }
+    // "… and" or "… the" at the end belongs to what comes next.
+    while (j > f.j && /^(and|the|a|an|of|with|to|for|in|on|at|my|his|her)$/.test(t[j - 1].t)) j--;
+    let i = f.j;
+    if (/^(the|a|an|at|in|on)$/.test(t[i]?.t ?? "") ) i++;
+    if (j <= i) continue;
+    const span = line.words(i, j);
+    const body = /^(?:[^ ]+ )?(?:pain|trouble|shock|danger|panic|bed|labou?r|a hurry|time|fire|way|speaker|line|phone|bad way|state|agony|tears|floor|ground|stairs|side|back|bath)( |$)/.test(span);
+    const parts = tags.slice(i, j);
+    const names = t.slice(i, j).filter((k, x) => parts[x] === "name" || parts[x] === "cap").length;
+    const solid = parts.some((g) => g === "street" || g === "land" || g === "area" || g === "num" || g === "cap");
+    if (body || !(solid || names >= 2)) continue;
+    const inside = good.filter((c) => c.i >= i && c.j <= j);
+    // The careful way has found more than this, or something somewhere else.
+    if (good.length && !inside.length) continue;
+    const vague = !names && !inside.some((c) => c.named || c.number);
+    const moving = /^(?:[^ ]+ ){0,2}(?:bus|train|ferry|boat|plane|car|taxi|way)( |$)/.test(span);
+    const own = /^(?:my |our |his |her )/.test(line.words(Math.max(0, i - 1), j));
+    const number = parts.some((g) => g === "num");
+    const street = inside.some((c) => c.street && c.named);
+    const onlyArea = !number && !inside.some((c) => c.land || c.road) && parts.every((g) => g === "name" || g === "cap" || g === "area" || g === "join" || g === "stop") && !/(?:^| )(?:in|on|near|at|opposite) /.test(` ${span} `);
+    const homestay = /^(?:a |an )?(?:homestay|hostel|hotel|farm|house|village|restaurant|shop) (?:in|on|near)/.test(line.words(f.j, j));
+    // A whole address is an address, also behind "my house" or "in the car".
+    const address = (street && (number || inside.some((c) => c.land))) || inside.some((c) => (c.number && c.named) || (c.land && c.named && !moving)) || (inside.some((c) => c.road) && /(?:km|kilometre|kilometer|mile|junction|exit|near|after|past)/.test(span));
+    const enough = address || (!vague && !moving && !own && !homestay && !(street && !number && !names && inside.length === 1 && !inside[0].land) && !(onlyArea && names <= 1) && (names >= 1 || number || inside.length > 1 || inside.some((c) => c.named)));
+    const old = good.length ? Math.max(...inside.map((c) => c.j)) - Math.min(...inside.map((c) => c.i)) : 0;
+    if (j - i > old + 0) {
+      const streetOnly = inside.length === 1 && inside[0].street && !inside[0].number && inside[0].j - inside[0].i === j - i;
+      return found(line, i, j, { says: "", enough: enough && !streetOnly, lacks: enough && !streetOnly ? null : street ? "number" : moving || own ? "all" : "name" });
+    }
+  }
 
   /* Something about the place that is only a word: "at home", "on the beach". */
   if (!good.length) {

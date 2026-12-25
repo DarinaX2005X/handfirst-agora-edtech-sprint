@@ -143,7 +143,7 @@ export function numbersVi(list: Tok[], asked: FactId | null): Tok[] {
       const named = KIN.has(before ?? "") || before === "thứ" || before === "lớp";
       const year = w === "năm" && ["nay", "ngoái", "trước", "rồi", "sau"].includes(next ?? "");
       const row = list[i - 1] && /^\d+$/.test(out[out.length - 1]?.t ?? "") && w !== "ba";
-      if (year || named || !(counted || short || row || ["số", "so", "là", "tầng", "lầu", "phòng", "lớp"].includes(before ?? ""))) {
+      if (year || named || !(counted || short || row || ["số", "so", "là", "tầng", "lầu", "phòng", "lớp", "quận", "phường", "lộ", "tổ", "ấp", "khu", "cổng", "block", "tòa", "toà", "lô", "mét", "km", "hẻm", "ngõ", "ngách", "kiệt", "chòi", "đội"].includes(before ?? ""))) {
         out.push(list[i++]);
         continue;
       }

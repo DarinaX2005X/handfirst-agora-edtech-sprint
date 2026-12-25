@@ -1,5 +1,6 @@
 import type { FactId } from "../types";
 import type { PlaceFound } from "./place.en";
+import { VI_NAMES } from "./names.vi";
 import type { Line, Mark } from "./text";
 import { after, before, inside, strip, v } from "./vi.words";
 
@@ -11,8 +12,8 @@ const KINDS: [string, Kind][] = [
   ["đường|phố|đại lộ", "street"],
   ["ngõ|hẻm|kiệt|ngách|xẹc|xẹt(?= \\d)", "street"],
   ["quốc lộ|cao tốc|tỉnh lộ|hương lộ|đường tránh|xa lộ|ql|tl|dt|vành đai", "road"],
-  ["ngã (?:tư|ba|năm|sáu|bảy|\\d)|vòng xoay|bùng binh|giao lộ|chỗ giao", "cross"],
-  ["chợ|siêu thị|trung tâm (?:thương mại|tiệc cưới|hội nghị|y tế)?|cửa hàng (?:tiện lợi)?|tiệm (?:vàng|thuốc|nét|cắt tóc|bánh|tạp hoá|tạp hóa|sửa xe|cơm|hớt tóc)?|quán (?:ăn|nhậu|cà phê|cafe|cơm|phở|nét|bia|nước|trà sữa|bún|ốc|karaoke|lẩu|cháo)?|nhà hàng|khách sạn|nhà nghỉ|homestay|resort", "land"],
+  ["ngã (?:tư|ba|năm|sáu|bảy|\\d)|vòng xoay|bùng binh|giao lộ|chỗ giao|góc(?: đường)?(?= [^ |]+ [^ |]+)", "cross"],
+  ["chợ|siêu thị|trung tâm (?:thương mại|tiệc cưới|hội nghị|y tế)?|cửa hàng (?:tiện lợi)?|tiệm (?:vàng|thuốc|nét|cắt tóc|bánh|tạp hoá|tạp hóa|sửa xe|cơm|hớt tóc)?|quán (?:ăn|nhậu|cà phê|cafe|cơm|phở|nét|bia|nước|trà sữa|bún|ốc|karaoke|lẩu|cháo|hải sản|hủ tiếu|bánh mì|bánh canh|bánh xèo|chè|kem|chay|cơm tấm)?|nhà hàng|khách sạn|nhà nghỉ|homestay|resort|nhà trọ|phòng trọ|bến (?:xe|phà|tàu|ninh kiều)|chợ nổi|hồ con rùa|tượng đài|quảng trường|ga", "land"],
   ["sân vận động|sân bay|sân bóng|sân banh|sân trường|bến xe|nhà ga|ga|cây xăng|trạm xăng|trạm (?:thu phí|y tế|xá|biến áp|dừng)|bệnh viện|phòng khám|công viên|bãi biển|bãi tắm|hồ bơi|bể bơi|hồ|cầu(?! (?:thang|dao|cứu|chì|em|mong))|bến (?:phà|tàu|cảng|đò|sông)|cảng|chùa|nhà thờ|đình|đền|miếu|thánh thất|nghĩa trang", "land"],
   ["trường (?:tiểu học|mầm non|mẫu giáo|trung học|trung học cơ sở|trung học phổ thông|cấp 1|cấp 2|cấp 3|đại học|thpt|thcs|cao đẳng|học|quốc tế)?|đại học|cao đẳng|công ty|nhà máy|xưởng (?:may|gỗ)?|khu (?:công nghiệp|đô thị|chế xuất|dân cư|tập thể|phố|vui chơi|du lịch|trọ|nghỉ dưỡng)|ký túc xá|ktx|toà nhà|tòa nhà|vincom|landmark|bitexco|aeon|lotte|circle k|bách hoá xanh|bách hóa xanh|vinmart|winmart|co op mart|coopmart|highlands|rạp|bưu điện|uỷ ban|ủy ban|ubnd|công an|nhà văn hoá|nhà văn hóa|thác|hang|đảo|núi|đèo|suối|vườn quốc gia", "land"],
   ["chung cư|căn hộ|toà|tòa|block|lô|tầng|lầu|phòng|căn|khu|cổng|sảnh|dãy|lớp|tổ|cụm", "unit"],
@@ -65,6 +66,12 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
     }
   }
 
+  // "Cái Răng", "Bà Triệu": known names are names, even when each of their words means something else.
+  const known = new Map<number, number>();
+  for (const f of line.all(v(VI_NAMES))) known.set(f.i, Math.max(f.j, known.get(f.i) ?? 0));
+  const covered = new Set<number>();
+  for (const [a, b] of known) for (let k = a; k < b; k++) covered.add(k);
+
   const parts: Part[] = [];
   for (let i = 0; i < n; i++) {
     const s = starts.get(i);
@@ -81,8 +88,14 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
       if (!(p.number && s.kind !== "land" && s.kind !== "number") && s.kind !== "number") {
         const limit = s.kind === "area" ? 3 : s.kind === "unit" ? 3 : 4;
         let k = p.j;
-        while (k < n && k - s.j < limit && name(k) && !(starts.has(k) && k > s.j && !t[k].cap)) {
-          if (k - s.j >= 3 && !t[k].cap) break;
+        while (k < n) {
+          const whole = known.get(k);
+          if (whole && whole - s.j <= 7) {
+            k = whole;
+            if (s.kind !== "land") break;
+            continue;
+          }
+          if (k - s.j >= limit || !name(k) || (starts.has(k) && k > s.j && !t[k].cap) || (k - s.j >= 3 && !t[k].cap)) break;
           k++;
         }
         if (k > p.j) {
@@ -92,6 +105,16 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
         // "Cách Mạng Tháng 8", "khu B", "tòa HH2B", "Bitexco"
         if ((num(p.j) || letter(p.j)) && !starts.has(p.j) && (p.named || s.kind === "unit" || s.kind === "land") && (t[p.j].glued || s.kind === "street" || letter(p.j))) p.j = count(p.j);
         if (after(line, i, "vincom|landmark|bitexco|aeon|lotte|circle k")) p.named = true;
+      }
+      // "Số 17 Hàng Bè": the street comes without its kind.
+      if (s.kind === "number" && p.number && !starts.has(p.j)) {
+        let k = known.get(p.j) ?? p.j;
+        if (k === p.j) while (k < n && k - p.j < 4 && name(k) && !starts.has(k)) k++;
+        if (known.has(p.j) || k - p.j >= 2) {
+          p.j = k;
+          p.kind = "bare";
+          p.named = true;
+        }
       }
       const at = before(line, i, "ở|tại|ngoài|gần|cái|ngay|dưới|trước|sau|cạnh|giữa|cổng|bên|ở trong|ở gần|gần cái");
       if (loose && !p.named && !p.number && !(at || asked === "place")) continue;
@@ -113,8 +136,8 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
     // "27 Hàng Bún", "65 nguyen trai thanh xuan", "88 Võ Văn Kiệt": a number and a name.
     if (num(i) && !after(line, i, "\\d+ (?:tuổi|người|đứa|tháng|giờ|phút|giây|lần|chục|năm|ngày|cái|chiếc|xe|anh|chị|em|mẹ|bà|ông|con|cô|nạn|tiếng|mét|m|kg|độ|viên|đồng|hơi|hôm|bác|chú|bạn|vợ|bé|bên|đằng|nẻo|vỉ|chai|phần|mẹ con|vợ chồng)")) {
       const j = count(i);
-      let k = j;
-      while (k < n && k - j < 5 && name(k) && !(starts.has(k) && k > j + 1)) {
+      let k = known.get(j) ?? j;
+      while (k < n && k - j < 5 && (name(k) || covered.has(k)) && !(starts.has(k) && k > j + 1)) {
         if (k - j >= 4 && !t[k].cap) break;
         k++;
       }
@@ -130,6 +153,12 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
       const j = after(line, i, "km|kilomet") ? i + 1 : after(line, i, "cây số") ? i + 2 : i + 3;
       parts.push({ i, j: count(j), kind: "road", named: true, number: true });
       i = parts[parts.length - 1].j - 1;
+      continue;
+    }
+    // A known name behind another part of the address, or behind "ở".
+    if (known.has(i) && (parts[parts.length - 1]?.j === i || before(line, i, "ở|tại|đến|tới|gần|với|và|giao|góc|đối diện|khu|về"))) {
+      parts.push({ i, j: known.get(i)!, kind: "area", named: true, number: false });
+      i = known.get(i)! - 1;
       continue;
     }
     // A name with capitals right after "ở", "tại" or another part of the address.
@@ -169,7 +198,7 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
     const q = g?.[g.length - 1];
     const near =
       q && p.i - q.j <= 4 && !wrong(q.j, p.i) &&
-      Array.from({ length: p.i - q.j }, (_, k) => q.j + k).every((k) => t[k].t === "|" || after(line, k, "ở|ngay|gần|cạnh|đối|diện|kế|sát|bên|trước|sau|cổng|thuộc|và|với|giao|cắt|của|trên|trong|đầu|cuối|góc|chỗ|qua|cách|nhà|khúc|đoạn|mới|cái|khu|hướng|về|đi|tại|vào|đường|dãy|hàng|mặt|tiền|cũ|dưới"));
+      Array.from({ length: p.i - q.j }, (_, k) => q.j + k).every((k) => t[k].t === "|" || after(line, k, "ở|ngay|chỗ|bên kia|gần|cạnh|đối|diện|kế|sát|bên|trước|sau|cổng|thuộc|và|với|giao|cắt|của|trên|trong|đầu|cuối|góc|chỗ|qua|cách|nhà|khúc|đoạn|mới|cái|khu|hướng|về|đi|tại|vào|đường|dãy|hàng|mặt|tiền|cũ|dưới"));
     if (near) g.push(p);
     else groups.push([p]);
   }
@@ -194,7 +223,7 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
   let i = best[0].i;
   const j = best[best.length - 1].j;
   // "trước cổng trường", "gần cái chợ" are a part of it, "ở" and "ngay" are not.
-  const LEAD = "trước|sau|cạnh|gần|đối diện|kế|sát|bên|bên cạnh|kế bên|giữa|cổng|đầu|cuối|góc|cái|cửa|trước cửa|trước cổng|nhà|dưới chân";
+  const LEAD = "trước|sau|cạnh|gần|đối diện|kế|sát|bên|bên cạnh|kế bên|giữa|cổng|đầu|cuối|góc|cái|cửa|trước cửa|trước cổng|nhà|dưới chân|trong|ngoài|trong hẻm";
   for (let k = 0; k < 3 && i > 0; k++) {
     const len = [2, 1].find((x) => i - x >= 0 && new RegExp("^ .* $").test(` ${line.words(i - x, i)} `) && before(line, i, LEAD) && v(`^ (?:${LEAD})$`).test(` ${line.words(i - x, i)} `));
     if (!len || (word(i - 1) === "nhà" && best[0].kind !== "bare")) break;
@@ -208,6 +237,7 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
     (number && best.length >= 2 && best.some((p) => p.kind === "area" && p.named)) ||
     best.some((p) => p.kind === "land" && p.named) ||
     best.some((p) => p.kind === "cross" && p.named && p.j - p.i > 2) ||
+    (best.some((p) => p.kind === "land" && !p.named) && best.some((p) => p.kind === "area" && p.named && !starts.has(p.i))) ||
     (best.some((p) => p.kind === "road" && p.named) && (inside(line, i, j, "km|kilomet|cây số") || best.length >= 2)) ||
     best.some((p) => p.kind === "unit" && p.named && after(line, p.i, "chung cư|toà|tòa")) ||
     (street && best.some((p) => p.kind === "land"));
