@@ -19,7 +19,7 @@ export const cardiacArrest: Lesson = {
       line: {
         en: "He lies on the floor and does not move. Look around for traffic, fire or loose wires, then go to him. In about five minutes you will know what to do, and then you do it yourself on a cushion.",
         vi: "Anh ấy nằm trên sàn, không nhúc nhích. Nhìn quanh coi có xe cộ, lửa hay dây điện hở không, rồi tới chỗ anh ấy. Khoảng năm phút nữa bạn sẽ biết phải làm gì, sau đó bạn tự tay làm trên một cái gối.",
-        sources: ["skds-seizure", "sja-cpr"],
+        sources: ["sja-cpr", "skds-seizure"],
       },
       say: { en: "Look around for danger. Then go to him.", vi: "Nhìn quanh coi có nguy hiểm không. Rồi tới gần." },
       picture: "found",
