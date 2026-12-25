@@ -2,7 +2,7 @@
 import { HandLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { KEPT } from "../body";
 import type { Look } from "../types";
-import type { EyeAnswer, EyeOrder, EyeWants } from "./eye";
+import type { EyeAnswer, EyeOrder } from "./eye";
 
 /**
  * Looks at the pictures of the camera beside the page, so that the page stays smooth. A picture
@@ -12,10 +12,8 @@ declare const self: DedicatedWorkerGlobalScope;
 
 let pose: PoseLandmarker | null = null;
 let hands: HandLandmarker | null = null;
-let wants: EyeWants;
 let turn = 0;
 let last = 1;
-let lastHands: Look["hands"] = [];
 let small: OffscreenCanvasRenderingContext2D | null = null;
 let light = 0.5;
 let copy: OffscreenCanvasRenderingContext2D | null = null;
@@ -34,7 +32,6 @@ function answer(message: EyeAnswer): void {
 }
 
 async function open(order: Extract<EyeOrder, { type: "open" }>): Promise<void> {
-  wants = order.wants;
   // The library forgets its factory after the first model and cannot import the same file twice,
   // so the factory is kept here and given to it anew for each model.
   const { default: factory } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ order.factory);
@@ -42,7 +39,7 @@ async function open(order: Extract<EyeOrder, { type: "open" }>): Promise<void> {
     (self as unknown as { ModuleFactory: unknown }).ModuleFactory = factory;
     return { wasmLoaderPath: "", wasmBinaryPath: order.wasm };
   };
-  const base = (model: ArrayBuffer) => ({ modelAssetBuffer: new Uint8Array(model), delegate: wants.delegate });
+  const base = (model: ArrayBuffer) => ({ modelAssetBuffer: new Uint8Array(model), delegate: order.delegate });
   if (order.pose) {
     pose = await PoseLandmarker.createFromOptions(files(), {
       baseOptions: base(order.pose),
@@ -83,9 +80,10 @@ function look(picture: ImageBitmap, t: number, watch: [number, number, number][]
     const found = pose.detectForVideo(picture, at).landmarks[0];
     if (found) points = KEPT.flatMap((i) => [fine(found[i].x), fine(found[i].y), rough(found[i].z), rough(found[i].visibility)]);
   }
-  if (hands && turn % wants.handsEvery === 0) {
+  let seen: Look["hands"] = [];
+  if (hands) {
     const found = hands.detectForVideo(picture, at);
-    lastHands = found.landmarks.map((p, i) => ({
+    seen = found.landmarks.map((p, i) => ({
       side: found.handedness[i][0].categoryName === "Left" ? "left" : "right",
       sure: rough(found.handedness[i][0].score),
       p: p.flatMap((q) => [fine(q.x), fine(q.y), rough(q.z)]),
@@ -95,7 +93,7 @@ function look(picture: ImageBitmap, t: number, watch: [number, number, number][]
   const patches = watch.length ? colours(picture, watch) : undefined;
   picture.close();
   const work = performance.now() - began;
-  answer({ type: "look", look: { t: Math.round(t), pose: points, hands: lastHands, light, ...(patches ? { patches } : {}), work: Math.round(work * 10) / 10 } });
+  answer({ type: "look", look: { t: Math.round(t), pose: points, hands: seen, light, ...(patches ? { patches } : {}), work: Math.round(work * 10) / 10 } });
 }
 
 function brightness(picture: ImageBitmap): number {

@@ -39,7 +39,7 @@ export class Session implements Practice {
     const info = PRACTICES[id];
     if (!info) throw new Error(`There is no practice called ${id} yet`);
     this.info = info;
-    this.way = options.replay?.way ?? options.way ?? info.ways[0];
+    this.way = options.replay?.way ?? options.way ?? this.info.ways[0];
   }
 
   get stream(): MediaStream | null {

@@ -26,6 +26,11 @@ export interface PracticeInfo {
   length: number | null;
   /** Megabytes the first start loads, for an honest line beside the button. */
   loads: number;
+  /**
+   * What the counting has been tried on so far: films of real people doing exactly this, films of
+   * something close to it, or only calculated movements. README.md has the numbers.
+   */
+  tried: "films" | "close" | "calculated";
 }
 
 export type ThingCode = "cushion" | "small-cushion" | "towel" | "two-sheets" | "phone" | "floor" | "chair";

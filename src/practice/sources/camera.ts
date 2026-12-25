@@ -3,8 +3,8 @@ import type { EyeAnswer, EyeOrder } from "./eye";
 import { FILES, loadFiles } from "./files";
 import type { Source, SourceNews } from "./source";
 
-/** Which models a practice needs. */
-const NEEDS: Partial<Record<PracticeId, { hands: boolean }>> = {};
+/** Most practices look at the whole body. For a baby the camera stands close and sees only hands. */
+const ONLY_HANDS: PracticeId[] = ["baby-compressions"];
 /** The models look at 256 points anyway; a larger picture only takes time to copy. */
 const WIDTH = 480;
 /** Pictures after which it is known how fast this device is. */
@@ -24,6 +24,9 @@ class Camera implements Source {
   private readonly video: HTMLVideoElement;
   private eye: Worker | null = null;
   private heard: ((answer: EyeAnswer) => void) | null = null;
+  private opening: Promise<void> | null = null;
+  private progress: (part: number) => void = () => undefined;
+  private closed = false;
   private busy = false;
   private frame = 0;
   private run = 0;
@@ -46,6 +49,13 @@ class Camera implements Source {
       tell({ type: "failed", failure: window.isSecureContext ? "camera-missing" : "needs-https" });
       return;
     }
+    // While the person reads the question of the browser, everything is already on its way.
+    let part = 0;
+    const opening = this.ready((now) => {
+      part = now;
+      if (run === this.run && this.stream) tell({ type: "loading", part });
+    });
+    opening.catch(() => undefined);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -65,7 +75,8 @@ class Camera implements Source {
     this.video.srcObject = stream;
     try {
       const playing = this.video.play();
-      if (!this.eye) await this.open((part) => run === this.run && tell({ type: "loading", part }));
+      if (!this.eye) tell({ type: "loading", part });
+      await opening;
       await playing;
     } catch {
       if (run === this.run) {
@@ -92,23 +103,32 @@ class Camera implements Source {
   }
 
   close(): void {
+    this.closed = true;
     this.pause();
     this.eye?.terminate();
     this.eye = null;
   }
 
+  /** Opens the eye once, however often it is asked for. */
+  private ready(progress: (part: number) => void): Promise<void> {
+    if (this.eye) return Promise.resolve();
+    this.progress = progress;
+    this.opening ??= this.open((part) => this.progress(part)).finally(() => (this.opening = null));
+    return this.opening;
+  }
+
   private async open(progress: (part: number) => void): Promise<void> {
-    const hands = NEEDS[this.practice]?.hands ?? false;
-    const names = ["vision_wasm_module_internal.wasm", "pose_lite.task", ...(hands ? ["hands.task"] : [])];
-    const [wasm, pose, hand] = await loadFiles(names, (part) => progress(part * 0.95));
+    const hands = ONLY_HANDS.includes(this.practice);
+    const names = ["vision_wasm_module_internal.wasm", hands ? "hands.task" : "pose_lite.task"];
+    const [wasm, model] = await loadFiles(names, (part) => progress(part * 0.9));
     const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
     const order = (delegate: "GPU" | "CPU"): EyeOrder => ({
       type: "open",
       factory: `${location.origin}${FILES}vision_wasm_module_internal.js`,
       wasm: wasmUrl,
-      pose,
-      hands: hand ?? null,
-      wants: { delegate, handsEvery: 1 },
+      pose: hands ? null : model,
+      hands: hands ? model : null,
+      delegate,
     });
     try {
       // Some machines have no graphics that a worker may use. The processor does the same, slower.
@@ -116,6 +136,7 @@ class Camera implements Source {
     } finally {
       URL.revokeObjectURL(wasmUrl);
     }
+    if (this.closed) return this.close();
     this.took = [];
     this.eye.onmessage = ({ data }: MessageEvent<EyeAnswer>) => this.heard?.(data);
     progress(1);
@@ -131,7 +152,9 @@ class Camera implements Source {
       this.busy = false;
       if (run !== this.run) return;
       if (answer.type === "broken") {
-        this.close();
+        this.pause();
+        this.eye?.terminate();
+        this.eye = null;
         tell({ type: "failed", failure: "broken" });
       } else if (answer.type === "look") {
         tell({ type: "look", look: answer.look });

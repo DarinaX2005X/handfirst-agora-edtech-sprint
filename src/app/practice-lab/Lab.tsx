@@ -80,7 +80,11 @@ export function Lab() {
       <div className={styles.bar}>
         <label>
           Practice{" "}
-          <select value={id} disabled={running} onChange={(e) => setId(e.target.value as PracticeId)}>
+          <select value={id} disabled={running} onChange={(e) => {
+              const next = e.target.value as PracticeId;
+              setId(next);
+              if (!PRACTICES[next]!.ways.includes(way)) setWay(PRACTICES[next]!.ways[0]);
+            }}>
             {IDS.map((x) => (
               <option key={x} value={x}>
                 {say.practice[x]}
@@ -88,6 +92,15 @@ export function Lab() {
             ))}
           </select>
         </label>
+        <span className={styles.tried}>
+          {
+            {
+              films: "Tried on films of real people.",
+              close: "Tried on films of something close to it.",
+              calculated: "Tried only on calculated movements so far.",
+            }[PRACTICES[id]!.tried]
+          }
+        </span>
         <label>
           Measured by{" "}
           <select value={way} disabled={running} onChange={(e) => setWay(e.target.value as Way)}>
