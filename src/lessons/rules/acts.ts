@@ -373,8 +373,9 @@ export const RULES: readonly Rule[] = [
     why: said("On the breastbone, never on this belly. Up to five.", "Ấn ở xương ức, tuyệt đối không ép bụng người này. Tối đa năm cái.", "medline-choking", "rcuk-children"),
   },
   {
-    key: "chest-thrusts-adult", acts: ["chest-thrusts"], states: ["awake-cannot-cough"], verdict: "useless", skill: "abdominal-thrusts",
-    why: said("For him thrusts on the belly are taught: between the belly button and the breastbone.", "Với người này thì ép bụng: chỗ giữa rốn và xương ức.", "rcuk-first-aid"),
+    // Australia and New Zealand teach it for everybody, others only where the belly is not possible. See "belly-or-chest" in differences.ts.
+    key: "chest-thrusts-adult", acts: ["chest-thrusts"], states: ["awake-cannot-cough"], verdict: "right", skill: "abdominal-thrusts",
+    why: said("This can bring it out as well. If your arms reach around him, most guidelines take the belly: between the belly button and the breastbone.", "Cách này cũng có thể làm vật đó văng ra. Nếu ôm hết người thì đa số hướng dẫn chọn ép bụng: chỗ giữa rốn và xương ức.", "anzcor-airway", "rcuk-first-aid", "medline-choking"),
   },
   {
     key: "thrusts", acts: ["abdominal-thrusts"], states: ["awake-cannot-cough"], verdict: "right", skill: "abdominal-thrusts",

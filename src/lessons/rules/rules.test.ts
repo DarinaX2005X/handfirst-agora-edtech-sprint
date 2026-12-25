@@ -103,6 +103,7 @@ describe("the rules of the game", () => {
     expect(v("awake-cannot-cough", "abdominal-thrusts", { done: ["back-blows"] })).toBe("right");
     expect(v("awake-cannot-cough", "abdominal-thrusts", { done: ["back-blows"], who: "pregnant" })).toBe("harmful");
     expect(v("awake-cannot-cough", "chest-thrusts", { done: ["back-blows"], who: "pregnant" })).toBe("right");
+    expect(v("awake-cannot-cough", "chest-thrusts", { done: ["back-blows"] })).toBe("right");
     expect(v("awake-cannot-cough", "blind-finger-sweep")).toBe("harmful");
     expect(v("unresponsive-not-breathing", "abdominal-thrusts")).toBe("useless");
     expect(v("unresponsive-not-breathing", "compress")).toBe("right");
