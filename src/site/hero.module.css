@@ -1,0 +1,21 @@
+.hero { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; background: var(--peach); touch-action: pan-y; cursor: grab; }
+.hero:active { cursor: grabbing; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.say, .go { position: absolute; bottom: clamp(28px, 5.5vh, 60px); z-index: 2; pointer-events: none; }
+.say { left: var(--edge); width: min(27vw, 390px); }
+.say p { font-size: clamp(21px, 1.75vw, 27px); line-height: 1.28; font-weight: 500; }
+.go { right: var(--edge); width: min(25vw, 330px); display: grid; gap: 14px; }
+.go > * { pointer-events: auto; }
+.beat { min-height: 30px; font-size: 18px; line-height: 1.3; }
+.cover { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--peach); transition: opacity 500ms var(--ease); }
+.cover[data-gone="true"] { opacity: 0; pointer-events: none; }
+.pad { width: 92px; height: 34px; border-radius: 17px; background: var(--tomato); animation: push 0.545s infinite alternate cubic-bezier(0.5, 0, 0.6, 1); transform-origin: 50% 100%; }
+@keyframes push { from { transform: scale(1, 1); } to { transform: scale(1.16, 0.45); } }
+
+@media (max-width: 820px) {
+  .hero { height: auto; min-height: 100svh; max-height: none; display: flex; flex-direction: column; justify-content: flex-end; }
+  .canvas { height: 100svh; }
+  .say, .go { position: relative; inset: auto; width: auto; margin: 0 var(--edge); }
+  .say { margin-bottom: 18px; }
+  .go { margin-bottom: 28px; }
+}

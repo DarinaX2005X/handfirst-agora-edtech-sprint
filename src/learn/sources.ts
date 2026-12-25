@@ -10,7 +10,7 @@ export type Source = {
   /** Left out only for `ours`. */
   readonly url?: string;
   readonly read: string;
-  readonly lang: "en" | "vi" | "ja" | "ru";
+  readonly lang: "en" | "vi" | "ru" | "id";
   /** What this source is, when it is not a guideline or an official advice page. */
   readonly kind?: "news" | "study" | "textbook" | "ours";
 };
@@ -137,6 +137,48 @@ const ALL = {
   "vinmec-seizure": page("Vinmec", "Cách sơ cứu người bị co giật", 2026, "https://www.vinmec.com/tin-tuc/thong-tin-suc-khoe/suc-khoe-tong-quat/cach-so-cuu-nguoi-bi-co-giat/", "vi"),
   "tienphong-seizure": page("Tiền Phong", "Người lên cơn động kinh: Lo cắn lưỡi, có nên nhét thìa vào miệng?", 2026, "https://tienphong.vn/nguoi-len-con-dong-kinh-lo-can-luoi-co-nen-nhet-thia-vao-mieng-post1898773.tpo", "vi", "news"),
 
+
+  "vn-circular-42": page("Báo Điện tử Chính phủ", "Thông tư 42/2026/TT-BYT: tiếp nhận thông tin, quy trình cấp cứu ngoại viện", 2026, "https://xaydungchinhsach.chinhphu.vn/quy-dinh-moi-nhat-ve-tiep-nhan-thong-tin-quy-trinh-cap-cuu-ngoai-vien-119261104101401891.htm", "vi"),
+  "vn-circular-42-text": page("Bộ Y tế", "Toàn văn Thông tư 42/2026/TT-BYT ngày 31/10/2026, bản đăng trên Luật Nguyễn", 2026, "https://luatnguyen.vn/van-ban-phap-luat/thong-tu-so-42-2026-tt-byt-quy-dinh-tiep-nhan-thong-tin-va-quy-trinh-cap-cuu-ngoai-vien-4103.html", "vi"),
+  "vn-merge-hcmc": page("Đại biểu Nhân dân", "TP. Hồ Chí Minh tích hợp tổng đài khẩn cấp 113, 114, 115 thành Tổng đài 113", 2026, "https://daibieunhandan.vn/tp-ho-chi-minh-tich-hop-tong-dai-khan-cap-113-114-115-thanh-tong-dai-113-10441635.html", "vi", "news"),
+  "vn-merge-khanhhoa": page("Phường Bắc Nha Trang, tỉnh Khánh Hòa", "Tích hợp các số dịch vụ khẩn cấp 113, 114, 115", 2026, "https://bacnhatrang.khanhhoa.gov.vn/tin-bai/chuyen-doi-so/tich-hop-cac-so-dich-vu-khan-cap-113-114-115-thanh-trung-tam-tiep-nhan-xu-ly-thong-tin-khan-cap-780", "vi"),
+  "vn-115-dec-2026": page("VietnamNet", "Dấu ấn năm 2026, tổng đài 115 hỗ trợ người dân thành người sơ cứu ban đầu", 2026, "https://vietnamnet.vn/dan-an-nam-2026-tong-dai-115-ho-tro-nguoi-dan-thanh-nguoi-so-cuu-ban-dau-2588493.html", "vi", "news"),
+  "gov-uk-vietnam": page("UK Foreign Office", "Vietnam travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"),
+  "gov-uk-usa": page("UK Foreign Office", "USA travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/usa/getting-help"),
+  "gov-uk-india": page("UK Foreign Office", "India travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/india/getting-help"),
+  "gov-uk-china": page("UK Foreign Office", "China travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/china/getting-help"),
+  "gov-uk-japan": page("UK Foreign Office", "Japan travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/japan/getting-help"),
+  "gov-uk-south-korea": page("UK Foreign Office", "South Korea travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/south-korea/getting-help"),
+  "gov-uk-singapore": page("UK Foreign Office", "Singapore travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/singapore/getting-help"),
+  "gov-uk-thailand": page("UK Foreign Office", "Thailand travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"),
+  "gov-uk-cambodia": page("UK Foreign Office", "Cambodia travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/cambodia/getting-help"),
+  "gov-uk-laos": page("UK Foreign Office", "Laos travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/laos/getting-help"),
+  "gov-uk-malaysia": page("UK Foreign Office", "Malaysia travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/malaysia/getting-help"),
+  "gov-uk-philippines": page("UK Foreign Office", "Philippines travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/philippines/getting-help"),
+  "gov-uk-australia": page("UK Foreign Office", "Australia travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/australia/getting-help"),
+  "gov-uk-kazakhstan": page("UK Foreign Office", "Kazakhstan travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/kazakhstan/getting-help"),
+  "gov-uk-new-zealand": page("UK Foreign Office", "New Zealand travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/new-zealand/getting-help"),
+  "gov-uk-canada": page("UK Foreign Office", "Canada travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/canada/getting-help"),
+  "gov-uk-france": page("UK Foreign Office", "France travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/france/getting-help"),
+  "gov-uk-russia": page("UK Foreign Office", "Russia travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/russia/getting-help"),
+  "gov-uk-ukraine": page("UK Foreign Office", "Ukraine travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/ukraine/getting-help"),
+  "gov-uk-uzbekistan": page("UK Foreign Office", "Uzbekistan travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/uzbekistan/getting-help"),
+  "gov-uk-brazil": page("UK Foreign Office", "Brazil travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"),
+  "gov-uk-south-africa": page("UK Foreign Office", "South Africa travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"),
+  "gov-uk-taiwan": page("UK Foreign Office", "Taiwan travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/taiwan/getting-help"),
+  "gov-uk-hong-kong": page("UK Foreign Office", "Hong Kong travel advice: getting help", 2026, "https://www.gov.uk/foreign-travel-advice/hong-kong/getting-help"),
+  "eu-112": page("European Commission", "112, the European emergency number", 2026, "https://digital-strategy.ec.europa.eu/en/policies/112"),
+  "eena-112": page("European Emergency Number Association", "What's 112 all about?", 2026, "https://eena.org/about-112/whats-112-all-about/"),
+  "us-911": page("911.gov", "Calling 911", 2026, "https://www.911.gov/calling-911/"),
+  "us-san-jose": page("City of San José Fire Department", "What happens when you call 9-1-1?", 2026, "https://www.sanjoseca.gov/your-government/departments-offices/fire-department/fire-communications/calling-911"),
+  "au-healthdirect": page("Healthdirect Australia", "Calling triple zero", 2026, "https://www.healthdirect.gov.au/healthcare-and-services/emergency-and-urgent-care/calling-triple-zero"),
+  "au-act": page("ACT Emergency Services Agency", "Calling an ambulance", 2026, "https://esa.act.gov.au/about-esa-emergency-services/ambulance/calling-ambulance"),
+  "jp-tokyo": page("Tokyo Metropolitan Government", "How to call an ambulance", 2026, "https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/emergency_call"),
+  "kz-gov": page("Министерство здравоохранения Республики Казахстан", "Вызов скорой медицинской помощи", 2026, "https://www.gov.kz/services/4016?lang=ru", "ru"),
+  "kz-almaty": page("Управление общественного здоровья Алматы", "Правила вызова скорой медицинской помощи в г. Алматы", 2026, "https://www.gov.kz/org/almaty-densaulyk/documents/details/68606?lang=ru", "ru"),
+  "kz-newtimes": page("NewTimes.kz", "Что сказать диспетчеру и сколько ждать: правила вызова скорой в Казахстане", 2026, "https://newtimes.kz/obshchestvo/224999-chto-skazat-dispetcheru-i-skolko-zhdat-pravila-vyzova-skoroi-v-kazakhstane", "ru", "news"),
+  "id-ministry": page("Kementerian Kesehatan Republik Indonesia", "Layanan 119, terobosan baru layanan kegawatdaruratan medik di Indonesia", 2016, "https://www.kemkes.go.id/id/layanan-119-terobosan-baru-layanan-kegawatdaruratan-medik-di-indonesia", "id"),
+  "vnexpress-115": page("VnExpress", "Đằng sau cuộc gọi cấp cứu", 2025, "https://vnexpress.net/dang-sau-cuoc-goi-cap-cuu-4916080.html", "vi", "news"),
 } as const satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof ALL;
