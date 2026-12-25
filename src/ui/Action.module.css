@@ -1,0 +1,86 @@
+/* A button is a slab that goes down under the finger, the way a chest or a cushion does. */
+.action {
+  --face: #ec4250;
+  --side: #a01232;
+  --word: #fff6f0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 0 28px 3px;
+  border-radius: var(--round);
+  background: var(--face);
+  box-shadow: 0 7px 0 var(--side);
+  color: var(--word);
+  font-family: var(--text);
+  font-weight: 650;
+  font-size: 20px;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 0.32s var(--spring),
+    box-shadow 0.32s var(--spring),
+    background-color 0.2s;
+}
+
+.action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 0 var(--side);
+}
+
+.action:active,
+.down {
+  transform: translateY(6px);
+  box-shadow: 0 1px 0 var(--side);
+  transition-duration: 0.06s;
+}
+
+.paper {
+  --face: var(--paper);
+  --side: #d99a98;
+  --word: var(--ink);
+}
+
+.wall {
+  --face: var(--wall-deep);
+  --side: var(--wall-dark);
+  --word: var(--paper);
+}
+
+.floor {
+  --face: var(--floor);
+  --side: #2a0615;
+  --word: var(--paper);
+}
+
+.small {
+  min-height: 42px;
+  padding: 0 18px 2px;
+  font-size: 17px;
+  border-radius: 11px;
+  box-shadow: 0 4px 0 var(--side);
+}
+
+.small:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--side);
+}
+
+.small:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--side);
+}
+
+.wide {
+  width: 100%;
+}
+
+.action[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}

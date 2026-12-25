@@ -1,0 +1,71 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 72px;
+  padding: 0 var(--edge);
+  background: var(--wall);
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 38px);
+}
+
+.nav a {
+  position: relative;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 0;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fruit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--out);
+}
+
+.nav a:hover::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 860px) {
+  .header {
+    height: 60px;
+  }
+  .nav {
+    display: none;
+  }
+}
+
+.home span {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.35s var(--out);
+}
+
+.home[data-named] span {
+  opacity: 1;
+  transform: none;
+}
