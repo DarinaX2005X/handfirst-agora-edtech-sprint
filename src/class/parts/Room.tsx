@@ -43,8 +43,9 @@ export function Room({ label, first, seats, children, onPick, low }: Props) {
 
   const fit = useCallback((s: ClassRoom, w: number, h: number) => {
     const words = wall.current ? wall.current.offsetTop + wall.current.offsetHeight : 0;
-    // The heads of the last row may reach up beside the words, never over them.
-    const top = Math.min(words + 8, h * (1 - PEOPLE_AT_LEAST));
+    // The heads of the last row may reach up beside the words, never over them. On a narrow screen there is
+    // nothing beside the words, so the people begin below them, however long they are.
+    const top = w < 760 ? words + 8 : Math.min(words + 8, h * (1 - PEOPLE_AT_LEAST));
     const edge = w < 760 ? 0.02 : 0.05;
     s.frame(w, h, { x: w * edge, y: top, w: w * (1 - 2 * edge), h: h - top - (w < 760 ? 30 : 44) });
     setCards(s.cards());

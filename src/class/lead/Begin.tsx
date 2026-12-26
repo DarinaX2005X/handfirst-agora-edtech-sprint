@@ -121,6 +121,17 @@ const TO = 160;
 const part = (rate: number) => (Math.min(TO, Math.max(FROM, rate)) - FROM) / (TO - FROM);
 
 /** The whole class on one scale: every learner is a bar at the speed at which they pushed. */
+/** A name stands above its bar, and moves inwards where it would stick out over the edge of the picture. */
+function keepIn({ currentTarget: bar }: { currentTarget: HTMLLIElement }) {
+  const name = bar.querySelector("span");
+  const box = bar.closest("ul")?.parentElement?.getBoundingClientRect();
+  if (!name || !box) return;
+  const { left, width } = bar.getBoundingClientRect();
+  const middle = left + width / 2;
+  const half = name.offsetWidth / 2;
+  bar.style.setProperty("--shift", `${Math.max(box.left + half, Math.min(box.right - half, middle)) - middle}px`);
+}
+
 export function Speeds({ of }: { of?: Stands }) {
   const t = useClassWords().lead.begin;
   const bars = useMemo(() => {
@@ -146,6 +157,8 @@ export function Speeds({ of }: { of?: Stands }) {
             style={{ left: `${b.x * 100}%`, "--level": b.level } as CSSProperties}
             data-yet={b.yet || undefined}
             tabIndex={b.person.name ? 0 : undefined}
+            onPointerEnter={keepIn}
+            onFocus={keepIn}
             aria-label={`${b.person.name ? `${b.person.name}, ` : ""}${Math.round(b.value)} ${t.speedUnit}`}
           >
             {b.person.name && (
@@ -180,6 +193,8 @@ export function Bars({ of }: { of: Stands }) {
             key={w.person.id}
             data-yet={w.yet || undefined}
             tabIndex={w.person.name ? 0 : undefined}
+            onPointerEnter={keepIn}
+            onFocus={keepIn}
             aria-label={`${w.person.name ? `${w.person.name}, ` : ""}${w.yet ? t.yet : t.right}`}
           >
             {w.person.name && <span>{w.person.name}</span>}
