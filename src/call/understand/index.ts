@@ -1,5 +1,6 @@
 import type { Check, Said, Understand, Understanding } from "../types";
 import { understandEn } from "./en";
+import { wholeAddress } from "./address";
 import { isCheck } from "./text";
 import { understandVi } from "./vi";
 
@@ -85,12 +86,40 @@ function read(said: Said): Understanding {
   return isCheck(cut.asked) ? check(cut, cut.asked) : plain(cut);
 }
 
+const NOTHING: Understanding = { facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 };
+
+/**
+ * The name of a street is not news. In Gò Vấp nobody has stumbled, and Cô Giang is not the one who is ill: what
+ * is understood only because of the words of the address is taken back.
+ */
+function apart(said: Said, u: Understanding, rules: (s: Said) => Understanding): Understanding {
+  const place = u.facts.place;
+  if (!place?.value.enough || place.from === undefined || place.to === undefined) return u;
+  // The district sounds like "stumbled", and the rules stop in the middle of its name.
+  const tail = /gò$/iu.test(place.value.says) ? /^\s+vấp(?!\p{L})/iu.exec(said.text.slice(place.to))?.[0] : null;
+  if (tail) {
+    place.value = { ...place.value, says: place.value.says + tail };
+    place.quote += tail;
+    place.to += tail.length;
+  }
+  const rest = `${said.text.slice(0, place.from)} , ${said.text.slice(place.to)}`;
+  const without: Understanding = /[\p{L}\d]/u.test(rest) ? rules({ ...said, text: rest, asked: said.asked === "place" ? null : said.asked }) : NOTHING;
+  const facts: Understanding["facts"] = { place };
+  for (const f of Object.keys(u.facts) as (keyof typeof facts)[]) if (f !== "place" && without.facts[f]) (facts as Record<string, unknown>)[f] = without.facts[f];
+  return { ...u, facts, acts: u.acts.filter((a) => a === "yes" || a === "no" || without.acts.includes(a)), who: u.who && without.who, self: u.self === true ? without.self : u.self, body: without.body, from: u.from && without.from };
+}
+
 function plain(said: Said): Understanding {
   const { text } = said;
-  const own = said.lang === "vi" ? understandVi({ ...said, text }) : understandEn({ ...said, text });
+  const rules = said.lang === "vi" ? understandVi : understandEn;
+  if (said.asked === "place" || said.asked === null || said.asked === undefined) {
+    const place = wholeAddress(text, said.lang);
+    if (place) return { ...NOTHING, facts: { place } };
+  }
+  const own = apart(said, rules({ ...said, text }), rules);
   if (Object.keys(own.facts).length || said.lang === "vi" || !VIETNAMESE.test(text)) return own;
   // Somebody reads the site in English and shouts in the own language.
-  const other = understandVi({ ...said, text });
+  const other = apart(said, understandVi({ ...said, text }), understandVi);
   return Object.keys(other.facts).length ? other : own;
 }
 

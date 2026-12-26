@@ -146,6 +146,9 @@ export interface Heard<F extends FactId = FactId> {
   value: FactValues[F];
   /** The words of the caller it was taken from. */
   quote: string;
+  /** Where these words stand in the sentence. Only the place tells it. */
+  from?: number;
+  to?: number;
 }
 
 export type Facts = { [F in FactId]?: Heard<F> };
