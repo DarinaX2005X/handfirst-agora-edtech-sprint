@@ -287,7 +287,7 @@ export const SITUATIONS = [
     say: {
       first: [
         good("At {place}, my grandmother is 78, her mouth hangs on one side and she cannot lift her left arm", "{place}, bà ngoại tôi 78 tuổi, miệng méo một bên, tay trái giơ không lên", "Whoever hears this thinks of a stroke at once.", "Nghe vậy là nghĩ ngay tới đột quỵ.", "skds-stroke", "sja-stroke"),
-        weak("My grandmother does not feel well", "Bà tôi không khoẻ", "What do you see in her face and her arm?", "Mặt với tay bà ra sao?"),
+        weak("My grandmother does not feel well", "Bà tôi không khỏe", "What do you see in her face and her arm?", "Mặt với tay bà ra sao?"),
         bad("She only needs some rest, but maybe you could come", "Chắc bà nghỉ chút là khoẻ, mà thôi cứ tới giùm", "With a stroke every minute counts.", "Đột quỵ thì phút nào cũng quý.", "skds-fingers", "skds-stroke"),
       ],
       happened: [

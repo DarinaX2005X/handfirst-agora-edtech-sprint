@@ -32,7 +32,7 @@ export const PROBLEM_NAMES: Record<ProblemId, Text> = {
   poison: { en: "poisoning", vi: "ngộ độc" },
   "low-sugar": { en: "low blood sugar", vi: "hạ đường huyết" },
   heat: { en: "heat stroke", vi: "say nắng" },
-  unwell: { en: "feels ill", vi: "không khoẻ" },
+  unwell: { en: "feels ill", vi: "không khỏe" },
 };
 
 export const DANGER_NAMES: Record<DangerId, Text> = {
