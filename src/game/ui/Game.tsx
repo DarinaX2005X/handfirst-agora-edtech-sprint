@@ -32,8 +32,8 @@ const BUDGET = 1_400_000;
 const LEVELS = ["easy", "medium", "hard"] as const;
 const nothing = () => () => undefined;
 
-/** The places one can go to. The second one is only for those who know of it, until it is finished. */
-const placesOf = (search: string): Place[] => (new URLSearchParams(search).has("lisbon") ? [saigon, lisbon] : [saigon]);
+/** The places one can go to, the first one chosen. Both stand ready when the opening ends. */
+const PLACES: readonly Place[] = [saigon, lisbon];
 
 /** Every level is another emergency. What it is stands nowhere before it happens. */
 function open(stage: Theatre, level: Level): Run {
@@ -65,12 +65,11 @@ export function Game() {
   useEffect(() => {
     let gone = false;
     build("game", async (step) => {
-      const places = placesOf(location.search);
       const made: Theatre[] = [];
       // The voices of this language come at the same time as everything else.
       const voices = loadVoices(spoken.current);
-      for (const [i, place] of places.entries()) {
-        const part = (share: number) => step((i + share) / places.length);
+      for (const [i, place] of PLACES.entries()) {
+        const part = (share: number) => step((i + share) / PLACES.length);
         made.push(
           await kept(`game ${place.id}`, async () => {
             const t = await Theatre.open(place, part);

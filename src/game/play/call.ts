@@ -98,8 +98,10 @@ export class Call {
 
   /** Something happens beside the phone, and the player should tell it. */
   happens(change: SituationChange) {
-    if (this.stage === "talk") this.talk.call.change(change);
+    if (this.stage === "talk") this.news.push(change);
   }
+
+  private readonly news: SituationChange[] = [];
 
   /** The player has found out what one cannot know from a distance. */
   sees(what: "awake" | "breathing") {
@@ -155,6 +157,8 @@ export class Call {
     if (!near) this.listen(false);
     this.time += dt;
     this.since += dt;
+    // As long as he asks for the address the answers are addresses. What has changed is told right after it.
+    if (this.news.length && this.stage === "talk" && !this.wantsPlace) this.talk.call.change(this.news.shift()!);
     const turns = this.talk.call.state.log.length;
     this.waited = turns === this.turns ? this.waited + dt : 0;
     this.turns = turns;

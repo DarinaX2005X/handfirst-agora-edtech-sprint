@@ -5,6 +5,7 @@ import { Accident } from "./accident";
 import { Arrest } from "./arrest";
 import { Choking } from "./choking";
 import type { Run } from "./run";
+import { CHANGES } from "./situations";
 import { loadPeople, stageOf } from "./stage.testing";
 import type { Theatre } from "./theatre";
 
@@ -80,6 +81,20 @@ for (const place of [saigon, lisbon])
       await press(r, /^Yes/);
       expect(r.view.phone?.eta ?? 0, "the ambulance is on its way").toBeGreaterThan(60);
       expect(r.view.phone!.eta!).toBeLessThan(165);
+      r.end();
+    }, 120000);
+
+    it("keeps to addresses as long as the address is asked for, whatever happens meanwhile", async () => {
+      const r = make.choking(stage), know = right[place.id];
+      await callUp(r);
+      r.call!.happens(CHANGES.out);
+      await pass(r, 1);
+      expect(r.call!.asks).toBe("street");
+      for (const a of answers(r)) expect(a, "a street").not.toMatch(/^He |^It /);
+      await press(r, know.street);
+      await press(r, know.choking);
+      await press(r, /^Yes/);
+      expect(answers(r).some((a) => /It has come out/.test(a)), answers(r).join(" | ")).toBe(true);
       r.end();
     }, 120000);
 
