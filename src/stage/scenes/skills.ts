@@ -245,7 +245,7 @@ export class Skills implements Shot {
       },
       "child-compressions": {
         person: { ...base, build: CHILD, view: CLOSE, helper: h(pressingWithOne(0, 0.172, "forehead"), pressingWithOne(1, 0.172, "forehead")), other: flat, dent: [0, 0.165, 0, 0.045] },
-        home: { ...base, view: CLOSE, helper: h(pressingWithOne(0, 0.106, "knee"), pressingWithOne(1, 0.106, "knee")), other: null, props: ["small"], dent: [0.02, 0.12, 0, 0.04] },
+        home: { ...base, view: CLOSE, helper: h(pressingWithOne(0, 0.138, "knee"), pressingWithOne(1, 0.138, "knee")), other: null, props: ["small"], dent: [-0.024, 0.12, 0.03, 0.05] },
       },
       "baby-compressions": {
         person: { ...base, build: BABY, view: CLOSE, helper: h(pressingWithThumbs(0, 0.15), pressingWithThumbs(1, 0.15)), other: flat, props: ["blanket"], dent: [0, 0.15, 0.02, 0.025] },

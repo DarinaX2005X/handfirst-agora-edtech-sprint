@@ -79,18 +79,19 @@
   border-radius: 10px;
 }
 
+/* As high as the window between the two bars, so that nothing of the board is ever below the edge. */
 .running {
   display: grid;
-  align-content: center;
+  justify-items: center;
+  height: max(420px, calc(100svh - 144px));
   padding: 14px var(--edge);
   background: #a8143a;
 }
 
-/* The board never grows taller than the window: the picture gives way. */
 .running > :first-child {
   width: 100%;
-  max-width: calc((100svh - 312px) * 16 / 9 + 384px);
-  margin: 0 auto;
+  max-width: calc((100svh - 272px) * 16 / 9 + 384px);
+  min-height: 0;
 }
 
 .mirror {
@@ -129,8 +130,10 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 24px;
-  padding: 24px;
+  gap: clamp(12px, 2.8svh, 24px);
+  padding: clamp(14px, 2.8svh, 24px);
+  padding-top: calc(clamp(14px, 2.8svh, 24px) + var(--chip, 0px));
+  overflow: hidden auto;
   background: var(--wall);
   text-align: center;
 }
@@ -143,7 +146,7 @@
   display: grid;
   gap: 8px;
   text-align: left;
-  font-size: 1.1875rem;
+  font-size: clamp(1rem, 2.5svh, 1.1875rem);
   font-weight: 500;
   line-height: 1.35;
   counter-reset: tip;
@@ -219,16 +222,12 @@
   }
 
   .running {
-    padding: 14px var(--edge);
+    height: max(430px, calc(100svh - 128px));
+    padding: 10px var(--edge);
   }
 }
 
 @media (max-width: 860px) {
-  .cover {
-    position: relative;
-    min-height: 320px;
-  }
-
   .outs > * {
     max-width: 100%;
     white-space: normal;

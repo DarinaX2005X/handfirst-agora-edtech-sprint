@@ -87,15 +87,17 @@
 }
 
 @media (max-width: 760px) {
+  /* On most phones the first look is a little lower than the picture. Then the picture moves up into the free wall above it. */
   .hero {
+    --lift: clamp(0px, calc(908px - 100svh), 76px);
     height: auto;
-    padding-bottom: 18px;
-    background: linear-gradient(var(--wall) 700px, var(--floor) 700px);
+    padding-bottom: 14px;
+    background: linear-gradient(var(--wall) calc(700px - var(--lift)), var(--floor) 0);
   }
 
   .scene {
     height: 790px;
-    inset: 0 0 auto;
+    inset: calc(var(--lift) * -1) 0 auto;
   }
 
   .column {
@@ -112,7 +114,7 @@
   }
 
   .push {
-    margin-top: 428px;
+    margin-top: calc(428px - var(--lift));
     gap: 18px;
     padding: 14px 18px 4px;
   }
@@ -125,5 +127,16 @@
 
   .chest {
     inset: 320px 0 130px;
+  }
+}
+
+/* Both ways fit beside each other in Vietnamese as well. */
+@media (max-width: 480px) {
+  .ways {
+    column-gap: 10px;
+  }
+
+  .ways > a:first-child {
+    padding-inline: 20px;
   }
 }

@@ -11,6 +11,7 @@ import { Action, ActionLink } from "@/ui/Action";
 import { LESSON } from "@/ui/links";
 import { Pace } from "@/ui/Pace";
 import { useWords } from "@/words";
+import { Way } from "@/words/way";
 import styles from "./Hero.module.css";
 import { fitHero } from "./frame";
 
@@ -125,9 +126,9 @@ export function Hero() {
         <p className={styles.line}>{t.line}</p>
         <div className={styles.ways} data-above-floor="">
           <ActionLink href={LESSON}>{t.start}</ActionLink>
-          <a className={styles.all} href="#skills">
+          <Way className={styles.all} href="/#skills">
             {t.all}
-          </a>
+          </Way>
         </div>
         <div className={styles.push}>
           <Action

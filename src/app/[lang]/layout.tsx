@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { SITE } from "@/data/site";
+import { ComeBack } from "@/ui/ComeBack";
 import { SpeaksByAddress } from "@/words";
 import { type Lang, LANGS } from "@/words/address";
 import { en } from "@/words/en";
@@ -27,7 +28,10 @@ export default async function Layout({ children, params }: { children: ReactNode
       <body>
         {/* The first thing a visitor sees should not have to wait for the styles. */}
         <link rel="preload" as="image" href="/hands.webp" fetchPriority="high" />
-        <SpeaksByAddress>{children}</SpeaksByAddress>
+        <SpeaksByAddress>
+          <ComeBack />
+          {children}
+        </SpeaksByAddress>
       </body>
     </html>
   );

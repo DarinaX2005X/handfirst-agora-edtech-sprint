@@ -28,6 +28,8 @@ export interface LessonScene extends Shot {
   reach?(x: number, y: number): void;
   move?(x: number, z: number): void;
   off?(): { along: number; across: number };
+  /** Brings the hands to exactly the right place, once they are close to it. */
+  snap?(): void;
   /** Things that the learner carries to their place on the body. */
   carry?: Carry;
 }

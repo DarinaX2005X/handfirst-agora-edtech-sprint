@@ -157,7 +157,8 @@ const onEachOther = () => {
     if (control && getComputedStyle(button).display !== "inline" && button.offsetLeft - from + button.offsetWidth > holder.offsetWidth + 2) found.add(`"${text.slice(0, 40)}" pushes its button out of the box`);
     // The nearest box with a colour of its own is the field in which the words stand.
     let field = of;
-    while (field !== document.body && getComputedStyle(field).backgroundColor === "rgba(0, 0, 0, 0)") field = field.parentElement;
+    // Something narrow, such as a scale with its marks beside it, is no field.
+    while (field !== document.body && (getComputedStyle(field).backgroundColor === "rgba(0, 0, 0, 0)" || field.clientWidth < 40)) field = field.parentElement;
     const ground = field.getBoundingClientRect();
     for (const r of range.getClientRects()) {
       if (r.left < ground.left - 1 || r.right > ground.right + 1) found.add(`"${text.slice(0, 40)}" runs out of its field`);

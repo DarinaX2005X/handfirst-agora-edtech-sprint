@@ -433,6 +433,11 @@ export class SmallRoom extends Room implements LessonScene {
     this.place(this.spot.tx + x * 0.5, this.spot.tz + z * 0.5);
   }
 
+  /** The hands were brought to the right place, and there they stay. */
+  snap() {
+    this.place(0, 0);
+  }
+
   private place(x: number, z: number) {
     this.spot.tx = Math.min(0.12, Math.max(-0.1, x));
     this.spot.tz = Math.min(0.08, Math.max(-0.06, z));

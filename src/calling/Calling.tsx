@@ -90,6 +90,8 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
   }, [stage, sentence]);
 
   const parts = call.now?.parts ?? [];
+  const news = call.choices.find((c) => c.news);
+  const answers = call.choices.filter((c) => !c.news);
   const speaking = state.turn === "dispatcher";
   return (
     <div className={styles.calling} data-waiting={waiting || undefined}>
@@ -121,9 +123,15 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
         )}
         {stage === "talking" && (
           <>
+            {/* Something has happened that nobody has told yet. On a phone this is all one sees of it. */}
+            {news && (
+              <button type="button" className={styles.news} key={news.id} onClick={() => talk.choose(news.id)}>
+                {news.text}
+              </button>
+            )}
             <p className={styles.turn}>{t.say}</p>
             <ul className={styles.choices} data-short={(call.asks && SHORT.includes(call.asks)) || undefined}>
-              {call.choices.map((c) => (
+              {answers.map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => talk.choose(c.id)}>
                     {c.text}
@@ -162,7 +170,7 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
           {stage === "talking" && (
             <p className={styles.line} aria-live="polite" data-much={(call.now?.text.length ?? 0) > 120 || undefined}>
               {parts.map((p, i) => (
-                <span key={i} data-said={!speaking || i <= state.part || undefined} data-place={"slot" in p || undefined}>
+                <span key={i} data-said={!speaking || state.muted || i <= state.part || undefined} data-place={"slot" in p || undefined}>
                   {p.text}{" "}
                 </span>
               ))}
@@ -191,12 +199,15 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
   );
 }
 
-function Note({ fact, known, asked }: { fact: FactId; known?: { short: string; enough: boolean }; asked: boolean }) {
+/** What the operator believes. It stays there when it is no longer so, but as something of before. */
+function Note({ fact, known, asked }: { fact: FactId; known?: { short: string; enough: boolean; was: boolean }; asked: boolean }) {
   const lang = useLang();
+  const t = useWords().calling;
+  const holds = known?.enough && !known.was;
   return (
-    <li data-known={known?.enough || undefined} data-asked={(asked && !known?.enough) || undefined}>
+    <li data-known={holds || undefined} data-was={known?.was || undefined} data-asked={(asked && !holds) || undefined}>
       <h3>{FACT_NAMES[fact][lang]}</h3>
-      <p>{known?.short}</p>
+      <p>{known?.was ? t.was.replace("{what}", known.short) : known?.short}</p>
     </li>
   );
 }
@@ -276,6 +287,7 @@ function Told({ review, full, words, again, other }: { review: Review; full?: bo
           {t.asked} <b>{asked.join(", ")}</b>
         </p>
       )}
+      {review.stillAsked && <p>{t.stillAsked.replace("{what}", review.stillAsked)}</p>}
       {full && review.weakest && (
         <p>
           {t.weakest} “{review.weakest.said}” {review.weakest.why}

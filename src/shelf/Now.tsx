@@ -11,6 +11,7 @@ import { kept } from "@/stage/keep";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { Action, ActionLink } from "@/ui/Action";
 import { useText, useWords } from "@/words";
+import { agree } from "@/words/count";
 import { driver, LIVE } from "./living";
 import styles from "./Now.module.css";
 import { OneCheck } from "./OneCheck";
@@ -121,17 +122,12 @@ function Todo({ state, cards, pick, day }: Pick<Props, "cards" | "pick" | "day">
   const { now } = state;
   const first = state.asked[0];
   if (now.kind === "middle") {
-    const { card, at } = now;
+    const { card, at, left } = now;
+    const line = left === null ? t.stopped.replace("{n}", `${at + 1}`).replace("{all}", `${card.steps.length}`) : agree(t.leftLine.replace("{n}", `${left}`));
     return (
       <>
-        <h2>{t.goOn}</h2>
-        <p>
-          {t.stopped
-            .replace("{name}", p.names[card.id])
-            .replace("{n}", `${at + 1}`)
-            .replace("{all}", `${card.steps.length}`)
-            .replace("{step}", text(card.steps[at].name))}
-        </p>
+        <h2>{left === null ? t.goOn : t.leftTitle}</h2>
+        <p>{line.replace("{name}", p.names[card.id]).replace("{step}", text(card.steps[at].name))}</p>
         <div>
           <ActionLink href={card.href}>{t.on}</ActionLink>
         </div>

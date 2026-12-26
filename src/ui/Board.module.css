@@ -9,10 +9,14 @@
   background: var(--floor-deep);
 }
 
+.frame {
+  display: contents;
+}
+
 .picture {
   grid-area: picture;
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: var(--aspect);
   border-radius: 18px;
   overflow: hidden;
   background: #ffc3b4;
@@ -162,6 +166,72 @@
   color: var(--paper-deep);
 }
 
+/* What covers the picture begins below the line that says that the camera is on. */
+.picture[data-live] {
+  --chip: 46px;
+}
+
+/* In a lesson: the whole board between the two bars, at every height. Only the picture gives way. */
+.board[data-fit] {
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "picture numbers" "beats numbers";
+  height: 100%;
+  min-height: 0;
+}
+
+.board[data-fit] .frame {
+  grid-area: picture;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.board[data-fit] .picture {
+  grid-area: auto;
+  width: min(100cqw, 100cqh * var(--aspect));
+}
+
+/* Tips and questions need the room more than the shape of the camera. */
+.board[data-fit] .picture[data-covered] {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.board[data-fit] .foot {
+  margin-top: 0;
+  gap: 4px 20px;
+}
+
+@media (min-width: 861px) and (max-height: 780px) {
+  .board[data-fit] {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .board[data-fit] .numbers {
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .board[data-fit] .count strong {
+    font-size: min(10.4vw, 18svh);
+  }
+
+  .board[data-fit] .numbers dl {
+    gap: 6px;
+  }
+
+  .board[data-fit] .numbers dl div {
+    min-height: clamp(36px, 6.4svh, 48px);
+  }
+
+  .board[data-fit] .foot {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 1100px) {
   .board {
     grid-template-columns: minmax(0, 1fr) 280px;
@@ -177,13 +247,27 @@
     border-radius: 24px;
   }
 
-  .picture {
+  .board:not([data-fit]) .picture {
     aspect-ratio: 1;
   }
 
+  .board[data-fit] {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: "picture" "numbers" "beats";
+  }
+
+  .board[data-fit] .foot {
+    grid-column: 1 / -1;
+  }
+
+  /* While somebody takes the place in front of the camera there is nothing to count yet. */
+  .board[data-fit][data-covered] :is(.count, .numbers > :not(.foot), .beats) {
+    display: none;
+  }
+
   /* What covers the picture may need more room than the picture has. */
-  .picture[data-covered] {
-    aspect-ratio: auto !important;
+  .board:not([data-fit]) .picture[data-covered] {
+    aspect-ratio: auto;
   }
 
   .numbers {
@@ -231,4 +315,32 @@
   max-width: 88%;
   font-size: clamp(1.25rem, 3.4svh, 1.75rem);
   line-height: 1.24;
+}
+
+/* A low phone: the pushes are counted above already, and the picture needs their row. */
+@media (max-width: 860px) and (max-height: 760px) {
+  .board[data-fit] {
+    gap: 10px;
+  }
+
+  .board[data-fit] .beats {
+    display: none;
+  }
+
+  .board[data-fit] {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "picture" "numbers";
+  }
+
+  .board[data-fit] .numbers {
+    gap: 10px 18px;
+  }
+
+  .board[data-fit] .count strong {
+    font-size: 4rem;
+  }
+
+  .board[data-fit] .numbers dl div {
+    min-height: 38px;
+  }
 }

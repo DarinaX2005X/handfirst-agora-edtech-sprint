@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useState } from "react";
+import { left } from "@/lib/left";
 import { onArrival, type Progress } from "@/stage/arrival";
 import { useWords } from "@/words";
 import styles from "./Opening.module.css";
@@ -38,7 +39,8 @@ export function Opening({ home }: { home?: boolean }) {
   useEffect(() => {
     if (!progress.open || !loading) return;
     // Not every part behind a # is the name of a section, so it is looked up as a name and never as a selector.
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    // Whoever comes back stands where he left the page, which `ComeBack` takes care of.
+    if (location.hash && left("y") === undefined) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     // One more moment, so that the last words of the progress are seen to be complete.
     const fall = setTimeout(() => {
       // Somebody who arrives in the middle of the page does not see the first picture.

@@ -158,6 +158,7 @@
 
   .stage {
     min-height: 380px;
+    scroll-margin-top: 64px;
   }
 
   .stage canvas {

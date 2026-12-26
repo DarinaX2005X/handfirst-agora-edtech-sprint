@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { lessonAt } from "@/data/open";
 import { SKILLS } from "@/data/skills";
+import { useLeft } from "@/lib/left";
 import { PRACTICES } from "@/practice/info";
 import type { PracticeId } from "@/practice/types";
 import type { Place, Skills as Stage } from "@/stage/scenes/skills";
@@ -23,9 +24,12 @@ const MORE = ["baby-choking", "recovery-position"] as const;
 export function Skills() {
   const t = useWords().skills;
   const canvas = useRef<HTMLCanvasElement>(null);
+  const view = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [skill, setSkill] = useState<PracticeId>("compressions");
   const [place, setPlace] = useState<Place>("home");
+  useLeft("skill", skill, setSkill);
+  useLeft("place", place, setPlace);
   const wish = useRef<[PracticeId, Place]>(["compressions", "home"]);
 
   useEffect(() => {
@@ -83,14 +87,19 @@ export function Skills() {
               id={`tab-${s.id}`}
               aria-selected={s.id === skill}
               aria-controls="skill"
-              onClick={() => setSkill(s.id)}
+              onClick={() => {
+                setSkill(s.id);
+                // On a phone the list stands below the picture that it changes.
+                const box = view.current;
+                if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start", behavior: stillWanted() ? "auto" : "smooth" });
+              }}
             >
               {t.of[s.id].name}
             </button>
           </li>
         ))}
       </ul>
-      <div className={styles.stage}>
+      <div className={styles.stage} ref={view}>
         <canvas ref={canvas} role="img" aria-label={`${now.name}. ${place === "person" ? now.what : now.things}`} />
         <Switch
           label={t.title}

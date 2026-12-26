@@ -13,7 +13,7 @@ import { useSay } from "@/words/say";
 import { Way } from "@/words/way";
 import styles from "./Result.module.css";
 
-type Props = { result: PracticeResult; example?: boolean; again: () => void; back: () => void };
+type Props = { result: PracticeResult; again: () => void; back: () => void };
 
 /** Numbers a beginner can do something with. Everything else is told in a sentence. */
 const BIG = ["count", "rate", "held-time", "time-to-shock", "restart", "swung"];
@@ -21,7 +21,7 @@ const BIG = ["count", "rate", "held-time", "time-to-shock", "restart", "swung"];
 const ANSWERS: AnswerCode[] = ["yes", "partly", "no"];
 
 /** What was measured, the one thing to change, and what nothing here can measure. */
-export function Result({ result, example, again, back }: Props) {
+export function Result({ result, again, back }: Props) {
   const words = useWords();
   const text = useText();
   const say = useSay();
@@ -33,7 +33,7 @@ export function Result({ result, example, again, back }: Props) {
   const [run, setRun] = useState<Run | null>(null);
   const seen = useRef<PracticeResult | null>(null);
   useEffect(() => {
-    if (example || seen.current === result) return;
+    if (seen.current === result) return;
     seen.current = result;
     const last = runs().filter((x) => x.practice === result.practice).at(-1) ?? null;
     const own = result.way !== "led" && finished(result) ? keep(result) : null;
@@ -41,7 +41,7 @@ export function Result({ result, example, again, back }: Props) {
       setBefore(last);
       setRun(own);
     }, 0);
-  }, [example, result]);
+  }, [result]);
   const group = (mood: "good" | "change" | "unknown") =>
     told.all.filter((x) => x.mood === mood && x.id !== told.first.id).map((x) => text(x.text));
   const change = group("change");
@@ -52,7 +52,7 @@ export function Result({ result, example, again, back }: Props) {
     <section className={styles.result} aria-labelledby="result-title">
       <header data-mood={told.first.mood}>
         <div>
-          <h1 id="result-title">{example ? r.exampleTitle : r.title}</h1>
+          <h1 id="result-title">{r.title}</h1>
           <p className={styles.first}>{text(told.first.text)}</p>
           {told.guess && <p>{text(told.guess)}</p>}
         </div>
@@ -72,8 +72,8 @@ export function Result({ result, example, again, back }: Props) {
           ))}
         </dl>
       </header>
-      {!example && <Offer result={result} run={run} />}
-      {result.ask && !example && <Ask result={result} kept={setRun} />}
+      <Offer result={result} run={run} />
+      {result.ask && <Ask result={result} kept={setRun} />}
       {result.reps.length > 5 && <Beats reps={result.reps} label={words.board.beats} />}
       <div className={styles.columns}>
         {change.length > 0 && <Sentences title={r.change} look={styles.change} items={change} />}
@@ -88,11 +88,9 @@ export function Result({ result, example, again, back }: Props) {
         <Way href="/#skills" className={styles.on}>
           {t.next}
         </Way>
-        {!example && (
-          <Way href="/lessons" className={styles.on}>
-            {words.shelf.title}
-          </Way>
-        )}
+        <Way href="/lessons" className={styles.on}>
+          {words.shelf.title}
+        </Way>
       </footer>
     </section>
   );

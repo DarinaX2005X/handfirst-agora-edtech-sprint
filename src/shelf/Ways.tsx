@@ -7,6 +7,7 @@ import { CLASSES_OPEN } from "@/data/open";
 import { LangSwitch } from "@/ui/LangSwitch";
 import { Mark } from "@/ui/Mark";
 import { Menu } from "@/ui/Menu";
+import { ByCode } from "@/class/ByCode";
 import type { Card } from "@/data/shelf";
 import { useLang, useWords } from "@/words";
 import { Way } from "@/words/way";
@@ -44,16 +45,22 @@ export function Ways({ cards, clean }: { cards: Card[]; clean: (() => void) | nu
           ))}
         </ul>
       </nav>
-      {groups.length > 0 && (
-        <section className={styles.groups} aria-labelledby="shelf-groups">
-          <h2 id="shelf-groups">{words.shelf.groups}</h2>
-          <ul>
-            {groups.map((g) => (
-              <li key={g.key}>
-                <Link href={g.href}>{g.name}</Link>
-              </li>
-            ))}
-          </ul>
+      {(groups.length > 0 || CLASSES_OPEN) && (
+        <section className={styles.groups} aria-label={words.shelf.groups}>
+          {groups.length > 0 && (
+            <>
+              <h2>{words.shelf.groups}</h2>
+              <ul>
+                {groups.map((g) => (
+                  <li key={g.key}>
+                    <Link href={g.href}>{g.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {/* For whoever got only a code from the trainer. */}
+          {CLASSES_OPEN && <ByCode className={styles.code} />}
         </section>
       )}
       <div className={styles.lang}>

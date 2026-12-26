@@ -10,6 +10,7 @@ import { Action } from "@/ui/Action";
 import { Pace } from "@/ui/Pace";
 import { useText, useWords } from "@/words";
 import { unit } from "@/words/count";
+import { useOffer } from "./bar";
 import { useRoom } from "./room";
 import styles from "./tasks.module.css";
 
@@ -183,6 +184,8 @@ function useRounds(n: number, done: () => void) {
   const [again, setAgain] = useState<ReadonlySet<number>>(new Set());
   return {
     round: ahead[0],
+    /** After a wrong answer this one goes to the end, unless it is the only one left. */
+    returns: (right: boolean) => !right && ahead.length > 1,
     /** This one is seen for the second time. */
     before: again.has(ahead[0]),
     /** Something is left after an answer that was right, or this one after an answer that was not. */
@@ -199,11 +202,35 @@ function useRounds(n: number, done: () => void) {
   };
 }
 
+/** Which of the examples this is, so that one knows how many are still to come. */
+function Which({ round, all, before }: { round: number; all: number; before: boolean }) {
+  const t = useWords().lesson;
+  if (all < 2) return null;
+  return <p className={styles.which}>{(before ? t.exampleAgain : t.example).replace("{n}", `${round + 1}`).replace("{all}", `${all}`)}</p>;
+}
+
+/** Shown when a new example begins: its answers come into sight, and the keyboard goes along. */
+function useFresh(round: number, asking: boolean) {
+  const box = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (!asking) return;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    box.current?.querySelector("button")?.focus({ preventScroll: true });
+    box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [round, asking]);
+  return box;
+}
+
 function Tell({ task, done }: Of<"tell">) {
   const say = useText();
   const t = useWords().lesson;
   const room = useRoom();
-  const rounds = useRounds(task.rounds.length, done);
+  const all = task.rounds.length;
+  const rounds = useRounds(all, done);
   const [picked, setPicked] = useState<0 | 1 | null>(null);
   const now = task.rounds[rounds.round];
   useEffect(() => {
@@ -213,36 +240,29 @@ function Tell({ task, done }: Of<"tell">) {
     setPicked(choice);
     rounds.answered(choice === now.is);
   };
-  if (picked === null)
-    return (
-      <div className={styles.pair}>
-        {task.choices.map((c, i) => (
-          <Action key={i} tone="floor" size="large" wide onClick={() => pick(i as 0 | 1)}>
-            {say(c)}
-          </Action>
-        ))}
-      </div>
-    );
   const right = picked === now.is;
+  const box = useFresh(rounds.round, picked === null);
+  useOffer(picked !== null && rounds.more(right) ? (rounds.alone(right) ? t.onceMore : t.again) : null, () => {
+    rounds.next(right);
+    setPicked(null);
+  });
   return (
-    <>
-      <Said tone={right ? "good" : "off"}>{say(right ? now.right : now.wrong)}</Said>
-      {rounds.more(right) && (
-        <div className={styles.act}>
-          <Action
-            tone="floor"
-            size="large"
-            wide
-            onClick={() => {
-              rounds.next(right);
-              setPicked(null);
-            }}
-          >
-            {rounds.alone(right) ? t.onceMore : t.again}
-          </Action>
+    <div ref={box}>
+      <Which round={rounds.round} all={all} before={rounds.before} />
+      {picked === null ? (
+        <div className={styles.pair}>
+          {task.choices.map((c, i) => (
+            <Action key={i} tone="floor" size="large" wide onClick={() => pick(i as 0 | 1)}>
+              {say(c)}
+            </Action>
+          ))}
         </div>
+      ) : (
+        <Said tone={right ? "good" : "off"}>
+          {say(right ? now.right : now.wrong)} {rounds.returns(right) && t.comesBack}
+        </Said>
       )}
-    </>
+    </div>
   );
 }
 
@@ -256,13 +276,18 @@ function Place({ task, done }: Of<"place">) {
   const t = useWords().lesson;
   const room = useRoom();
   const pulled = useRef(false);
+  /** Found once, the hands settle on the right place and stay there. */
+  const [settled, setSettled] = useState(false);
   const [off, setOff] = useState<{ along: number; across: number } | null>(null);
   const right = !!off && isNear(off, task.near);
   const look = () => {
     const now = room?.off?.();
     if (!now) return;
-    setOff(now);
-    if (!pulled.current && isNear(now, task.near)) done();
+    if (pulled.current || !isNear(now, task.near)) return setOff(now);
+    room?.snap?.();
+    setOff({ along: 0, across: 0 });
+    setSettled(true);
+    done();
   };
   const pull = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -282,15 +307,18 @@ function Place({ task, done }: Of<"place">) {
         role="application"
         tabIndex={0}
         aria-label={t.move}
+        aria-disabled={settled || undefined}
         onPointerDown={(e) => {
+          if (settled) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           pulled.current = true;
           pull(e);
         }}
         onPointerMove={(e) => pulled.current && pull(e)}
-        onPointerUp={free}
-        onPointerCancel={free}
+        onPointerUp={() => pulled.current && free()}
+        onPointerCancel={() => pulled.current && free()}
         onKeyDown={(e) => {
+          if (settled) return;
           const by = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key];
           if (!by || !room) return;
           e.preventDefault();
@@ -298,6 +326,7 @@ function Place({ task, done }: Of<"place">) {
           look();
         }}
       />
+      {!settled && <p className={styles.arrows}>{t.arrows}</p>}
       {off && (
         <Said tone={right ? "good" : "off"}>
           {right
@@ -341,6 +370,8 @@ function Speed({ task, done }: Of<"pace">) {
   const times = useRef<number[]>([]);
   const [rate, setRate] = useState<number | null>(null);
   const [held, setHeld] = useState(0);
+  /** The speed at which the time was held. It stays on the scale when the hands rest. */
+  const [kept, setKept] = useState<number | null>(null);
   const over = held >= task.seconds;
 
   const down = useCallback(() => {
@@ -353,16 +384,17 @@ function Speed({ task, done }: Of<"pace">) {
   const up = useCallback(() => room?.release?.(), [room]);
 
   useEffect(() => {
-    let kept = 0;
+    let time = 0;
     let before = performance.now();
     const timer = setInterval(() => {
       const now = performance.now();
       const live = pace(times.current, now);
       setRate(live);
-      if (live !== null && stand(live) === "inside") kept += (now - before) / 1000;
-      else if (live === null) kept = 0;
+      if (live !== null && stand(live) === "inside") time += (now - before) / 1000;
+      else if (live === null) time = 0;
+      if (time >= task.seconds) setKept((k) => k ?? live);
       before = now;
-      setHeld((h) => (h >= task.seconds ? h : Math.min(task.seconds, kept)));
+      setHeld((h) => (h >= task.seconds ? h : Math.min(task.seconds, time)));
     }, 150);
     const press = (e: KeyboardEvent) => {
       if (e.code !== "Space" || e.repeat || (e.target as HTMLElement).closest("button, a, summary")) return;
@@ -391,7 +423,7 @@ function Speed({ task, done }: Of<"pace">) {
     <>
       <div className={styles.touch} data-press="" onPointerDown={down} />
       <div className={styles.speed}>
-        <Pace rate={rate} />
+        <Pace rate={kept ?? rate} />
         <div className={styles.held} style={{ "--part": held / task.seconds } as CSSProperties}>
           <i />
           <span>
@@ -430,10 +462,12 @@ function Choose({ task, done }: Of<"choose">) {
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const right = useRef<number | null>(null);
   const back = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [last, setLast] = useState<number | null>(null);
   useEffect(() => () => clearTimeout(back.current), []);
   const pick = (i: number) => {
     const next = new Set(picked).add(i);
     setPicked(next);
+    setLast(i);
     room?.picked?.(i);
     // Whoever looks at a wrong answer after the right one does not leave with the wrong picture.
     clearTimeout(back.current);
@@ -448,13 +482,23 @@ function Choose({ task, done }: Of<"choose">) {
       <ul className={styles.options}>
         {task.options.map((o, i) => (
           <li key={i} data-open={picked.has(i) ? (o.right ? "right" : "wrong") : undefined}>
-            <button type="button" onClick={() => pick(i)} aria-expanded={picked.has(i)}>
-              {say(o.text)}
+            <button type="button" onClick={() => pick(i)} aria-pressed={picked.has(i)}>
+              <span>{say(o.text)}</span>
+              {picked.has(i) && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={o.right ? "M4.5 12.8l5 5L19.5 7" : "M6 6l12 12M18 6L6 18"} />
+                </svg>
+              )}
             </button>
-            {picked.has(i) && <p aria-live="polite">{say(o.say)}</p>}
           </li>
         ))}
       </ul>
+      {/* Below all answers, so that none of them moves away from under the finger. */}
+      {last !== null && (
+        <Said key={last} tone={task.options[last].right ? "good" : "off"}>
+          {say(task.options[last].say)}
+        </Said>
+      )}
     </>
   );
 }
@@ -530,7 +574,8 @@ function Moment({ task, done }: Of<"react">) {
   const say = useText();
   const t = useWords().lesson;
   const room = useRoom();
-  const rounds = useRounds(task.rounds.length, done);
+  const all = task.rounds.length;
+  const rounds = useRounds(all, done);
   const [pressed, setPressed] = useState<boolean | null>(null);
   const now = task.rounds[rounds.round];
   useEffect(() => {
@@ -542,37 +587,30 @@ function Moment({ task, done }: Of<"react">) {
     if (press && now.press) room?.picked?.(rounds.round);
     rounds.answered(press === now.press);
   };
-  if (pressed === null)
-    return (
-      <div className={styles.pair}>
-        <Action size="large" wide onClick={() => decide(true)}>
-          {say(task.act)}
-        </Action>
-        <Action tone="floor" size="large" wide onClick={() => decide(false)}>
-          {t.notYet}
-        </Action>
-      </div>
-    );
   const right = pressed === now.press;
+  const box = useFresh(rounds.round, pressed === null);
+  useOffer(pressed !== null && rounds.more(right) ? (rounds.alone(right) ? t.onceMore : t.again) : null, () => {
+    rounds.next(right);
+    setPressed(null);
+  });
   return (
-    <>
-      <Said tone={right ? "good" : "off"}>{say(right ? now.right : now.wrong)}</Said>
-      {rounds.more(right) && (
-        <div className={styles.act}>
-          <Action
-            tone="floor"
-            size="large"
-            wide
-            onClick={() => {
-              rounds.next(right);
-              setPressed(null);
-            }}
-          >
-            {rounds.alone(right) ? t.onceMore : t.goOn}
+    <div ref={box}>
+      <Which round={rounds.round} all={all} before={rounds.before} />
+      {pressed === null ? (
+        <div className={styles.pair}>
+          <Action size="large" wide onClick={() => decide(true)}>
+            {say(task.act)}
+          </Action>
+          <Action tone="floor" size="large" wide onClick={() => decide(false)}>
+            {t.notYet}
           </Action>
         </div>
+      ) : (
+        <Said tone={right ? "good" : "off"}>
+          {say(right ? now.right : now.wrong)} {rounds.returns(right) && t.comesBack}
+        </Said>
       )}
-    </>
+    </div>
   );
 }
 

@@ -6,6 +6,7 @@ import { type Card, SHEET_AT } from "@/data/shelf";
 import type { Topic } from "@/lessons/checks/types";
 import { bytesIn, joined, unpack } from "@/lib/carry";
 import { adopt, forget, listen, snapshot } from "@/lib/learned";
+import { useLeft } from "@/lib/left";
 import { runs as keptRuns } from "@/lib/runs";
 import { recent, standing } from "@/lib/standing";
 import { stays as keptStays, type Stays } from "@/lib/steps";
@@ -55,6 +56,7 @@ export function Shelf({ cards }: { cards: Card[] }) {
   /** What somebody has picked himself, and what the page asks because it is due. */
   const [chosen, setChosen] = useState<Topic | null>(null);
   const [asked, setAsked] = useState<Topic | null>(null);
+  useLeft("topic", chosen, setChosen);
   // A question that has been asked stays, also when another tab answers one meanwhile.
   if (here && !asked && state.now.kind === "due") setAsked(state.now.topic);
   const top = useRef<HTMLDivElement>(null);

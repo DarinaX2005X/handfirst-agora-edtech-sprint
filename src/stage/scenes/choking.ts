@@ -386,6 +386,11 @@ export class ChokingRoom extends Room implements LessonScene {
     this.to(this.spot.ta - z, this.spot.ts + x);
   }
 
+  /** The hands were brought to the right place, and there they stay. */
+  snap() {
+    this.to(0, 0);
+  }
+
   private to(a: number, s: number) {
     this.spot.ta = Math.min(0.17, Math.max(-0.2, a));
     this.spot.ts = Math.min(0.13, Math.max(-0.13, s));

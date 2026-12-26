@@ -224,6 +224,11 @@ export class LessonRoom implements LessonScene {
     this.place(this.spot.tx + x, this.spot.tz + z);
   }
 
+  /** The hands were brought to the right place, and there they stay. */
+  snap() {
+    this.place(TARGET.x, TARGET.z);
+  }
+
   /** How far the hands are from the right place, in centimetres: towards the feet, and towards the viewer. */
   off() {
     return { along: (this.spot.tx - TARGET.x) * 100, across: (this.spot.tz - TARGET.z) * 100 };

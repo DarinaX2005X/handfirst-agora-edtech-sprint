@@ -20,6 +20,7 @@ import styles from "./Practice.module.css";
 import { Result } from "./Result";
 import { voice } from "@/voice";
 import { Sheet } from "./Sheet";
+import { Shown } from "./Shown";
 import { Square } from "./Square";
 
 /** `beat` measures nothing: it keeps the time for somebody whose hands nothing here can see. */
@@ -176,19 +177,21 @@ function Running({ practice, state, picture, back, again, stop, example, aspect,
   const words = useWords();
   const t = words.practice;
 
-  if (state.stage === "finished" && state.result)
-    return <Result result={state.result} example={example} again={again ?? (() => void practice.again())} back={back} />;
+  if (state.stage === "finished" && state.result) {
+    const once = again ?? (() => void practice.again());
+    return example ? <Shown result={state.result} again={once} back={back} /> : <Result result={state.result} again={once} back={back} />;
+  }
   return (
     <div className={styles.running}>
       <Board
         practice={practice}
         state={state}
         picture={picture}
-        note={example ? words.camera.note : undefined}
+        fit
         aspect={aspect}
         sound={!example}
         cover={cover}
-        live={live ? t.live : undefined}
+        live={live ? t.live : example ? words.camera.note : undefined}
         foot={
           <>
             {state.stage === "doing" && (
@@ -235,6 +238,8 @@ function Played({ id, example, back }: { id: PracticeId; example: Recording; bac
       state={state}
       back={back}
       example
+      // Hardly begun, there is nothing to tell about it.
+      stop={() => (short(state) ? back() : practice.stop())}
       aspect={drawn ? undefined : example.aspect}
       picture={
         drawn ? (
@@ -248,6 +253,12 @@ function Played({ id, example, back }: { id: PracticeId; example: Recording; bac
     />
   );
 }
+
+/** An example that was stopped before five movements, or before five seconds of holding. */
+const short = (s: PracticeState) => {
+  const first = s.readings[0];
+  return !first || (first.value ?? 0) < 5;
+};
 
 /** Draws what the code sees: arms, hands, the thing and the places where something belongs. */
 function useSightLines(practice: Session, told?: (aspect: number) => void) {

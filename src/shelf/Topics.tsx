@@ -6,6 +6,7 @@ import { type Card, GROUPS, type Place, SHEET, SHEET_AT } from "@/data/shelf";
 import { type Standing, type State, stateOf } from "@/lib/standing";
 import type { Stays } from "@/lib/steps";
 import { useWords } from "@/words";
+import { agree } from "@/words/count";
 import { Way } from "@/words/way";
 import styles from "./Topics.module.css";
 
@@ -52,7 +53,9 @@ function One({ place, card, state, day }: { place: Place; card?: Card; state: St
     state === null
       ? t.states[place as "game" | "together"]
       : state.kind === "step"
-        ? t.states.step.replace("{n}", `${state.at}`).replace("{all}", `${state.all}`)
+        ? state.left === null
+          ? t.states.step.replace("{n}", `${state.at}`).replace("{all}", `${state.parts.length}`)
+          : agree(t.states.left.replace("{n}", `${state.left}`))
         : state.kind === "done"
           ? t.states.done.replace("{when}", day(-state.ago))
           : t.states[state.kind];
@@ -66,8 +69,8 @@ function One({ place, card, state, day }: { place: Place; card?: Card; state: St
             <b>{says}</b>
             {state?.kind === "step" && (
               <span className={styles.steps} aria-hidden="true">
-                {Array.from({ length: state.all }, (_, i) => (
-                  <i key={i} data-done={i < state.done || undefined} />
+                {state.parts.map((done, i) => (
+                  <i key={i} data-done={done || undefined} />
                 ))}
               </span>
             )}

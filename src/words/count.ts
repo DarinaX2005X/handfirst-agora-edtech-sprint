@@ -11,6 +11,7 @@ const ONE: Record<string, string> = {
   people: "person",
   devices: "device",
   learners: "learner",
+  tasks: "task",
 };
 const ACTS: Record<string, string> = { " were": " was", " are": " is", " have": " has", " lay": " lay" };
 const AFTER_ONE = new RegExp(`(?<![\\d.,])1 (${Object.keys(ONE).join("|")})\\b( were| are| have| lay)?`, "g");

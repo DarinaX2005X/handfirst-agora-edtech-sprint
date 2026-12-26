@@ -207,6 +207,24 @@
 }
 
 /* Otherwise somebody who has found one of them believes that he is done. */
+/* For whoever has keys. A finger needs no word about them. */
+.arrows {
+  margin-bottom: 12px;
+  font-weight: 650;
+}
+
+@media (hover: none) {
+  .arrows {
+    display: none;
+  }
+}
+
+/* Which example of how many. */
+.which {
+  margin-bottom: 10px;
+  font-weight: 650;
+}
+
 .rights {
   margin-bottom: 8px;
   font-weight: 650;
@@ -239,6 +257,10 @@
 }
 
 .options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   width: 100%;
   min-height: clamp(56px, 9svh, 78px);
   padding: 10px 22px 12px;
@@ -248,11 +270,21 @@
   line-height: 1.2;
 }
 
-.options li p {
-  padding: 0 20px 15px;
-  margin-top: -4px;
-  font-size: 1.0625rem;
-  line-height: 1.4;
+.options svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.options + .said {
+  margin-top: clamp(10px, 1.8svh, 16px);
+  padding-block: clamp(12px, 2svh, 18px) clamp(14px, 2.2svh, 20px);
+  font-size: calc(var(--big) * 0.94);
 }
 
 /* On a phone the picture lies above the words. */
@@ -376,5 +408,17 @@
     margin-top: 9px;
     padding-block: 10px 12px;
     font-size: 1.125rem;
+  }
+}
+
+/* Four answers have to stand below the picture of a phone all at once. */
+@media (max-width: 860px) {
+  .options {
+    gap: 7px;
+  }
+
+  .options button {
+    min-height: 48px;
+    padding: 7px 16px 9px;
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SITUATIONS } from "@/call/situations";
 import { type Country, placeOf } from "@/data/numbers";
 import { CLAIMS } from "@/data/sources";
+import { useLeft } from "@/lib/left";
 import { SourceLine } from "@/ui/SourceLine";
 import { useLang, useWords } from "@/words";
 import { Calling } from "./Calling";
@@ -17,6 +18,7 @@ export function Emergencies() {
   const lang = useLang();
   const t = useWords().calling.page;
   const [at, setAt] = useState<number | null>(null);
+  useLeft("situation", at, setAt);
   const [round, setRound] = useState(0);
   const [country, setCountry] = useState<Country>("vn");
   const { source, also } = placeOf(country);

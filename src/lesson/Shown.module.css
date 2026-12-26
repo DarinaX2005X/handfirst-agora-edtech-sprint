@@ -1,0 +1,49 @@
+.shown {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: max(420px, calc(100svh - 144px));
+  padding: 28px var(--edge);
+  background: var(--wall);
+}
+
+.shown > div {
+  width: min(100%, 46rem);
+  padding: clamp(26px, 5svh, 52px) clamp(22px, 4vw, 56px) clamp(30px, 5.4svh, 56px);
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.shown h1 {
+  margin-bottom: 18px;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.shown p {
+  font-size: clamp(1.1875rem, 1.8vw, 1.4375rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.outs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 28px;
+}
+
+.outs > button:not([class]) {
+  min-height: 48px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 860px) {
+  .shown {
+    min-height: calc(100svh - 128px);
+  }
+}

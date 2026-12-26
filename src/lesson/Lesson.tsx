@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lessons/types";
 import type { LessonScene } from "@/stage/scenes/room";
 import { mark } from "@/lib/learned";
+import { keep, left } from "@/lib/left";
 import { leave, stayAt, stays } from "@/lib/steps";
 import { early } from "@/stage/early";
 import { kept, warmUp } from "@/stage/keep";
@@ -19,6 +20,7 @@ import { useText, useWords } from "@/words";
 import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
 import { Aloud } from "./Aloud";
+import { Bar, type Offer } from "./bar";
 import { More } from "./More";
 import { Onward } from "./Onward";
 import { AtHome, Practice, practiceOf } from "./Practice";
@@ -42,6 +44,15 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   /** The board of the practice lies over the room. */
   const [covered, setCovered] = useState(false);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
+  /** The furthest step one has been to. What was passed on the way without being done is skipped, and one can see that. */
+  const [far, setFar] = useState(0);
+  /** A skipped task was done later: then the way on leads to the next one that is missing. */
+  const catching = useRef(false);
+  /** The task itself has something to show next. */
+  const [offer, setOffer] = useState<Offer | null>(null);
+  const offered = useRef(0);
+  /** All tasks were done before, and this is only the way back to the page. */
+  const known = useRef(false);
   const practice = practiceOf(lesson);
   /** After the steps comes the practice, or what one can do at home where nothing can check it. */
   const last = lesson.steps.length;
@@ -79,24 +90,34 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     },
   );
 
-  // From a short check one comes straight to the practice at the end, and whoever stopped in the middle goes on there.
+  // From a short check one comes straight to the practice at the end. Whoever stopped in the middle goes on at the first
+  // task that is not done, and whoever comes back in the browser finds the step he left.
   useEffect(() => {
+    const was = left<{ at: number; done: string[]; far: number }>("lesson");
     const stay = stays()[lesson.id];
-    const there = location.hash === "#hands" ? last : lesson.steps.findIndex((s) => s.id === stay?.step);
-    if (there >= 0) {
+    const ids = lesson.steps.map((s) => s.id);
+    const mine = (was?.done ?? stay?.done ?? []).filter((id) => ids.includes(id));
+    const reached = was ? was.far : stay ? Math.max(ids.indexOf(stay.step), ...mine.map((id) => ids.indexOf(id))) : 0;
+    const missing = ids.findIndex((id) => !mine.includes(id));
+    const there = was ? was.at : location.hash === "#hands" ? last : stay && missing >= 0 ? missing : 0;
+    if (there > 0 || mine.length) {
       here.current = there;
+      known.current = mine.length >= ids.length;
       setTimeout(() => {
         setAt(there);
-        if (stay) setDone(new Set(stay.done.filter((id) => lesson.steps.some((s) => s.id === id))));
+        setFar(Math.max(0, reached));
+        setDone(new Set(mine));
       }, 0);
     }
     const hands = () => location.hash === "#hands" && goTo.current(last);
     addEventListener("hashchange", hands);
     return () => removeEventListener("hashchange", hands);
   }, [last, lesson]);
+  useEffect(() => keep("lesson", { at, done: [...done], far }), [at, done, far]);
   const learned = done.size >= lesson.steps.length;
   useEffect(() => {
-    if (!learned) return;
+    if (!learned || known.current) return;
+    known.current = true;
     mark({ topic: lesson.id, how: "lesson", good: true });
     leave(lesson.id);
   }, [learned, lesson.id]);
@@ -105,10 +126,14 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   }, [step, learned, lesson.id, done, at]);
 
   const id = step?.id ?? "practice";
-  const finish = useCallback(() => setDone((all) => (all.has(id) ? all : new Set(all).add(id))), [id]);
+  const finish = useCallback(() => {
+    if (at < far && !done.has(id)) catching.current = true;
+    setDone((all) => (all.has(id) ? all : new Set(all).add(id)));
+  }, [id, at, far, done]);
   const go = (to: number) => {
     const next = Math.min(last, Math.max(0, to));
     setAt(next);
+    setFar(Math.max(far, next));
     here.current = next;
     if (pictureAt(next) !== "inside") room?.show(pictureAt(next));
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -119,10 +144,21 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     goTo.current = go;
   });
   const ready = done.has(id);
+  /** Passed, and not done. */
+  const skipped = lesson.steps.map((s, i) => i < far && !done.has(s.id));
+  const forward = () => {
+    // The button has just shown the next example. A second press in the same breath does not skip the task.
+    if (!ready && performance.now() - offered.current < 700) return;
+    const missing = skipped.findIndex((is, i) => is && i > at);
+    if (missing > 0) return go(missing);
+    go(catching.current && learned ? last : at + 1);
+  };
+  const open = lesson.steps.filter((s) => !done.has(s.id));
   const names = [...lesson.steps.map((s) => ({ id: s.id, name: say(s.name) })), { id: "practice", name: practice ? t.cushion : t.home }];
 
   return (
     <Room.Provider value={room}>
+      <Bar.Provider value={setOffer}>
       <Opening />
       <header className={styles.top}>
         <Way href="/" className={styles.home} aria-label={words.name}>
@@ -138,7 +174,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
           <Menu />
         </div>
       </header>
-      <main className={styles.lesson} data-step={step ? step.picture : "practice"}>
+      <main className={styles.lesson} data-step={step ? step.picture : "practice"} data-many={(step?.task.kind === "choose" && step.task.options.length > 3) || undefined}>
         <canvas
           ref={canvas}
           className={styles.room}
@@ -154,7 +190,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
               <p className={styles.line}>{say(step.line)}</p>
               {step.must && <p className={styles.must}>{say(step.must)}</p>}
             </div>
-            <div className={styles.do}>
+            <div className={styles.do} data-kind={step.task.kind}>
               <Task task={step.task} picture={step.picture} done={finish} />
             </div>
             <div className={styles.foot}>
@@ -188,14 +224,26 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         <ol>
           {names.map((s, i) => (
             <li key={s.id}>
-              <button type="button" aria-current={i === at ? "step" : undefined} data-done={done.has(s.id) || i < at || undefined} onClick={() => go(i)}>
-                <span>{s.name}</span>
+              <button type="button" aria-current={i === at ? "step" : undefined} data-done={done.has(s.id) || undefined} data-skipped={skipped[i] || undefined} onClick={() => go(i)}>
+                <span>
+                  {s.name}
+                  {skipped[i] && <i>, {t.skipped}</i>}
+                </span>
               </button>
             </li>
           ))}
         </ol>
-        {at < last ? (
-          <Action tone={ready ? "shirt" : "floor"} onClick={() => go(at + 1)}>
+        {at < last && offer && !ready ? (
+          <Action
+            onClick={() => {
+              offered.current = performance.now();
+              offer.go();
+            }}
+          >
+            {offer.label}
+          </Action>
+        ) : at < last ? (
+          <Action tone={ready ? "shirt" : "floor"} onClick={forward}>
             {at === 0 && step?.task.kind === "look" ? t.begin : ready ? t.next : t.skip}
           </Action>
         ) : covered ? (
@@ -210,9 +258,10 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
       {!step && !covered && (
         <>
           <More lesson={lesson} />
-          <Onward from={lesson.id} />
+          <Onward from={lesson.id} open={far > 0 && !learned ? open.map((s) => say(s.name)) : []} back={() => go(lesson.steps.indexOf(open[0]))} />
         </>
       )}
+      </Bar.Provider>
     </Room.Provider>
   );
 }

@@ -109,6 +109,7 @@ export function InsideView({ onDepth, lesson }: Props) {
   const hold = (e: React.PointerEvent) => {
     const g = grip.current;
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (box.current) box.current.dataset.used = "true";
     g.held = true;
     g.start = e.clientY;
     g.goal = 0.6;
@@ -172,6 +173,9 @@ export function InsideView({ onDepth, lesson }: Props) {
           <span ref={figure}>{decimal(0)}</span>
           <small>{t.cm}</small>
         </b>
+        <em className={styles.pull} aria-hidden="true">
+          {t.pull}
+        </em>
         <em id={keys}>{t.keys}</em>
       </div>
     </div>

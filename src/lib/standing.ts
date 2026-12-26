@@ -9,7 +9,8 @@ import type { Stay, Stays } from "./steps";
 export type Now =
   | { kind: "new" }
   | { kind: "due"; topic: Topic }
-  | { kind: "middle"; card: Card; stay: Stay; at: number }
+  /** `at` is the first task that is not done. `left` is told when tasks were skipped on the way. */
+  | { kind: "middle"; card: Card; stay: Stay; at: number; left: number | null }
   | { kind: "next"; card: Card }
   | { kind: "rest" };
 
@@ -17,7 +18,7 @@ export interface Standing {
   /** Nothing has been done here yet. */
   blank: boolean;
   fresh: Record<string, Fresh>;
-  /** Lessons that were done: read to the end, or practised with the hands, which is their end. */
+  /** Lessons in which every task was done. The practice on the cushion is a thing of its own. */
   learned: ReadonlySet<LessonId>;
   now: Now;
   /** What will be asked, the soonest first. */
@@ -31,14 +32,14 @@ export interface Standing {
 /** What somebody has learned, what he is about to forget and what comes next. All of it follows from what he has really done. */
 export function standing(all: readonly Mark[], runs: readonly Run[], stays: Stays, cards: readonly Card[], now: number): Standing {
   const fresh = Object.fromEntries(TOPICS.map((t) => [t, freshness(all, t, now)]));
-  const learned = new Set(SHELF.filter((id) => all.some((m) => m.topic === id && (m.how === "lesson" || m.how === "practice"))));
+  const learned = new Set(SHELF.filter((id) => all.some((m) => m.topic === id && m.how === "lesson")));
   const asked = TOPICS.filter((t) => fresh[t].last !== null)
     .map((topic) => ({ topic, next: fresh[topic].next, full: fresh[topic].full }))
     .sort((a, b) => a.next - b.next || a.full - b.full);
   const begun = Object.entries(stays) as [LessonId, Stay][];
   const middle = begun.filter(([id]) => !learned.has(id)).sort((a, b) => b[1].at - a[1].at)[0];
   const card = middle && cards.find((c) => c.id === middle[0]);
-  const at = card ? card.steps.findIndex((s) => s.id === middle[1].step) : -1;
+  const where = card ? place(card, middle[1]) : null;
   // What was only practised counts as met: the next lesson is one that has not been touched at all.
   const next = cards.find((c) => fresh[c.id].last === null) ?? cards.find((c) => !learned.has(c.id));
   const blank = !all.length && !card;
@@ -49,8 +50,8 @@ export function standing(all: readonly Mark[], runs: readonly Run[], stays: Stay
     asked,
     now: asked.some((a) => fresh[a.topic].due)
       ? { kind: "due", topic: asked.find((a) => fresh[a.topic].due)!.topic }
-      : card && at >= 0
-        ? { kind: "middle", card, stay: middle[1], at }
+      : card && where
+        ? { kind: "middle", card, stay: middle[1], ...where }
         : blank
           ? { kind: "new" }
           : next
@@ -61,18 +62,26 @@ export function standing(all: readonly Mark[], runs: readonly Run[], stays: Stay
   };
 }
 
-/** How a lesson stands, in one of four plain states. */
-export type State = { kind: "new" } | { kind: "step"; done: number; at: number; all: number } | { kind: "done"; ago: number } | { kind: "repeat" };
+/** Where a lesson that was begun goes on: at the first task that is not done. */
+function place({ steps }: Pick<Card, "steps">, stay: Stay): { at: number; left: number | null } | null {
+  const reached = steps.findIndex((s) => s.id === stay.step);
+  const at = steps.findIndex((s) => !stay.done.includes(s.id));
+  if (reached < 0 || at < 0) return null;
+  const last = Math.max(reached, ...steps.map((s, i) => (stay.done.includes(s.id) ? i : -1)));
+  return { at, left: at < last ? steps.filter((s) => !stay.done.includes(s.id)).length : null };
+}
+
+/** How a lesson stands, in one of four plain states. `parts` says of each task whether it is done. */
+export type State = { kind: "new" } | { kind: "step"; at: number; left: number | null; parts: boolean[] } | { kind: "done"; ago: number } | { kind: "repeat" };
 
 export function stateOf(card: Pick<Card, "id" | "steps"> | "call", state: Standing, stays: Stays): State {
   const id = card === "call" ? "call" : card.id;
   const f = state.fresh[id];
-  if (f.due) return { kind: "repeat" };
-  if (f.last !== null) return { kind: "done", ago: f.ago };
-  if (card === "call") return { kind: "new" };
+  if (card === "call") return f.due ? { kind: "repeat" } : f.last !== null ? { kind: "done", ago: f.ago } : { kind: "new" };
+  if (state.learned.has(card.id)) return f.due ? { kind: "repeat" } : { kind: "done", ago: f.ago };
   const stay = stays[card.id];
-  const at = stay ? card.steps.findIndex((s) => s.id === stay.step) : -1;
-  return stay && at >= 0 ? { kind: "step", at: at + 1, all: card.steps.length, done: card.steps.filter((s) => stay.done.includes(s.id)).length } : { kind: "new" };
+  const where = stay && place(card, stay);
+  return where ? { kind: "step", at: where.at + 1, left: where.left, parts: card.steps.map((s) => stay.done.includes(s.id)) } : { kind: "new" };
 }
 
 /** One thing that was done, for the list of the last ones. */

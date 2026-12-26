@@ -24,9 +24,10 @@
 
 .number {
   display: flex;
+  flex-wrap: wrap;
   white-space: nowrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
 }
 
 .number strong {

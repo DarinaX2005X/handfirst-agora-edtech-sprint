@@ -28,6 +28,9 @@ export function Return() {
   const times = useRef<number[]>([]);
   const [left, setLeft] = useState(TIMES);
   const [rate, setRate] = useState<number | null>(null);
+  /** When the result came. The last push, or one more in the same rhythm, must not wipe it away. */
+  const came = useRef(0);
+  const box = useRef<HTMLDivElement>(null);
 
   useStage(
     "again",
@@ -87,9 +90,21 @@ export function Return() {
     if (all.length && now - all[all.length - 1] > 2500) all.length = 0;
     all.push(now);
     setLeft(TIMES - all.length);
-    if (all.length >= TIMES) setRate(Math.round((60000 * (all.length - 1)) / (all[all.length - 1] - all[0])));
+    if (all.length < TIMES) return;
+    came.current = now;
+    setRate(Math.round((60000 * (all.length - 1)) / (all[all.length - 1] - all[0])));
   };
+  // Whoever pushed with the keyboard finds it on the button that begins again, and only a new press on it does so.
+  const byKey = useRef(false);
+  useEffect(() => {
+    if (rate !== null && byKey.current) box.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [rate]);
   const restart = () => {
+    // Whoever is still pushing in the rhythm does not mean this button.
+    const now = performance.now();
+    const soon = now - came.current < 1200;
+    came.current = now;
+    if (soon) return;
     times.current = [];
     setRate(null);
     setLeft(TIMES);
@@ -117,17 +132,23 @@ export function Return() {
           </Way>
         </p>
         <SourceLine of={CLAIMS["again.line"]} />
-        <div className={styles.try} aria-live="polite">
+        <div className={styles.try} aria-live="polite" ref={box}>
           {rate === null ? (
             <>
               <strong>{left}</strong>
               <p>{left === TIMES ? t.task : unit(left, t.left)}</p>
               <Action
+                key="push"
                 tone="paper"
-                onPointerDown={() => down()}
+                onPointerDown={() => {
+                  byKey.current = false;
+                  down();
+                }}
                 onPointerUp={() => (hand.current.held = false)}
                 onKeyDown={(e) => {
-                  if ((e.code === "Space" || e.code === "Enter") && !e.repeat) down();
+                  if ((e.code !== "Space" && e.code !== "Enter") || e.repeat) return;
+                  byKey.current = true;
+                  down();
                 }}
                 onKeyUp={() => (hand.current.held = false)}
               >
@@ -138,7 +159,7 @@ export function Return() {
             <>
               <Pace rate={rate} />
               <p>{t.result[stand(rate)]}</p>
-              <Action tone="paper" onClick={restart}>
+              <Action key="again" tone="paper" onClick={restart}>
                 {t.once}
               </Action>
             </>

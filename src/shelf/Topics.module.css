@@ -228,7 +228,7 @@
 }
 
 /* A tablet held upright has room for two of them side by side. */
-@media (min-width: 640px) and (max-width: 860px) {
+@media (min-width: 760px) and (max-width: 860px) {
   .topics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 28px;

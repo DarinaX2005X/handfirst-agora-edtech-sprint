@@ -421,6 +421,11 @@ export class ThrustRoom extends Room implements LessonScene {
     this.to(this.spot.ta - z, this.spot.ts + x);
   }
 
+  /** The hands were brought to the right place, and there they stay. */
+  snap() {
+    this.to(0, 0);
+  }
+
   private to(a: number, s: number) {
     this.spot.ta = Math.min(0.15, Math.max(-0.16, a));
     this.spot.ts = Math.min(0.13, Math.max(-0.13, s));

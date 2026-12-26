@@ -149,8 +149,15 @@
   visibility: hidden;
 }
 
-.grip:focus-visible em {
+.grip:focus-visible em,
+.grip .pull {
   visibility: visible;
+}
+
+/* Until somebody has pulled once, the marker says that it can be pulled. Whoever has keys reads about them instead. */
+.view[data-used] .pull,
+.grip:focus-visible .pull {
+  visibility: hidden;
 }
 
 .grip b::after {

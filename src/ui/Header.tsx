@@ -38,25 +38,11 @@ export function Header({ opening }: { opening?: boolean }) {
       <nav aria-label={t.label} className={styles.nav}>
         {/* The first way on every page, and the one that stays on a phone. */}
         <Way href="/lessons">{words.shelf.header}</Way>
-        {(
-          [
-            ["learn", t.learn],
-            ["call", t.call],
-            ["game", t.game],
-            ["sources", t.sources],
-          ] as const
-        ).map(([id, name]) =>
-          // On the first page itself an ordinary jump: nothing has to be loaded or drawn anew for it.
-          opening ? (
-            <a key={id} href={`#${id}`}>
-              {name}
-            </a>
-          ) : (
-            <Way key={id} href={`/#${id}`}>
-              {name}
-            </Way>
-          ),
-        )}
+        {/* The same word leads to the same place on every page, also where the first page tells of it. */}
+        <Way href="/#learn">{t.learn}</Way>
+        <Way href="/call">{t.call}</Way>
+        <Way href="/game">{t.game}</Way>
+        <Way href="/#sources">{t.sources}</Way>
       </nav>
       <div className={styles.end}>
         <LangSwitch />

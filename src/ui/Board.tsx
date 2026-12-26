@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { knock } from "@/lib/sound";
 import type { HintCode, Practice, PracticeState, Reading, Rep } from "@/practice/types";
 import { useDecimal, useWords } from "@/words";
@@ -27,14 +27,16 @@ type Props = {
   sound?: boolean;
   /** Lies over the picture. */
   cover?: ReactNode;
-  /** Stands on the picture for as long as the camera is on. */
+  /** Stands on the picture all the time: that the camera is on, or that this is an example. */
   live?: string;
+  /** The whole board stands between the two bars of a lesson, and the picture takes the height that is left. */
+  fit?: boolean;
   /** The buttons that end the practice. */
   foot?: ReactNode;
 };
 
 /** The screen on which a practice is watched: the picture, the numbers beside it, every push below. */
-export function Board({ practice, state, picture, note, aspect, sound, cover, live, foot }: Props) {
+export function Board({ practice, state, picture, note, aspect, sound, cover, live, fit, foot }: Props) {
   const words = useWords();
   const say = useSay();
   const decimal = useDecimal();
@@ -75,20 +77,32 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
   // The recordings are named after whole sentences, and a hint on the screen has no full stop.
   useCoach(trouble ? say.trouble[trouble] : hint ? `${hint}.` : null, { praise: CALM.includes(state.hint), urgent: URGENT.includes(state.hint) }, loud);
 
+  const ends = (
+    <div className={styles.foot}>
+      {foot}
+      {sound && (
+        <button type="button" aria-pressed={loud} onClick={() => setLoud(!loud)}>
+          {loud ? t.soundOff : t.soundOn}
+        </button>
+      )}
+    </div>
+  );
   return (
-    <div className={styles.board}>
-      <figure className={styles.picture} data-covered={!!cover || undefined} style={aspect ? { aspectRatio: aspect } : undefined}>
-        {picture}
-        {cover}
-        {live && (
-          <p className={styles.live} role="status">
-            {live}
+    <div className={styles.board} data-fit={fit || undefined} data-covered={!!cover || undefined} style={{ "--aspect": aspect ?? 1.6 } as CSSProperties}>
+      <div className={styles.frame}>
+        <figure className={styles.picture} data-covered={!!cover || undefined} data-live={!!live || undefined}>
+          {picture}
+          {cover}
+          {live && (
+            <p className={styles.live} role="status">
+              {live}
+            </p>
+          )}
+          <p className={styles.hint} data-calm={calm || undefined} data-trouble={!!trouble || undefined} data-high={high || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
+            {alert}
           </p>
-        )}
-        <p className={styles.hint} data-calm={calm || undefined} data-trouble={!!trouble || undefined} data-high={high || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
-          {alert}
-        </p>
-      </figure>
+        </figure>
+      </div>
       <div className={styles.numbers}>
         <p className={styles.count}>
           <strong ref={main}>{shown(first)}</strong>
@@ -113,18 +127,13 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
             </div>
           ))}
         </dl>
+        {/* The way out stands beside the picture, where no window is too low for it. */}
+        {fit && ends}
       </div>
       <div className={styles.beats}>
         {(!first || state.readings.some((r) => r.id === "count")) && <Beats reps={reps} label={t.beats} />}
         {note && <p>{note}</p>}
-        <div className={styles.foot}>
-          {foot}
-          {sound && (
-          <button type="button" aria-pressed={loud} onClick={() => setLoud(!loud)}>
-            {loud ? t.soundOff : t.soundOn}
-          </button>
-          )}
-        </div>
+        {!fit && ends}
       </div>
     </div>
   );
