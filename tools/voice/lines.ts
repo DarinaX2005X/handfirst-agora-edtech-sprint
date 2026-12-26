@@ -85,6 +85,8 @@ const GAME: [RegExp, Voice, MoodId][] = [
   [/^me(Talk|Seller|Her|Lie)/, "me", "warm"],
   [/^callsAtLast|^letThrough/, "man", "urgent"],
   [/^sheIsSilent|^helperBreath/, "woman", "worried"],
+  // What the player answers to advice. "yesGo" and the others are people who come to help.
+  [/^(?:yes|no)$/, "me", "firm"],
   [/^yesJacket/, "young-man", "urgent"],
   [/^letSee/, "young-man", "unsure"],
   [/^sellerWakes/, "ill-woman", "weak"],
