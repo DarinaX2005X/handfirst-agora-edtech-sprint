@@ -290,9 +290,7 @@ function Place({ task, done }: Of<"place">) {
           const by = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key];
           if (!by || !room) return;
           e.preventDefault();
-          // On a small chest the steps are smaller as well.
-          const step = task.near ? 0.5 : 1;
-          room.move?.(by[0] * step, by[1] * step);
+          room.move?.(by[0], by[1]);
           look();
         }}
       />
