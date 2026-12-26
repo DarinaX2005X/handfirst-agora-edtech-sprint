@@ -10,8 +10,23 @@ import { useClassWords } from "../words";
 import styles from "./JoinForm.module.css";
 import { remember } from "./join";
 
+/**
+ * A whole room comes in at the same moment, and the server lets them in a few at a time. Nobody has to press
+ * again for that.
+ */
+async function patient<T>(work: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await work();
+    } catch (e) {
+      if (reason(e) !== "often" || i === 3) throw e;
+      await new Promise((go) => setTimeout(go, 6000 + Math.random() * 6000));
+    }
+  }
+}
+
 /** The name, and before it is sent, what others will see and what they never will. */
-export function JoinForm({ door, code, onIn }: { door: Door; code: string; onIn: (v: MyView, token: string) => void }) {
+export function JoinForm({ door, code, onIn }: { door: Door; code: string; onIn: (v: MyView, pass: string) => void }) {
   const words = useClassWords();
   const t = words.door;
   // Made once, so that a second press does not bring the same person in twice.
@@ -27,10 +42,9 @@ export function JoinForm({ door, code, onIn }: { door: Door; code: string; onIn:
     setBusy(true);
     setWhy(null);
     try {
-      const { view } = await api.join(code, key, name);
-      const token = `${view.place}.${key}`;
-      remember(token, code, view);
-      onIn(view, token);
+      const { view, pass } = await patient(() => api.join(code, key, name));
+      remember(pass, code, view);
+      onIn(view, pass);
     } catch (e) {
       setWhy(reason(e));
       setBusy(false);

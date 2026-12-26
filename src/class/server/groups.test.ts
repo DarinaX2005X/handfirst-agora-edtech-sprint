@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeadView, MyView, Shown } from "../types";
 import { fileStore } from "./file";
-import { join, lead, leadChange, leadEnd, leave, look, make, me, myChange } from "./groups";
+import { join, lead, leadChange, leadEnd, leave, look, make, me, myChange } from "./trial";
 import { Refused } from "./refused";
 import { setStore } from "./store";
 
@@ -22,6 +22,9 @@ const why = async (work: Promise<unknown>) => {
   }
   return "taken";
 };
+
+/** What lies in the store, without the seal, which belongs to no class. */
+const files = async () => (await readdir(folder)).filter((f) => f !== "s-seal.json");
 
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), "handfirst-"));
@@ -57,7 +60,7 @@ describe("a class", () => {
   it("keeps no key in the store", async () => {
     const made = (await make(aClass())) as LeadView;
     await join(made.code, { key: key(7), name: "Tuấn" });
-    for (const file of await readdir(folder)) {
+    for (const file of await files()) {
       const text = await readFile(path.join(folder, file), "utf8");
       expect(text).not.toContain(key(1));
       expect(text).not.toContain(key(7));
@@ -67,7 +70,7 @@ describe("a class", () => {
   it("makes one class of the same request sent twice, also at the same moment", async () => {
     const both = (await Promise.all([make(aClass()), make(aClass()), make(aClass())])) as LeadView[];
     expect(new Set(both.map((x) => x.code)).size).toBe(1);
-    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(2);
+    expect((await files()).filter((f) => f.startsWith("c-"))).toHaveLength(2);
   });
 
   it("loses nobody when a whole class joins and shows at once, and lets no more in than fit", async () => {
@@ -110,7 +113,7 @@ describe("a class", () => {
     expect(await why(join(code, { key: key(9), name: "Late" }))).toBe("nothing");
     // Whoever was in it stays in it.
     expect((await me(`${place}.${key(7)}`)).me.name).toBe("Tuấn");
-    expect((await readdir(folder)).filter((f) => f.startsWith("c-"))).toHaveLength(2);
+    expect((await files()).filter((f) => f.startsWith("c-"))).toHaveLength(2);
   });
 
   it("is gone twelve months after its day", async () => {
@@ -122,14 +125,14 @@ describe("a class", () => {
     expect(await why(look(code))).toBe("nothing");
     expect(await why(look(invitation))).toBe("nothing");
     expect(await why(lead(key(1)))).toBe("nothing");
-    expect(await readdir(folder)).toEqual([]);
+    expect(await files()).toEqual([]);
   });
 
   it("is deleted at once when the trainer ends it", async () => {
     const { code } = (await make(aClass())) as LeadView;
     await leadEnd(key(1));
     expect(await why(look(code))).toBe("nothing");
-    expect(await readdir(folder)).toEqual([]);
+    expect(await files()).toEqual([]);
   });
 
   it("refuses what cannot be a class or a practice", async () => {
@@ -169,7 +172,7 @@ describe("a family", () => {
     expect((await myChange(minh, { remove: seen.me.id })).others).toHaveLength(1);
     await leave(lan);
     await leave(minh);
-    expect(await readdir(folder)).toEqual([]);
+    expect(await files()).toEqual([]);
   });
 
   it("has room for six", async () => {
@@ -201,11 +204,11 @@ describe("who is asking", () => {
 
   it("does not take the key of a family for a trainer's key, and leaves nothing behind when it is tried", async () => {
     await make(aFamily);
-    const before = await readdir(folder);
+    const before = await files();
     expect(await why(lead(key(1)))).toBe("nothing");
     expect(await why(leadChange(key(1), { renew: true, name: "Mine" }))).toBe("nothing");
     expect(await why(leadEnd(key(1)))).toBe("nothing");
-    expect((await readdir(folder)).sort()).toEqual(before.sort());
+    expect((await files()).sort()).toEqual(before.sort());
   });
 
   it("lets a learner change only their own name and results", async () => {

@@ -8,21 +8,9 @@ import { useMine } from "../mine";
 import { STOP, type Gap, type Outcome } from "./drill";
 import styles from "./Over.module.css";
 import type { Mate } from "./Round";
+import { best } from "./best";
 import { useTeamWords } from "./words";
 
-const KEY = "handfirst.team.1";
-
-/** The best round of these people on this device, before this one. */
-function best(team: string, still: number): number | null {
-  try {
-    const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, number>;
-    const before = all[team] ?? null;
-    if (before === null || still < before) localStorage.setItem(KEY, JSON.stringify({ ...all, [team]: still }));
-    return before;
-  } catch {
-    return null;
-  }
-}
 
 /** The one number of the team, where it comes from, and what to talk about. */
 export function Over({ outcome: o, people, measured, example, again }: { outcome: Outcome; people: Mate[]; measured: boolean; example: boolean; again: () => void }) {
@@ -137,7 +125,7 @@ export function Over({ outcome: o, people, measured, example, again }: { outcome
                 onClick={async () => {
                   setSent("going");
                   try {
-                    await api.myChange(family.token, {
+                    await api.myChange(family.pass, {
                       round: { at: when, who: people.map((p) => p.id), lasted: o.lasted, still: o.still, changes: o.gaps.filter((g) => g.why === "change").map((g) => g.length) },
                     });
                     setSent("yes");

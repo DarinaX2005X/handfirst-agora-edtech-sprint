@@ -5,7 +5,7 @@ import { CODE, type Input } from "./groups";
 import { Refused } from "./refused";
 import { Nowhere, theStore } from "./store";
 
-const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, often: 429, busy: 503, nowhere: 503, keyless: 404, homeless: 404, offline: 503 };
+const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, often: 429, busy: 503, nowhere: 503, keyless: 404, homeless: 404, late: 404, offline: 503 };
 /** The longest request that has a meaning here. */
 const LARGEST = 12_000;
 
@@ -33,35 +33,63 @@ export function address(request: Request): string | null {
   return ip ? mark(`from:${network(ip)}`) : null;
 }
 
-const tooMany = async (what: string, who: string, most: number, seconds: number) => (await theStore().count(`r:${what}_${who}`, seconds)) > most;
+/**
+ * Counts inside this running copy of the server. It costs the store nothing, so every limit asks here first:
+ * a flood is stopped before it can use up what the classes need. Many copies may run at the same time, and
+ * what has to hold for all of them together is counted in the store as well.
+ */
+const counts = new Map<string, { n: number; until: number }>();
+function counted(what: string, seconds: number): number {
+  const now = Date.now();
+  if (counts.size > 20_000) for (const [k, c] of counts) if (c.until < now || counts.size > 20_000) counts.delete(k);
+  const c = counts.get(what);
+  if (c && c.until > now) return ++c.n;
+  counts.delete(what);
+  counts.set(what, { n: 1, until: now + seconds * 1000 });
+  return 1;
+}
+/** Until when something holds, as far as this copy knows. */
+const holds = new Map<string, number>();
+const hold = (what: string, ms: number) => {
+  if (holds.size > 20_000) for (const [k, until] of holds) if (until < Date.now() || holds.size > 20_000) holds.delete(k);
+  holds.set(what, Date.now() + ms);
+};
+const held = (what: string) => (holds.get(what) ?? 0) > Date.now();
+/** For tests: as if another copy of the server had started. */
+export const forgetCounts = () => (counts.clear(), holds.clear());
 
-/** A new class takes room in the store. Without an address everybody shares a larger number. */
+/** A new class takes room in the store. Only a request that would really make one is counted. */
 export async function limitMaking(request: Request) {
   const who = address(request);
-  if (await tooMany("make", who ?? "all", who ? 12 : 60, 3600)) throw new Refused("often");
+  const [name, most] = [`make_${who ?? "all"}`, who ? 12 : 60];
+  if (counted(name, 3600) > most || (await theStore().count(`r:${name}`, 3600)) > most) throw new Refused("often");
 }
 
-/** What comes from one address. A whole classroom may sit behind it. */
-export async function limitAddress(request: Request, what: string, most: number, seconds: number) {
+/**
+ * What is done with one pass. Passes are sealed, so nobody can use up what belongs to somebody else, and no
+ * address is counted: a whole classroom may sit behind one. Deleting and leaving have a share of their own,
+ * so that whatever was written before, the class can always be ended.
+ */
+export function limitKey(pass: string, what: "read" | "write" | "end" | "device" | "enter") {
+  const [most, seconds] = { read: [60, 60], write: [120, 600], end: [30, 600], device: [12, 600], enter: [30, 600] }[what];
+  if (counted(`${what}_${mark(pass)}`, seconds) > most) throw new Refused("often");
+}
+
+/** Looking at the door of one class from one address. */
+export function limitLooking(request: Request, code: string) {
   const who = address(request);
-  if (who && (await tooMany(what, who, most, seconds))) throw new Refused("often");
+  if (who && counted(`look_${who}_${mark(code)}`, 60) > 120) throw new Refused("often");
 }
 
-/** What is done with one key. Nobody can use up what belongs to somebody else. */
-export async function limitKey(key: string, what: string, most: number, seconds: number) {
-  if (await tooMany(what, mark(`key:${key}`), most, seconds)) throw new Refused("often");
-}
-
-/** Reading costs the store nothing extra: this counts inside one running copy of the server only. */
-const seen = new Map<string, { n: number; until: number }>();
-export function limitReading(request: Request) {
+/**
+ * Coming into one class from one address. A room full of people needs its time to type their names; somebody
+ * who fills a class with invented ones is stopped after a few, and the trainer can take all of them out at once.
+ */
+export function limitJoining(request: Request, code: string) {
   const who = address(request);
   if (!who) return;
-  const now = Date.now();
-  if (seen.size > 5000) seen.clear();
-  const s = seen.get(who);
-  if (!s || s.until < now) seen.set(who, { n: 1, until: now + 60_000 });
-  else if (++s.n > 240) throw new Refused("often");
+  const at = `${who}_${mark(code)}`;
+  if (counted(`join_${at}`, 20) > 8 || counted(`joins_${at}`, 600) > 40) throw new Refused("often");
 }
 
 /**
@@ -76,28 +104,68 @@ export function limitReading(request: Request) {
 const WRONG = { usual: 40, strict: 10, flood: 300, seconds: 600 };
 /** Without addresses nobody is refused. The answers only come later when there have been many wrong codes. */
 const SLOW = 1000;
+/** So long a code that was right stays open for its own address. */
+const RIGHT = 6 * 3_600_000;
+
+/**
+ * This code is right for this address: somebody there has opened the class, or teaches it. When another phone
+ * in the same room has tried too many wrong ones, the room still comes in. It tells nobody anything new,
+ * because only somebody who had the right code has ever opened it.
+ */
+export async function rightCode(request: Request, code: string) {
+  const who = address(request);
+  const name = `${who}_${mark(code)}`;
+  if (!who || !CODE.test(code) || held(`right_${name}`)) return;
+  hold(`right_${name}`, RIGHT / 2);
+  const key = `o:${name}`;
+  const line = await theStore().get(key);
+  await theStore().put(key, line?.version ?? 0, "1", Date.now() + RIGHT);
+}
+async function isRight(who: string, code: string): Promise<boolean> {
+  const name = `${who}_${mark(code)}`;
+  if (held(`right_${name}`)) return true;
+  // Asking the store is limited too, or this would be the hole through which a flood comes in.
+  if (counted(`ask_${who}`, WRONG.seconds) > 15 || !(await theStore().get(`o:${name}`))) return false;
+  hold(`right_${name}`, RIGHT / 2);
+  return true;
+}
 
 /**
  * Slows down whoever tries one code after another. Only an address that has itself sent wrong codes is ever
- * refused, so a stranger cannot close the door for a class. A link is too long to be guessed and is not
- * counted at all.
+ * refused, and never for a code that has been right there. A link is sealed, so it is not counted at all.
  */
 export async function guessing<T>(request: Request, code: string, work: () => Promise<T>): Promise<T> {
   if (!CODE.test(code)) return work();
   const store = theStore();
   const who = address(request);
-  const block = `b:wrong_${who ?? "all"}`;
-  if (await store.get(block)) {
-    if (who) throw new Refused("often");
-    await new Promise((go) => setTimeout(go, SLOW));
+  const name = `wrong_${who ?? "all"}`;
+  const stopped = async () => {
+    if (held(name)) return true;
+    // What another copy of the server has found out is asked for once a minute.
+    if (held(`free_${name}`)) return false;
+    const line = await store.get(`b:${name}`);
+    if (line) hold(name, Math.max(1000, Number(line.data) - Date.now()));
+    else hold(`free_${name}`, 60_000);
+    return !!line;
+  };
+  if (await stopped()) {
+    if (!who) await new Promise((go) => setTimeout(go, SLOW));
+    else if (!(await isRight(who, code))) throw new Refused("often");
   }
   try {
-    return await work();
+    const out = await work();
+    await rightCode(request, code);
+    return out;
   } catch (e) {
     if (e instanceof Refused && e.why === "nothing") {
-      const own = await store.count(`r:wrong_${who ?? "all"}`, WRONG.seconds);
+      const here = counted(name, WRONG.seconds);
+      const own = Math.max(here, await store.count(`r:${name}`, WRONG.seconds));
       const flood = !!who && (await store.count("r:wrong_together", WRONG.seconds)) > WRONG.flood;
-      if (own >= (flood ? WRONG.strict : WRONG.usual)) await store.put(block, 0, "1", Date.now() + WRONG.seconds * 1000);
+      if (own >= (flood ? WRONG.strict : WRONG.usual) && !held(name)) {
+        const until = Date.now() + WRONG.seconds * 1000;
+        hold(name, WRONG.seconds * 1000);
+        await store.put(`b:${name}`, 0, String(until), until);
+      }
     }
     throw e;
   }
@@ -105,7 +173,7 @@ export async function guessing<T>(request: Request, code: string, work: () => Pr
 
 /** The secret comes in a header, so it never stands in an address or in a log of addresses. */
 export function secret(request: Request): string {
-  const given = /^Bearer ([A-Za-z0-9_.-]{22,60})$/.exec(request.headers.get("authorization") ?? "");
+  const given = /^Bearer ([A-Za-z0-9_.-]{54})$/.exec(request.headers.get("authorization") ?? "");
   if (!given) throw new Refused("nothing");
   return given[1];
 }

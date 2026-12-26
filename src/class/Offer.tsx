@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { finished } from "@/lib/runs";
+import { finished, type Run } from "@/lib/runs";
 import type { PracticeResult } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { useLang } from "@/words";
@@ -18,13 +18,22 @@ import { useClassWords } from "./words";
 const name = (s: Shown) => `${s.p} ${s.at}`;
 
 /**
+ * Whether what lies on this device is really what has just been done. After a practice that the site leads,
+ * nothing is written down before the learner has answered, and until then the newest one is an older one.
+ */
+const isOf = (run: Run, result: PracticeResult, since: number) =>
+  run.way === result.way && (result.way === "led" ? run.at >= since : result.findings.every((f) => (run.values[f.id] ?? null) === f.value));
+
+/**
  * After a practice: whether this result may be shown to the class or the family. It says what would be sent
  * before anything is, and there is nothing to see for people who are in neither.
  */
-export function Offer({ result }: { result: PracticeResult }) {
+export function Offer({ result, run: given }: { result: PracticeResult; run?: Run | null }) {
   const { joined } = useMine();
-  const run = useRuns().filter((r) => r.practice === result.practice).at(-1);
-  if (!joined.length || !run || !finished(result)) return null;
+  const [since] = useState(() => Date.now());
+  const newest = useRuns().filter((r) => r.practice === result.practice).at(-1);
+  const run = given !== undefined ? given : newest && finished(result) && isOf(newest, result, since) ? newest : null;
+  if (!joined.length || !run) return null;
   const what = toShown(run);
   return (
     <div className={styles.offers}>
@@ -60,8 +69,8 @@ function One({ group, what }: { group: Joined; what: Shown }) {
     setBusy(true);
     setWhy(null);
     try {
-      await api.myChange(group.token, { show: [what] });
-      amendJoined(group.token, { shown: [...(group.shown ?? []), name(what)] });
+      await api.myChange(group.pass, { show: [what] });
+      amendJoined(group.pass, { shown: [...(group.shown ?? []), name(what)] });
     } catch (e) {
       const no = reason(e);
       setWhy(no);
@@ -85,7 +94,7 @@ function One({ group, what }: { group: Joined; what: Shown }) {
           <Action disabled={busy} onClick={show}>
             {t.yes}
           </Action>
-          <Action tone="paper" disabled={busy} onClick={() => amendJoined(group.token, { kept: [...(group.kept ?? []), name(what)] })}>
+          <Action tone="paper" disabled={busy} onClick={() => amendJoined(group.pass, { kept: [...(group.kept ?? []), name(what)] })}>
             {t.not}
           </Action>
         </div>

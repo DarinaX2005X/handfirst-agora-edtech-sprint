@@ -25,19 +25,19 @@ export function Setup({ people, why, go }: { people: Mate[]; why: FailureCode | 
   const [team, setTeam] = useState<Mate[]>(people);
   const [name, setName] = useState("");
   const family = useMine().joined.find((g) => g.kind === "family");
-  const token = family?.token;
+  const pass = family?.pass;
   // Whoever belongs to a family finds the names already there.
   useEffect(() => {
-    if (!token || people.length) return;
+    if (!pass || people.length) return;
     let here = true;
-    api.me(token).then(
+    api.me(pass).then(
       (v) => here && setTeam((now) => (now.length ? now : [v.me, ...v.others].slice(0, MOST).map((p) => ({ id: p.id, name: p.name })))),
       () => undefined,
     );
     return () => {
       here = false;
     };
-  }, [token, people.length]);
+  }, [pass, people.length]);
   const add = (e: FormEvent) => {
     e.preventDefault();
     const clean = name.trim().slice(0, 20);

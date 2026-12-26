@@ -1,30 +1,29 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { type ReactNode, useState } from "react";
+import { forget as forgetAll } from "@/lib/learned";
 import { Action } from "@/ui/Action";
 import { useLang } from "@/words";
 import { api, reason } from "../api";
 import { calendar } from "../calendar";
 import { useOrigin } from "../lead/Board";
-import { homeOf, minePath } from "../links";
-import { Qr } from "../parts/Qr";
+import { homeOf } from "../links";
+import { Another } from "../parts/Another";
+import { forgetBest } from "../together/best";
 import type { MyView, Refusal } from "../types";
 import { useClassWords } from "../words";
 import styles from "./Extras.module.css";
 
-const never = () => () => undefined;
+type Props = { view: MyView; pass: string; onChange: (v: MyView) => void; onLeave: () => void; onForget: () => void };
 
-/** Another device, the own calendar, and the way out. */
-export function Extras({ view, token, onLeave }: { view: MyView; token: string; onLeave: () => void }) {
+/** Another device, the own calendar, and the two ways out: for this device, and for good. */
+export function Extras({ view, pass, onChange, onLeave, onForget }: Props) {
   const words = useClassWords();
   const t = words.mine;
   const lang = useLang();
   const origin = useOrigin();
-  const [sure, setSure] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [why, setWhy] = useState<Refusal | null>(null);
-  const here = useSyncExternalStore(never, () => true, () => false);
-  const out = view.kind === "family" ? t.leaveGroup : t.leave;
+  const [all, setAll] = useState(false);
+  const family = view.kind === "family";
   const save = () => {
     const page = origin + homeOf(lang, view);
     const file = URL.createObjectURL(new Blob([calendar(t.calendarTitle, t.calendarText, page, Date.now())], { type: "text/calendar" }));
@@ -34,26 +33,9 @@ export function Extras({ view, token, onLeave }: { view: MyView; token: string; 
     a.click();
     setTimeout(() => URL.revokeObjectURL(file), 10_000);
   };
-  const leave = async () => {
-    setBusy(true);
-    try {
-      await api.leave(token);
-      onLeave();
-    } catch (e) {
-      if (reason(e) === "nothing") return onLeave();
-      setWhy(reason(e));
-      setBusy(false);
-    }
-  };
   return (
     <section className={styles.extras}>
-      <div className={styles.device}>
-        {here && <Qr text={origin + minePath(lang, token)} label={t.device} className={styles.qr} />}
-        <div>
-          <h2>{t.device}</h2>
-          <p>{t.deviceLine}</p>
-        </div>
-      </div>
+      <Another pass={pass} whose="me" devices={view.devices} alone={async () => onChange(await api.myChange(pass, { alone: true }))} />
       <div>
         <h2>{t.calendar}</h2>
         <p>{t.calendarLine}</p>
@@ -61,26 +43,83 @@ export function Extras({ view, token, onLeave }: { view: MyView; token: string; 
           {words.save}
         </Action>
       </div>
-      <div>
-        <h2>{out}</h2>
-        <p role={why ? "alert" : undefined}>{why ? `${words.refused[why].title}. ${words.refused[why].line}` : sure ? t.leaveSure : t.leaveLine}</p>
-        <div className={styles.outs}>
-          {sure ? (
-            <>
-              <Action small disabled={busy} onClick={leave}>
-                {t.leaveYes}
-              </Action>
-              <Action small tone="paper" onClick={() => setSure(false)}>
-                {words.cancel}
-              </Action>
-            </>
-          ) : (
-            <Action small tone="paper" onClick={() => setSure(true)}>
-              {out}
-            </Action>
-          )}
-        </div>
-      </div>
+      <Out
+        title={t.forget}
+        line={t.forgetLine}
+        sure={
+          <>
+            {view.devices === 1 ? t.forgetOnly : t.forgetOther} {t.forgetHistory}
+            <label className={styles.all}>
+              <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
+              <span>{t.forgetAll}</span>
+            </label>
+          </>
+        }
+        yes={t.forgetYes}
+        work={async () => {
+          // Without a connection the key is deleted here all the same, and then nobody has it any more.
+          await api.forget(pass).catch(() => undefined);
+          forgetBest();
+          if (all) forgetAll();
+          onForget();
+        }}
+      />
+      <Out
+        title={family ? t.leaveGroup : t.leave}
+        line={t.leaveLine}
+        sure={t.leaveSure}
+        yes={t.leaveYes}
+        work={async () => {
+          await api.leave(pass).catch((e: unknown) => {
+            // Somebody else was faster: the place is gone all the same.
+            if (reason(e) !== "nothing") throw e;
+          });
+          forgetBest();
+          onLeave();
+        }}
+      />
     </section>
+  );
+}
+
+/** Something that cannot be taken back: first what it does, then the question, then it is done. */
+function Out({ title, line, sure, yes, work }: { title: string; line: string; sure: ReactNode; yes: string; work: () => Promise<void> }) {
+  const words = useClassWords();
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [why, setWhy] = useState<Refusal | null>(null);
+  const go = async () => {
+    setBusy(true);
+    setWhy(null);
+    try {
+      await work();
+    } catch (e) {
+      setWhy(reason(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <div>
+      <h2>{title}</h2>
+      <div className={styles.line} role={why ? "alert" : undefined}>
+        {why ? `${words.refused[why].title}. ${words.refused[why].line}` : asked ? sure : line}
+      </div>
+      <div className={styles.outs}>
+        {asked ? (
+          <>
+            <Action small disabled={busy} onClick={go}>
+              {yes}
+            </Action>
+            <Action small tone="paper" onClick={() => setAsked(false)}>
+              {words.cancel}
+            </Action>
+          </>
+        ) : (
+          <Action small tone="paper" onClick={() => setAsked(true)}>
+            {title}
+          </Action>
+        )}
+      </div>
+    </div>
   );
 }

@@ -1,0 +1,64 @@
+.another {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+
+.another h2 {
+  font-size: 1.75rem;
+}
+
+.another p {
+  margin: 12px 0 18px;
+}
+
+.now {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.now p {
+  margin-top: 0;
+}
+
+.qr {
+  width: 168px;
+  border-radius: 14px;
+}
+
+.outs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.another .others {
+  margin: 22px 0 0;
+}
+
+.others button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .now {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .now {
+    display: none;
+  }
+}

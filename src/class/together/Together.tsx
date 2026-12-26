@@ -137,8 +137,8 @@ function MakeFamily() {
     setBusy(true);
     setWhy(null);
     try {
-      const v = await api.make<MyView>({ kind: "family", key, name, me });
-      remember(`${v.place}.${key}`, v.invitation!, v);
+      const { view: v, pass } = await api.make<MyView>({ kind: "family", key, name, me });
+      remember(pass, v.invitation!, v);
       window.scrollTo({ top: 0, behavior: "instant" });
       router.push(homeOf(lang, v));
     } catch (e) {

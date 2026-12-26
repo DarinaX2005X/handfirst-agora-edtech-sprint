@@ -12,17 +12,19 @@ import { Sheet } from "./lead/Sheet";
 import { nameless, standings } from "./insight";
 import { Speeds } from "./lead/Begin";
 import { Wall } from "./lead/Wall";
-import { doorPath, familyPath, homeOf, leadPath } from "./links";
+import { doorPath, familyPath, homeOf, keptPath, leadPath, linkIn, oncePath } from "./links";
 import { fileStore } from "./server/file";
-import { join, lead, make, me, myChange } from "./server/groups";
+import * as g from "./server/groups";
 import { answer } from "./server/guard";
 import { setStore } from "./server/store";
+import { join, lead, leadPass, make, me, myChange, myPass } from "./server/trial";
 import type { LeadView, MyView, Person } from "./types";
 
 /**
  * A class and a place in it are opened by keys and by nothing else. So a key may never be in anything that
- * is copied, printed, downloaded, sent to others or written into a log. The two that are meant to hold one,
- * the trainer's own address and the square for a second device, are drawn on the own screen only.
+ * is copied, printed, downloaded, sent to others, written into a log, or stands in an address, because a
+ * browser keeps a history of those. Two links let a device in: one works once, the other one the trainer
+ * keeps. Both are made by a press and hold no key of a device.
  */
 const TRAINER = "T0trainerTrainerTraine";
 const LEARNER = "L0learnerLearnerLearne";
@@ -70,6 +72,19 @@ it("holds for the calendar file and the links in it", () => {
   clean("the trainer's address bar", leadPath("vi", trainer.made.toString(36)));
   clean("link of a class", doorPath("en", trainer.invitation));
   clean("invitation of a family", familyPath("vi", family.invitation!));
+});
+
+it("holds for the links that let another device in", async () => {
+  const pass = await leadPass(TRAINER);
+  const { link } = await g.keepLink(pass);
+  clean("the link that a trainer keeps", keptPath("en", link));
+  for (const [whose, own] of [["lead", pass], ["me", await myPass(`${learner.place}.${LEARNER}`)], ["me", await myPass(`${family.place}.${FAMILY}`)]] as const) {
+    const path = oncePath("vi", whose, (await g.newTicket(own)).ticket);
+    clean("a link for one device", path);
+    expect(linkIn(path.slice(path.indexOf("#")))?.once).toBe(true);
+  }
+  const path = keptPath("vi", link);
+  expect(linkIn(path.slice(path.indexOf("#")))).toEqual({ link, once: false });
 });
 
 it("holds for the message, the sheet, the board and the wall of the classroom", () => {

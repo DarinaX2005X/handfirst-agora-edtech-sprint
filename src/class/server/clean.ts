@@ -27,6 +27,13 @@ export function key(value: unknown): string {
   return value;
 }
 
+/** The ids of one person or of several. */
+export function ids(value: unknown, most: number): string[] {
+  const all = Array.isArray(value) ? (value as unknown[]) : [value];
+  if (all.length > most || !all.every((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{10}$/.test(x))) throw new Refused("wrong");
+  return all;
+}
+
 /** A day that exists, not longer ago and not farther away than given. */
 export function day(value: unknown, now: number, before: number, after: number): string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Refused("wrong");

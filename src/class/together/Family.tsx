@@ -68,10 +68,10 @@ export function FamilyWall({ view }: { view: MyView }) {
   );
 }
 
-type Props = { view: MyView; token: string; onChange: (v: MyView) => void; onLeave: () => void };
+type Props = { view: MyView; pass: string; onChange: (v: MyView) => void; onLeave: () => void; onForget: () => void };
 
 /** Who has practised what, what they went through together, and what one shows of oneself. */
-export function Family({ view, token, onChange, onLeave }: Props) {
+export function Family({ view, pass, onChange, onLeave, onForget }: Props) {
   const t = useTeamWords().family;
   const mine = useClassWords().mine;
   const say = useSay();
@@ -79,6 +79,7 @@ export function Family({ view, token, onChange, onLeave }: Props) {
   const decimal = useDecimal();
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<Refusal | null>(null);
+  const [out, setOut] = useState<string | null>(null);
   const waiting = useNotShown(view.me.shown).slice(0, 8);
   const people = everybody(view);
   const skills = [...new Set<PracticeId>(["compressions", ...people.flatMap((p) => p.shown.map((s) => s.p))])].filter((p) => lessonAt(p) || people.some((x) => latest(x, p)));
@@ -86,7 +87,7 @@ export function Family({ view, token, onChange, onLeave }: Props) {
     setBusy(true);
     setWhy(null);
     try {
-      onChange(await api.myChange(token, c));
+      onChange(await api.myChange(pass, c));
     } catch (e) {
       setWhy(reason(e));
     }
@@ -104,6 +105,11 @@ export function Family({ view, token, onChange, onLeave }: Props) {
             <li key={p.id}>
               <strong>
                 {p.name} {p.id === view.me.id && <em>{t.you}</em>}
+                {view.maker && p.id !== view.me.id && out !== p.id && (
+                  <button type="button" onClick={() => setOut(p.id)} aria-label={t.outOf(p.name)}>
+                    {t.out}
+                  </button>
+                )}
               </strong>
               <div>
                 {skills.map((s) => {
@@ -116,6 +122,24 @@ export function Family({ view, token, onChange, onLeave }: Props) {
                   );
                 })}
               </div>
+              {out === p.id && (
+                <div className={styles.out}>
+                  <p>{t.outSure(p.name)}</p>
+                  <Action
+                    small
+                    disabled={busy}
+                    onClick={async () => {
+                      await change({ remove: p.id });
+                      setOut(null);
+                    }}
+                  >
+                    {t.outYes}
+                  </Action>
+                  <Action small tone="paper" onClick={() => setOut(null)}>
+                    {t.outNo}
+                  </Action>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -152,7 +176,7 @@ export function Family({ view, token, onChange, onLeave }: Props) {
         show={(s) => change({ show: [s] })}
         hide={(s) => change({ hide: { p: s.p, at: s.at } })}
       />
-      <Extras view={view} token={token} onLeave={onLeave} />
+      <Extras view={view} pass={pass} onChange={onChange} onLeave={onLeave} onForget={onForget} />
       <section className={styles.renew}>
         <Action small tone="paper" disabled={busy} onClick={() => change({ renew: true })}>
           {t.renew}

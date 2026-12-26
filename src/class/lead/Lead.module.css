@@ -82,6 +82,11 @@
   text-underline-offset: 5px;
 }
 
+.ended .outs {
+  justify-content: center;
+  margin-top: 26px;
+}
+
 .slip {
   position: fixed;
   left: 50%;

@@ -73,10 +73,17 @@ export interface Door extends Sign {
 
 /** What the trainer sees. */
 export interface LeadView extends About {
+  /** Grows with every change, so that a page which looks for news is only told when there are some. */
+  version: number;
+  /** How many devices hold a key of the trainer, this one included. */
+  devices: number;
+  /** When the trainer made the link to keep. Null: there is none. */
+  link: number | null;
   /** The end of the learners' link. It cannot be guessed, so it always works. */
   invitation: string;
   /** Eight letters and digits for the board. */
   code: string;
+  /** With every day of a practice, and with numbers only for the newest one of each skill. */
   people: Person[];
 }
 
@@ -85,11 +92,27 @@ export interface MyView extends Door, About {
   /** Only in a family, where everybody may invite. A learner cannot hand out the link of a class again. */
   invitation: string | null;
   me: Person;
+  /** How many devices hold a key of this person, this one included. */
+  devices: number;
   /** Did this person make the family, or have they been in it the longest since that one left? */
   maker: boolean;
   /** Only in a family. */
   others: Person[];
   rounds: Round[];
+}
+
+/** The answer to a device that has just been let in: what it sees, and what it opens it with from now on. */
+export interface In<V> {
+  view: V;
+  pass: string;
+}
+
+/** What a link for one device says before it is used: whose it is. `me` is null when it is the trainer's. */
+export interface Ticket {
+  kind: Kind;
+  name: string;
+  place: string;
+  me: string | null;
 }
 
 /** Why a request came to nothing. The words for each are in `words.ts`. */
@@ -108,6 +131,8 @@ export type Refusal =
   | "keyless"
   /** The same for a learner: the own page was opened on a device that holds no place in the class. */
   | "homeless"
+  /** A link for one device that was used already, or is older than ten minutes. */
+  | "late"
   /** The device has no connection. */
   | "offline";
 
@@ -135,10 +160,14 @@ export type LeadChange = Partial<{
   skills: PracticeId[];
   note: string;
   next: string | null;
-  /** Take a person out, with everything they have shown. */
-  remove: string;
+  /** Take people out, with everything they have shown. */
+  remove: string | string[];
   /** A new link and code for learners; the old ones open nothing from then on. */
   renew: true;
+  /** The link that the trainer keeps opens nothing any more. */
+  link: null;
+  /** Every other device of the trainer, and the kept link, open nothing any more. */
+  alone: true;
 }>;
 
 export type MyChange = Partial<{
@@ -149,5 +178,8 @@ export type MyChange = Partial<{
   round: Round;
   /** Only in a family. */
   renew: true;
+  /** Every other device of this person opens nothing any more. */
+  alone: true;
+  /** Only in a family, and only for the one who made it. It gets a new invitation in the same step. */
   remove: string;
 }>;

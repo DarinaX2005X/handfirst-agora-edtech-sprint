@@ -4,11 +4,20 @@ import type { Joined } from "./mine";
 export { at };
 
 /**
- * The trainer's page with the key in its address: only for the trainer to keep. The key stands behind the #,
- * so a browser never sends it to any server.
+ * Two links let a device in, and they stand behind the #, so a browser never sends them to any server. The
+ * one that a trainer keeps works until a new one is made. The one for another device works once, within ten
+ * minutes. The key of a device itself never stands in an address, because every browser keeps a history.
  */
-export const keyPath = (lang: Lang, key: string) => at(lang, `/trainers/class#key-${key}`);
-export const keyIn = (hash: string) => /^#key-([A-Za-z0-9_-]{22})$/.exec(hash)?.[1] ?? null;
+const flat = (pass: string) => pass.replaceAll(".", "");
+export const keptPath = (lang: Lang, pass: string) => at(lang, `/trainers/class#key-${flat(pass)}`);
+export const oncePath = (lang: Lang, whose: "lead" | "me", ticket: string) => at(lang, `/${whose === "lead" ? "trainers/class" : "class/me"}#once-${ticket}`);
+/** What such an address holds, as the server wants it. */
+export function linkIn(hash: string): { link: string; once: boolean } | null {
+  const [, how, text] = /^#(key|once)-([A-Za-z0-9_-]+)$/.exec(hash) ?? [];
+  if (how === "once" && text.length === 22) return { link: text, once: true };
+  if (how === "key" && text.length === 52) return { link: `${text.slice(0, 22)}.${text.slice(22, 44)}.${text.slice(44)}`, once: false };
+  return null;
+}
 /**
  * The same page on a device that knows the key already. This is what stands in the address bar, because a
  * trainer shows this very screen to a whole room, and a browser prints it on paper.
@@ -17,17 +26,6 @@ export const leadPath = (lang: Lang, id: string) => at(lang, `/trainers/class#at
 export const idIn = (hash: string) => /^#at-([a-z0-9]+)$/.exec(hash)?.[1] ?? null;
 export const doorPath = (lang: Lang, code: string) => at(lang, `/class/${code}`);
 export const familyPath = (lang: Lang, invitation: string) => at(lang, `/together/${invitation}`);
-/**
- * The own page in a class, for another device of the same person. This holds a key. It is only ever drawn as
- * a square on the own screen, and never written into anything that leaves the device.
- */
-export const minePath = (lang: Lang, token: string) => at(lang, `/class/me#me-${token.replace(".", "")}`);
-/** Place and key, 22 signs each. */
-export const tokenIn = (hash: string) => {
-  const both = hash.replace(/^#me-/, "");
-  return `${both.slice(0, 22)}.${both.slice(22)}`;
-};
-
 /**
  * The way home for somebody who is inside. It names the place and lets nobody in: this device finds the own
  * key by itself, and any other one asks for the link or the code. So it may stand in a calendar.

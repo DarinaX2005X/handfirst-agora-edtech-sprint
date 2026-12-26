@@ -1,7 +1,7 @@
 .extras {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 40px clamp(28px, 3.4vw, 56px);
   padding: 80px var(--edge) 92px;
   background: var(--wall-deep);
 }
@@ -10,19 +10,26 @@
   font-size: 1.75rem;
 }
 
-.extras p {
+.extras p,
+.line {
   margin: 12px 0 18px;
 }
 
-.device {
+.all {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 26px;
+  gap: 12px;
+  align-items: start;
+  margin-top: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.qr {
-  width: 148px;
-  border-radius: 14px;
+.all input {
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  accent-color: var(--shirt);
 }
 
 .outs {
@@ -31,19 +38,15 @@
   gap: 14px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
   .extras {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 64px var(--edge);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 560px) {
-  .qr {
-    width: 104px;
-  }
-
-  .device {
-    gap: 18px;
+@media (max-width: 720px) {
+  .extras {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px var(--edge);
   }
 }

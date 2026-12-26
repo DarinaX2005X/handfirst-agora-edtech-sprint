@@ -42,7 +42,7 @@ const en = {
     legend: "Each field is a month. The filled ones are those with a practice.",
     honest: "Excellent means that at least nine in ten pushes had the right depth, the right speed and a full release. The nurses had a coach and a manikin that measures, so this trial does not show that a cushion at home does the same.",
     source: "Source",
-    after: "After your class the learners keep their link. You see who has not shown a practice for five weeks, and a message for their group is ready, with the day of your next course if you like.",
+    after: "After your class the learners stay in it on their own devices. You see who has not shown a practice for five weeks, and a message for their group is ready, with the day of your next course if you like.",
   },
 
   price: {
@@ -113,7 +113,7 @@ const vi: Words = {
     legend: "Mỗi ô là một tháng. Ô tô màu là tháng có tập.",
     honest: "Xuất sắc nghĩa là ít nhất chín trên mười lần ép đủ sâu, đúng nhịp và để ngực nở lên hết. Các điều dưỡng có người hướng dẫn và hình nộm có đo, nên thử nghiệm này không cho biết tập với cái gối ở nhà có được như vậy hay không.",
     source: "Nguồn",
-    after: "Sau buổi học, học viên vẫn giữ đường dẫn. Bạn thấy ai đã năm tuần chưa cho coi lần tập nào, và có sẵn một tin nhắn cho nhóm của lớp, kèm ngày của lớp tiếp theo nếu bạn muốn.",
+    after: "Sau buổi học, học viên vẫn ở trong lớp trên máy của họ. Bạn thấy ai đã năm tuần chưa cho coi lần tập nào, và có sẵn một tin nhắn cho nhóm của lớp, kèm ngày của lớp tiếp theo nếu bạn muốn.",
   },
 
   price: {

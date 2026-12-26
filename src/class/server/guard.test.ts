@@ -4,10 +4,11 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeadView } from "../types";
 import { fileStore } from "./file";
-import { join, look, make } from "./groups";
-import { address, body, guessing, limitKey, limitMaking, secret } from "./guard";
+import { address, body, forgetCounts, guessing, limitJoining, limitKey, limitMaking, rightCode, secret } from "./guard";
+import * as g from "./groups";
 import { Refused } from "./refused";
-import { setStore } from "./store";
+import { setStore, type Store } from "./store";
+import { join, lead, leadChange, look, make } from "./trial";
 
 let folder = "";
 const ask = (headers: Record<string, string> = {}, init: RequestInit = {}) => new Request("http://localhost:3500/api/class/X", { headers, ...init });
@@ -29,6 +30,7 @@ beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), "handfirst-guard-"));
   setStore(fileStore(folder));
   (globalThis as unknown as { handfirstFiles: { counts: Map<string, unknown> } }).handfirstFiles.counts.clear();
+  forgetCounts();
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -59,9 +61,11 @@ describe("whose request it is", () => {
   });
 
   it("limits each key by itself", async () => {
-    for (let i = 0; i < 5; i++) await limitKey("one", "me", 5, 600);
-    expect(await why(() => limitKey("one", "me", 5, 600))).toBe("often");
-    expect(await why(() => limitKey("two", "me", 5, 600))).toBe("taken");
+    for (let i = 0; i < 120; i++) limitKey("one", "write");
+    expect(await why(() => limitKey("one", "write"))).toBe("often");
+    expect(await why(() => limitKey("two", "write"))).toBe("taken");
+    // Whatever was written before: the class can still be ended.
+    expect(await why(() => limitKey("one", "end"))).toBe("taken");
   });
 
   it("takes the secret only from its header and a body only from this site", async () => {
@@ -90,6 +94,22 @@ describe("guessing", () => {
     expect(await guess(he, code)).toBe("often");
     // Even there the link of a class goes on working.
     expect(await guess(he, invitation)).toBe("taken");
+  });
+
+  it("lets the rest of a room in when one phone there has tried too many wrong codes", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const { code } = await aClass();
+    const room = ask({ "x-real-ip": "203.0.113.6" });
+    const elsewhere = ask({ "x-real-ip": "203.0.113.7" });
+    // The trainer sits there with the page of the class open.
+    await rightCode(room, code);
+    for (const from of [room, elsewhere]) for (let i = 0; i < 45; i++) await guess(from, wrong(i));
+    expect(await guess(room, code)).toBe("taken");
+    // Another copy of the server knows it too.
+    forgetCounts();
+    expect(await guess(room, wrong(77))).toBe("often");
+    expect(await guess(room, code)).toBe("taken");
+    expect(await guess(elsewhere, code)).toBe("often");
   });
 
   it("does not let a flood of wrong codes from many addresses stop a class with the right one", async () => {
@@ -123,4 +143,64 @@ describe("guessing", () => {
     waits.mockRestore();
     for (let i = 0; i < 25; i++) expect(await why(() => guessing(ask(), invitation, () => join(invitation, { key: String(i).padStart(22, "j"), name: `P${i}` })))).toBe("taken");
   }, 30_000);
+});
+
+describe("what a flood costs", () => {
+  /** Counts what is asked of the store. */
+  function counting(store: Store) {
+    const asked = { n: 0 };
+    const one = <A extends unknown[], R>(f: (...a: A) => R) => (...a: A) => (asked.n++, f(...a));
+    return { asked, store: { get: one(store.get), put: one(store.put), drop: one(store.drop), count: one(store.count) } satisfies Store };
+  }
+
+  it("asks the store nothing for invented passes and links, and little for wrong codes", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const { asked, store } = counting(fileStore(folder));
+    setStore(store);
+    const { view } = await g.make(g.wanted({ kind: "class", key: "k".repeat(22), name: "Tuesday", lead: "Hạnh", day, skills: ["compressions"] }));
+    const he = ask({ "x-real-ip": "203.0.113.77" });
+    const cost = async (work: (i: number) => Promise<unknown>, n = 300) => {
+      const before = asked.n;
+      for (let i = 0; i < n; i++) expect(["nothing", "wrong", "often"]).toContain(await why(() => work(i)));
+      return asked.n - before;
+    };
+    const k = (i: number) => String(i).padStart(22, "x");
+    expect(await cost((i) => g.me(`${k(i)}.${k(i)}.12345678`))).toBe(0);
+    expect(await cost((i) => g.lead(`${k(i)}.${k(i)}.12345678`))).toBe(0);
+    expect(await cost((i) => g.leadEnd(`${k(i)}.${k(i)}.12345678`))).toBe(0);
+    expect(await cost((i) => g.enter({ with: k(i), key: k(i) }))).toBe(0);
+    expect(await cost((i) => guessing(he, k(i), () => g.look(k(i))))).toBe(0);
+    expect(await cost(async () => g.make(g.wanted({})))).toBe(0);
+    expect(await cost((i) => guessing(he, wrong(i), () => g.look(wrong(i))), 1000)).toBeLessThan(140);
+    expect(view.name).toBe("Tuesday");
+  }, 30_000);
+
+  it("counts only a request that would make a class", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const he = ask({ "x-real-ip": "203.0.113.78" });
+    const send = async (input: g.Input) => {
+      const what = g.wanted(input);
+      await limitMaking(he);
+      return what;
+    };
+    for (let i = 0; i < 30; i++) expect(await why(() => send({}))).toBe("wrong");
+    expect(await why(() => send({ kind: "class", key: "m".repeat(22), name: "A", lead: "B", day, skills: ["compressions"] }))).toBe("taken");
+  });
+
+  it("stops somebody who fills a class, and the trainer takes all of them out in one step", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const { code, invitation } = await aClass();
+    const he = ask({ "x-real-ip": "203.0.113.79" });
+    let came = 0;
+    for (let i = 0; i < 25; i++)
+      if ((await why(async () => (limitJoining(he, code), join(code, { key: String(i).padStart(22, "j"), name: `Nobody ${i}` })))) === "taken") came++;
+    expect(came).toBe(8);
+    // Somebody in another place is not held up by that.
+    expect(await why(() => limitJoining(ask({ "x-real-ip": "203.0.113.80" }), code))).toBe("taken");
+    const { people } = await lead("k".repeat(22));
+    const left = await leadChange("k".repeat(22), { remove: people.map((p) => p.id), renew: true });
+    expect(left.people).toEqual([]);
+    expect(await why(() => look(code))).toBe("nothing");
+    expect(await why(() => look(invitation))).toBe("nothing");
+  });
 });

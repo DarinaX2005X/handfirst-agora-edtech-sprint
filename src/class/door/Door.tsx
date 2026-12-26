@@ -4,16 +4,16 @@ import { useCallback, useEffect, useState } from "react";
 import { Footer } from "@/ui/Footer";
 import { Opening } from "@/ui/Opening";
 import { useLang } from "@/words";
-import { api, reason } from "../api";
+import { api, No, reason } from "../api";
 import { useDays } from "../days";
 import { daysTo } from "../insight";
 import { WAITING } from "../lead/seats";
-import { homeOf, placeIn, tokenIn } from "../links";
-import { belongNoMore, type Joined, mine } from "../mine";
+import { at, homeOf, linkIn, placeIn } from "../links";
+import { belongNoMore, type Joined, mine, newKey } from "../mine";
 import { Bar } from "../parts/Bar";
 import { Refused } from "../parts/Refused";
 import { type Named, Room } from "../parts/Room";
-import type { Door as DoorView, MyView, Refusal } from "../types";
+import type { Door as DoorView, MyView, Refusal, Ticket } from "../types";
 import { Family, familySeats, FamilyWall } from "../together/Family";
 import { useTeamWords } from "../together/words";
 import { useClassWords } from "../words";
@@ -41,22 +41,31 @@ function crowd(people: number, practised: number, me: MyView["me"] | null): Name
 
 type Is =
   | { at: "door"; door: DoorView; code: string }
-  | { at: "in"; me: MyView; token: string }
-  /** A square was opened. Nothing is taken over before the person has said that it is theirs. */
-  | { at: "asked"; me: MyView; token: string; held: Joined | null }
+  | { at: "in"; me: MyView; pass: string }
+  /** A link for one more device was opened. Nothing is taken over before the person has said that it is theirs. */
+  | { at: "asked"; whose: Ticket; link: string; held: Joined | null }
   | { at: "no"; why: Refusal }
-  | { at: "left" }
+  | { at: "left" | "forgotten" }
   | null;
+
+/** A link for one device that opens nothing was used already, or is too old. */
+const late = (e: unknown): never => {
+  throw reason(e) === "nothing" ? new No("late") : e;
+};
 
 /** The own side when this device belongs to the class already, and otherwise the door. */
 async function find(code: string | undefined): Promise<Is> {
   try {
     if (!code) {
-      const token = tokenIn(location.hash);
-      const me = await api.me(token);
-      const held = mine().joined.find((x) => x.place === me.place) ?? null;
-      if (held?.token === token) return { at: "in", me, token };
-      return { at: "asked", me, token, held };
+      const given = linkIn(location.hash);
+      if (!given) return { at: "no", why: "homeless" };
+      const whose = await api.whose(given.link).catch(late);
+      const held = mine().joined.find((x) => x.place === whose.place) ?? null;
+      // A link of a trainer belongs on the trainer's page.
+      if (whose.me === null) return { at: "no", why: "late" };
+      // This device is inside already, as the same person: the link is left for the other one.
+      if (held?.me === whose.me) return { at: "in", me: await api.me(held.pass), pass: held.pass };
+      return { at: "asked", whose, link: given.link, held };
     }
     const home = placeIn(code);
     let member = mine().joined.find((x) => x.place === home || x.door === code);
@@ -65,9 +74,9 @@ async function find(code: string | undefined): Promise<Is> {
     member ??= mine().joined.find((x) => x.place === door!.place);
     if (member) {
       try {
-        const me = await api.me(member.token);
-        refresh(member.token, me);
-        return { at: "in", me, token: member.token };
+        const me = await api.me(member.pass);
+        refresh(member.pass, me);
+        return { at: "in", me, pass: member.pass };
       } catch (e) {
         if (reason(e) !== "nothing") throw e;
         // Taken out by the trainer, or the class is gone.
@@ -95,6 +104,9 @@ export function Door({ code }: { code?: string }) {
   const lang = useLang();
   const [is, setIs] = useState<Is>(null);
   const [now] = useState(() => Date.now());
+  // Made once, so that a second press lets the same device in and no other one.
+  const [key] = useState(newKey);
+  const [busy, setBusy] = useState(false);
   const first = useCallback(async () => {
     const x = await find(code);
     setIs(x);
@@ -104,7 +116,7 @@ export function Door({ code }: { code?: string }) {
     setIs(x);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
-  /** The key leaves the address bar as soon as this device can find the way back without it. */
+  /** The link leaves the address bar as soon as this device can find the way back without it. */
   const hideKey = (v: MyView) => {
     if (!code && mine().joined.some((x) => x.place === v.place)) history.replaceState(null, "", homeOf(lang, v));
   };
@@ -112,16 +124,29 @@ export function Door({ code }: { code?: string }) {
     if (is?.at === "in") hideKey(is.me);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each place that is opened
   }, [is?.at]);
+  // A link for this device may be opened in the very tab that shows this page already.
+  useEffect(() => {
+    if (code) return;
+    const other = () => void find(undefined).then(setIs);
+    addEventListener("hashchange", other);
+    return () => removeEventListener("hashchange", other);
+  }, [code]);
   const inside = (x: Extract<Is, { at: "in" }>) => ({
     view: x.me,
-    token: x.token,
+    pass: x.pass,
     onChange: (me: MyView) => {
-      refresh(x.token, me);
+      refresh(x.pass, me);
       setIs({ ...x, me });
     },
     onLeave: () => {
       belongNoMore(x.me.place);
       show({ at: "left" });
+    },
+    onForget: () => {
+      belongNoMore(x.me.place);
+      // Replaced, so that the way back in the browser does not lead to it either.
+      history.replaceState(null, "", at(lang, x.me.kind === "family" ? "/together" : "/class"));
+      show({ at: "forgotten" });
     },
   });
   const day = is?.at === "door" ? is.door.day : null;
@@ -140,30 +165,42 @@ export function Door({ code }: { code?: string }) {
                 {day && <p>{far >= 0 ? t.lead.on(days.long(day), far) : t.lead.was(days.long(day), -far)}</p>}
                 <p>{t.door.inside(is.door.people)}</p>
               </div>
-              <JoinForm door={is.door} code={is.code} onIn={(me, token) => show({ at: "in", me, token })} />
+              <JoinForm door={is.door} code={is.code} onIn={(me, pass) => show({ at: "in", me, pass })} />
             </div>
           )}
           {is?.at === "in" && (is.me.kind === "family" ? <FamilyWall view={is.me} /> : <MineWall view={is.me} />)}
           {is?.at === "asked" && (
             <IsItYou
-              view={is.me}
+              whose={is.whose}
               held={is.held}
-              yes={() => {
-                remember(is.token, `at-${is.me.place}`, is.me);
-                show({ at: "in", me: is.me, token: is.token });
+              busy={busy}
+              yes={async () => {
+                setBusy(true);
+                try {
+                  const { view, pass } = await api.enter<MyView>(is.link, key).catch(late);
+                  const before = is.held?.pass;
+                  remember(pass, `at-${view.place}`, view);
+                  // The place this device held before keeps no key that nobody has any more.
+                  if (before) void api.forget(before).catch(() => undefined);
+                  show({ at: "in", me: view, pass });
+                } catch (e) {
+                  show({ at: "no", why: reason(e) });
+                }
+                setBusy(false);
               }}
               no={async () => {
-                // Without the key: the own place when there is one here, and otherwise the way to the real door.
-                history.replaceState(null, "", homeOf(lang, is.me));
-                show(await find(`at-${is.me.place}`));
+                // Without the link: the own place when there is one here, and otherwise the way to the real door.
+                const home = homeOf(lang, { kind: is.whose.kind, place: is.whose.place });
+                history.replaceState(null, "", home);
+                show(await find(`at-${is.whose.place}`));
               }}
             />
           )}
           {is?.at === "no" && <Refused why={is.why} again={async () => setIs(await find(code))} />}
-          {is?.at === "left" && (
+          {(is?.at === "left" || is?.at === "forgotten") && (
             <div className={styles.left} role="status">
-              <h1>{t.mine.left}</h1>
-              <p>{t.mine.leftLine}</p>
+              <h1>{t.mine[is.at]}</h1>
+              <p>{is.at === "left" ? t.mine.leftLine : t.mine.forgottenLine}</p>
             </div>
           )}
         </Room>
