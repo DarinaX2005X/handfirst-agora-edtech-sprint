@@ -1,5 +1,5 @@
 import { type Arm, SIDES, type Spot, arm, far, median, palm, sightOf } from "../body";
-import type { Finding, HintCode, Look, Point, PracticeEvent, PracticeResult, StepCode } from "../types";
+import type { Finding, HintCode, Look, Point, PracticeEvent, PracticeResult, Reading, StepCode } from "../types";
 import { CompressionsJudge } from "./compressions";
 import { type Judge, type JudgeNow, type JudgeSettings, Pace } from "./judge";
 
@@ -12,6 +12,8 @@ const PADS = { "pad-one": { x: 0.2, y: -0.08 }, "pad-two": { x: 0, y: 0.17 } } a
 type Pad = keyof typeof PADS;
 /** Radius of a place in arm lengths: about six centimetres. */
 const ROUND = 0.11;
+/** A hand this much further away still lays the pad on its place, and so big is the circle that is drawn. */
+const NEAR = 1.5;
 /** Milliseconds a hand must rest on a place. */
 const REST = 350;
 /** A hand that moves less than this, in arm lengths, rests. */
@@ -20,8 +22,19 @@ const CALM = 0.06;
 const CHANGED = 0.07;
 /** Hands this far from the middle of the chest do not touch it. */
 const AWAY = 0.45;
+/** Where the head lies from the middle of the chest, and how big it is, in arm lengths. */
+const HEAD = { x: 0.55, r: 0.16 };
 /** Milliseconds of hands off while the machine looks at the heart, and then the shock. */
 const LOOKS = 4000;
+/** Milliseconds for which the shock is announced; after that only what has to be done now. */
+const ANNOUNCED = 2500;
+/**
+ * Seconds. The guidelines want as few interruptions as possible before the shock and pushing at once
+ * after it, and give no number for somebody who is alone. Both limits are our own choice: thirty for
+ * laying two sheets and waiting four seconds for the machine, five for putting the hands back.
+ */
+const SHOCK_WITHIN = { max: 30 };
+const RESTART_WITHIN = { max: 5 };
 const FIRST = 30;
 const AFTER = 12;
 
@@ -55,6 +68,8 @@ export class DefibrillatorJudge implements Judge {
   private readonly pads: Partial<Record<Pad, "seen" | "unsure">> = {};
   private seen = 0;
   private looked = 0;
+  /** The first compression of the round. From then on the practice is running, also between the two parts. */
+  private began: number | null = null;
   now: JudgeNow;
 
   constructor(private readonly settings: JudgeSettings) {
@@ -93,17 +108,18 @@ export class DefibrillatorJudge implements Judge {
       },
       {
         id: "time-to-shock",
-        verdict: this.shockAt === null ? "unsure" : "good",
+        verdict: this.shockAt === null ? "unsure" : (this.shockAt - this.ended) / 1000 <= SHOCK_WITHIN.max ? "good" : "not-yet",
         value: this.shockAt === null ? null : (this.shockAt - this.ended) / 1000,
         unit: "seconds",
+        goal: SHOCK_WITHIN,
       },
       { id: "hands-off", verdict: this.shockAt === null ? "unsure" : this.touched ? "not-yet" : "good", value: this.touched, unit: "times", goal: { max: 0 } },
       {
         id: "restart",
-        verdict: this.shockAt === null ? "unsure" : this.restartAt === null ? "not-yet" : this.restartAt - this.shockAt <= 10000 ? "good" : "not-yet",
+        verdict: this.shockAt === null ? "unsure" : this.restartAt !== null && (this.restartAt - this.shockAt) / 1000 <= RESTART_WITHIN.max ? "good" : "not-yet",
         value: this.shockAt === null || this.restartAt === null ? null : (this.restartAt - this.shockAt) / 1000,
         unit: "seconds",
-        goal: { max: 10 },
+        goal: RESTART_WITHIN,
       },
     ];
     return {
@@ -130,7 +146,16 @@ export class DefibrillatorJudge implements Judge {
       } else if (event.type === "recount" && this.phase === "second" && event.reps.length) this.restartAt = event.reps[0].at;
       this.events.push(event);
     }
-    this.now = { ...now, step: "compress", over: false, hint: this.phase === "second" && now.began === null ? "start-again" : now.hint };
+    // After the shock nobody has pushed yet: the clock runs on, and what has to be done stands there at once.
+    const waits = this.phase === "second" && now.began === null;
+    this.now = {
+      ...now,
+      step: "compress",
+      over: false,
+      began: this.began ?? now.began,
+      hint: waits ? (look.t - this.shockAt! < ANNOUNCED ? "shock-given" : "start-again") : now.hint,
+      readings: waits ? [this.without(look.t)] : now.readings,
+    };
     if (!now.over) return;
     this.first.push(this.presses.finish());
     this.events.push({ type: "step", at: look.t, step: "compress", done: true });
@@ -139,6 +164,7 @@ export class DefibrillatorJudge implements Judge {
       this.now = { ...this.now, over: true };
       return;
     }
+    this.began = this.first[0].reps[0].at;
     this.ended = this.first[0].reps.at(-1)!.at;
     this.chest = { x: median(this.middles.map((m) => m.x))!, y: median(this.middles.map((m) => m.y))! };
     this.size = median(this.sizes)!;
@@ -174,8 +200,9 @@ export class DefibrillatorJudge implements Judge {
     if (this.phase === "pad-one" || this.phase === "pad-two") this.pad(this.phase, look, palms);
     else {
       const near = palms.some((p) => far(p, this.chest!, aspect) < AWAY * this.size);
-      if (near || !palms.length) {
-        if (near && this.awaySince !== null && look.t - this.awaySince > 700) {
+      if (!palms.length) this.awaySince = null;
+      else if (near) {
+        if (this.awaySince !== null && look.t - this.awaySince > 700) {
           this.touched++;
           this.events.push({ type: "step", at: look.t, step: "clear", done: false });
         }
@@ -183,29 +210,37 @@ export class DefibrillatorJudge implements Judge {
         hint = "stand-clear";
       } else {
         this.awaySince ??= look.t;
+        hint = "machine-looks";
         if (look.t - this.awaySince >= LOOKS) {
           this.shockAt = look.t;
           this.events.push({ type: "step", at: look.t, step: "clear", done: true }, { type: "step", at: look.t, step: "shock", done: true });
           this.go("second", look.t);
+          hint = "shock-given";
         }
       }
     }
     const sight = sightOf(look, aspect, this.pace.push(look.t));
     const step = (this.phase === "second" ? "compress" : this.phase) as StepCode;
-    sight.places = (Object.keys(PADS) as Pad[]).map((id) => ({ id, ...this.at(id), r: ROUND * this.size, done: this.pads[id] !== undefined }));
+    sight.places = (Object.keys(PADS) as Pad[]).map((id) => ({ id, ...this.at(id), r: ROUND * NEAR * this.size, done: this.pads[id] !== undefined }));
+    sight.head = { x: this.chest!.x + (HEAD.x * this.size) / aspect, y: this.chest!.y, r: HEAD.r * this.size };
+    const left = this.phase === "clear" && this.awaySince !== null ? Math.max(0, LOOKS - (look.t - this.awaySince)) / 1000 : null;
     this.now = {
       ...this.now,
+      began: this.began,
       enough: look.pose !== null,
-      trouble: look.pose ? [] : ["nobody"],
+      trouble: !look.pose ? ["nobody"] : !palms.length ? ["hands-hidden"] : [],
       hint,
       step,
-      readings: [
-        { id: "left", value: this.phase === "clear" ? Math.max(0, LOOKS - (this.awaySince === null ? 0 : look.t - this.awaySince)) / 1000 : null, unit: "seconds", stands: "inside" },
-        { id: "pause", value: (look.t - this.ended) / 1000, unit: "seconds", stands: "inside" },
-      ],
+      // Seconds are only counted down while the machine looks. Otherwise the time without a push says most.
+      readings: [...(left === null ? [] : [{ id: "left", value: left, unit: "seconds", stands: "inside" } as const]), this.without(look.t)],
       sight,
       watch: this.phase !== "pad-one" && this.phase !== "pad-two" ? [] : [this.place(this.phase), [this.chest!.x, this.chest!.y, (ROUND / 2) * this.size]],
     };
+  }
+
+  /** The time since the last push, from the pads until somebody pushes again. */
+  private without(t: number): Reading {
+    return { id: "pause", value: (t - this.ended) / 1000, unit: "seconds", stands: "inside" };
   }
 
   private pad(id: Pad, look: Look, palms: Spot[]): void {
@@ -213,7 +248,7 @@ export class DefibrillatorJudge implements Judge {
     const { aspect } = this.settings;
     const nearest = [...palms].sort((a, b) => far(a, place, aspect) - far(b, place, aspect))[0];
     const distance = nearest ? far(nearest, place, aspect) / this.size : Infinity;
-    const on = distance < ROUND * 1.5;
+    const on = distance < ROUND * NEAR;
     const off = distance > ROUND * 2.4;
     // A hand that only passes over the place on its way has not laid anything there.
     if (on && this.restAt && far(nearest, this.restAt, aspect) < CALM * this.size) {

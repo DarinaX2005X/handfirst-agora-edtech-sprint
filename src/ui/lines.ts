@@ -8,6 +8,8 @@ export type Drawn = {
   flash: number;
   /** Where something has still to be put. */
   places?: { x: number; y: number; r: number; done: boolean }[];
+  /** Where the head would be. Without it nobody knows which end of a cushion is up. */
+  head?: Spot & { r: number };
 };
 
 /** The points of each finger from the wrist to the tip, in the order of MediaPipe. */
@@ -43,9 +45,31 @@ export function drawLines(canvas: HTMLCanvasElement, d: Drawn) {
     pen.lineWidth = unit * (0.6 + d.flash * 0.7);
     pen.stroke();
   }
+  if (d.head) {
+    // Two closed eyes and a mouth say what it is, also in a picture shown like a mirror.
+    const [x, y, r] = [d.head.x * w, d.head.y * h, d.head.r * h];
+    pen.beginPath();
+    pen.arc(x, y, r, 0, Math.PI * 2);
+    pen.fillStyle = "rgba(255, 246, 240, 0.55)";
+    pen.fill();
+    pen.strokeStyle = "#FFF6F0";
+    pen.lineWidth = unit * 0.6;
+    pen.stroke();
+    pen.strokeStyle = "#3A0A1E";
+    pen.lineWidth = unit * 0.5;
+    for (const [dx, dy, size, from, to] of [
+      [-0.36, -0.05, 0.16, 0.15, 0.85],
+      [0.36, -0.05, 0.16, 0.15, 0.85],
+      [0, 0.34, 0.2, 0.2, 0.8],
+    ]) {
+      pen.beginPath();
+      pen.arc(x + dx * r, y + dy * r, size * r, from * Math.PI, to * Math.PI);
+      pen.stroke();
+    }
+  }
   for (const p of d.places ?? []) {
     pen.beginPath();
-    pen.arc(p.x * w, p.y * h, p.r * w, 0, Math.PI * 2);
+    pen.arc(p.x * w, p.y * h, p.r * h, 0, Math.PI * 2);
     pen.strokeStyle = p.done ? "#A6F2D9" : "#FFB13D";
     pen.lineWidth = unit;
     pen.setLineDash(p.done ? [] : [unit * 2.4, unit * 2.2]);

@@ -58,6 +58,8 @@ export const sayVi: Same<typeof say> = {
     "both-hands": "Dùng cả hai tay",
     "keep-holding": "Giữ nguyên",
     "stand-clear": "Bỏ tay ra, đừng ai chạm vào",
+    "machine-looks": "Máy đang phân tích nhịp tim. Đừng chạm vào",
+    "shock-given": "Sốc xong rồi. Ép tim lại liền",
     "start-again": "Ép tim lại liền",
   },
   step: {

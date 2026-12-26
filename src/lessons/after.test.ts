@@ -22,7 +22,7 @@ const FINDINGS: Record<Exclude<FindingId, "sharp">, Pick<Finding, "unit" | "goal
   "pad-places": { unit: "times", goal: { min: 2 } },
   "time-to-shock": { unit: "seconds", goal: { max: 30 } },
   "hands-off": { unit: "times", goal: { max: 0 } },
-  restart: { unit: "seconds", goal: { max: 10 } },
+  restart: { unit: "seconds", goal: { max: 5 } },
 };
 
 const run = (...stretches: Stretch[]) => after(judgeRecording(computedCompressions(stretches)).result);

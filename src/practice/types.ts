@@ -100,6 +100,10 @@ export type HintCode =
   | "both-hands"
   | "keep-holding"
   | "stand-clear"
+  /** Everybody is away, and the machine has not decided yet. */
+  | "machine-looks"
+  /** The moment of the shock, and what comes at once after it. */
+  | "shock-given"
   | "start-again";
 
 export type Unit = "per-minute" | "times" | "seconds" | "share" | "degrees" | "metres-per-second";
@@ -251,8 +255,10 @@ export interface Sight {
   hands: { side: "left" | "right"; points: Point[]; sure: number }[];
   /** Outline of the cushion or another thing, when the practice looks for one. */
   thing: Point[] | null;
-  /** Where the learner should put something. */
+  /** Where the learner should put something. The radius is in heights of the picture. */
   places: { id: StepCode | "cushion"; x: number; y: number; r: number; done: boolean }[];
+  /** Where the head of the person would be, when the place of the chest is known. A cushion has none. */
+  head?: Point & { r: number };
   /** The movement itself, -1 (up) to 1 (down), for a line or a bar that moves with the hands. */
   push: number | null;
   /** Milliseconds of work per picture and pictures per second. */

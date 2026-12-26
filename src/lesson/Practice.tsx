@@ -274,6 +274,7 @@ function useSightLines(practice: Session, told?: (aspect: number) => void) {
           hands: s.hands.filter((h) => h.sure > 0.5).map((h) => h.points),
           thing: s.thing,
           places: s.places,
+          head: s.head,
           bent,
           flash,
         });

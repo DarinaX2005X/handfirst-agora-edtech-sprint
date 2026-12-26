@@ -110,7 +110,8 @@ baby doll and on other dolls. Of 65 pushes 7 are missed, before it was 23. Nothi
 minute of two talking hands. The films were used for building. Two thumbs on a towel are untried.
 
 **Defibrillator round.** The compressions as above. Pads, paper, hands off and the restart are only
-calculated.
+calculated. Two limits are our own choice, because the guidelines give no number for somebody who
+is alone: thirty seconds from the last push to the shock, and five from the shock to the next push.
 
 **Back blows.** One film with a trainer who strikes for real, two blows. The first lands before his
 hand has rested on the place, so only the second one counts now. In 10.6 minutes of people who

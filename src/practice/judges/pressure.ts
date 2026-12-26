@@ -94,7 +94,7 @@ export class PressureJudge implements Judge {
 
     const goal = (length ?? 60000) / 1000;
     const sight = sightOf(look, aspect, this.pace.push(look.t));
-    if (this.wound) sight.places = [{ id: "hold", ...this.wound, r: LEFT * size, done: this.pressing }];
+    if (this.wound) sight.places = [{ id: "hold", ...this.wound, r: 0.2 * size, done: this.pressing }];
     this.now = {
       enough,
       trouble,

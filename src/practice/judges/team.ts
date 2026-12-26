@@ -131,7 +131,7 @@ export class TeamJudge implements Judge {
         arms: [],
         hands: [],
         thing: null,
-        places: this.pushes.learned ? [{ id: "compress", ...this.pushes.place, r: 0.12, done: this.rhythm.rate !== null }] : [],
+        places: this.pushes.learned ? [{ id: "compress", ...this.pushes.place, r: 0.2, done: this.rhythm.rate !== null }] : [],
         push: Math.max(-1, Math.min(1, (this.middle - y) / this.swing)),
         cost: { work: look.work ?? 0, fps: this.pace.push(look.t) },
       },

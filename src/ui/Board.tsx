@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { knock } from "@/lib/sound";
-import type { Practice, PracticeState, Reading, Rep } from "@/practice/types";
+import type { HintCode, Practice, PracticeState, Reading, Rep } from "@/practice/types";
 import { useDecimal, useWords } from "@/words";
 import { unit } from "@/words/count";
 import { useSay } from "@/words/say";
@@ -10,6 +10,11 @@ import { Beats } from "./Beats";
 import styles from "./Board.module.css";
 import { Pace } from "./Pace";
 import { useCoach } from "./useCoach";
+
+/** They say that all is well, or what is going on. Every other hint asks for a change. */
+const CALM: (HintCode | null)[] = [null, "good-rhythm", "keep-holding", "machine-looks"];
+/** These cannot wait until the last sentence has been out for a while. */
+const URGENT: (HintCode | null)[] = ["stand-clear", "shock-given"];
 
 type Props = {
   practice: Practice;
@@ -64,9 +69,11 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
   const hint = running && state.hint ? say.hint[state.hint] : null;
   const step = seen && state.step ? say.step[state.step] : state.stage === "ready" ? words.practice.ready : null;
   const alert = trouble ? say.trouble[trouble] : (hint ?? step);
-  const calm = !trouble && (!hint || state.hint === "good-rhythm");
+  const calm = !trouble && (!hint || CALM.includes(state.hint));
+  // The places for the pads are low in the picture, and they have to be seen until the shock.
+  const high = state.step === "pad-one" || state.step === "pad-two" || state.step === "clear";
   // The recordings are named after whole sentences, and a hint on the screen has no full stop.
-  useCoach(trouble ? say.trouble[trouble] : hint ? `${hint}.` : null, state.hint === "good-rhythm", loud);
+  useCoach(trouble ? say.trouble[trouble] : hint ? `${hint}.` : null, { praise: CALM.includes(state.hint), urgent: URGENT.includes(state.hint) }, loud);
 
   return (
     <div className={styles.board}>
@@ -78,7 +85,7 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
             {live}
           </p>
         )}
-        <p className={styles.hint} data-calm={calm || undefined} data-trouble={!!trouble || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
+        <p className={styles.hint} data-calm={calm || undefined} data-trouble={!!trouble || undefined} data-high={high || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
           {alert}
         </p>
       </figure>
@@ -87,6 +94,13 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
           <strong ref={main}>{shown(first)}</strong>
           <span>
             {target !== null && first?.id === "count" && `${words.practice.result.of} ${target} `}
+            {/* "6 Pause" would read as six of them. */}
+            {first?.unit === "seconds" && (
+              <>
+                {say.unit.seconds}
+                <br />
+              </>
+            )}
             {counted}
           </span>
         </p>

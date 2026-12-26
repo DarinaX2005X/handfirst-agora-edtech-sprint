@@ -98,7 +98,7 @@ export class BlowsJudge implements Judge {
     const sight = sightOf(look, aspect, this.pace.push(look.t));
     sight.push = push;
     const place = this.main && this.tracks[this.main].spot;
-    if (place) sight.places = [{ id: "blows", ...place, r: 0.2 * size, done: false }];
+    if (place) sight.places = [{ id: "blows", ...place, r: 0.35 * size, done: false }];
     const began = this.reps[0]?.at ?? null;
     this.now = {
       enough: enough && this.main !== null,

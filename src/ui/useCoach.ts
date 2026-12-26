@@ -17,7 +17,7 @@ const STAYS = 400;
  * Says aloud what the screen says at this moment. Whoever pushes looks at the cushion, and nobody sees a phone
  * that lies under one. A sentence without a recording stays silent.
  */
-export function useCoach(sentence: string | null, praise: boolean, loud: boolean): void {
+export function useCoach(sentence: string | null, { praise, urgent }: { praise: boolean; urgent: boolean }, loud: boolean): void {
   const lang = useLang();
   const last = useRef({ sentence: "", at: -Infinity });
   useEffect(() => {
@@ -26,7 +26,7 @@ export function useCoach(sentence: string | null, praise: boolean, loud: boolean
     let timer: ReturnType<typeof setTimeout>;
     const plan = () => {
       const { at, sentence: before } = last.current;
-      const rest = before !== sentence ? GAP : praise ? PRAISE : AGAIN;
+      const rest = before !== sentence ? (urgent ? 0 : GAP) : praise ? PRAISE : AGAIN;
       timer = setTimeout(speak, Math.max(STAYS, at + rest - performance.now()));
     };
     const speak = async () => {
@@ -41,7 +41,7 @@ export function useCoach(sentence: string | null, praise: boolean, loud: boolean
       gone = true;
       clearTimeout(timer);
     };
-  }, [sentence, praise, loud, lang]);
+  }, [sentence, praise, urgent, loud, lang]);
   useEffect(() => {
     if (!loud) return;
     // The switch on the phone of the emergency call turns off the same voice.

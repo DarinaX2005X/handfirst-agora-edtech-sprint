@@ -21,7 +21,7 @@ export const RULES: Record<PracticeId, Rule[]> = {
   "baby-compressions": push,
   "defibrillator-round": [
     { id: "hands-off", yet: (v) => v > 0 },
-    { id: "restart", yet: (v) => v > 10 },
+    { id: "restart", yet: (v) => v > 5 },
     { id: "pad-places", yet: (v) => v < 2 },
     speed,
   ],

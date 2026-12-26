@@ -63,6 +63,8 @@ export const say = {
     "both-hands": "Use both hands",
     "keep-holding": "Keep holding",
     "stand-clear": "Hands off, nobody touches",
+    "machine-looks": "The machine is looking at the heart. Stay away",
+    "shock-given": "Shock given. Push again now",
     "start-again": "Start compressions again now",
   } satisfies Record<HintCode, string>,
 

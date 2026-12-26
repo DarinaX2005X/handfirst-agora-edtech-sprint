@@ -55,6 +55,16 @@
   background: var(--leaf);
 }
 
+/* Away from the places for the pads, and below the line that says that the camera is on. */
+.hint[data-high] {
+  top: 14px;
+  bottom: auto;
+}
+
+.live ~ .hint[data-high] {
+  top: 68px;
+}
+
 .live {
   position: absolute;
   left: 16px;
@@ -96,7 +106,7 @@
 
 .count {
   display: flex;
-  align-items: baseline;
+  align-items: last baseline;
   gap: 12px;
 }
 

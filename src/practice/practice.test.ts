@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computedCompressions } from "./computed/compressions";
 import { computedBlows, computedHold, computedRound } from "./computed/round";
-import { judgeRecording } from "./judges";
+import { judgeFor, judgeRecording } from "./judges";
 import { LedJudge } from "./judges/led";
 import type { PracticeEvent, PracticeResult, Recording } from "./types";
 
@@ -101,6 +101,43 @@ describe("a round with a defibrillator, calculated movements", () => {
 
   it("notices a late restart", () => {
     expect(value(judgeRecording(computedRound({ late: 13000 })).result, "restart").verdict).toBe("not-yet");
+  });
+
+  it("does not call half a minute without a push good, nor a slow restart", () => {
+    const slow = judgeRecording(computedRound({ late: 6000 })).result;
+    expect(value(slow, "restart")).toMatchObject({ verdict: "not-yet", goal: { max: 5 } });
+    const run = computedRound();
+    // Somebody who looks for the second sheet for a long time: everything after the first pad comes later.
+    const from = steps(run) && judgeRecording(run).events.find((e) => e.type === "step" && e.step === "pad-two" && !e.done)!.at;
+    const [before, after] = [run.looks!.filter((l) => l.t <= from), run.looks!.filter((l) => l.t > from)];
+    const still = Array.from({ length: 900 }, (_, i) => ({ ...before[before.length - 1], t: from + (i + 1) * 33 }));
+    const late = judgeRecording({ ...run, looks: [...before, ...still, ...after.map((l) => ({ ...l, t: l.t + 900 * 33 }))] }).result;
+    expect(value(late, "time-to-shock").value).toBeGreaterThan(30);
+    expect(value(late, "time-to-shock")).toMatchObject({ verdict: "not-yet", goal: { max: 30 } });
+  });
+
+  it("keeps the clock running from the last push to the next one, and announces the shock", () => {
+    const run = computedRound();
+    const judge = judgeFor("defibrillator-round", "camera", { aspect: run.aspect, target: null, length: null });
+    const hints: string[] = [];
+    let running = false;
+    let clock = 0;
+    for (const look of run.looks!) {
+      judge.look!(look);
+      const { now } = judge;
+      running ||= now.began !== null;
+      if (running) expect(now.began).not.toBeNull();
+      if (now.hint && now.hint !== hints[hints.length - 1]) hints.push(now.hint);
+      const first = now.readings[0];
+      if (now.step === "pad-one" || now.step === "pad-two") expect(first.id).toBe("pause");
+      if (hints[hints.length - 1] === "shock-given" && first.id === "pause") {
+        expect(first.value!).toBeGreaterThan(clock);
+        clock = first.value!;
+      }
+    }
+    expect(clock).toBeGreaterThan(5);
+    expect(hints.indexOf("machine-looks")).toBeGreaterThan(-1);
+    expect(hints.indexOf("shock-given")).toBe(hints.indexOf("machine-looks") + 1);
   });
 
   it("says it is not sure when the paper cannot be told from the cushion", () => {
