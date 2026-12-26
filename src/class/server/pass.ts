@@ -15,7 +15,11 @@ const PASS = new RegExp(`^(${SIGNS}{22})\\.(${SIGNS}{22})\\.(${SIGNS}{8})$`);
 const SECRET = new RegExp(`^${SIGNS}{22}$`);
 
 export const print = (what: string, key: string) => createHash("sha256").update(`${what}:${key}`).digest("base64url");
-export const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+export const same = (a: string, b: string) => {
+  // Bytes are compared and not letters: some letters take two, and then the lengths differ after all.
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 /** Made once for each store and kept in it. It opens nothing: without it a guess only becomes more expensive for us. */
 const secrets = new WeakMap<Store, Promise<string>>();

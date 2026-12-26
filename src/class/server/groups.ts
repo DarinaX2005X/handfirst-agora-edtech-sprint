@@ -44,6 +44,10 @@
  * A stranger
  *   does   make a class of their own, and try codes, slowly (see guard.ts)
  *
+ * Vercel, once a day, with the secret CRON_SECRET (see daily.ts)
+ *   does   make the server ask the store for one record that belongs to no class
+ *   never  gets an answer with anything in it
+ *
  * A computer that others use as well
  *   holds  the keys in its browser (src/class/mine.ts) until somebody leaves or forgets the class. A key is
  *          written down in two moments only: when a class is made or joined, and when somebody says that a
