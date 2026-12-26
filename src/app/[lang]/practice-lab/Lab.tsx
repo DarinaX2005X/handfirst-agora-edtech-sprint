@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CameraSession } from "@/lesson/camera";
 import { Square } from "@/lesson/Square";
 import { type Practice, type PracticeEvent, type PracticeId, type PracticeResult, type PracticeState, type Recording, type Way, PRACTICES, createPractice, loadExample, say } from "@/practice";
 import styles from "./lab.module.css";
@@ -17,21 +18,27 @@ export function Lab() {
   const [replaying, setReplaying] = useState(false);
   const [real, setReal] = useState("");
   const [note, setNote] = useState("");
-  const video = useRef<HTMLVideoElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
   const graph = useRef<HTMLCanvasElement>(null);
   const practice = useRef<Practice | null>(null);
+  /** The camera of the lesson, with the same rules for when it goes off. */
+  const session = useRef<CameraSession | null>(null);
   const cost = useRef<HTMLParagraphElement>(null);
 
   const begin = useCallback(
     (replay?: Recording) => {
+      session.current?.end();
+      session.current = null;
       practice.current?.close();
       setLines([]);
       setReal("");
       setNote("");
       setReplaying(Boolean(replay));
-      const p = createPractice(replay?.practice ?? id, { way, video: video.current, replay, record: true });
+      if (!replay && way === "camera") session.current = CameraSession.open(id, { record: true });
+      const p = session.current?.practice ?? createPractice(replay?.practice ?? id, { way, replay, record: true });
       practice.current = p;
+      picture.current?.replaceChildren(...(session.current ? [session.current.video] : []));
       const trace: Trace = { push: [], reps: [] };
       p.onState(setState);
       p.onEvent((event) => {
@@ -46,12 +53,28 @@ export function Lab() {
         if (graph.current) drawTrace(graph.current, trace, sight.at);
         if (cost.current) cost.current.textContent = `${sight.cost.work.toFixed(0)} ms for a picture, ${sight.cost.fps.toFixed(0)} pictures a second`;
       });
-      void p.start();
+      if (!session.current) void p.start();
+      setState(p.state);
+      // Hidden before the first sure push: the run is over without a result, and one may start again.
+      session.current?.onEnd(() => setState((now) => (practice.current === p && now?.stage !== "finished" ? null : now)));
     },
     [id, way],
   );
 
-  useEffect(() => () => practice.current?.close(), []);
+  const stop = () => (session.current ? session.current.stop() : practice.current?.stop());
+
+  useEffect(() => {
+    // The session looks after the camera itself; the sensor of a phone has to be stopped here.
+    const hidden = () => {
+      if (document.visibilityState === "hidden" && !session.current && practice.current?.state.stage === "doing") practice.current.stop();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      session.current?.end();
+      practice.current?.close();
+    };
+  }, []);
 
   const open = async (file: File | undefined) => {
     if (file) begin(JSON.parse(await file.text()) as Recording);
@@ -77,7 +100,7 @@ export function Lab() {
 
   return (
     <main className={styles.lab}>
-      {running && way === "phone" && !replaying && <Shield state={state!} stop={() => practice.current?.stop()} />}
+      {running && way === "phone" && !replaying && <Shield state={state!} stop={stop} />}
       <h1>Practice lab</h1>
       <p>
         Do a practice for a minute and compare the numbers with what you really did. The picture stays on this device and is never kept. Only
@@ -120,7 +143,7 @@ export function Lab() {
           </select>
         </label>
         {running ? (
-          <button onClick={() => practice.current?.stop()}>Stop</button>
+          <button onClick={stop}>Stop</button>
         ) : (
           <button onClick={() => begin()}>{stage === "finished" ? "Again" : "Start"}</button>
         )}
@@ -149,7 +172,7 @@ export function Lab() {
 
       <div className={styles.stage} data-way={way}>
         <div className={styles.picture} data-replay={replaying}>
-          <video ref={video} playsInline muted />
+          <div ref={picture} />
           <canvas ref={over} />
         </div>
         <section className={styles.now} aria-live="polite">

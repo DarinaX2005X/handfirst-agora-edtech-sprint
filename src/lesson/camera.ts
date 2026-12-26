@@ -1,5 +1,5 @@
 import { createPractice } from "@/practice";
-import type { Practice, PracticeId, PracticeState } from "@/practice/types";
+import type { Practice, PracticeId, PracticeOptions, PracticeState } from "@/practice/types";
 
 /**
  * One session with the camera, from the press that opened it to its end.
@@ -18,17 +18,17 @@ export class CameraSession {
   private readonly listeners = new Set<() => void>();
 
   /** Call it from a press. */
-  static open(id: PracticeId): CameraSession {
-    const session = new CameraSession(id);
+  static open(id: PracticeId, options: Pick<PracticeOptions, "record"> = {}): CameraSession {
+    const session = new CameraSession(id, options);
     void session.practice.start();
     return session;
   }
 
-  private constructor(id: PracticeId) {
+  private constructor(id: PracticeId, options: Pick<PracticeOptions, "record">) {
     this.video = document.createElement("video");
     this.video.muted = true;
     this.video.playsInline = true;
-    this.practice = createPractice(id, { way: "camera", video: this.video });
+    this.practice = createPractice(id, { ...options, way: "camera", video: this.video });
     this.offs.push(
       this.practice.onState((s: PracticeState) => {
         if (s.stage === "finished" || s.stage === "failed") this.release();
