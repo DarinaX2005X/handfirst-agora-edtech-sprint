@@ -67,49 +67,51 @@ export function Own({ view, pass, link, camebyLink, makeLink, change, end, forge
           )}
         </div>
       </div>
-      <div>
-        <h3>{t.forget}</h3>
-        <p>{sure !== "forget" ? t.forgetLine : `${lost ? t.forgetLost : t.forgetStays} ${camebyLink && view.link ? t.forgetHeld : t.forgetHistory}`}</p>
-        <div className={styles.outs}>
-          {sure === "forget" ? (
-            <>
-              <Action small disabled={busy === "forget"} onClick={() => work("forget", () => forget(camebyLink && !!view.link))}>
-                {camebyLink && view.link ? t.forgetBoth : t.forgetYes}
-              </Action>
-              {camebyLink && view.link && (
-                <Action small tone="paper" disabled={busy === "forget"} onClick={() => work("forget", () => forget(false))}>
-                  {t.forgetKeep}
+      <div className={styles.ways}>
+        <div>
+          <h3>{t.forget}</h3>
+          <p>{sure !== "forget" ? t.forgetLine : `${lost ? t.forgetLost : t.forgetStays} ${camebyLink && view.link ? t.forgetHeld : t.forgetHistory}`}</p>
+          <div className={styles.outs}>
+            {sure === "forget" ? (
+              <>
+                <Action small disabled={busy === "forget"} onClick={() => work("forget", () => forget(camebyLink && !!view.link))}>
+                  {camebyLink && view.link ? t.forgetBoth : t.forgetYes}
                 </Action>
-              )}
-              <Action small tone="paper" onClick={() => setSure(null)}>
-                {words.cancel}
+                {camebyLink && view.link && (
+                  <Action small tone="paper" disabled={busy === "forget"} onClick={() => work("forget", () => forget(false))}>
+                    {t.forgetKeep}
+                  </Action>
+                )}
+                <Action small tone="paper" onClick={() => setSure(null)}>
+                  {words.cancel}
+                </Action>
+              </>
+            ) : (
+              <Action small tone="paper" onClick={() => setSure("forget")}>
+                {t.forget}
               </Action>
-            </>
-          ) : (
-            <Action small tone="paper" onClick={() => setSure("forget")}>
-              {t.forget}
-            </Action>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-      <div>
-        <h3>{t.end}</h3>
-        <p>{sure === "end" ? t.endSure : t.endLine(days.full(view.ends))}</p>
-        <div className={styles.outs}>
-          {sure === "end" ? (
-            <>
-              <Action small disabled={busy === "end"} onClick={() => work("end", end)}>
-                {t.endYes}
+        <div>
+          <h3>{t.end}</h3>
+          <p>{sure === "end" ? t.endSure : t.endLine(days.full(view.ends))}</p>
+          <div className={styles.outs}>
+            {sure === "end" ? (
+              <>
+                <Action small disabled={busy === "end"} onClick={() => work("end", end)}>
+                  {t.endYes}
+                </Action>
+                <Action small tone="paper" onClick={() => setSure(null)}>
+                  {words.cancel}
+                </Action>
+              </>
+            ) : (
+              <Action small tone="paper" onClick={() => setSure("end")}>
+                {t.end}
               </Action>
-              <Action small tone="paper" onClick={() => setSure(null)}>
-                {words.cancel}
-              </Action>
-            </>
-          ) : (
-            <Action small tone="paper" onClick={() => setSure("end")}>
-              {t.end}
-            </Action>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </section>

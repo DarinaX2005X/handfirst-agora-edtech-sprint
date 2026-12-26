@@ -6,7 +6,7 @@
   background: var(--wall-deep);
 }
 
-.own h2 {
+.own > h2 {
   grid-column: 1 / -1;
   font-size: 2.25rem;
 }
@@ -15,7 +15,13 @@
   font-size: 1.75rem;
 }
 
-.own > div {
+/* Another part of the site draws this one, with its own distances. */
+.own > div > p {
+  margin: 0;
+}
+
+.own > div,
+.ways > div {
   display: grid;
   align-content: start;
   justify-items: start;
@@ -24,6 +30,11 @@
 
 .own > .note {
   grid-column: span 2;
+}
+
+.own > .ways {
+  justify-items: stretch;
+  gap: 44px;
 }
 
 .own label {
