@@ -8,7 +8,7 @@ import { solve, wear } from "../pose";
 import { defibrillator, dialled, mandarin, phone, stool } from "../props";
 import { Spring, stroke } from "../spring";
 import { CASTS, Lamp } from "../studio";
-import { BYSTANDERS, dialling, lying, pressing, pressingAt, shaking, watching } from "./poses";
+import { BYSTANDERS, dialling, hurrying, lying, pressing, pressingAt, shaking, tilting } from "./poses";
 import type { LessonScene } from "./room";
 
 export type Moment = "found" | "answer" | "call" | "breath" | "hands" | "speed" | "goon";
@@ -21,14 +21,14 @@ const VIEWS: Record<Moment, View> = {
   found: { from: [-1.25, 1.05, 2.9], at: [0.2, 0.36, 0], fov: 27 },
   answer: { from: [-1.25, 1.0, 1.95], at: [-0.1, 0.47, -0.16], fov: 29 },
   call: { from: [-1.1, 0.98, 2.3], at: [0.02, 0.56, -0.12], fov: 29 },
-  breath: { from: [-0.42, 0.62, 1.75], at: [-0.03, 0.26, -0.05], fov: 24 },
+  breath: { from: [-0.5, 0.66, 1.85], at: [-0.12, 0.27, -0.05], fov: 26 },
   hands: { from: [-0.12, 1.5, 1.15], at: [0, 0.2, 0], fov: 26 },
   speed: { from: [-1.35, 0.95, 2.35], at: [0.06, 0.52, -0.1], fov: 26 },
   goon: { from: [1.0, 1.2, 3.3], at: [0.24, 0.74, -0.2], fov: 32 },
 };
 
 /** The middle of the lower half of the breastbone of the lying man. */
-const TARGET = { x: 0.012, z: 0 };
+const TARGET = { x: 0, z: 0 };
 
 /** One room for the whole lesson. The camera moves, and the people change what they do. */
 export class LessonRoom implements LessonScene {
@@ -45,10 +45,12 @@ export class LessonRoom implements LessonScene {
   private lan!: Person;
   private minh!: Person;
   private nam!: Person;
-  private poses!: Record<"press" | "pressed" | "shakeA" | "shakeB" | "dial" | "tap" | "watch", Solved>;
+  private poses!: Record<"press" | "pressed" | "shakeA" | "shakeB" | "dial" | "tap" | "tilt" | "comes", Solved>;
   private helperA!: Solved;
   private helperB!: Solved;
   private flat!: Solved;
+  /** The same man with his head back and the airway open. */
+  private open!: Solved;
   private readonly mobile: THREE.Group;
   private readonly held: THREE.Group;
   private readonly aed: THREE.Group;
@@ -67,7 +69,8 @@ export class LessonRoom implements LessonScene {
   private readonly spot = { x: -0.16, z: 0.12, tx: -0.16, tz: 0.12 };
   private handsSolved: Solved | null = null;
   private down = 0;
-  private presence = 0;
+  /** Somebody has been sent for a defibrillator and is back with it. */
+  private fetched = false;
   private beaten = false;
   private pressed = false;
   /** She shows the speed by herself until the learner begins to push. */
@@ -129,11 +132,13 @@ export class LessonRoom implements LessonScene {
       shakeB: s(shaking(1)),
       dial: s(dialling(0)),
       tap: s(dialling(1)),
-      watch: s(watching),
+      tilt: s(tilting),
+      comes: s(hurrying),
     };
     this.helperA = solve(this.nam, BYSTANDERS.asking(0));
     this.helperB = solve(this.nam, BYSTANDERS.asking(1));
     this.flat = solve(this.minh, lying);
+    this.open = solve(this.minh, { ...lying, neck: [0, -0.32, 0], head: [0, -0.48, 0] });
     this.tick(0);
   }
 
@@ -141,16 +146,15 @@ export class LessonRoom implements LessonScene {
     if (!(picture in VIEWS)) return;
     const moment = picture as Moment;
     if (moment === this.moment && !atOnce) return;
-    this.before = this.stand()[0];
+    // Nobody is there at first. She comes in from the side and kneels down.
+    this.before = this.moment === "found" ? this.poses.comes : this.stand()[0];
+    this.fetched = false;
     this.moment = moment;
     this.fromView = structuredClone(this.view);
     this.blend = this.glide = atOnce ? 1 : 0;
     this.clock = 0;
     this.auto = true;
-    if (atOnce) {
-      this.presence = moment === "found" || moment === "breath" ? 0 : 1;
-      Object.assign(this.view, structuredClone(VIEWS[moment]));
-    }
+    if (atOnce) Object.assign(this.view, structuredClone(VIEWS[moment]));
   }
 
   /** Every picture of the lesson, to be drawn once before it begins. */
@@ -187,6 +191,10 @@ export class LessonRoom implements LessonScene {
 
   jolt() {
     this.shake = 1;
+  }
+
+  picked(i: number) {
+    if (this.moment === "goon" && i === 0) this.fetched = true;
   }
 
   breathe(kind: string) {
@@ -226,8 +234,9 @@ export class LessonRoom implements LessonScene {
       case "call":
         return [p.dial, p.tap, this.tapped];
       case "found":
+        return [p.comes, p.comes, 0];
       case "breath":
-        return [p.watch, p.watch, 0];
+        return [p.tilt, p.tilt, 0];
       case "hands":
         return [this.handsSolved ?? p.press, this.handsSolved ?? p.press, 0];
       default:
@@ -263,17 +272,16 @@ export class LessonRoom implements LessonScene {
     const [a, b, k] = this.stand();
     if (t < 1 && this.before) wear(this.lan, this.before, a, t);
     else wear(this.lan, a, b, k);
-    // Nobody is there at first; she comes with the first step.
-    const wanted = m === "found" || m === "breath" ? 0 : 1;
-    this.presence += (wanted - this.presence) * Math.min(1, dt * 9);
-    this.lan.mesh.visible = this.presence > 0.02;
-    this.lan.mesh.position.set(0, 0, (1 - this.presence) * -1.6);
+    this.lan.mesh.visible = m !== "found";
     this.held.visible = m === "call";
     this.mobile.visible = m !== "found" && m !== "answer" && m !== "call";
-    this.aed.visible = this.nam.mesh.visible = m === "goon";
+    this.nam.mesh.visible = m === "goon";
+    this.aed.visible = m === "goon" && this.fetched;
     if (m === "goon") wear(this.nam, this.helperA, this.helperB, still ? 0.4 : 0.5 + 0.5 * Math.sin(this.clock * 1.8));
 
-    wear(this.minh, this.flat);
+    // Only her hands lay his head back, so it begins when they have arrived.
+    const back = m === "breath" ? Math.min(1, Math.max(0, (this.clock - 0.7) / 0.9)) : 0;
+    wear(this.minh, this.flat, this.open, back * back * (3 - 2 * back));
     const u = (this.minh.mesh.material as THREE.ShaderMaterial).uniforms;
     (u.dent.value as THREE.Vector4).set(0, 0.24, 0, this.down * 0.055);
     const neck = this.minh.bones[bone("neck")];

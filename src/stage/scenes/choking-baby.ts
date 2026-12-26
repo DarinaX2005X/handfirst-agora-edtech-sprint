@@ -47,7 +47,7 @@ const LIES = {
   /** Face down along the forearm, the head lower than the chest. */
   prone: { chest: [0.1, 0.735, 0.27], up: [-0.1, -0.3, 0.95], front: [0.05, -0.95, -0.3] },
   /** On its back on the thighs, the head towards the knees and a little lower. */
-  supine: { chest: [0.02, 0.69, 0.25], up: [0, -0.2, 0.98], front: [0, 0.98, 0.2] },
+  supine: { chest: [0.02, 0.695, 0.285], up: [0, -0.2, 0.98], front: [0, 0.98, 0.2] },
   /** On its back on the floor, the feet towards her. */
   floor: { chest: [0, 0.075, 0.42], up: [0, 0, 1], front: [0, 1, 0] },
 } satisfies Record<string, Lie>;
@@ -110,11 +110,12 @@ export const HER = {
   /** Both hands around the chest, the thumbs on the breastbone. `down` 1: pressed. */
   thumbs: null as unknown as Pose,
   pushed: null as unknown as Pose,
-  /** The baby no longer reacts: both hands lie beside it. */
+  /** The baby no longer reacts: one hand under the head, the other one on the belly, the face free. */
   still: {
-    ...sits(0.45),
-    handL: { at: [0.13, 0.69, 0.2], fingers: [-0.4, 0.1, 0.9], palm: [-0.8, 0.4, 0], elbow: [1, -0.1, -0.4], bend: EASY },
-    handR: { at: [-0.11, 0.7, 0.42], fingers: [0.4, 0.2, 0.9], palm: [0.8, 0.4, 0], elbow: [-1, -0.1, -0.3], bend: EASY },
+    ...sits(0.35),
+    head: [-0.06, 0.24, 0.02],
+    handL: { at: [0.13, 0.755, 0.17], fingers: [-0.85, -0.25, 0.4], palm: [-0.15, -0.95, 0.1], elbow: [1, -0.1, -0.4], bend: EASY },
+    handR: { at: [-0.03, 0.585, 0.345], fingers: [0.3, 0.14, 0.94], palm: [0.2, 0.97, -0.1], elbow: [-1, -0.2, -0.3], bend: [0.2, 0.2, 0.22, 0.24, 0.28], spread: 0.5 },
   } as Pose,
 };
 /**
@@ -140,11 +141,11 @@ const blow = (land: number): Pose => {
 };
 /** Both hands around the small chest, the thumbs side by side on the lower half of the breastbone, the fingers around to the back. */
 const grip = (down: number): Pose => {
-  const y = 0.758 - down * 0.02;
+  const y = 0.763 - down * 0.02;
   return {
-    ...sits(0.7),
-    handL: { at: [0.111, y, 0.182], fingers: [0, -0.53, 0.85], palm: [-0.67, -0.63, -0.39], elbow: [1, 0.3, -0.35], bend: [0.1, 0.15, 0.4, 0.45, 0.45], spread: 0.2 },
-    handR: { at: [-0.071, y, 0.182], fingers: [0, -0.53, 0.85], palm: [0.67, -0.63, -0.39], elbow: [-1, 0.3, -0.35], bend: [0.1, 0.15, 0.4, 0.45, 0.45], spread: 0.2 },
+    ...sits(0.5),
+    handL: { at: [0.111, y, 0.217], fingers: [0, -0.53, 0.85], palm: [-0.67, -0.63, -0.39], elbow: [1, 0.3, -0.35], bend: [0.1, 0.15, 0.4, 0.45, 0.45], spread: 0.2 },
+    handR: { at: [-0.071, y, 0.217], fingers: [0, -0.53, 0.85], palm: [0.67, -0.63, -0.39], elbow: [-1, 0.3, -0.35], bend: [0.1, 0.15, 0.4, 0.45, 0.45], spread: 0.2 },
   };
 };
 HER.raised = blow(0);

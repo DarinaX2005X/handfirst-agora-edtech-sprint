@@ -2,9 +2,14 @@ import type { HandPose, Pose } from "../pose";
 
 const Q = Math.PI / 2;
 
-/** Hands on top of one another, the lower one flat, the upper one closed between its fingers. */
+/** One hand flat on the chest. */
 const lower: Pick<HandPose, "bend" | "spread"> = { bend: [0.15, 0.02, 0, 0, 0.02], spread: 0.6 };
-const upper: Pick<HandPose, "bend" | "spread"> = { bend: [0.35, 0.5, 0.52, 0.52, 0.5], spread: 0.5 };
+/**
+ * Two hands on top of one another in one direction. Only the heel of the lower one touches the breastbone: its
+ * fingers are lifted off the ribs, and the fingers of the upper one close between them and hold them up.
+ */
+const below: Pick<HandPose, "bend" | "spread"> = { bend: [0.1, -0.05, -0.05, -0.05, -0.05], spread: 1.1 };
+const above: Pick<HandPose, "bend" | "spread"> = { bend: [0.25, 0.26, 0.28, 0.28, 0.26], spread: 1.1 };
 
 /**
  * Kneeling behind somebody who lies across the picture, arms straight, shoulders above the hands.
@@ -13,27 +18,30 @@ const upper: Pick<HandPose, "bend" | "spread"> = { bend: [0.35, 0.5, 0.52, 0.52,
 export function pressing(down: number, top = 0.25, glance = 0): Pose {
   const y = top - down * 0.055;
   const dip = down * 0.05;
+  // Straight arms are as long as they are: for something low she comes down and leans further over it.
+  const low = Math.min(1.3, Math.max(-0.3, (0.25 - top) / 0.114));
   return {
-    hips: [0, 0.475 + down * 0.006, -0.345 + down * 0.012],
-    turn: [0, 0.6 + down * 0.05, 0],
+    hips: [0, 0.459 - low * 0.041 - down * (0.0105 - low * 0.0045), -0.331 - low * 0.052 - down * 0.012],
+    // The left hand lies on top, so the left shoulder is a little higher; that keeps both elbows straight.
+    turn: [0, 0.706 + low * 0.207 + down * 0.06, 0.035],
     spine: [0, 0.16 + down * 0.05, 0],
     chest: [0, 0.1 + down * 0.05, 0],
     neck: [glance * 0.25, -0.2 - down * 0.04, 0],
     head: [glance * 0.45, -0.22 - down * 0.03, glance * -0.05],
-    shoulders: [0.1 - dip, 0.1 - dip],
+    shoulders: [0.16 - dip, 0.08 - dip],
     handL: {
-      at: [0.045, y + 0.062, -0.03],
-      fingers: [-0.86, -0.12, 0.5],
-      palm: [-0.05, -1, -0.12],
+      at: [-0.022, y + 0.028, -0.034],
+      fingers: [0.34, 0.06, 0.94],
+      palm: [0.02, -1, 0.06],
       elbow: [1, 0, -0.35],
-      ...upper,
+      ...above,
     },
     handR: {
-      at: [-0.045, y + 0.03, -0.035],
-      fingers: [0.8, -0.1, 0.6],
-      palm: [0.05, -1, -0.1],
+      at: [-0.036, y - 0.002, -0.026],
+      fingers: [0.34, 0.08, 0.94],
+      palm: [0.03, -1, 0.09],
       elbow: [-1, 0, -0.35],
-      ...lower,
+      ...below,
     },
     footL: { at: [0.13, 0.075, -0.76], toe: [0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [0.12, -0.3, 1] },
     footR: { at: [-0.13, 0.075, -0.76], toe: [-0.05, -0.75, -0.6], sole: [0, 0.6, -0.8], knee: [-0.12, -0.3, 1] },
@@ -68,11 +76,14 @@ export function pressingWithOne(down: number, top: number, other: "forehead" | "
   const y = top - down * 0.05;
   return {
     ...p,
-    turn: [-0.08, p.turn[1], 0],
-    handL: { at: [0.02, y + 0.03, -0.045], fingers: [-0.5, -0.1, 0.85], palm: [0, -1, -0.1], elbow: [1, 0, -0.35], ...lower },
+    // The one shoulder comes above the one hand, so that this arm is straight as well.
+    hips: [p.hips[0] - 0.07, p.hips[1] - 0.004, p.hips[2]],
+    turn: [0.1, p.turn[1], 0],
+    shoulders: [0.06, 0.1],
+    handL: { at: [-0.024, y, -0.03], fingers: [0.1, 0.08, 0.99], palm: [0, -1, 0.09], elbow: [1, 0, -0.35], ...below, spread: 0.5 },
     handR:
       other === "forehead"
-        ? { at: [-0.31, 0.2, -0.12], fingers: [-0.25, -0.35, 0.95], palm: [0, -1, -0.3], elbow: [-1, 0.2, -0.3], bend: [0.1, 0.1, 0.12, 0.14, 0.16], spread: 0.5 }
+        ? { at: [-0.37, 0.175, -0.057], fingers: [0, -0.17, 0.985], palm: [0.118, -0.978, -0.17], elbow: [-1, 0.2, -0.3], bend: [0, 0.12, 0.28, 0.29, 0.29], spread: 0.5 }
         : { at: [-0.17, 0.42, -0.3], fingers: [0.1, -0.75, 0.6], palm: [0.2, -0.5, -0.8], elbow: [-1, 0.1, -0.2], bend: EASY },
   };
 }
@@ -268,23 +279,53 @@ export function pressingAt(x: number, z: number, down = 0): Pose {
   return { ...p, hips: [p.hips[0] + x * 0.8, p.hips[1], p.hips[2] + z * 0.35], handL: move(p.handL), handR: move(p.handR) };
 }
 
-/** Kneeling beside the head, a hand on each shoulder. `shake` runs from -1 to 1. */
+/** Kneeling beside the head, a hand on each shoulder, the throat and the chest free. `shake` runs from -1 to 1. */
 export function shaking(shake: number): Pose {
   const s = shake * 0.022;
   return {
-    hips: [-0.17, 0.44, -0.55],
-    turn: [0, 0.5, 0],
-    spine: [0, 0.2, 0],
-    chest: [0, 0.12, 0],
-    neck: [-0.15, -0.05, 0],
-    head: [-0.3, 0.0, 0.05],
+    hips: [-0.135, 0.45, -0.461],
+    turn: [-0.15, 0.895, 0],
+    spine: [0, 0.298, 0],
+    chest: [0, 0.192, 0],
+    neck: [-0.106, 0.134, 0],
+    head: [-0.273, 0.26, 0.05],
     shoulders: [0.05, 0.05],
-    handL: { at: [-0.135, 0.205 + s * 0.4, -0.27 + s], fingers: [-0.2, -0.3, 0.9], palm: [-0.1, -1, -0.25], elbow: [1, 0.1, -0.2], bend: [0.2, 0.22, 0.24, 0.26, 0.3], spread: 0.4 },
-    handR: { at: [-0.215, 0.225 - s * 0.4, 0.06 + s], fingers: [0.12, -0.35, 0.9], palm: [0.05, -1, -0.35], elbow: [-1, 0.2, -0.1], bend: [0.2, 0.22, 0.24, 0.26, 0.3], spread: 0.4 },
-    footL: { at: [-0.04, 0.09, -0.86], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.12, -0.2, 1] },
-    footR: { at: [-0.3, 0.09, -0.86], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
+    handL: { at: [-0.171, 0.104 + s * 0.4, 0.178 + s], fingers: [-0.1, 0.12, 0.99], palm: [0.26, -0.96, 0.14], elbow: [1, 0.1, -0.2], bend: [0.35, 0.3, 0.36, 0.38, 0.4], spread: 0.4 },
+    handR: { at: [-0.191, 0.201 - s * 0.4, -0.228 + s], fingers: [0.74, -0.66, -0.11], palm: [-0.4, -0.57, 0.72], elbow: [-1, 0.2, -0.1], bend: [0, 0.12, 0.34, 0.4, 0.4], spread: 0.4 },
+    footL: { at: [-0.005, 0.09, -0.8], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.12, -0.2, 1] },
+    footR: { at: [-0.265, 0.09, -0.8], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
   };
 }
+
+/** One hand on the forehead, two fingers of the other one under the bone of the chin, the eyes on the chest. */
+export const tilting: Pose = {
+  hips: [-0.287, 0.414, -0.541],
+  turn: [-0.339, 1.2, 0.046],
+  spine: [0.055, 0.27, 0],
+  chest: [0.178, 0.31, 0],
+  neck: [0.6, -0.123, 0.187],
+  head: [0.103, 0.264, 0],
+  shoulders: [0.05, 0.05],
+  handL: { at: [-0.168, 0.141, -0.142], fingers: [-0.618, -0.048, 0.785], palm: [-0.604, -0.611, -0.512], elbow: [1, 0.1, -0.2], bend: [0, 0.03, 0, 0.9, 0.9], spread: 0.4 },
+  handR: { at: [-0.453, 0.108, 0.017], fingers: [-0.775, -0.63, -0.055], palm: [0.62, -0.74, -0.26], elbow: [-1, 0.2, -0.1], bend: [0, 0.4, 0.38, 0.22, 0.22], spread: 0.4 },
+  footL: { at: [-0.157, 0.09, -0.86], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.12, -0.2, 1] },
+  footR: { at: [-0.417, 0.09, -0.86], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.12, -0.2, 1] },
+};
+
+/** Coming from the side in a hurry, half bent already. */
+export const hurrying: Pose = {
+  hips: [-1.7, 0.86, -0.5],
+  turn: [Q, 0.28, 0],
+  spine: [0, 0.1, 0],
+  chest: [0, 0.08, 0],
+  neck: [0, 0.1, 0],
+  head: [0, 0.14, 0],
+  shoulders: [0.05, 0.05],
+  handL: { at: [-1.42, 1.02, -0.68], fingers: [0.8, 0.4, 0.1], palm: [0.1, -0.7, 0.6], elbow: [-0.6, -0.8, -0.4], bend: EASY },
+  handR: { at: [-1.9, 0.92, -0.26], fingers: [0.5, -0.8, 0], palm: [0.4, 0, -0.9], elbow: [-1, 0, 0.4], bend: EASY },
+  footL: { at: [-1.38, 0.085, -0.6], toe: [1, 0.1, 0], sole: [0, -1, 0], knee: [1, 0, 0] },
+  footR: { at: [-2.05, 0.12, -0.42], toe: [1, -0.5, 0], sole: [-0.5, -1, 0], knee: [1, 0, 0] },
+};
 
 /** Kneeling upright with the phone in the left hand, a finger of the right hand above it. */
 export function dialling(tap: number): Pose {

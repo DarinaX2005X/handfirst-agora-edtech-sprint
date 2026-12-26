@@ -143,9 +143,6 @@ const blowing: Pose = {
   handR: { at: [-0.329, 0.216, -0.104], fingers: [-0.363, -0.336, 0.869], palm: [0.174, -0.941, -0.292], elbow: [-1, 0.2, -0.3], bend: [-0.3, 0.8, 0.75, 0.63, 0.63], spread: 0.1 },
   ...knees(-0.228, -0.84),
 };
-/** For a smaller chest she comes lower and leans further. */
-const nearer = (p: Pose, by: number): Pose => ({ ...p, hips: [p.hips[0], p.hips[1] - by, p.hips[2] - by * 0.35], turn: [p.turn[0], p.turn[1] + by * 1.15, p.turn[2]] });
-
 /** Both hands around the small chest from the side of the feet, the two thumbs side by side on the lower half of the breastbone. */
 const around = (down: number): Pose => ({
   hips: [0, 0.9, -0.58],
@@ -295,8 +292,8 @@ export class SmallRoom extends Room implements LessonScene {
       wait: pair(waiting, waiting, 0.425),
       listen: kind === "baby" ? [listeningLow, listeningLow] : [listening, listening],
       blow: kind === "baby" ? [blowingLow, blowingLow] : [blowing, blowing],
-      one: pair(nearer(pressingWithOne(0, top, "forehead"), 0.09), nearer(pressingWithOne(1, top, "forehead"), 0.09)),
-      two: pair(nearer(pressing(0, top), 0.09), nearer(pressing(0.82, top), 0.09)),
+      one: pair(pressingWithOne(0, top, "forehead"), pressingWithOne(1, top, "forehead")),
+      two: pair(pressing(0, top), pressing(0.82, top)),
       thumbs: [around(0), around(1)],
     };
     this.heads = [0, 1, -1].map((tip) => flat(kind, tip));

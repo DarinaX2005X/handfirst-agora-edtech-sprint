@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useId, useRef } from "react";
 import { DEEPEST } from "@/stage/scenes/inside";
 import { Spring, stroke } from "@/stage/spring";
 import { CLAIMS } from "@/data/sources";
@@ -26,6 +26,7 @@ export function InsideView({ onDepth, lesson }: Props) {
   const figure = useRef<HTMLSpanElement>(null);
   /** Many times a second, so it goes straight to the page. */
   const decimal = useDecimal();
+  const keys = useId();
   const speak = useRef(decimal);
   const write = (cm: number) => {
     const b = box.current;
@@ -147,7 +148,7 @@ export function InsideView({ onDepth, lesson }: Props) {
         aria-valuemax={DEEPEST}
         aria-valuenow={0}
         aria-orientation="vertical"
-        aria-description={t.keys}
+        aria-describedby={keys}
         onPointerDown={hold}
         onPointerMove={pull}
         onPointerUp={free}
@@ -171,7 +172,7 @@ export function InsideView({ onDepth, lesson }: Props) {
           <span ref={figure}>{decimal(0)}</span>
           <small>{t.cm}</small>
         </b>
-        <em aria-hidden="true">{t.keys}</em>
+        <em id={keys}>{t.keys}</em>
       </div>
     </div>
   );
