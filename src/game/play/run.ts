@@ -352,7 +352,7 @@ export abstract class Run {
     this.stage.actors.get(who)?.say(Math.min(long, 0.6 + text.en.length * 0.055));
     const a = this.stage.actors.get(who);
     // Whoever is spoken to looks up, also with both hands on a chest.
-    if (a && this.mode === "push" && dist(a.root, this.frame.x, this.frame.z) < 2.6) this.stage.eyes.lift(1.5);
+    if (a && this.mode === "push" && !who.startsWith("crew") && dist(a.root, this.frame.x, this.frame.z) < 2.6) this.stage.eyes.lift(1.5);
     if (a && a === this.kin) {
       const m = this.stage.me.root;
       a.gaze = { x: m.x + 0.3, y: 1.0, z: m.z };
