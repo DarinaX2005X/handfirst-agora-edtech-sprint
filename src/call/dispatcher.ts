@@ -407,6 +407,8 @@ const first = (m: Mind, f: FactId) => (f === "place" ? 2 : f === "breathing" && 
 const FUMES = { en: /\b(?:gas|smoke|fumes?|exhaust|carbon|chlorine|vapou?rs?|breathed (?:it )?in|inhaled)\b/, vi: /khói|khí|hơi (?:độc|ga)|(?:^| )(?:ga|gas)(?= )|xịt|phun/ };
 const SWALLOWED = { en: /\b(?:took|taken|takes|swallow\w*|drank|drunk|drinks?|ate|eaten|eats|overdos\w*|od'?e?d|heroin|fentanyl|injected|pills?|tablets?)\b/, vi: /uống|nuốt|(?:^| )ăn(?= )|viên/ };
 const YEARS = /^[\s,.]*(?:(?:he|she|they)(?:'s| is| are)|about|around|maybe|like|dạ|khoảng|tầm|chừng|cỡ|chắc|\s)*(\d{1,3})(?:ish)?(?:\s*(?:or so|i think|years?(?: old)?|tuổi|ạ|gì đó))*[\s.!]*$/iu;
+/** First the village, then the house in it: the second answer does not wipe out the first. */
+const AREA = /(?:^| )(?:quận|huyện|xã|phường|thị trấn|thành phố|củ chi|hóc môn|bình chánh|nhà bè|cần giờ|gò vấp|thủ đức|bình thạnh|tân bình|tân phú)(?= |$)/iu;
 const HOUSE = /^[\s,.]*(?:(?:it'?s|it is|number|no\.?|house|nhà|số|dạ|là)[\s,]+)*(\d{1,4}[a-z]?(?:\/\d{1,4}[a-z]?){0,3})[\s,.]*(?:ạ|nha|nhé|á|i think)?[\s.!]*$/iu;
 const SPINE = {
   en: /\b(?:hit|hits|hurt|hurts|injur\w+|broke\w*|bang\w*|landed|cracked|smashed|bump\w*)\b.*\b(?:head|neck|back|spine|skull)\b|\b(?:head|neck|back|spine|skull)\b.*\b(?:hurt|hurts|injur\w+|broke\w*|bleed\w*|wound|pain)\b/,
@@ -1041,6 +1043,9 @@ function merge(m: Mind, u: Understanding, change: ActId[]): { fresh: FactId[]; c
     const heard = u.facts[f]!;
     let old = m.known[f];
     if (f === "place" && old && !(old.value as FactValues["place"]).enough && (heard.value as FactValues["place"]).enough) {
+      const area = (old.value as FactValues["place"]).says;
+      const house = heard.value as FactValues["place"];
+      if (AREA.test(area) && !AREA.test(house.says)) heard.value = { ...house, says: `${house.says}, ${area}` } as never;
       // "At home" was no answer yet: the place counts from the moment in which it can be found.
       delete m.known.place;
       old = undefined;
@@ -1058,7 +1063,7 @@ function merge(m: Mind, u: Understanding, change: ActId[]): { fresh: FactId[]; c
       const b = heard.value as FactValues["place"];
       if (!a.enough || !m.placeSure) {
         // The house number comes in the second sentence: both belong together.
-        const joined = !a.enough && !b.enough && a.lacks === "number" && (b.lacks !== "all" || /\d/.test(b.says)) && !b.says.toLowerCase().includes(a.says.toLowerCase()) ? { says: `${a.says}, ${b.says}`, enough: true, lacks: null } : b;
+        const joined = !a.enough && !b.enough && a.lacks === "number" && (b.lacks !== "all" || /\d/.test(b.says)) && !b.says.toLowerCase().includes(a.says.toLowerCase()) ? { says: `${a.says}, ${b.says}`, enough: true, lacks: null } : AREA.test(a.says) && !AREA.test(b.says) && !a.enough ? { ...b, says: `${b.says}, ${a.says}` } : b;
         old.value = joined as never;
         old.quote = heard.quote;
         fresh.push(f);

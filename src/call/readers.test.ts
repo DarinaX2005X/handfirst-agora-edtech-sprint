@@ -372,3 +372,9 @@ it.each([["en", "71"], ["en", "about 60"], ["en", "20ish"], ["vi", "65"], ["vi",
   expect(c.state.facts.map((f) => f.fact)).toContain("age");
   expect(c.state.asking).toBe("breathing");
 });
+
+it("the house does not wipe out the village", async () => {
+  const all = await call("vi", "con gái em bị chó cắn chảy máu tay", "xã tân thông hội củ chi", "gần trường tiểu học", "ấp tiền số 8");
+  expect(last(all).lines).toContain("place.read");
+  expect(last(all).text).toMatch(/Ấp Tiền số 8.*Tân Thông Hội/i);
+});
