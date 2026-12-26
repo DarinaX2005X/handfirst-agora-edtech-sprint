@@ -97,6 +97,7 @@ export class Accident extends Run {
       Object.assign(this.him.root, { x: b.x, y: b.y, z: b.z, yaw: b.yaw });
       if (b.x < 5.6) {
         this.crashAt = this.now;
+        this.noise?.("crash");
         this.stood = this.now;
         s.film.begin();
         this.speak("seller", A.screech, 1.2, "shout");
@@ -115,7 +116,7 @@ export class Accident extends Run {
       if (t > 0.2) this.fly();
     }
     if (t > 0.1 && t < 0.9 && Math.random() < 0.5) s.puff("dust", b.x, 0.0, b.z, 0.26);
-    if (!this.hitSeller && t > 0.62) this.knock();
+    if (!this.hitSeller && t > 0.62) this.runInto();
     if (t > 1.45) this.begins();
   }
 
@@ -143,7 +144,7 @@ export class Accident extends Run {
     this.later(0.62, () => this.strike(this.at(0, 0), true));
   }
 
-  private knock() {
+  private runInto() {
     this.hitSeller = true;
     const s = this.stage, a = this.seller;
     s.dropped.add("seller baskets");
@@ -271,6 +272,7 @@ export class Accident extends Run {
     this.speak("cook", A.screech, 1.6, "shout");
     this.stage.eyes.shake(1);
     this.stage.feel.rush = 0.7;
+    this.noise?.("rush");
     for (let i = 0; i < 9; i++) this.stage.puff("dust", x + 0.6 - i * 0.3, -0.08, 4.75, 0.24);
   }
 
@@ -635,10 +637,7 @@ export class Accident extends Run {
     if (this.mode === "hit") this.stopPress(false);
     this.result = this.body.awake ? "held" : "beats";
     this.speak("crew", this.body.tourniquet ? A.crewTakes : A.crewTakes2, 4.4);
-    this.later(6.5, () => {
-      this.phase = "over";
-      this.touch();
-    });
+    this.later(6.5, () => this.end());
     this.touch();
   }
 

@@ -228,8 +228,7 @@
   inset: 0 0 auto;
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
   padding: 18px var(--edge) 0;
 }
 
@@ -244,6 +243,43 @@
   font-weight: 650;
   font-size: 16px;
   text-decoration: none;
+}
+
+/* Beside the way out, on every screen of a run, as long as somebody could be heard. */
+.microphone {
+  position: absolute;
+  left: calc(var(--edge) + 168px);
+  top: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 7px 0 12px;
+  border-radius: 12px;
+  background: var(--leaf);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  pointer-events: auto;
+}
+
+.microphone b {
+  padding: 5px 11px 6px;
+  border-radius: 8px;
+  background: var(--deep);
+  color: #fff6f0;
+  font-weight: 650;
+}
+
+.sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--deep);
+  pointer-events: auto;
 }
 
 .time {
@@ -272,7 +308,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 12px;
-  width: min(600px, calc(100vw - 2 * var(--edge) - 260px));
+  width: min(600px, calc(100vw - 2 * var(--edge) - 340px));
   transform: translateX(-50%);
 }
 
@@ -857,6 +893,13 @@
   pointer-events: auto;
 }
 
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .card h1 {
   font-size: clamp(38px, 4.2vw, 58px);
 }
@@ -945,8 +988,17 @@
     min-height: 44px;
   }
 
+  .microphone {
+    left: var(--edge);
+    top: 66px;
+  }
+
+  .over[data-listens] .head {
+    top: 122px;
+  }
+
   .afar {
-    top: 92px;
+    top: 122px;
     right: 12px;
     bottom: auto;
     width: min(250px, 62vw);

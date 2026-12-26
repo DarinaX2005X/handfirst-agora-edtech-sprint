@@ -199,6 +199,22 @@ function Own({ phone, call }: { phone: PhoneView; call: Call }) {
   );
 }
 
+/** As long as the microphone is on, this stands on the screen, whatever else is shown. */
+function Microphone({ call }: { call: Call }) {
+  const text = useText();
+  return (
+    <div role="status">
+      <button type="button" className={styles.microphone} onClick={() => call.listen(false)}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor" />
+          <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+        <span>{text(UI.microphoneOn)}</span> <b>{text(UI.turnOff)}</b>
+      </button>
+    </div>
+  );
+}
+
 /** With both hands on the chest the call is a voice from the ground. On speaker one can still answer it. */
 function Line({ phone }: { phone: PhoneView }) {
   const text = useText();
@@ -233,11 +249,13 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
   const digit = (o: Option) => all.indexOf(o) + 1;
   const mine = view.bubbles.find((b) => b.who === "me");
   const pushing = (!!view.push && !view.push.other) || !!view.strike;
+  const listens = !!view.phone?.ear.on && !!run.call;
   const { x, z, yaw } = run.frame;
   // Just beyond the hands, over the far side of the chest.
   const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
   return (
-    <div className={styles.over} data-pushing={pushing || undefined}>
+    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined}>
+      {listens && <Microphone call={run.call!} />}
       {view.push && <Rhythm push={view.push} easy={run.level === "easy"} at={over} hung={hung} />}
       {view.strike && <Strike strike={view.strike} hung={hung} />}
       {view.clock !== null && (

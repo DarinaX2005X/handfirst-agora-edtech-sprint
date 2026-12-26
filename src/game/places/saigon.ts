@@ -355,6 +355,7 @@ function towers(m: Mason) {
 
 export const saigon: Place = {
   id: "saigon",
+  sizzles: { x: -0.2, z: 0.95 },
   mood: {
     keyFrom: [0.42, 0.78, 0.62],
     key: "#FFDFBC",

@@ -31,6 +31,8 @@ export class Call {
   readonly talk: Talk;
   private time = 0;
   private since = 0;
+  /** Whether what is said here can reach the phone. */
+  private near = true;
   private readonly off: (() => void)[] = [];
 
   constructor(private readonly world: CallWorld) {
@@ -43,6 +45,12 @@ export class Call {
         if (e.type === "fact" && e.fact === "place") world.dispatched(leadsHere((e.value as { says: string }).says));
       }),
     );
+    if (typeof window !== "undefined") {
+      // Whoever goes to another page and comes back has to press again. A hidden tab is the matter of the talk.
+      const gone = () => this.listen(false);
+      addEventListener("pagehide", gone);
+      this.off.push(() => removeEventListener("pagehide", gone));
+    }
   }
 
   press(digit: string) {
@@ -84,20 +92,30 @@ export class Call {
 
   /** What the player types. */
   tell(words: string) {
-    this.talk.say(words);
+    if (this.stage === "talk") this.talk.say(words);
   }
-  /** Whether the player speaks aloud instead of choosing. */
+
+  /** The microphone is on, or is just being opened. */
+  get listens() {
+    const { aloud, ear } = this.talk.state;
+    return aloud || ear.stage === "asking" || ear.stage === "listening";
+  }
+  /** Whether the player speaks aloud instead of choosing. Only a press of the player may switch it on. */
   listen(on: boolean) {
+    if (on ? this.stage !== "talk" || !this.near : !this.listens) return;
     this.talk.speak(on);
     this.world.changed();
   }
 
   get answers(): PhoneView["answers"] {
     if (this.stage !== "talk") return [];
-    return this.talk.call.state.choices.map((c) => ({ label: both(c.text), run: () => this.talk.choose(c.id) }));
+    return this.talk.call.state.choices.map((c) => ({ label: both(c.text), run: () => this.stage === "talk" && this.talk.choose(c.id) }));
   }
 
-  pass(dt: number) {
+  pass(dt: number, near: boolean) {
+    this.near = near;
+    // Out of the hand and without the speaker nobody could hear the player, so nobody listens.
+    if (!near) this.listen(false);
     this.time += dt;
     this.since += dt;
     if (this.stage !== "ringing" || this.since < RINGS) return;
@@ -112,23 +130,21 @@ export class Call {
     }
   }
 
+  /** The call is over for good: the ear is closed, and nothing opens it again. */
   end() {
+    if (this.stage === "ended") return;
+    this.listen(false);
     this.stage = "ended";
-    this.close();
+    for (const f of this.off.splice(0)) f();
+    this.talk.close();
     this.world.changed();
   }
 
-  /** Nothing of it goes on after the run. */
-  close() {
-    for (const f of this.off.splice(0)) f();
-    this.talk.close();
-  }
-
   view(held: boolean): PhoneView {
-    const { aloud, ear, failure } = this.talk.state;
+    const { ear, failure } = this.talk.state;
     return {
       stage: this.stage, digits: this.digits, speaker: this.speaker, answers: this.answers, line: this.line, seconds: this.time, eta: this.eta, held,
-      ear: { on: aloud, open: ear.stage === "listening", words: ear.words, notice: this.talk.notice, failure },
+      ear: { on: this.listens, open: ear.stage === "listening", words: ear.words, notice: this.talk.notice, failure },
     };
   }
 }

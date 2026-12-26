@@ -21,5 +21,7 @@ export type Place = {
   solid: Rect[];
   /** Where the player and the people may go at all. */
   walk: Rect;
+  /** Where meat lies over the coals. */
+  sizzles: { x: number; z: number } | null;
   build(to: THREE.Object3D, paint: WorldPaint, air: Air): void;
 };

@@ -248,6 +248,7 @@ export class Choking extends Run {
     const firm = power > 0.62;
     const blows = this.kind === "blows";
     this.given.push({ kind: this.kind, firm });
+    this.knock?.(firm);
     if (this.firstHit < 0) this.firstHit = this.clock;
     this.five++;
     this.jolt = 0.35 + power * 0.75;
@@ -299,14 +300,7 @@ export class Choking extends Run {
       this.speak("eater", C.thanks, 3.6);
       him.gaze = { x: this.stage.me.root.x, y: 1.5, z: this.stage.me.root.z };
     });
-    this.later(20, () => this.finish("cleared"));
-    this.touch();
-  }
-
-  private finish(result: Run["result"]) {
-    if (this.over) return;
-    this.result = result;
-    this.phase = "over";
+    this.later(20, () => this.end("cleared"));
     this.touch();
   }
 
@@ -468,7 +462,7 @@ export class Choking extends Run {
         this.advised = true;
         this.act("reassure");
         this.speak("me", C.meDoctor, 3.4, "me");
-        this.later(4.5, () => this.finish("cleared"));
+        this.later(4.5, () => this.end("cleared"));
       }, side, true, "him");
     } else {
       if (free) add("go", C.go, () => this.approach(), this.spot(0, 0.34, 0), true);

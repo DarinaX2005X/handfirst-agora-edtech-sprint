@@ -39,6 +39,10 @@ export const UI = {
   speak: t("Speak", "Nói"),
   speakNow: t("Speak now", "Bạn nói đi"),
   waitTurn: t("The microphone opens when the dispatcher has finished", "Tổng đài nói xong thì micro sẽ mở"),
+  soundOff: t("Turn the sound off", "Tắt tiếng"),
+  soundOn: t("Turn the sound on", "Bật tiếng"),
+  microphoneOn: t("The microphone is on", "Micro đang bật"),
+  turnOff: t("Turn it off", "Tắt"),
   stopSpeaking: t("Microphone off", "Tắt micro"),
   you: t("You", "Bạn"),
 

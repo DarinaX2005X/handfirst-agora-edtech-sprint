@@ -6,6 +6,7 @@ import { kept } from "@/stage/keep";
 import { Action } from "@/ui/Action";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
+import { LangSwitch } from "@/ui/LangSwitch";
 import { useLang, useText } from "@/words";
 import { Way } from "@/words/way";
 import { BONE } from "../people/rig";
@@ -15,6 +16,7 @@ import { LookBack } from "../play/lookback";
 import { Accident } from "../play/accident";
 import { Arrest } from "../play/arrest";
 import { Choking } from "../play/choking";
+import { giveVoices, isMuted, leaveStreet, listen, mute, wakeSounds } from "../play/heard";
 import type { Run } from "../play/run";
 import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
@@ -62,7 +64,13 @@ export function Game() {
     };
   }, []);
 
-  useEffect(() => () => live.current?.close(), []);
+  useEffect(
+    () => () => {
+      live.current?.end();
+      leaveStreet();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) Object.assign(window, { run });
@@ -105,9 +113,20 @@ export function Game() {
       const r = live.current;
       const dt = Math.min(0.05, gap / 1000);
       if (seen.current) seen.current.update(dt);
-      else if (r) r.update(dt);
-      else stage.idle(dt);
+      else if (!r) stage.idle(dt);
+      else
+        try {
+          r.update(dt);
+        } catch (error) {
+          // A run that breaks goes out through the same door as every other one, back to the entrance.
+          r.end();
+          live.current = null;
+          setRun(null);
+          stage.reset();
+          reportError(error);
+        }
       hang(stage, hung.current, w, h);
+      if (r) listen(stage, dt);
       if (++drawn > 30) late = gap > 21 && gap < 200 ? late + 1 : Math.max(0, late - 0.34);
       calm = gap > 21 ? 0 : calm + gap;
       if (late > 16 && quality > 0.4) {
@@ -139,9 +158,11 @@ export function Game() {
       seen.current = null;
       setBack(null);
       setLevel(at);
-      live.current?.close();
+      live.current?.end();
       const next = open(stage, at);
       next.lang = lang;
+      wakeSounds(lang);
+      giveVoices(next);
       live.current = next;
       setRun(next);
       frame.current?.focus();
@@ -149,7 +170,8 @@ export function Game() {
     [stage, lang],
   );
   const leave = () => {
-    live.current?.close();
+    live.current?.end();
+    leaveStreet();
     seen.current = null;
     live.current = null;
     setBack(null);
@@ -288,7 +310,10 @@ export function Game() {
       {!run && stage && (
         <div className={styles.entrance}>
           <section className={styles.card}>
-            <h1>{text(UI.title)}</h1>
+            <div className={styles.name}>
+              <h1>{text(UI.title)}</h1>
+              <LangSwitch />
+            </div>
             <p>{text(UI.line)}</p>
             <div className={styles.levels} role="radiogroup" aria-label={text(UI.level)}>
               {LEVELS.map((l) => (
@@ -307,9 +332,33 @@ export function Game() {
           <Mark size={26} />
           {text(UI.leave)}
         </Way>
+        {run && <Sound />}
       </div>
       <Opening />
     </main>
+  );
+}
+
+/** Everything one hears can be switched off, at any moment. */
+function Sound() {
+  const text = useText();
+  const [off, setOff] = useState(isMuted());
+  return (
+    <button
+      type="button"
+      className={styles.sound}
+      aria-label={text(off ? UI.soundOn : UI.soundOff)}
+      title={text(off ? UI.soundOn : UI.soundOff)}
+      onClick={() => {
+        mute(!off);
+        setOff(!off);
+      }}
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3.5 9.5v5h3.8l5.2 4.2V5.3L7.3 9.5z" fill="currentColor" />
+        <path d={off ? "M16.5 9.5l5 5M21.5 9.5l-5 5" : "M16 9.2a4 4 0 0 1 0 5.6M18.8 6.6a7.6 7.6 0 0 1 0 10.8"} />
+      </svg>
+    </button>
   );
 }
 

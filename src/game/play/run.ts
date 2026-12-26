@@ -12,6 +12,7 @@ import type { Theatre } from "./theatre";
 import type { Said } from "@/lessons/types";
 import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Report, Text, View } from "./types";
 import { CHANGES } from "./situations";
+import type { Noise } from "./sound";
 import { CALL, fill, NAMES, W, WHY } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -42,7 +43,14 @@ export abstract class Run {
   protected dirty = true;
   protected painted = 0;
 
-  phase: View["phase"] = "before";
+  private moment: View["phase"] = "before";
+  get phase(): View["phase"] {
+    return this.moment;
+  }
+  /** A run goes on from here to there. It is over only through `end`, and then nothing brings it back. */
+  protected set phase(next: Exclude<View["phase"], "over">) {
+    if (this.moment !== "over") this.moment = next;
+  }
   /** Seconds of play, and seconds since it happened. */
   now = 0;
   clock = 0;
@@ -184,7 +192,30 @@ export abstract class Run {
     return this.phase === "over";
   }
 
+  /**
+   * The one door through which every run goes out: won, lost, left, begun anew or broken. Behind it nobody
+   * listens and nobody speaks any more.
+   */
+  end(result?: Run["result"]) {
+    this.call?.end();
+    this.silence?.();
+    this.plans.length = 0;
+    if (this.over) return;
+    if (result) this.result = result;
+    this.moment = "over";
+    this.show();
+  }
+
+  /** Hands the state of things to the screen. */
+  private show() {
+    this.dirty = false;
+    this.painted = this.now;
+    this.view = this.draw();
+    for (const f of this.watchers) f();
+  }
+
   update(real: number) {
+    if (this.over) return;
     const s = this.stage;
     this.pace += (this.paceGoal - this.pace) * (1 - Math.exp(-real * 7));
     const dt = real * this.pace;
@@ -194,13 +225,15 @@ export abstract class Run {
       if (this.plans[i].at <= this.now) {
         const [p] = this.plans.splice(i, 1);
         p.run();
+        // It may have been the end, and with it all other plans are gone.
+        if (this.over) break;
       }
     if (this.phase === "before") this.wait(dt);
     else this.happen(dt);
     this.move(dt);
     this.pushing(dt);
     this.helper(dt);
-    this.call?.pass(dt);
+    this.call?.pass(dt, this.phoneNear);
     this.crew(dt);
 
     s.me.update(dt, s.ways, []);
@@ -222,12 +255,7 @@ export abstract class Run {
     const n = this.bubbles.length;
     this.bubbles = this.bubbles.filter((b) => b.until > this.now);
     if (n !== this.bubbles.length) this.touch();
-    if (this.dirty || this.now - this.painted > 0.25) {
-      this.dirty = false;
-      this.painted = this.now;
-      this.view = this.draw();
-      for (const f of this.watchers) f();
-    }
+    if (this.dirty || this.now - this.painted > 0.25) this.show();
   }
 
   /** Which of the own arms the eyes can see. */
@@ -245,12 +273,22 @@ export abstract class Run {
     return null;
   }
 
+  /** Says a line aloud and tells how long it takes, or null when it has not been recorded. */
+  voice: ((who: string, text: Text, tone: Bubble["tone"]) => number | null) | null = null;
+  /** The sound of hands on a body. */
+  knock: ((good: boolean) => void) | null = null;
+
   /** The language one speaks on the phone. */
   lang: "en" | "vi" = "en";
 
-  /** The run is left: nothing of it may go on. */
-  close() {
-    this.call?.close();
+  /** Something that makes a noise. */
+  noise: ((what: Noise) => void) | null = null;
+  /** Lets everybody fall silent. */
+  silence: (() => void) | null = null;
+
+  /** In the hand, or on the ground with the speaker on. */
+  private get phoneNear() {
+    return this.mode === "phone" || this.stage.phoneInHand || !!this.call?.speaker;
   }
 
   /** Every run is filmed, to be looked at again from outside. */
@@ -290,7 +328,9 @@ export abstract class Run {
   /* ------------------------------------------------------------- speaking */
 
   speak(who: string, text: Text, seconds = 0, tone: Bubble["tone"] = "talk") {
-    const long = seconds || 1.8 + text.en.length * 0.052;
+    // A recorded voice decides how long its words stay.
+    const heard = this.voice?.(who, text, tone) ?? 0;
+    const long = Math.max(seconds || (heard ? 0 : 1.8 + text.en.length * 0.052), heard && heard + 0.35);
     this.bubbles = this.bubbles.filter((b) => b.who !== who);
     this.bubbles.push({ id: ++this.bubble, who, name: who === "me" ? null : (NAMES[who] ?? null), text, until: this.now + long, tone });
     this.stage.actors.get(who)?.say(Math.min(long, 0.6 + text.en.length * 0.055));
@@ -555,6 +595,7 @@ export abstract class Run {
     this.stage.eyes.shake(hard ? 0.9 : 0.4);
     for (let i = 0; i < 6; i++) this.stage.puff("dust", x + (Math.random() - 0.5) * 0.6, 0.05, z + (Math.random() - 0.5) * 0.6, 0.22);
     this.stage.wave(x, z, hard ? 1.1 : 0.6);
+    this.noise?.(hard ? "falls" : "sinks");
   }
 
   /** The eyes go once around. What they find is told by `found`. */
@@ -724,6 +765,7 @@ export abstract class Run {
     else if (rate < RATE.min - 3) note = W.tooSlow;
     else if (rate > RATE.max + 4) note = W.tooFast;
     else if (this.tired > 0.6) note = W.tired;
+    this.knock?.(note === W.good || note === W.begin);
     if (note !== this.note && this.now - this.noted > 1.1) {
       this.note = note;
       this.noted = this.now;
@@ -837,7 +879,11 @@ export abstract class Run {
       this.stage.phoneInHand = false;
       this.stage.me.play(hold("stand", 0.2), 0.4);
     }
-    if (this.call?.stage === "dial") this.call = null;
+    if (this.call && !this.call.speaker) this.call.listen(false);
+    if (this.call?.stage === "dial") {
+      this.call.end();
+      this.call = null;
+    }
     this.touch();
   }
 
@@ -1010,6 +1056,7 @@ export abstract class Run {
   protected analyse() {
     this.aed = "analysing";
     this.speak("machine", W.mAnalyse, 4.5, "machine");
+    this.noise?.("looks");
     this.stopPushing();
     if (this.pusher?.on) {
       this.pusher.on = false;
@@ -1020,6 +1067,7 @@ export abstract class Run {
       const shivers = this.body.heart === "shivers";
       this.aed = shivers ? "shock-advised" : "no-shock";
       if (!shivers) this.hands.excuse(this.now + 1.5);
+      else this.noise?.("charges");
       this.speak("machine", shivers ? W.mShock : W.mNone, shivers ? 20 : 5, "machine");
     });
     this.touch();
@@ -1042,6 +1090,7 @@ export abstract class Run {
     this.shocks++;
     this.jerk = 1;
     s.feel.flash = 0.9;
+    this.noise?.("shock");
     s.eyes.shake(0.7);
     s.wave(this.frame.x, this.frame.z, 1.6);
     this.cleared = false;
@@ -1240,10 +1289,7 @@ export abstract class Run {
       if (this.kin) this.kin.fear = 0.4;
     } else this.speak("crew", W.crewOn, 5);
     this.later(4.5, () => this.speak("crew", W.thanks, 5));
-    this.later(9, () => {
-      this.phase = "over";
-      this.touch();
-    });
+    this.later(9, () => this.end());
     this.touch();
   }
 
