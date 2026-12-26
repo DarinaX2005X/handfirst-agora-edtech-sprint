@@ -266,8 +266,8 @@ def turned(want, got, lang):
 
 # What stands on the screen is not always what a voice can read.
 READ = {
-    "en": [(r"\b115\b", "one one five"), (r"\b112\b", "one one two"), (r"Rua da Graça", "Rua da Grassa"), (r"\b18:47\b", "eighteen forty seven"), (r"Nguyễn Trãi", "Nwin Try"), (r"\b(\d+)-(\d+)\b", r"\1 to \2")],
-    "vi": [(r"\b115\b", "một một năm"), (r"\b112\b", "một một hai"), (r"Rua da Graça", "Ru-a đa Gra-xa"), (r"\b18:47\b", "mười tám giờ bốn mươi bảy"), (r"\b1[.,]5 cm\b", "một phẩy năm xăng ti mét"), (r"(\d+) ?cm\b", r"\1 xăng ti mét"), (r"\b100\b", "một trăm"), (r"\b120\b", "một trăm hai mươi"),
+    "en": [(r"\b115\b", "one one five"), (r"\b112\b", "one one two"), (r"Rua da Graça", "Rua da Grassa"), (r"\b18:47\b", "eighteen forty seven"), (r"\b09:24\b", "nine twenty four"), (r"Nguyễn Trãi", "Nwin Try"), (r"\b(\d+)-(\d+)\b", r"\1 to \2")],
+    "vi": [(r"\b115\b", "một một năm"), (r"\b112\b", "một một hai"), (r"Rua da Graça", "Ru-a đa Gra-xa"), (r"\b18:47\b", "mười tám giờ bốn mươi bảy"), (r"\b09:24\b", "chín giờ hai mươi bốn"), (r"\b1[.,]5 cm\b", "một phẩy năm xăng ti mét"), (r"(\d+) ?cm\b", r"\1 xăng ti mét"), (r"\b100\b", "một trăm"), (r"\b120\b", "một trăm hai mươi"),
            (r"\b68\b", "sáu mươi tám"), (r"\b86\b", "tám mươi sáu"), (r"\b96\b", "chín mươi sáu"), (r"\b69\b", "sáu mươi chín"), (r"\b(\d)\b", lambda m: NUMBERS_VI[int(m[1])])],
 }
 

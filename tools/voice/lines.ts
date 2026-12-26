@@ -73,7 +73,12 @@ for (const p of PROFESSIONALS) both(`professional/${p.id}`, p.says, p.id === "do
 const GAME: [RegExp, Voice, MoodId][] = [
   [/^meStop/, "me", "afraid"],
   [/^me(Shake|Help|Clear|Traffic|Motorbike|Cough)/, "me", "urgent"],
-  [/^me(Talk|Seller)/, "me", "warm"],
+  [/^me(Talk|Seller|Her|Lie)/, "me", "warm"],
+  [/^callsAtLast|^letThrough/, "man", "urgent"],
+  [/^sheIsSilent|^helperBreath/, "woman", "worried"],
+  [/^yesJacket/, "young-man", "urgent"],
+  [/^letSee/, "young-man", "unsure"],
+  [/^sellerWakes/, "ill-woman", "weak"],
   [/^me[A-Z]|^doctorAsk|^correct/, "me", "firm"],
   [/^daughter(Fall|Plead|Scream)/, "relative", "afraid"],
   [/^daughterBreath/, "relative", "relieved"],
@@ -100,8 +105,9 @@ const GAME: [RegExp, Voice, MoodId][] = [
   [/^seller/, "old-woman", "worried"],
   [/^screech/, "woman", "afraid"],
 ];
-/** The time on the player's watch in src/game/play/accident.ts. */
+/** The time on the player's watch in Saigon and in Lisbon, see src/game/play/accident.ts. */
 const CLOCK = "18:47";
+const CLOCK_LISBON = "09:24";
 /** "(coughs) It went... " is a stage direction and what is said. */
 const said = (text: { en: string; vi: string }) => ({ en: spokenOnly(text.en), vi: spokenOnly(text.vi) });
 const spokenOnly = (t: string) => t.replace(/\([^)]*\)\s*/g, "").trim();
@@ -115,6 +121,7 @@ for (const [name, words] of [["street", W], ["table", C], ["road", A], ["lisbon"
     }
     // The words on the screen name the recording, also when a part of them is only shown.
     for (const lang of ["en", "vi"] as const) out.push({ key: `game/${name}/${id}`, lang, text: said(text)[lang], shown: text[lang], who: g[1], mood: g[2] });
+    if (raw.en.includes("{time}")) both(`game/${name}/${id}/lisbon`, fill(raw, { time: CLOCK_LISBON }), g[1], g[2]);
   }
 }
 
