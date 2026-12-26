@@ -727,7 +727,7 @@ const BY_VI: Record<string, string> = {
   "Emergency Center 115 of Ho Chi Minh City, in Tuổi Trẻ": "Trung tâm Cấp cứu 115 TP.HCM, trên báo Tuổi Trẻ",
   "Vietnam National Children's Hospital": "Bệnh viện Nhi Trung ương",
   "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
-  "World Health Organization": "Tổ chức Y tế Thế giới",
+  "World Health Organization": "WHO",
   "UK Government, getting help abroad": "Chính phủ Anh (chỉ dẫn khi ở nước ngoài)",
 };
 /** Who has published a source, in the language of the page. */
