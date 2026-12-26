@@ -14,7 +14,8 @@ import { useTeamWords } from "./words";
 
 const MOST = 6;
 let made = 0;
-const mate = (name: string): Mate => ({ id: `mate ${++made} ${name}`, name });
+/** The id holds no name: it is sent with a round that a family keeps, and whoever was only here today has agreed to nothing. */
+const mate = (name: string): Mate => ({ id: `mate ${++made}`, name });
 
 /** The names of the people in the room, and what has to lie ready. */
 export function Setup({ people, why, go }: { people: Mate[]; why: FailureCode | null; go: (kind: Feed["kind"], team: Mate[]) => void }) {
