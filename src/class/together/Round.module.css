@@ -152,6 +152,7 @@
   color: var(--ink);
   text-align: center;
   pointer-events: none;
+  transition: opacity 0.18s;
   will-change: transform;
 }
 
@@ -284,6 +285,10 @@
 
   .cards strong {
     max-width: 5.2em;
+  }
+
+  .cards span {
+    max-width: 6.6em;
   }
 
   .cards span {

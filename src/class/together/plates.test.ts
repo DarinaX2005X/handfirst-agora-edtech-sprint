@@ -8,13 +8,13 @@ const covered = (all: Plate[]) =>
 describe("the plates with names", () => {
   it("leaves plates alone that do not touch", () => {
     const all = [plate("a", "push", 200, 500), plate("b", "next", 400, 500)];
-    expect(apart(all, { w: 1440, top: 400, bottom: 760 })).toEqual(all);
+    expect(apart(all, { w: 1440, top: 400, bottom: 760 })).toEqual(all.map((p) => ({ ...p, clear: true })));
   });
 
   it("keeps the one who pushes in place and moves the others apart", () => {
     const all = [plate("d", "watch", 520, 640), plate("c", "fetch", 610, 670, 150, 70), plate("a", "push", 560, 660), plate("b", "next", 580, 650)];
     const out = apart(all, { w: 1440, top: 560, bottom: 790 });
-    expect(out.find((p) => p.id === "a")).toEqual(all[2]);
+    expect(out.find((p) => p.id === "a")).toEqual({ ...all[2], clear: true });
     expect(covered(out)).toBe(false);
   });
 
@@ -37,6 +37,13 @@ describe("the plates with names", () => {
     expect(out).toHaveLength(6);
     for (const p of out) expect(p.y).toBeGreaterThanOrEqual(500);
     expect(covered(out)).toBe(false);
+  });
+
+  it("rather leaves a name out than lays it over another one", () => {
+    const all = ["push", "door", "watch", "room"].map((job, i) => plate(String(i), job, 100, 480 + i, 150, 60));
+    const out = apart(all, { w: 200, top: 480, bottom: 620 });
+    expect(out.map((p) => p.clear)).toEqual([true, true, false, false]);
+    expect(covered(out.filter((p) => p.clear))).toBe(false);
   });
 
   it("shows somebody who has left the room at the edge", () => {

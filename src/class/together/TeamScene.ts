@@ -299,16 +299,27 @@ export class TeamScene implements Shot {
 
   /** Where the name of each person belongs: at the feet, in parts of the whole picture. */
   cards(w: number, h: number): { id: string; x: number; y: number }[] {
-    const v = new THREE.Vector3();
     return this.all.map((m) => {
+      // Those at the cushion have their names in one row below it: outwards on both sides, and between them
+      // whoever kneels behind it.
       const kneels = m.job === "push" || m.job === "next";
-      // Three people may kneel close together: their names stand below each other's sides and in the middle.
-      const middle = m.job === "fetch" && this.fetch !== "going";
-      const x = m.now.x + (kneels ? m.side * 0.66 * m.walk : 0);
-      const z = m.now.z + (kneels ? 0.28 : middle ? 0.62 + 0.6 * m.walk : 0.16);
-      v.set(x, 0, z).project(this.camera);
-      return { id: m.id, x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
+      const behind = m.job === "fetch" && this.fetch !== "going";
+      const x = m.now.x + (kneels ? m.side * (m.job === "push" ? 0.82 : 0.68) * m.walk : 0);
+      const z = m.now.z + (kneels ? 0.3 : behind ? 0.16 + 0.76 * m.walk : 0.16);
+      return { id: m.id, ...this.onScreen(x, 0, z, w, h) };
     });
+  }
+
+  /** Where the people at the cushion are in the picture. No name may lie on them. */
+  centre(w: number, h: number): { x: number; y: number; w: number; h: number } {
+    const from = this.onScreen(-0.98, 0.98, 0, w, h);
+    const to = this.onScreen(0.98, 0, 0.12, w, h);
+    return { x: (from.x + to.x) / 2, y: from.y, w: to.x - from.x, h: to.y - from.y };
+  }
+
+  private onScreen(x: number, y: number, z: number, w: number, h: number) {
+    const v = new THREE.Vector3(x, y, z).project(this.camera);
+    return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
   }
 
   /** Every job with everybody in it, drawn once before the page opens. */

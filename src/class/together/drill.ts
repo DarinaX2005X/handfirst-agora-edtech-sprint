@@ -22,6 +22,9 @@ export type Job =
   /** Keeps the place free. */
   | "room";
 
+/** What stands under a name: the task, and for whoever is back with the defibrillator what they do with it. */
+export type Label = Job | "lay" | "shock";
+
 /** What one press on the screen says. */
 export type Cue = "begin" | "said" | "back" | "on" | "shock";
 

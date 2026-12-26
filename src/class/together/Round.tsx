@@ -12,7 +12,7 @@ import { useWords } from "@/words";
 import { useSay } from "@/words/say";
 import { Bar } from "../parts/Bar";
 import { called } from "./called";
-import { type Cue, Drill, type Now, type Outcome } from "./drill";
+import { type Cue, Drill, type Label, type Now, type Outcome } from "./drill";
 import { cameraFeed, EXAMPLE_TURN, exampleFeed, type Feed, noFeed } from "./feed";
 import { orderNow } from "./orders";
 import { Over } from "./Over";
@@ -84,11 +84,12 @@ export function Round() {
             const card = cards.get(c.id);
             return card ? [{ ...c, w: card.w, h: card.h, job: card.el.dataset.job ?? "" }] : [];
           });
-          for (const c of apart(all, { w, top: h * 0.5, bottom: h - (w < 760 ? 150 : 88) }, panels.current)) {
+          for (const c of apart(all, { w, top: h * 0.5, bottom: h - (w < 760 ? 150 : 88) }, [...panels.current, s.centre(w, h)])) {
             const card = cards.get(c.id)!;
             // A plate glides to its new place instead of jumping there.
             const k = still || !card.at ? 1 : 1 - Math.exp(-dt * 11);
             card.at = { x: (card.at?.x ?? 0) + (c.x - (card.at?.x ?? 0)) * k, y: (card.at?.y ?? 0) + (c.y - (card.at?.y ?? 0)) * k };
+            card.el.style.opacity = c.clear ? "" : "0";
             card.el.style.transform = `translate(${card.at.x.toFixed(1)}px, ${card.at.y.toFixed(1)}px) translate(-50%, 0)`;
           }
         },
@@ -378,7 +379,7 @@ function Live({ stage, scene, people, cards, placed, begin, over, leave }: LiveP
       </div>
       <ul className={styles.cards}>
         {people.map((p) => (
-          <NamePlate key={p.id} person={p} job={now.jobs[p.id] ?? "room"} cards={cards} />
+          <NamePlate key={p.id} person={p} job={labelOf(now, p.id)} cards={cards} />
         ))}
       </ul>
       <div className={styles.foot}>
@@ -402,8 +403,14 @@ function Live({ stage, scene, people, cards, placed, begin, over, leave }: LiveP
   );
 }
 
+/** Whoever has fetched the defibrillator does something else with it once they are back. */
+function labelOf(now: Now, id: string): Label {
+  const job = now.jobs[id] ?? "room";
+  return job !== "fetch" || now.fetch === "going" ? job : now.fetch === "laying" ? "lay" : "shock";
+}
+
 /** The name and the task of one person. The picture writes its place, so it is not drawn again for that. */
-function NamePlate({ person, job, cards }: { person: Mate; job: keyof ReturnType<typeof useTeamWords>["jobs"]; cards: Map<string, Card> }) {
+function NamePlate({ person, job, cards }: { person: Mate; job: Label; cards: Map<string, Card> }) {
   const t = useTeamWords();
   const ref = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => {

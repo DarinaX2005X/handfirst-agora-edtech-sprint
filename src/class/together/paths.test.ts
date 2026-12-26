@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { bone } from "@/stage/bones";
 import type { Person } from "@/stage/figure";
 import { type Cue, Drill } from "./drill";
+import { apart, type Plate } from "./plates";
 import { TeamScene } from "./TeamScene";
 
 /**
@@ -45,6 +46,26 @@ function gap([, a, b, r]: Part, [, c, d, s]: Part): number {
   return best - r - s;
 }
 
+/** A laptop and a phone, with the size a name plate has there. */
+const SCREENS = [
+  { w: 1024, h: 640, top: 0.36, foot: 148, bottom: 88, plate: (job: string) => ({ w: job === "push" ? 84 : job === "next" ? 108 : 172, h: job === "room" || job === "fetch" ? 77 : 58 }) },
+  { w: 390, h: 844, top: 0.44, foot: 170, bottom: 150, plate: (job: string) => ({ w: job === "push" ? 64 : job === "next" ? 80 : 110, h: job === "push" || job === "next" ? 44 : 60 }) },
+];
+/** These names may never be missing. */
+const URGENT = ["push", "next", "fetch", "call"];
+function names(s: TeamScene, now: ReturnType<Drill["look"]>, { w, h, top, foot, bottom, plate }: (typeof SCREENS)[number]): string[] {
+  s.frame(w, h, { x: 0, y: h * top, w, h: h * (1 - top) - foot });
+  const centre = s.centre(w, h);
+  const plates = s.cards(w, h).map((c): Plate => ({ ...c, job: now.jobs[c.id], ...plate(now.jobs[c.id]) }));
+  const out = apart(plates, { w, top: h * 0.5, bottom: h - bottom }, [centre]).filter((p) => p.clear || URGENT.includes(p.job));
+  const on = (a: Omit<Plate, "id" | "job">, b: Omit<Plate, "id" | "job">) => Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+  return out.flatMap((p, i) => [
+    ...(p.clear || w < 760 ? [] : [`${w}: no room for ${p.job}, ${now.fetch}, ${out.length} people`]),
+    ...(on(p, centre) ? [`${w}: ${p.job} lies on the cushion, ${now.fetch}, ${out.length} people`] : []),
+    ...out.slice(i + 1).flatMap((q) => (on(p, q) ? [`${w}: ${p.job} and ${q.job}, ${now.fetch}, ${out.length} people`] : [])),
+  ]);
+}
+
 /** Enough of a canvas for the paint on the props, which nobody looks at here. */
 const paper: unknown = new Proxy(() => undefined, {
   get: (_, key) => (key === "width" || key === "height" ? 64 : key === Symbol.toPrimitive ? () => 0 : key === "measureText" ? () => ({ width: 10 }) : paper),
@@ -69,6 +90,8 @@ it.each([2, 3, 4, 5, 6])("lets nobody reach through anybody in a team of %i", (n
   s.cast(ids);
   let last = "";
   let push = 2;
+  let settled = 0;
+  const hidden: string[] = [];
   const touch: string[] = [];
   for (let t = 0; t < 125; t += 1 / 20) {
     // Somebody pushes all the time, apart from a second at each change and as long as the machine looks.
@@ -82,8 +105,11 @@ it.each([2, 3, 4, 5, 6])("lets nobody reach through anybody in a team of %i", (n
     if (now.phase === "over") break;
     const key = JSON.stringify([now.jobs, now.fetch, now.pusher]);
     if (key !== last) s.play(now, !last);
+    settled = key === last ? settled + 1 : 0;
     last = key;
     s.tick(1 / 20);
+    // Two seconds after each change: no name on the people at the cushion, and none on another one.
+    if (settled === 40) for (const look of SCREENS) hidden.push(...names(s, now, look));
     const people = (s as unknown as { all: Someone[] }).all;
     const bodies = people.map(parts);
     bodies.forEach((a, i) =>
@@ -96,4 +122,5 @@ it.each([2, 3, 4, 5, 6])("lets nobody reach through anybody in a team of %i", (n
   }
   expect(presses).toEqual([]);
   expect(touch.slice(0, 8)).toEqual([]);
+  expect(hidden).toEqual([]);
 }, 30_000);

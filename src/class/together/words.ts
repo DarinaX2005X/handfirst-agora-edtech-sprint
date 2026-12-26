@@ -1,7 +1,7 @@
 "use client";
 
 import { type Lang, useLang } from "@/words";
-import type { Cue, Job } from "./drill";
+import type { Cue, Label } from "./drill";
 
 /** Training together: around one laptop, and in a family whose members practise at different times. */
 
@@ -51,10 +51,12 @@ const en = {
     next: "takes over",
     call: "calls",
     fetch: "fetches the defibrillator",
+    lay: "lays the sheets",
+    shock: "gives the shock",
     door: "opens the door",
     watch: "watches the speed",
     room: "keeps the place free",
-  } satisfies Record<Job, string>,
+  } satisfies Record<Label, string>,
 
   story: {
     title: "Somebody lies on the floor",
@@ -209,6 +211,8 @@ const vi: TeamWords = {
     next: "vào thay",
     call: "gọi cấp cứu",
     fetch: "máy sốc tim",
+    lay: "đặt giấy",
+    shock: "sốc điện",
     door: "mở cửa",
     watch: "canh nhịp",
     room: "giữ chỗ trống",

@@ -9,7 +9,7 @@ export interface Plate {
 }
 
 /** Whoever comes first here keeps the place, and the others make room. */
-const FIRST = ["push", "next", "fetch", "call"];
+const FIRST = ["push", "next", "lay", "shock", "fetch", "call"];
 const GAP = 8;
 
 const rank = (job: string) => (FIRST.includes(job) ? FIRST.indexOf(job) : FIRST.length);
@@ -19,31 +19,38 @@ const cover = (a: Plate, b: Plate) => {
   return w > 0.5 && h > 0.5 ? w * h : 0;
 };
 
+/** A plate in its place. Without room for it, `clear` is false and it is not shown: half a name helps nobody. */
+export type Placed = Plate & { clear: boolean };
+
 /**
  * People who kneel together stand so close that their plates would cover each other. The plate of
  * the one who pushes stays where it is, every other one goes to the nearest free place, and none
- * leaves the picture. `taken` is what the screen itself needs, such as the panels with the buttons.
+ * leaves the picture. `taken` is what has to stay free: the panels with the buttons, and the people at the cushion.
  */
-export function apart(plates: readonly Plate[], room: { w: number; top: number; bottom: number }, taken: readonly Omit<Plate, "id" | "job">[] = []): Plate[] {
+export function apart(plates: readonly Plate[], room: { w: number; top: number; bottom: number }, taken: readonly Omit<Plate, "id" | "job">[] = []): Placed[] {
   const inside = (p: Plate): Plate => ({
     ...p,
     x: Math.min(room.w - p.w / 2 - GAP, Math.max(p.w / 2 + GAP, p.x)),
     y: Math.min(room.bottom - p.h, Math.max(room.top, p.y)),
   });
   const done: Plate[] = taken.map((t) => ({ ...t, id: "", job: "" }));
-  for (const own of [...plates].sort((a, b) => rank(a.job) - rank(b.job)).map(inside)) {
-    const xs = [own.x, ...done.flatMap((d) => [d.x - (d.w + own.w) / 2 - GAP, d.x + (d.w + own.w) / 2 + GAP])];
-    const ys = [own.y, ...done.flatMap((d) => [d.y + d.h + GAP, d.y - own.h - GAP])];
-    let best = own;
-    let least = Infinity;
-    for (const x of xs)
-      for (const y of ys) {
-        const p = inside({ ...own, x, y });
-        // Where there is no free place at all, the least covered one is taken.
-        const cost = done.reduce((sum, d) => sum + cover(p, d), 0) * 1000 + Math.hypot(p.x - own.x, p.y - own.y);
-        if (cost < least) [best, least] = [p, cost];
-      }
-    done.push(best);
-  }
-  return done.slice(taken.length);
+  return [...plates]
+    .sort((a, b) => rank(a.job) - rank(b.job))
+    .map(inside)
+    .map((own) => {
+      const xs = [own.x, ...done.flatMap((d) => [d.x - (d.w + own.w) / 2 - GAP, d.x + (d.w + own.w) / 2 + GAP])];
+      const ys = [own.y, ...done.flatMap((d) => [d.y + d.h + GAP, d.y - own.h - GAP])];
+      let best = own;
+      let least = Infinity;
+      let clear = false;
+      for (const x of xs)
+        for (const y of ys) {
+          const p = inside({ ...own, x, y });
+          const hidden = done.reduce((sum, d) => sum + cover(p, d), 0);
+          const cost = hidden * 1000 + Math.hypot(p.x - own.x, p.y - own.y);
+          if (cost < least) [best, least, clear] = [p, cost, hidden === 0];
+        }
+      if (clear) done.push(best);
+      return { ...best, clear };
+    });
 }
