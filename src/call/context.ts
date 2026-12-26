@@ -214,6 +214,8 @@ export function inContext(u: Understanding, c: Context): Understanding {
     acts.add("woke-up");
     acts.delete("breathes-again");
   }
+  // Whoever cries is awake and has air.
+  if (c.awake === null && !facts.awake && is(CRIES) && !is(NOT) && !is(OTHERS_CRY)) facts.awake = { value: "yes", ...fact() };
   if (is(ME) && (!u.who || !u.who.grown)) self = true;
   if (c.child && c.lang === "vi" && CHILD_AWAKE.test(t) && !is(NOT)) {
     facts.awake = { value: "yes", ...fact() };

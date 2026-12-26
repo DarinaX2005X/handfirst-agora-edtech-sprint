@@ -44,4 +44,7 @@ describe("an address is only an address", () => {
   it.each([["en", "2 people are lying on the road"], ["en", "3 cars crashed on king street"], ["en", "2 men on the street"], ["vi", "2 người nằm ở quận 1"], ["vi", "3 chiếc xe tông nhau ở gò vấp"]] as const)("a number and a street alone are none (%s: %s)", (lang, text) => {
     expect(understand({ text, others: [], lang, asked: "place", self: null }).facts.place?.value.enough ?? false).toBe(false);
   });
+  it.each(["the red lion on high street, leeds", "outside the red lion on high street", "costa on king street"])("a name and a street are enough: %s", (text) => {
+    expect(understand({ text, others: [], lang: "en", asked: "place", self: null }).facts.place?.value).toMatchObject({ says: text, enough: true });
+  });
 });

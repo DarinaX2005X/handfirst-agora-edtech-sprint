@@ -268,3 +268,42 @@ it("hears that somebody was in the pool", async () => {
   expect(all.map((s) => s.text).join(" ")).not.toMatch(/What has happened/);
   expect(all.flatMap((s) => s.lines)).toContain("heart.child.breaths");
 });
+
+describe("questions of a helper", () => {
+  const FELL = ["my grandma fell down the stairs and her hip hurts", EN, "yes", "yes she is talking", "yes normally"];
+  it.each([["can i give her a cup of tea", /^may\.drink$/], ["should i give her an aspirin", /^may\.drink$/], ["should i help her stand up", /^may\.move$/], ["can we get her onto the sofa", /^may\.move$/]] as const)("get an answer: %s", async (words, line) => {
+    const s = last(await call("en", ...FELL, words));
+    expect(has(s, line), s.text).toBe(true);
+    expect(has(s, /^people\.helper/), s.text).toBe(false);
+  });
+  it("nobody who took too many pills has to walk, and nobody asks for traffic", async () => {
+    const all = await call("en", "my husband took loads of his pills he's drowsy", EN, "yes", "yes he breathes", "should i keep him walking");
+    expect(last(all).lines, last(all).text).toContain("may.move");
+    expect(all.flatMap((s) => s.lines)).not.toContain("ask.danger");
+    expect(all.flatMap((s) => s.lines)).not.toContain("ask.people");
+    const gas = await call("en", "my brother is dizzy from gas in the kitchen", EN, "yes");
+    expect(gas.flatMap((s) => s.lines).some((l) => /^(ask\.danger|safe\.)/.test(l)), gas.map((s) => s.text).join("\n")).toBe(true);
+  });
+  it.each([["en", "green lane", "25", "25 Green Lane"], ["en", "we are in green lane", "it's number 25", "25 Green Lane"], ["vi", "khu phố 3 phường tân phong quận 7", "số 25", "Số 25 khu phố 3 phường Tân Phong quận 7"], ["vi", "đường lê lợi", "dạ 16/3 ạ", "Số 16/3 đường Lê Lợi"]] as const)("a house number completes the street (%s: %s, %s)", async (lang, street, house, both) => {
+    const s = last(await call(lang, lang === "en" ? "my dad fell" : "ba tôi bị té", street, house));
+    expect(s.lines).toContain("place.read");
+    expect(s.text).toContain(both);
+  });
+  it("a child that cries needs no question whether it is awake", async () => {
+    const all = await call("en", "there's been a crash a motorbike hit a kid", "corner of park road and mill street", "yes", "it is safe", "the kid is crying");
+    expect(last(all).lines).not.toContain("ask.awake");
+    expect((await call("en", "a crash two cars", EN, "yes", "cars are still coming", "ok i stopped them")).pop()!.lines).not.toContain("ask.safe");
+  });
+  it("what somebody says about the one who did it is no part of the address", async () => {
+    const c = createCall({ lang: "en", situation: null, now: () => 0 });
+    c.start();
+    for (const s of ["someone has been stabbed there is blood everywhere", "on high street", "the guy ran away"]) await c.say(s);
+    expect(c.state.facts.find((f) => f.fact === "place")?.short ?? "").not.toMatch(/guy/i);
+  });
+  it("whoever bleeds and gets cold and sleepy is no reason to ask for a phone number", async () => {
+    const s = last(await call("en", "my friend was stabbed there is blood everywhere", EN, "ok", "ok", "ok", "yes he breathes", "he's going cold and sleepy"));
+    // The age may be asked: it decides whether a tourniquet is allowed.
+    expect(has(s, /^ask\.phone/), s.text).toBe(false);
+    expect(has(s, /^blood\./), s.text).toBe(true);
+  });
+});

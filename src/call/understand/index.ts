@@ -50,7 +50,7 @@ const WEAK_VI = /chút|chut|xíu|xiu|yếu|yeu|nhỏ|nho|nhẹ|không ra|khong r
 
 const DONE_EN = {
   power: /\b(?:(?:it'?s|is|power|everything|electricity)\s+(?:now\s+)?off|switched (?:it )?off|turned (?:it )?off|(?:pulled|unplugged)|no (?:more )?(?:power|electricity)|cut the power|done)\b/i,
-  safe: /\b(?:we(?:'re| are)|i(?:'m| am)|everybody is|everyone is|all are|they(?:'re| are)) (?:all )?(?:now )?(?:out|outside|safe|away|in the street|on the (?:side|pavement|sidewalk))\b|\b(?:cars|traffic) (?:has |have |are )?(?:stopp|block|stand)|\bstopp(?:ing|ed) the (?:cars|traffic)|\bblock(?:ing|ed) the (?:road|cars|traffic)|\b(?:he|she|they)(?:'s| is|'re| are)? (?:gone|left|away)\b|\bfire is out\b|\bmoved (?:him|her|away|to)\b|\bit(?:'s| is) safe\b/i,
+  safe: /\b(?:we(?:'re| are)|i(?:'m| am)|everybody is|everyone is|all are|they(?:'re| are)) (?:all )?(?:now )?(?:out|outside|safe|away|in the street|on the (?:side|pavement|sidewalk))\b|\b(?:cars|traffic) (?:has |have |are )?(?:stopp|block|stand)|\bstopp(?:ing|ed) (?:them|it|everybody|everyone|(?:the |all the )?(?:cars|traffic))|\bblock(?:ing|ed) the (?:road|cars|traffic)|\b(?:he|she|they)(?:'s| is|'re| are)? (?:gone|left|away)\b|\bfire is out\b|\bmoved (?:him|her|away|to)\b|\bit(?:'s| is) safe\b/i,
 };
 const DONE_VI = {
   power: /(?:cúp|cắt|ngắt|tắt|rút|gạt|cup|cat|ngat|tat|rut)\s+(?:\S+\s+){0,3}(?:rồi|roi|r|xong)|(?:mất|het|hết|không còn)\s+điện|điện\s+(?:cúp|tắt|ngắt)\s*rồi/iu,

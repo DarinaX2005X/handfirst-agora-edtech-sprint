@@ -65,6 +65,8 @@ export interface Mind {
   callerPregnant: boolean;
   /** The ill person is the child that was born in this call. */
   newborn: boolean;
+  /** The poison went through the mouth, and nobody speaks of smoke or gas. */
+  swallowed: boolean;
   /** Head, neck or back are hurt: nobody shakes this person. */
   spine: boolean;
   /** The baby that was just born has cried. */
@@ -83,7 +85,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), spine: false, callerPregnant: false, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), swallowed: false, spine: false, callerPregnant: false, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -360,9 +362,10 @@ export function matters(f: FactId, m: Mind): boolean {
   if (m.plan === "birth") return f === "place" || f === "phone";
   // While somebody pushes, only what the crew needs is asked.
   if (m.plan === "heart" && (f === "bleeding" || f === "danger" || (f === "happened" && !m.known.happened))) return false;
-  if (f === "people") return p.some((x) => CROWD.includes(x)) && !m.self;
+  if (f === "people") return p.some((x) => CROWD.includes(x) && !(x === "poison" && m.swallowed)) && !m.self;
   if (f === "bleeding") return p.some((x) => TRAUMA.includes(x)) || p.includes("bleeding") || m.known.bleeding?.value === "some";
-  if (f === "danger") return p.some((x) => ["traffic", "poison", "drowning"].includes(x));
+  // Fumes are dangerous for everybody in the room, pills are not.
+  if (f === "danger") return p.some((x) => ["traffic", "drowning"].includes(x) || (x === "poison" && !m.swallowed));
   // Hands that push or hit are not stopped by a question whose answer is known already.
   if (f === "awake" || f === "breathing") return !m.self && m.plan !== "heart" && m.plan !== "choking" && m.plan !== "cough";
   return true;
@@ -394,6 +397,9 @@ export function missing(m: Mind): FactId[] {
 }
 /** For somebody who does not wake up the breath decides, before anything else is asked. */
 const first = (m: Mind, f: FactId) => (f === "place" ? 2 : f === "breathing" && m.known.awake?.value === "no" ? 1 : 0);
+const FUMES = { en: /\b(?:gas|smoke|fumes?|exhaust|carbon|chlorine|vapou?rs?|breathed (?:it )?in|inhaled)\b/, vi: /khói|khí|hơi (?:độc|ga)|(?:^| )(?:ga|gas)(?= )|xịt|phun/ };
+const SWALLOWED = { en: /\b(?:took|taken|takes|swallow\w*|drank|drunk|drinks?|ate|eaten|eats|overdos\w*|pills?|tablets?)\b/, vi: /uống|nuốt|(?:^| )ăn(?= )|viên/ };
+const HOUSE = /^[\s,.]*(?:(?:it'?s|it is|number|no\.?|house|nhà|số|dạ|là)[\s,]+)*(\d{1,4}[a-z]?(?:\/\d{1,4}[a-z]?){0,3})[\s,.]*(?:ạ|nha|nhé|á|i think)?[\s.!]*$/iu;
 const SPINE = {
   en: /\b(?:hit|hits|hurt|hurts|injur\w+|broke\w*|bang\w*|landed|cracked|smashed|bump\w*)\b.*\b(?:head|neck|back|spine|skull)\b|\b(?:head|neck|back|spine|skull)\b.*\b(?:hurt|hurts|injur\w+|broke\w*|bleed\w*|wound|pain)\b/,
   vi: /(?:đập|té|ngã|trúng|gãy|đau|chấn thương|bể|va|u)(?: \S+){0,2} (?:đầu|cổ|lưng|gáy|cột sống)|(?:đầu|cổ|lưng|gáy|cột sống)(?: \S+){0,2} (?:đau|gãy|chảy máu|bị thương|đập)/,
@@ -491,6 +497,12 @@ export function hear(m: Mind, u: Understanding): Answer {
     child: /^(?:con|bé|cháu|em bé|thằng|đứa)/iu.test(m.who ?? ""),
   });
   if (SPINE[m.lang].test(clean(u.said ?? ""))) m.spine = true;
+  if (FUMES[m.lang].test(clean(u.said ?? ""))) m.swallowed = false;
+  else if (SWALLOWED[m.lang].test(clean(u.said ?? ""))) m.swallowed = true;
+  // "Twenty-five", when the street is known and the house is missing.
+  const street = m.known.place?.value;
+  const house = m.asking === "place" && street && !street.enough ? HOUSE.exec(u.said ?? "")?.[1] : undefined;
+  if (house && street) u = { ...u, facts: { place: { value: { says: m.lang === "vi" ? `số ${house} ${street.says}` : `${house} ${street.says}`, enough: true, lacks: null }, quote: `${street.says}, ${house}` } }, unknown: [], who: null };
   m.turn++;
   m.silences = 0;
   m.cutNumber = !!u.cutNumber;
@@ -1014,7 +1026,7 @@ function merge(m: Mind, u: Understanding, change: ActId[]): { fresh: FactId[]; c
       const b = heard.value as FactValues["place"];
       if (!a.enough || !m.placeSure) {
         // The house number comes in the second sentence: both belong together.
-        const joined = !a.enough && !b.enough && a.lacks === "number" && !b.says.toLowerCase().includes(a.says.toLowerCase()) ? { says: `${a.says}, ${b.says}`, enough: true, lacks: null } : b;
+        const joined = !a.enough && !b.enough && a.lacks === "number" && (b.lacks !== "all" || /\d/.test(b.says)) && !b.says.toLowerCase().includes(a.says.toLowerCase()) ? { says: `${a.says}, ${b.says}`, enough: true, lacks: null } : b;
         old.value = joined as never;
         old.quote = heard.quote;
         fresh.push(f);
