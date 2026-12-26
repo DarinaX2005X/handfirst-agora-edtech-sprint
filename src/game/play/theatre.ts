@@ -57,7 +57,7 @@ export class Theatre {
   readonly everyone: Actor[] = [];
   /** The people of the place and the player among them. */
   readonly all: Actor[];
-  private readonly tram: Tram | null = null;
+  readonly tram: Tram | null = null;
   readonly film: Film;
   readonly cast: Part[];
   /** The scene is looked at from outside, so the player is a whole person in it. */

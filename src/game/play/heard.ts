@@ -75,7 +75,7 @@ export function listen(stage: Theatre, dt: number) {
   const long = Math.hypot(ahead.x, ahead.z) || 1;
   const drain = air.uniforms.drain.value as number;
   street.update(
-    { ears, right: { x: -ahead.z / long, z: ahead.x / long }, rain: air.uniforms.rain.value, narrow: Math.max(drain, stage.feel.narrow * 0.6), rides: traffic.rides, siren: visitors.find((v) => v.siren) ?? null, grill: place.sizzles },
+    { ears, right: { x: -ahead.z / long, z: ahead.x / long }, rain: air.uniforms.rain.value, narrow: Math.max(drain, stage.feel.narrow * 0.6), rides: traffic.rides, siren: visitors.find((v) => v.siren) ?? null, grill: place.sizzles, tram: stage.tram, birds: place.day },
     dt,
   );
 }

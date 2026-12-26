@@ -36,6 +36,10 @@ export type Moment = {
   rides: readonly { x: number; z: number; speed: number; dir: 1 | -1 }[];
   siren: Place | null;
   grill: Place | null;
+  /** On its rails, with the number of times its bell has rung. */
+  tram: { x: number; z: number; speed: number; bells: number } | null;
+  /** Birds high over the roofs, as on a summer morning. */
+  birds: boolean;
 };
 
 const VOICES = 4;
@@ -51,6 +55,9 @@ export class StreetSound {
   private readonly siren: { level: GainNode; side: StereoPannerNode; tone: OscillatorNode };
   private readonly engines: Engine[] = [];
   private readonly hiss: AudioBuffer;
+  private readonly tram: { rumble: GainNode; rail: GainNode; side: StereoPannerNode };
+  private rung = 0;
+  private bird = 2;
   private beat = 0;
 
   constructor(readonly context: BaseAudioContext) {
@@ -76,6 +83,10 @@ export class StreetSound {
     this.sizzleSide = c.createStereoPanner();
     this.sizzleSide.connect(this.wall);
     this.sizzle = this.loop(0, ["bandpass", 5200, 0.9], null, this.sizzleSide);
+
+    const tramSide = c.createStereoPanner();
+    tramSide.connect(this.wall);
+    this.tram = { rumble: this.loop(0, ["bandpass", 130, 0.6], ["lowpass", 420, 0.4], tramSide), rail: this.loop(0, ["bandpass", 2700, 6], null, tramSide), side: tramSide };
 
     // One tone that climbs and falls again, as the ambulances here do.
     const tone = c.createOscillator(), swing = c.createOscillator(), depth = c.createGain(), soft = c.createBiquadFilter();
@@ -172,6 +183,25 @@ export class StreetSound {
       to(e.side.pan, n.w.side);
     });
 
+    if (m.tram) {
+      const t = this.where(m.ears, m.right, m.tram), runs = Math.min(1, m.tram.speed / 6), near = 1 / (1 + t.far * 0.16 + t.far * t.far * 0.006);
+      to(this.tram.rumble.gain, 0.5 * runs * near, 0.15);
+      to(this.tram.rail.gain, 0.05 * runs * runs * near, 0.15);
+      to(this.tram.side.pan, t.side);
+      if (m.tram.bells > this.rung) this.bell(0.055 * near, t.side);
+      this.rung = m.tram.bells;
+    } else {
+      to(this.tram.rumble.gain, 0);
+      to(this.tram.rail.gain, 0);
+    }
+    if (m.birds && m.narrow < 0.3) {
+      this.bird -= dt;
+      if (this.bird <= 0) {
+        this.bird = 2.5 + Math.random() * 6;
+        this.cry(Math.random() * 1.6 - 0.8);
+      }
+    }
+
     if (m.siren) {
       const s = this.where(m.ears, m.right, m.siren);
       to(this.siren.level.gain, 0.085 / (1 + s.far * 0.09), 0.3);
@@ -187,6 +217,43 @@ export class StreetSound {
         this.thump(47, 0.2 * m.narrow, 0.15, 0.17);
       }
     } else this.beat = 0;
+  }
+
+  /** The tram rings twice before it sets off: a small bell, struck with the foot. */
+  private bell(loud: number, side: number) {
+    const c = this.context, pan = c.createStereoPanner();
+    pan.pan.value = side;
+    pan.connect(this.wall);
+    for (const later of [0, 0.34])
+      for (const [hertz, share, seconds] of [[1180, 1, 1.1], [2390, 0.55, 0.7], [3260, 0.3, 0.45], [4470, 0.16, 0.25]]) {
+        const at = c.currentTime + later, tone = c.createOscillator(), gain = c.createGain();
+        tone.frequency.value = hertz;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, loud * share), at + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+        tone.connect(gain).connect(pan);
+        tone.start(at);
+        tone.stop(at + seconds + 0.02);
+      }
+  }
+
+  /** Swifts cry in a few thin falling whistles, far above. */
+  private cry(side: number) {
+    const c = this.context, pan = c.createStereoPanner(), n = 2 + Math.floor(Math.random() * 3);
+    pan.pan.value = side;
+    pan.connect(this.wall);
+    for (let i = 0; i < n; i++) {
+      const at = c.currentTime + i * (0.21 + Math.random() * 0.08), long = 0.13 + Math.random() * 0.1;
+      const tone = c.createOscillator(), gain = c.createGain(), top = 5600 + Math.random() * 900;
+      tone.frequency.setValueAtTime(top, at);
+      tone.frequency.exponentialRampToValueAtTime(top * 0.8, at + long);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.0045, at + long * 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + long);
+      tone.connect(gain).connect(pan);
+      tone.start(at);
+      tone.stop(at + long + 0.02);
+    }
   }
 
   /** A soft low blow. It does not go through the wall: one feels it in the own body. */

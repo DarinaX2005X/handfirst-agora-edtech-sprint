@@ -89,13 +89,15 @@ const STOP = -6;
 /** The tram on the far rails. It comes, waits at its stop, and goes on up the hill. */
 export class Tram {
   x = -52;
-  private speed = 0;
+  speed = 0;
+  /** How often its bell has rung: each time it sets off again. */
+  bells = 0;
   private waits = 0;
   private stopped = false;
   private readonly herd: Herd;
   private readonly m = new THREE.Matrix4();
 
-  constructor(to: THREE.Object3D, paint: WorldPaint, make: (m: Mason) => void, private readonly z: number, private readonly y: number) {
+  constructor(to: THREE.Object3D, paint: WorldPaint, make: (m: Mason) => void, readonly z: number, private readonly y: number) {
     const m = new Mason(8192);
     make(m);
     this.herd = paint.herd(to, m, 1, { shadow: true });
@@ -112,6 +114,7 @@ export class Tram {
     if (this.waits > 0) {
       this.waits -= dt;
       wish = 0;
+      if (this.waits <= 0) this.bells++;
     }
     // Whoever drives it looks across the street as well.
     if (stare && Math.abs(this.x - stare.x) < 9) wish *= 1 - 0.6 * stare.share;
