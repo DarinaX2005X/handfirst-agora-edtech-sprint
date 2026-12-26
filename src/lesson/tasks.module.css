@@ -9,6 +9,13 @@
   gap: 14px;
 }
 
+/* Half of a phone is narrow. With less margin a longer answer takes two lines there and not three. */
+@media (max-width: 480px) {
+  .pair > button {
+    padding-inline: 14px;
+  }
+}
+
 .said {
   scroll-margin-block: 20px;
   --tone: var(--leaf);
