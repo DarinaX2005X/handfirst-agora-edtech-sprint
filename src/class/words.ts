@@ -415,7 +415,7 @@ const vi: Words = {
         swung: { title: "Bắt đầu từ cú vung tay", say: (n, all) => `${n} trên ${all} người chỉ vỗ nhẹ chứ chưa vung tay thật.`, aloud: () => "Vỗ nhẹ không ăn thua. Vung cả cánh tay ra sau rồi vỗ mạnh bằng gót bàn tay." },
         count: { title: "Bắt đầu từ năm cái liên tiếp", say: (n, all) => `${n} trên ${all} người làm chưa đủ năm cái.`, aloud: () => "Giờ mình làm năm cái liên tiếp, cái nào ra cái đó." },
       },
-      note: "Camera hoặc điện thoại của từng học viên đã đo khi họ tập với cái gối ở nhà. Ép sâu và mạnh bao nhiêu thì bạn coi trên hình nộm.",
+      note: "Camera hoặc điện thoại của từng học viên đã đo khi họ tập với cái gối ở nhà. Ép sâu và mạnh bao nhiêu thì bạn coi lúc họ tập trên hình nộm.",
     },
     people: {
       title: "Học viên của bạn",
