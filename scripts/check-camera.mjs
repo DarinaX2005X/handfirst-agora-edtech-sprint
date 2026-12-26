@@ -151,6 +151,7 @@ await check("the camera is unplugged", 1, async (page) => {
   return told.isVisible();
 });
 
-await browser.close();
+// Everything is known by now, and some browsers never finish closing after a camera or a microphone.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 console.log(failed.length ? `Failed: ${failed.join("; ")}` : "The camera was off after every one of them.");
 process.exit(failed.length ? 1 : 0);

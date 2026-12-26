@@ -228,7 +228,8 @@ for (const why of ["not-allowed", "audio-capture", "network", "language-not-supp
     return /typ|choos/i.test(said) && /16 maple avenue/i.test(await page.locator("main").innerText());
   });
 
-await browser.close();
+// Everything is known by now, and some browsers never finish closing after a camera or a microphone.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 if (failed.length) {
   console.error(`\n${failed.length} failed`);
   process.exit(1);

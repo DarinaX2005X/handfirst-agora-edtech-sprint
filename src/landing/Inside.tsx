@@ -147,6 +147,7 @@ export function InsideView({ onDepth, lesson }: Props) {
         aria-valuemax={DEEPEST}
         aria-valuenow={0}
         aria-orientation="vertical"
+        aria-description={t.keys}
         onPointerDown={hold}
         onPointerMove={pull}
         onPointerUp={free}
@@ -156,22 +157,21 @@ export function InsideView({ onDepth, lesson }: Props) {
           if (!step) return;
           e.preventDefault();
           const g = grip.current;
+          // Every push begins at the top, where the marker stands after the last one.
+          if (!g.held) g.goal = 0;
           g.held = true;
           g.goal = Math.min(DEEPEST, Math.max(0, g.goal + step));
         }}
         onKeyUp={(e) => {
-          if (e.key === "ArrowUp" || e.key === "ArrowDown") return;
-          free();
+          if (e.key === "Enter" || e.key === " ") free();
         }}
-        onBlur={() => {
-          grip.current.goal = 0;
-          free();
-        }}
+        onBlur={free}
       >
         <b>
           <span ref={figure}>{decimal(0)}</span>
           <small>{t.cm}</small>
         </b>
+        <em aria-hidden="true">{t.keys}</em>
       </div>
     </div>
   );

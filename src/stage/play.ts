@@ -100,6 +100,16 @@ function stand(v: View) {
   s.style.visibility = "hidden";
 }
 
+/** Goes along with a section that is just changing its size: stretched, until the picture is drawn anew. */
+function follow(v: View) {
+  if (!holder) return;
+  const s = v.still;
+  const { canvas, size } = Studio.get();
+  Object.assign(holder.style, { left: `${s.offsetLeft}px`, top: `${s.offsetTop}px`, width: `${s.clientWidth}px`, height: `${s.clientHeight}px` });
+  canvas.style.width = `${(size.w / v.ratio) * (s.clientWidth / v.w)}px`;
+  canvas.style.height = `${(size.h / v.ratio) * (s.clientHeight / v.h)}px`;
+}
+
 /** Takes the live canvas away when its section has gone and no other one is in sight. */
 function leave() {
   if (!live || !holder || choose()) return;
@@ -196,6 +206,7 @@ export function play(still: HTMLCanvasElement, shot: Shot, frame: Frame, fit?: (
       if (v === live) leave();
       return;
     }
+    if (v === live) follow(v);
     if (v.still.clientWidth === v.w && v.still.clientHeight === v.h) return;
     clearTimeout(v.settle);
     v.settle = setTimeout(() => {

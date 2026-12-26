@@ -89,6 +89,7 @@ export const en = {
     back: "Then let the chest come all the way up, and the heart fills again.",
     scene: "The body seen from the inside. Two hands push on the chest, the heart is squeezed and blood runs through the neck to the brain.",
     depth: "Depth of the push",
+    keys: "Arrow keys push, Enter lets go",
     five: "5 cm",
     six: "6 cm",
     cm: "cm",

@@ -95,6 +95,7 @@ export const vi: Words = {
     back: "Rồi để ngực nở lên hết, tim mới đầy máu trở lại.",
     scene: "Cơ thể nhìn từ bên trong. Hai bàn tay ép lên ngực, trái tim bị ép lại và máu chạy qua cổ lên não.",
     depth: "Độ sâu của lần ép",
+    keys: "Phím mũi tên để ép, Enter để thả",
     five: "5 cm",
     six: "6 cm",
     cm: "cm",

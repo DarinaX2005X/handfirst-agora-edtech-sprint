@@ -79,6 +79,7 @@ for (const right of [true, false]) {
   expect(!errors.length, `no errors ${errors.join(" | ")}`);
   await context.close();
 }
-await browser.close();
+// Everything is known by now, and some browsers never finish closing after a camera or a microphone.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 console.log(faults.length ? `Failed: ${faults.join("; ")}` : "What was learned stays.");
 process.exit(faults.length ? 1 : 0);

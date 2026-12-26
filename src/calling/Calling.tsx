@@ -13,6 +13,7 @@ import { useLang, useWords } from "@/words";
 import { agree } from "@/words/count";
 import { Way } from "@/words/way";
 import styles from "./Calling.module.css";
+import { helped } from "./helped";
 import { Held } from "./Held";
 import { Where } from "./Where";
 
@@ -70,13 +71,21 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
   useEffect(() => {
     if (before.current === stage) return;
     before.current = stage;
-    // The ambulance knew where to go: that is what this practice is about.
-    if (stage === "ended" && call.review) mark({ topic: "call", how: "call", good: call.review.placeAfter !== null });
+    if (stage === "ended" && call.review) mark({ topic: "call", how: "call", good: helped(call.review) });
     you.current?.focus({ preventScroll: true });
     // On a small screen the phone stands above the answers: the first sentence has to be seen.
     if (stage === "talking" && matchMedia("(max-width: 860px)").matches)
       phone.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [stage, call.review]);
+
+  // On a small screen the answers stand below the phone. Every new sentence of the operator has to be seen.
+  const sentence = call.now?.text;
+  useEffect(() => {
+    if (stage !== "talking" || !sentence || !phone.current || !matchMedia("(max-width: 860px)").matches) return;
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+    const { top, bottom } = phone.current.getBoundingClientRect();
+    if (top < 60 || bottom > innerHeight) phone.current.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }, [stage, sentence]);
 
   const parts = call.now?.parts ?? [];
   const speaking = state.turn === "dispatcher";
@@ -240,11 +249,17 @@ function Told({ review, full, again, other }: { review: Review; full?: boolean; 
   const names = (when: Review["facts"][number]["when"]) => review.facts.filter((f) => f.when === when).map((f) => FACT_NAMES[f.fact][lang]);
   const missing = names("never");
   const asked = names("asked");
+  const wrong = review.facts.filter((f) => f.right === false).map((f) => FACT_NAMES[f.fact][lang]);
   return (
     <div className={styles.told}>
-      <p className={styles.after} data-good={review.placeAfter !== null || undefined}>
+      <p className={styles.after} data-good={helped(review) || undefined}>
         {review.placeAfter === null ? t.noPlace : agree(t.placeAfter.replace("{n}", `${Math.max(1, Math.round(review.placeAfter / 1000))}`))}
       </p>
+      {wrong.length > 0 && (
+        <p>
+          {t.wrong} <b>{wrong.join(", ")}</b>
+        </p>
+      )}
       {missing.length > 0 && (
         <p>
           {t.missing} <b>{missing.join(", ")}</b>

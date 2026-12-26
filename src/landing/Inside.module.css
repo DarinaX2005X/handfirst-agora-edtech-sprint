@@ -132,6 +132,27 @@
   transition: background-color 0.12s;
 }
 
+/* Only for whoever comes with the keyboard. */
+.grip em {
+  position: absolute;
+  right: 12px;
+  top: 58px;
+  width: max-content;
+  padding: 5px 12px 7px;
+  border-radius: 10px;
+  background: var(--floor-deep);
+  color: var(--paper);
+  font-style: normal;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  visibility: hidden;
+}
+
+.grip:focus-visible em {
+  visibility: visible;
+}
+
 .grip b::after {
   content: "";
   position: absolute;

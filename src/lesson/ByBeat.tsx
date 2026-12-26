@@ -5,6 +5,7 @@ import { knock, wakeSound } from "@/lib/sound";
 import type { PracticeId } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { useWords } from "@/words";
+import { unit } from "@/words/count";
 import styles from "./ByBeat.module.css";
 
 const RATE = 110;
@@ -44,7 +45,7 @@ export function ByBeat({ id, back }: { id: PracticeId; back: () => void }) {
       <p>{t.beatLine}</p>
       <div className={styles.disc} ref={disc} aria-hidden="true">
         <strong>{count}</strong>
-        <span>{words.board.counted[id]}</span>
+        <span>{unit(count, words.board.counted[id])}</span>
       </div>
       <div className={styles.outs}>
         <Action

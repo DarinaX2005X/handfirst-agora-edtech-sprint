@@ -45,6 +45,7 @@ const VIEWS: Record<Kind, Partial<Record<Part, View>>> = {
     breath: { from: [-0.35, 1.16, 1.05], at: [-0.04, 0.77, -0.02], fov: 25 },
     breaths: { from: [-0.6, 1.2, 1.55], at: [-0.06, 0.88, -0.1], fov: 28 },
     thumbs: { from: [-0.42, 1.5, 0.6], at: [0.02, 0.75, 0.02], fov: 24 },
+    depth: { from: [-0.5, 1.02, 1.3], at: [0.05, 0.8, 0.02], fov: 22 },
     speed: { from: [-0.75, 1.35, 1.55], at: [0.1, 0.92, 0], fov: 28 },
     round: { from: [-0.65, 1.5, 1.95], at: [0.02, 0.92, -0.14], fov: 29 },
   },
@@ -95,61 +96,81 @@ const tapping = (t: number): Pose => ({
   handR: { at: [0.06, 0.12, -0.2], fingers: [-0.1, -0.2, 0.95], palm: [0, -1, -0.1], elbow: [-1, 0.2, -0.2], bend: EASY },
   ...knees(0.3, -0.84),
 });
-/** The ear above the mouth, the eyes along the chest; one hand on the forehead, fingertips under the chin. */
-const listening = (small: boolean): Pose => ({
-  hips: small ? [-0.06, 0.4, -0.5] : [-0.16, 0.43, -0.54],
-  turn: [0.1, small ? 0.72 : 0.9, 0],
-  spine: [0, 0.3, 0],
-  chest: [0.05, 0.2, 0],
-  neck: [0.15, 0.02, -0.2],
-  head: [0.35, 0.05, -0.25],
+/** The feet of somebody who stands before the table, below the hips. */
+const upright = (x: number): Pick<Pose, "footL" | "footR"> => ({
+  footL: { at: [x + 0.13, 0.085, -0.52], toe: [0.15, 0, 1], sole: [0, -1, 0], knee: [0.1, 0, 1] },
+  footR: { at: [x - 0.13, 0.085, -0.62], toe: [-0.15, 0, 1], sole: [0, -1, 0], knee: [-0.1, 0, 1] },
+});
+/**
+ * The ear just above the mouth, the eyes along the chest. Two fingers lift the bone of the chin and nothing lies on
+ * the throat; the other hand is on the forehead. The numbers were fitted to these places on the small body.
+ */
+const listening: Pose = {
+  hips: [-0.282, 0.422, -0.611],
+  turn: [0.108, 1.4, 0.139],
+  spine: [0.21, 0.3, 0],
+  chest: [0.03, 0.348, 0],
+  neck: [0.536, -0.295, -0.059],
+  head: [0.561, 0, -0.167],
   shoulders: [0.05, 0.05],
-  handL: small
-    ? { at: [-0.055, 0.145, -0.115], fingers: [-0.75, -0.15, 0.6], palm: [-0.3, 0.5, 0.6], elbow: [1, 0.1, -0.3], bend: [0.5, 0.1, 0.8, 0.85, 0.9] }
-    : { at: [-0.1, 0.16, -0.17], fingers: [-0.65, -0.2, 0.75], palm: [-0.3, 0.6, 0.5], elbow: [1, 0.1, -0.3], bend: [0.5, 0.08, 0.12, 0.85, 0.9] },
-  handR: small
-    ? { at: [-0.25, 0.225, -0.125], fingers: [0.25, -0.35, 0.95], palm: [0.1, -1, -0.3], elbow: [-1, 0.3, -0.3], bend: [0.1, 0.12, 0.14, 0.16, 0.2], spread: 0.4 }
-    : { at: [-0.33, 0.215, -0.13], fingers: [0.05, -0.3, 0.95], palm: [0.1, -1, -0.3], elbow: [-1, 0.2, -0.3], bend: [0.1, 0.1, 0.12, 0.14, 0.18], spread: 0.5 },
-  ...knees(small ? -0.06 : -0.16, -0.84),
-});
-/** Mouth on mouth. */
-const blowing = (small: boolean): Pose => ({
-  ...listening(small),
-  hips: small ? [-0.12, 0.36, -0.42] : [-0.22, 0.45, -0.5],
-  turn: [-0.05, small ? 0.92 : 1.12, 0],
-  spine: [0, 0.42, 0],
-  chest: [0, 0.3, 0],
-  neck: [0, 0.12, 0],
-  head: [0, 0.14, 0],
-});
+  handL: { at: [-0.108, 0.205, -0.17], fingers: [-0.688, -0.065, 0.723], palm: [0.725, -0.1, 0.681], elbow: [1, 0.1, -0.3], bend: [0, 0.21, 0.22, 0.85, 0.85] },
+  handR: { at: [-0.37, 0.175, -0.057], fingers: [0, -0.17, 0.985], palm: [0.118, -0.978, -0.17], elbow: [-1, 0.2, -0.3], bend: [0, 0.12, 0.28, 0.29, 0.29], spread: 0.5 },
+  ...knees(-0.282, -0.9),
+};
+/** The same before the table. For a baby one fingertip on the chin is enough. */
+const listeningLow: Pose = {
+  hips: [-0.149, 0.903, -0.601],
+  turn: [0.1, 1.061, 0.02],
+  spine: [-0.046, 0.316, 0],
+  chest: [0.104, 0.353, 0],
+  neck: [0.602, -0.119, 0],
+  head: [0.559, -0.043, -0.042],
+  shoulders: [0.05, 0.05],
+  handL: { at: [-0.054, 0.813, -0.115], fingers: [-0.834, -0.03, 0.551], palm: [0.547, 0.083, 0.833], elbow: [1, 0.1, -0.3], bend: [0, 0.61, 0.68, 0.6, 0.6] },
+  handR: { at: [-0.263, 0.852, -0.026], fingers: [0.71, -0.264, 0.653], palm: [-0.314, -0.948, -0.041], elbow: [-1, 0.3, -0.3], bend: [0, 0.4, 0.45, 0.38, 0.38], spread: 0.4 },
+  ...upright(-0.149),
+};
+/** Mouth on mouth, the nose pinched, the chin held. */
+const blowing: Pose = {
+  hips: [-0.228, 0.398, -0.5],
+  turn: [-0.053, 1.163, 0],
+  spine: [0, 0.507, 0],
+  chest: [0, 0.308, 0],
+  neck: [0.037, 0.011, 0],
+  head: [0.009, -0.011, 0.067],
+  shoulders: [0.05, 0.05],
+  handL: { at: [-0.094, 0.201, -0.17], fingers: [-0.675, -0.114, 0.729], palm: [0.619, 0.45, 0.644], elbow: [1, 0.1, -0.3], bend: [0, 0.03, 0.09, 0.94, 0.94] },
+  handR: { at: [-0.329, 0.216, -0.104], fingers: [-0.363, -0.336, 0.869], palm: [0.174, -0.941, -0.292], elbow: [-1, 0.2, -0.3], bend: [-0.3, 0.8, 0.75, 0.63, 0.63], spread: 0.1 },
+  ...knees(-0.228, -0.84),
+};
 /** For a smaller chest she comes lower and leans further. */
 const nearer = (p: Pose, by: number): Pose => ({ ...p, hips: [p.hips[0], p.hips[1] - by, p.hips[2] - by * 0.35], turn: [p.turn[0], p.turn[1] + by * 1.15, p.turn[2]] });
 
-/** Both hands around the small chest from the side of the feet, the two thumbs next to each other on the breastbone. */
-const around = (down: number, top: number): Pose => {
-  const y = top - down * 0.02;
-  return {
-    hips: [0, 0.4, -0.56],
-    turn: [0, 0.74, 0],
-    spine: [0, 0.24, 0],
-    chest: [0, 0.18, 0],
-    neck: [0, 0.02, 0],
-    head: [0, 0.06, 0],
-    shoulders: [0.04, 0.04],
-    handL: { at: [0.1, y + 0.03, -0.098], fingers: [-0.18, -0.52, 0.84], palm: [-0.94, -0.3, -0.1], elbow: [1, 0.4, -0.35], bend: [-0.1, 0.5, 0.54, 0.58, 0.62], spread: 0.2 },
-    handR: { at: [-0.1, y + 0.03, -0.098], fingers: [0.18, -0.52, 0.84], palm: [0.94, -0.3, -0.1], elbow: [-1, 0.4, -0.35], bend: [0.0, 0.42, 0.46, 0.5, 0.54], spread: 0.2 },
-    ...knees(0, -0.9),
-  };
-};
+/** Both hands around the small chest from the side of the feet, the two thumbs side by side on the lower half of the breastbone. */
+const around = (down: number): Pose => ({
+  hips: [0, 0.9, -0.58],
+  turn: [0, 0.533, 0],
+  spine: [0, 0.24, 0],
+  chest: [0, 0.18, 0],
+  neck: [0, 0.02, 0],
+  head: [0, 0.06, 0],
+  shoulders: [0.04, 0.04],
+  handL: { at: [0.069, 0.777 - down * 0.02, -0.113], fingers: [0.24, -0.258, 0.936], palm: [-0.472, -0.873, -0.119], elbow: [1, 0.4, -0.35], bend: [0.1, 0.27, 0.48, 0.48, 0.48], spread: 0.2 },
+  handR: { at: [-0.069, 0.777 - down * 0.02, -0.113], fingers: [-0.24, -0.258, 0.936], palm: [0.472, -0.873, -0.119], elbow: [-1, 0.4, -0.35], bend: [0.1, 0.27, 0.48, 0.48, 0.48], spread: 0.2 },
+  ...upright(0),
+});
 /** Mouth on mouth and nose, for somebody who stands before a table. */
 const blowingLow: Pose = {
-  ...listening(true),
-  hips: [-0.12, 0.36, -0.6],
-  turn: [-0.03, 1.75, 0],
-  spine: [0, 0.4, 0],
-  chest: [0, 0.26, 0],
-  neck: [0, 0.0, 0],
-  head: [0, 0.02, 0],
+  hips: [-0.161, 0.903, -0.549],
+  turn: [-0.018, 1.109, -0.049],
+  spine: [0, 0.399, 0],
+  chest: [0, 0.167, 0],
+  neck: [0.073, -0.093, 0.069],
+  head: [0.067, 0.039, -0.021],
+  shoulders: [0.05, 0.05],
+  handL: { at: [-0.06, 0.8, -0.111], fingers: [-0.816, -0.324, 0.479], palm: [0.266, 0.526, 0.808], elbow: [1, 0.1, -0.3], bend: [0, 0.66, 0.85, 0.78, 0.78] },
+  handR: listeningLow.handR,
+  ...upright(-0.161),
 };
 
 /** Kneeling back, both hands free. */
@@ -272,11 +293,11 @@ export class SmallRoom extends Room implements LessonScene {
       touch: kind === "child" ? pair(touching(0), touching(1)) : pair(tapping(0), tapping(1)),
       dial: pair(dialling(0), dialling(1), 0.425),
       wait: pair(waiting, waiting, 0.425),
-      listen: pair(listening(kind === "baby")),
-      blow: pair(kind === "baby" ? blowingLow : blowing(false)),
+      listen: kind === "baby" ? [listeningLow, listeningLow] : [listening, listening],
+      blow: kind === "baby" ? [blowingLow, blowingLow] : [blowing, blowing],
       one: pair(nearer(pressingWithOne(0, top, "forehead"), 0.09), nearer(pressingWithOne(1, top, "forehead"), 0.09)),
       two: pair(nearer(pressing(0, top), 0.09), nearer(pressing(0.82, top), 0.09)),
-      thumbs: pair(around(0, top), around(1, top)),
+      thumbs: [around(0), around(1)],
     };
     this.heads = [0, 1, -1].map((tip) => flat(kind, tip));
   }
@@ -318,7 +339,7 @@ export class SmallRoom extends Room implements LessonScene {
     this.breathing = "none";
     this.filled = 9;
     this.deep = 1;
-    if (atOnce) this.atFeet = this.kind === "baby" && (p === "thumbs" || p === "speed") ? 1 : 0;
+    if (atOnce) this.atFeet = this.kind === "baby" && (p === "thumbs" || p === "depth" || p === "speed") ? 1 : 0;
     this.does(
       p === "found" ? "touch" : p === "call" ? "dial" : p === "head" || p === "breath" ? "listen" : p === "breaths" ? "blow" : p === "round" ? "wait" : this.kind === "baby" ? "thumbs" : "one",
       atOnce,
@@ -363,8 +384,7 @@ export class SmallRoom extends Room implements LessonScene {
     if (p === "depth") this.deep = [0.22, 1, 1.35][i] ?? 1;
     if (p === "head") this.small.to(this.heads[i] ?? this.heads[0]);
     if (p !== "round") return;
-    const steps = this.kind === "child" ? ["dial", "blow", "press", "blow", "press"] : ["touch", "dial", "blow", "press", "blow"];
-    const now = steps[i];
+    const now = ["touch", "dial", "listen", "blow", "press", "blow"][i];
     this.does(now === "press" ? (this.kind === "baby" ? "thumbs" : "one") : now);
     this.filled = now === "blow" ? 0 : 9;
     this.tapped = 1;

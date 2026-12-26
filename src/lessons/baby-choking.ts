@@ -12,7 +12,7 @@ export const babyChoking: Lesson = {
     "Học cách giữ em bé bị hóc cho chắc, vỗ lưng năm cái, ấn ngực năm cái và lật bé thật nhanh giữa hai bước.",
   ),
   steps: [
-    // A baby of about eight months in a high chair, a spoon and pieces of fruit before it. Three scenes: it coughs loudly and red in the face; the mouth is wide open without a sound, the arms are stiff; it cries.
+    // A baby of about eight months in a high chair, a spoon and pieces of fruit before it. Four scenes: it coughs loudly and red in the face; the mouth is wide open without a sound, the arms are stiff; the face is still red and the cough gets weaker; it cries.
     {
       id: "silent",
       name: text("Sound", "Tiếng khóc"),
@@ -41,6 +41,12 @@ export const babyChoking: Lesson = {
             press: true,
             right: said("Now. The mouth is open and nothing comes out, no cry and no cough. Take the baby up and begin.", "Đúng lúc. Miệng há ra mà không khóc, không ho được. Bế bé lên và làm liền.", "sja-baby-choking", "rcuk-children"),
             wrong: said("The mouth was open and no sound came. A baby that cannot cry or cough gets no air.", "Miệng bé há ra mà không có tiếng nào. Bé không khóc, không ho được là không thở được.", "sja-baby-choking", "rcuk-children"),
+          },
+          {
+            show: "weak",
+            press: true,
+            right: said("Now. The face is still red, but the cough gets weaker and weaker. Do not wait until it is silent.", "Đúng lúc. Mặt bé còn đỏ, nhưng tiếng ho yếu dần. Đừng chờ tới lúc im hẳn.", "rcuk-children", "nhi-trung-uong"),
+            wrong: said("The cough gets weaker and weaker. This is the moment to help, although the face is still red.", "Tiếng ho yếu dần. Đây là lúc phải giúp liền, dù mặt bé còn đỏ.", "rcuk-children", "nhi-trung-uong"),
           },
           {
             show: "cries",

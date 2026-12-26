@@ -156,7 +156,7 @@ export const babyCompressions: Lesson = {
       title: text("How deep on a baby?", "Ép sâu bao nhiêu?"),
       line: said("The chest is tiny, and people are afraid to push. How far does it have to go down?", "Ngực bé nhỏ xíu, ai cũng sợ ép mạnh. Vậy phải lún xuống bao nhiêu mới đủ?", "rcuk-children", "rcuk-questions"),
       say: text("A third of the chest, about four centimetres. Then let go.", "Lún một phần ba ngực, khoảng 4 cm. Rồi thả hết."),
-      picture: "baby-speed",
+      picture: "baby-depth",
       task: {
         kind: "choose",
         options: [

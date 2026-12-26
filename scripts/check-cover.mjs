@@ -160,6 +160,7 @@ async function opening() {
 if (!only || only === "opening") await opening();
 if (!only || only === "pages") await Promise.all([pages("en"), pages("vi")]);
 if (!only || only === "lessons") await Promise.all([lessons("en"), lessons("vi")]);
-await browser.close();
+// Everything is known by now, and some browsers never finish closing after a camera or a microphone.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 console.log(faults.length ? `Failed: ${faults.length} places` : "Nothing lies over a picture that does not belong there.");
 process.exit(faults.length ? 1 : 0);

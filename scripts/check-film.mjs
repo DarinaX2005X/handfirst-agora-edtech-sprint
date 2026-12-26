@@ -85,5 +85,6 @@ if (await finish.isVisible()) {
   await page.waitForTimeout(700);
   expect((await live()) === 0, "it is off after Turn the camera off");
 } else expect(false, "the practice could be finished");
-await browser.close();
+// Everything is known by now, and some browsers never finish closing after a camera or a microphone.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 process.exit(faults.length ? 1 : 0);

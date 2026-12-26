@@ -106,6 +106,7 @@ foreign.close();
   expect(sensor.geolocation === false, "the page may not ask where somebody is");
   await page.close();
 }
-await browser.close();
+// A browser that waits for the answer of a speech service sometimes does not close. Everything is known by now.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 console.log(faults.length ? `Failed: ${faults.join("; ")}` : "Every page is protected, and everything it needs still works.");
 process.exit(faults.length ? 1 : 0);
