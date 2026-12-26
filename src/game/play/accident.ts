@@ -808,7 +808,7 @@ export class Accident extends Run {
     if (this.silentAt >= 0 && !her.side && !her.helper && (free || this.mode === "kneel" || (this.mode === "hit" && b.tourniquet))) add("go-her", A.goSeller, () => this.goToHer(), lies);
     if (this.mode === "aside") {
       if (!her.asked) add("shake-her", A.shakeHer, () => this.askHer(), lies);
-      if (!her.side) add("breath-her", A.breathHer, () => this.lookAtHer(), [FAINTS.x - 0.45, 0.4, FAINTS.z]);
+      if (!her.side && her.breathes !== true) add("breath-her", A.breathHer, () => this.lookAtHer(), [FAINTS.x - 0.45, 0.4, FAINTS.z]);
       if (!her.side) add("side-her", A.sideHer, () => this.turnHer(), [FAINTS.x + 0.4, 0.4, FAINTS.z]);
       add("back-to-him", A.backToHim, () => {
         this.stage.me.leave(hold("stand", 0.2), 0.7);
