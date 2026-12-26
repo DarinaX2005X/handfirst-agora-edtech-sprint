@@ -66,6 +66,12 @@ export interface Stands {
   yet: number;
 }
 
+/** So many have to be on a scale before it is shown to a room. With fewer everybody would know whose number it is. */
+export const ROOM = 4;
+
+/** What a whole room may see: the numbers without the people they belong to. */
+export const nameless = (s: Stands): Stands => ({ ...s, who: s.who.map((w, i) => ({ ...w, person: { id: `${i}`, name: "", since: 0, shown: [] } })) });
+
 /** For one practice: each thing that was measured, the one that most people still do wrong first. */
 export function standings(people: Person[], p: PracticeId): Stands[] {
   const last = people.flatMap((person) => {

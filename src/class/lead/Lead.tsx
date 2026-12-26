@@ -163,7 +163,8 @@ export function Lead() {
   };
 
   const seats = view?.people.length ? view.people.map((p) => ({ ...seatOf(p, view.day, now) })) : WAITING;
-  const named = seats.map((s) => ({ ...s, more: s.is === "away" ? t.people.never : s.rate ? `${Math.round(s.rate)} ${pace.unit}` : undefined }));
+  // While the room looks on, no name stands anywhere on this page, not even behind the picture.
+  const named = seats.map((s) => ({ ...s, name: wall ? "" : s.name, more: s.is === "away" ? t.people.never : s.rate ? `${Math.round(s.rate)} ${pace.unit}` : undefined }));
   const far = view?.day ? daysTo(view.day, now) : 0;
   const practised = view?.people.filter((p) => p.shown.length).length ?? 0;
   return (
@@ -213,7 +214,7 @@ export function Lead() {
             )}
           </Room>
         </div>
-        {view && (
+        {view && !wall && (
           <>
             <Begin people={view.people} skills={view.skills} />
             <People view={view} open={open} onOpen={setOpen} onRemove={(id) => change({ remove: id })} over={far < 0} />

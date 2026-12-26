@@ -9,13 +9,15 @@ import { calendar } from "./calendar";
 import { Board } from "./lead/Board";
 import { Later } from "./lead/Later";
 import { Sheet } from "./lead/Sheet";
+import { nameless, standings } from "./insight";
+import { Speeds } from "./lead/Begin";
 import { Wall } from "./lead/Wall";
 import { doorPath, familyPath, homeOf, leadPath } from "./links";
 import { fileStore } from "./server/file";
 import { join, lead, make, me, myChange } from "./server/groups";
 import { answer } from "./server/guard";
 import { setStore } from "./server/store";
-import type { LeadView, MyView } from "./types";
+import type { LeadView, MyView, Person } from "./types";
 
 /**
  * A class and a place in it are opened by keys and by nothing else. So a key may never be in anything that
@@ -100,4 +102,16 @@ it("holds for what the server writes into its log", async () => {
   expect(said).toHaveLength(2);
   clean("log", said.join("\n"));
   clean("answers", said1 + said2);
+});
+
+it("writes no name on the wall of the room, not for the eye and not for a screen reader", () => {
+  const names = ["Hoa", "Dũng", "Ngân", "Khoa", "Trâm"];
+  const people = names.map((name, i): Person => ({ id: `person-${i}`, name, since: 0, shown: i < 4 ? [{ p: "compressions", at: Date.now(), way: "camera", v: { rate: 88 + i } }] : [] }));
+  const view = { ...trainer, people };
+  const wall = renderToStaticMarkup(createElement(Wall, { view, onClose: () => undefined }));
+  const scale = renderToStaticMarkup(createElement(Speeds, { of: nameless(standings(people, "compressions")[0]) }));
+  expect(scale).toContain("88");
+  // With names the same scale does say them, so the test would notice.
+  expect(renderToStaticMarkup(createElement(Speeds, { of: standings(people, "compressions")[0] }))).toContain("Hoa");
+  for (const text of [wall, scale]) for (const known of [...names, "person-"]) expect(text).not.toContain(known);
 });

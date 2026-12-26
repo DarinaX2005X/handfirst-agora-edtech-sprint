@@ -6,7 +6,7 @@ import { type Lang, useLang } from "@/words";
 
 const en = {
   title: "For trainers",
-  line: "Your learners practise at home before the class and go on for twelve months after it. You see who does, and where the class should begin.",
+  line: "Your learners practise at home before the class, and they can go on for twelve months after it. You see who has shown you a practice, and where the class should begin.",
   make: "Make your first class",
   free: "It is free and needs no account.",
   example: "An example with made-up people",
@@ -16,13 +16,13 @@ const en = {
 
   begin: {
     title: "You know where to begin",
-    line: "A class usually starts from zero, because nobody can say what people do right already. Here you read it before you open the door: what most of them do wrong, how many they are, and what to tell them.",
-    second: "You can show the scale to the whole room, because it has no names on it.",
+    line: "Before a class nobody can say what people do right already. Here you read it before you open the door: what most of those who practised do wrong, how many they are, and what you can say to them.",
+    second: "There is a view of it for the whole room. It shows the scale and the mistake that most of them make, and no names.",
   },
 
   home: {
     title: "This is what they do at home",
-    line: "A lesson of about five minutes, and then a minute with their own hands on a cushion. The site counts every push and tells them at once what to change.",
+    line: "A lesson of about five minutes, and then a minute with their own hands on a cushion. The site counts the pushes and tells them at once what to change.",
   },
 
   parts: {
@@ -41,17 +41,17 @@ const en = {
     legend: "Each field is a month. The filled ones are those with a practice.",
     honest: "These were 167 people who practised with a coach, on a manikin that measures. Nobody has shown yet that a cushion at home does the same.",
     source: "Source",
-    after: "After your class the learners keep their link. You see who has stopped, and a message is ready that brings them back, with the day of your next course if you like.",
+    after: "After your class the learners keep their link. You see who has not shown a practice for five weeks, and a message for their group is ready, with the day of your next course if you like.",
   },
 
   price: {
     title: "What it costs",
-    line: "Learners never pay, and no lesson is ever closed to them. You pay for a class.",
+    line: "Learners never pay, and every lesson is open to them, with a class or without one.",
     first: { name: "The first class", price: "Free", line: "You make it right here." },
     one: { name: "One class", line: "Up to 25 learners, twelve months" },
     ten: { name: "Ten classes", line: "For trainers who teach every month" },
-    sum: "A class of 20 at 400,000 dong a seat brings 8 million dong, and Handfirst costs 490,000 of them. In Vietnam that is about one seat, abroad about half of one.",
-    now: "This page takes no money.",
+    sum: "A class of 20 at 400,000 dong a seat brings 8 million dong, and Handfirst costs 490,000 of them. In Vietnam that is about one seat, in the United States about half of one.",
+    now: "Nobody can pay on this site today, so for now every further class is free as well.",
   },
 
   limits: {
@@ -60,7 +60,7 @@ const en = {
       { what: "It gives no certificate", why: "You do. Handfirst never puts a grade on anybody." },
       { what: "Practice at home does not count as training hours", why: "The rules for first aid at work in Vietnam and in Germany ask for a trainer in the room. The sheet you print says this too." },
       { what: "It cannot tell who kneels at the cushion", why: "Learners decide what they show you, and the numbers come from their own device. They are a start for your class and no examination." },
-      { what: "It does not replace your class", why: "Broken bones, burns, carrying people and everything that needs a second person stay with you." },
+      { what: "It does not replace your class", why: "Broken bones, burns, carrying people and all the practice on a manikin stay with you." },
     ],
   },
 
@@ -76,7 +76,7 @@ type Words = typeof en;
 
 const vi: Words = {
   title: "Cho giảng viên",
-  line: "Học viên của bạn tập ở nhà trước buổi học, rồi tập tiếp mười hai tháng sau đó. Bạn thấy ai có tập, và buổi học nên bắt đầu từ đâu.",
+  line: "Học viên của bạn tập ở nhà trước buổi học, và có thể tập tiếp mười hai tháng sau đó. Bạn thấy ai đã cho coi lần tập, và buổi học nên bắt đầu từ đâu.",
   make: "Mở lớp đầu tiên",
   free: "Miễn phí và không cần tài khoản.",
   example: "Ví dụ với những người không có thật",
@@ -86,13 +86,13 @@ const vi: Words = {
 
   begin: {
     title: "Bạn biết nên bắt đầu từ đâu",
-    line: "Buổi học thường bắt đầu từ con số không, vì chẳng ai biết học viên đã làm đúng được gì. Ở đây bạn đọc được trước khi mở cửa lớp: đa số còn sai chỗ nào, bao nhiêu người, và nên nói gì với họ.",
-    second: "Bạn có thể chiếu thang đo này cho cả phòng coi, vì trên đó không có tên ai.",
+    line: "Trước buổi học chẳng ai biết học viên đã làm đúng được gì. Ở đây bạn đọc được trước khi mở cửa lớp: đa số những người đã tập còn sai chỗ nào, bao nhiêu người, và bạn có thể nói gì với họ.",
+    second: "Có một màn hình riêng để chiếu cho cả phòng coi. Trên đó có thang đo và lỗi mà nhiều người mắc nhất, không có tên ai.",
   },
 
   home: {
     title: "Ở nhà họ làm như vầy",
-    line: "Một bài học khoảng năm phút, rồi một phút tự tay ép trên cái gối. Trang đếm từng lần ép và báo ngay cần sửa chỗ nào.",
+    line: "Một bài học khoảng năm phút, rồi một phút tự tay ép trên cái gối. Trang đếm số lần ép và báo ngay cần sửa chỗ nào.",
   },
 
   parts: {
@@ -111,17 +111,17 @@ const vi: Words = {
     legend: "Mỗi ô là một tháng. Ô tô màu là tháng có tập.",
     honest: "Đó là 167 người tập có người hướng dẫn, trên hình nộm có đo. Chưa ai chứng minh được rằng tập với cái gối ở nhà cũng cho kết quả như vậy.",
     source: "Nguồn",
-    after: "Sau buổi học, học viên vẫn giữ đường dẫn. Bạn thấy ai đã ngưng tập, và có sẵn một tin nhắn để rủ họ quay lại, kèm ngày của lớp tiếp theo nếu bạn muốn.",
+    after: "Sau buổi học, học viên vẫn giữ đường dẫn. Bạn thấy ai đã năm tuần chưa cho coi lần tập nào, và có sẵn một tin nhắn cho nhóm của lớp, kèm ngày của lớp tiếp theo nếu bạn muốn.",
   },
 
   price: {
     title: "Giá bao nhiêu",
-    line: "Học viên không bao giờ phải trả tiền, và không bài học nào bị khóa. Bạn trả cho mỗi lớp.",
+    line: "Học viên không bao giờ phải trả tiền, và bài học nào cũng mở cho họ, có lớp hay không có lớp.",
     first: { name: "Lớp đầu tiên", price: "Miễn phí", line: "Bạn mở ngay tại đây." },
     one: { name: "Một lớp", line: "Tối đa 25 học viên, mười hai tháng" },
     ten: { name: "Mười lớp", line: "Dành cho giảng viên tháng nào cũng dạy" },
-    sum: "Lớp 20 người, mỗi người 400.000 đồng, thu về 8 triệu đồng, trong đó Handfirst là 490.000 đồng. Ở Việt Nam đó là khoảng một chỗ học, ở nước ngoài khoảng nửa chỗ.",
-    now: "Trang này không thu tiền.",
+    sum: "Lớp 20 người, mỗi người 400.000 đồng, thu về 8 triệu đồng, trong đó Handfirst là 490.000 đồng. Ở Việt Nam đó là khoảng một chỗ học, ở Mỹ khoảng nửa chỗ.",
+    now: "Hiện nay chưa ai trả tiền được trên trang này, nên các lớp sau cũng miễn phí.",
   },
 
   limits: {
@@ -130,7 +130,7 @@ const vi: Words = {
       { what: "Không cấp chứng chỉ", why: "Người cấp là bạn. Handfirst không chấm điểm ai." },
       { what: "Tập ở nhà không tính vào giờ huấn luyện", why: "Quy định về sơ cứu ở nơi làm việc tại Việt Nam và Đức đều đòi hỏi có giảng viên trong phòng. Tờ giấy bạn in ra cũng ghi rõ như vậy." },
       { what: "Không biết ai đang quỳ bên cái gối", why: "Học viên tự chọn cho bạn coi gì, và các con số đến từ máy của họ. Hãy dùng để bắt đầu buổi học, đừng dùng để chấm thi." },
-      { what: "Không thay được buổi học của bạn", why: "Gãy xương, bỏng, khiêng người và mọi thứ cần có người thứ hai vẫn là phần của bạn." },
+      { what: "Không thay được buổi học của bạn", why: "Gãy xương, bỏng, khiêng người và mọi phần tập trên hình nộm vẫn là của bạn." },
     ],
   },
 

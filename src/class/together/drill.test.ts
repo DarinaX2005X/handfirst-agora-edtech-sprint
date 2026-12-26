@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import { type Cue, Drill, type Push } from "./drill";
+
+/** Plays a team: who pushes when, at which speed, and what is pressed when. Seconds. */
+function play(drill: Drill, stretches: [from: number, to: number, rate: number, side: "left" | "right"][], presses: [number, Cue][], until: number) {
+  const events: [number, () => void][] = [];
+  for (const [from, to, rate, side] of stretches) for (let t = from * 1000; t <= to * 1000; t += 60_000 / rate) events.push([t, () => drill.push({ at: t, side } satisfies Push)]);
+  for (const [t, cue] of presses) events.push([t * 1000, () => drill.press(cue, t * 1000)]);
+  for (let t = 0; t <= until * 1000; t += 250) events.push([t + 1, () => drill.tick(t + 1)]);
+  const seen: ReturnType<Drill["look"]>[] = [];
+  for (const [, act] of events.sort((a, b) => a[0] - b[0])) {
+    act();
+    seen.push(drill.look());
+  }
+  return seen;
+}
+const SAID: [number, Cue][] = [
+  [8, "said"],
+  [12, "said"],
+  [16, "said"],
+  [20, "said"],
+];
+
+describe("four people", () => {
+  const team = ["Lan", "Minh", "Hà", "Nam"];
+  const run = () => {
+    const drill = new Drill(team, { turn: 30_000 });
+    const seen = play(
+      drill,
+      [
+        [5, 32, 110, "left"],
+        [34.4, 58, 96, "right"],
+        [66, 98, 108, "left"],
+        [104, 136, 112, "right"],
+      ],
+      [[0, "begin"], ...SAID, [40, "back"], [57, "on"], [58, "shock"], [62, "shock"]],
+      140,
+    );
+    return { drill, seen };
+  };
+
+  it("gives everybody one task at each moment", () => {
+    const { seen } = run();
+    for (const now of seen) {
+      expect(Object.keys(now.jobs)).toHaveLength(4);
+      expect(Object.values(now.jobs).filter((j) => j === "push")).toHaveLength(1);
+      expect(now.buttons.length).toBeLessThanOrEqual(2);
+    }
+    const at = (s: number) => seen.findLast((n) => n.clock <= s * 1000)!;
+    expect(at(2)).toMatchObject({ phase: "first", jobs: { Lan: "push", Hà: "fetch", Nam: "call" } });
+    expect(at(25)).toMatchObject({ phase: "run", jobs: { Lan: "push", Minh: "next", Nam: "door" }, question: null });
+    expect(at(45)).toMatchObject({ pusher: "Minh", fetch: "laying", buttons: [{ by: "Hà", cue: "on" }] });
+    expect(at(59)).toMatchObject({ phase: "away" });
+    expect(at(80)).toMatchObject({ phase: "run", pusher: "Hà", fetch: "done", buttons: [] });
+    expect(seen.at(-1)!.phase).toBe("over");
+  });
+
+  it("measures how long nobody pushed, and why", () => {
+    const { drill } = run();
+    const o = drill.outcome();
+    expect(o.gaps.map((g) => [g.why, g.by])).toEqual([
+      ["first", "Lan"],
+      ["change", "Minh"],
+      ["shock", "Hà"],
+      ["change", "Nam"],
+    ]);
+    const [first, change, shock, late] = o.gaps;
+    expect(first.length).toBeCloseTo(5, 0);
+    expect(change.length).toBeGreaterThan(2);
+    expect(change.length).toBeLessThan(3.1);
+    expect(shock.length).toBeGreaterThan(8);
+    expect(late.length).toBeGreaterThan(5.8);
+    expect(o.still).toBeCloseTo(o.gaps.reduce((s, g) => s + g.length, 0), 0);
+    expect(o.each.map((e) => e.rate)).toEqual([110, 96, 108, 112]);
+    expect(o.lasted).toBeGreaterThan(130);
+  });
+
+  it("refuses a shock while the machine is still looking", () => {
+    const { seen } = run();
+    // The pads are on at 57, so the press at 58 comes too early: three seconds have to pass.
+    expect(seen.findLast((n) => n.clock <= 59_000)!).toMatchObject({ phase: "away", buttons: [] });
+    expect(seen.findLast((n) => n.clock <= 61_000)!.buttons).toEqual([{ by: "Hà", cue: "shock" }]);
+  });
+});
+
+describe("a change without a gap", () => {
+  it("is seen by the side, and counts as nearly nothing", () => {
+    const drill = new Drill(["A", "B", "C"], { turn: 30_000 });
+    play(drill, [[1, 31.5, 110, "left"], [32.3, 60, 104, "right"]], [[0, "begin"], ...SAID], 60);
+    const change = drill.outcome().gaps.find((g) => g.why === "change")!;
+    expect(change.length).toBeLessThan(1.5);
+    expect(drill.outcome().still).toBeLessThan(1.5);
+    expect(drill.look().pusher).toBe("B");
+  });
+
+  it("goes on without sides too", () => {
+    const drill = new Drill(["A", "B", "C"], { turn: 30_000 });
+    const pushes: number[] = [];
+    for (let t = 1000; t < 60_000; t += 545) pushes.push(t);
+    drill.begin(0);
+    SAID.forEach(([t, cue]) => drill.press(cue, t * 1000));
+    for (const at of pushes) {
+      drill.push({ at });
+      drill.tick(at);
+    }
+    expect(drill.look().pusher).toBe("B");
+  });
+});
+
+describe("two people", () => {
+  it("lets one push on until the other is back", () => {
+    const drill = new Drill(["A", "B"], { turn: 20_000 });
+    const seen = play(drill, [[2, 70, 110, "left"]], [[0, "begin"], ...SAID, [50, "back"], [58, "on"]], 57);
+    expect(seen.every((n) => n.pusher === "A")).toBe(true);
+    const jobs = (s: number) => seen.findLast((n) => n.clock <= s * 1000)!.jobs.B;
+    expect([jobs(5), jobs(30)]).toEqual(["call", "fetch"]);
+    // Never two buttons for the same person.
+    for (const n of seen) expect(new Set(n.buttons.map((b) => b.by)).size).toBe(n.buttons.length);
+  });
+});
+
+it("tells the truth when nobody pushes at all", () => {
+  const drill = new Drill(["A", "B", "C"]);
+  play(drill, [], [[0, "begin"], ...SAID], 30);
+  drill.end(30_000);
+  const o = drill.outcome();
+  expect(o.gaps).toHaveLength(1);
+  expect(o.still).toBe(30);
+  expect(o.each.every((e) => e.pushes === 0 && e.rate === null)).toBe(true);
+});
+
+it("wants two to six people", () => {
+  expect(() => new Drill(["A"])).toThrow();
+  expect(() => new Drill(["1", "2", "3", "4", "5", "6", "7"])).toThrow();
+});

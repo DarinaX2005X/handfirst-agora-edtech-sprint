@@ -14,7 +14,7 @@ import styles from "./Begin.module.css";
 
 const round = (n: number) => (n < 20 ? Math.round(n * 10) / 10 : Math.round(n));
 /** The lowest and the highest number among those who do not get it right yet. */
-const ends = (s: Stands): [number, number] => {
+export const ends = (s: Stands): [number, number] => {
   const values = s.who.filter((w) => w.yet).map((w) => round(w.value));
   return [Math.min(...values), Math.max(...values)];
 };
@@ -141,10 +141,18 @@ export function Speeds({ of }: { of?: Stands }) {
       <div className={styles.zone} style={{ left: `${part(RATE.min) * 100}%`, right: `${(1 - part(RATE.max)) * 100}%` }} />
       <ul>
         {bars.map((b) => (
-          <li key={b.person.id} style={{ left: `${b.x * 100}%`, "--level": b.level } as CSSProperties} data-yet={b.yet || undefined} tabIndex={0} aria-label={`${b.person.name}, ${Math.round(b.value)} ${t.speedUnit}`}>
-            <span>
-              {b.person.name} <b>{Math.round(b.value)}</b>
-            </span>
+          <li
+            key={b.person.id}
+            style={{ left: `${b.x * 100}%`, "--level": b.level } as CSSProperties}
+            data-yet={b.yet || undefined}
+            tabIndex={b.person.name ? 0 : undefined}
+            aria-label={`${b.person.name ? `${b.person.name}, ` : ""}${Math.round(b.value)} ${t.speedUnit}`}
+          >
+            {b.person.name && (
+              <span>
+                {b.person.name} <b>{Math.round(b.value)}</b>
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -161,15 +169,20 @@ export function Speeds({ of }: { of?: Stands }) {
 }
 
 /** For everything that is either right or not yet: the learners side by side, those who need it first. */
-function Bars({ of }: { of: Stands }) {
+export function Bars({ of }: { of: Stands }) {
   const t = useClassWords().lead.begin;
   const who = [...of.who].sort((a, b) => Number(b.yet) - Number(a.yet));
   return (
     <div className={styles.bars}>
       <ul>
         {who.map((w) => (
-          <li key={w.person.id} data-yet={w.yet || undefined} tabIndex={0} aria-label={`${w.person.name}, ${w.yet ? t.yet : t.right}`}>
-            <span>{w.person.name}</span>
+          <li
+            key={w.person.id}
+            data-yet={w.yet || undefined}
+            tabIndex={w.person.name ? 0 : undefined}
+            aria-label={`${w.person.name ? `${w.person.name}, ` : ""}${w.yet ? t.yet : t.right}`}
+          >
+            {w.person.name && <span>{w.person.name}</span>}
           </li>
         ))}
       </ul>
@@ -190,7 +203,7 @@ function Bars({ of }: { of: Stands }) {
 const BEAT = 110;
 
 /** The right speed to hear, for the first minute of the class. */
-function Beat() {
+export function Beat() {
   const t = useClassWords().lead.begin;
   const [on, setOn] = useState(false);
   const face = useRef<HTMLSpanElement>(null);

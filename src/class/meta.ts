@@ -6,8 +6,8 @@ type Page = { title: string; line?: string };
 /** Titles and descriptions of the pages, for the tab and for link previews. */
 const PAGES = {
   sell: {
-    en: { title: "For trainers", line: "Your learners practise first aid at home before the class and go on for twelve months after it. You see who does, and where the class should begin." },
-    vi: { title: "Cho giảng viên", line: "Học viên của bạn tập sơ cứu ở nhà trước buổi học, rồi tập tiếp mười hai tháng sau đó. Bạn thấy ai có tập, và buổi học nên bắt đầu từ đâu." },
+    en: { title: "For trainers", line: "Your learners practise first aid at home before the class, and they can go on for twelve months after it. You see who has shown you a practice, and where the class should begin." },
+    vi: { title: "Cho giảng viên", line: "Học viên của bạn tập sơ cứu ở nhà trước buổi học, và có thể tập tiếp mười hai tháng sau đó. Bạn thấy ai đã cho coi lần tập, và buổi học nên bắt đầu từ đâu." },
   },
   make: {
     en: { title: "Make a class", line: "Write the name and the day of your first aid class, and get a link and a code for your learners." },
