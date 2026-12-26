@@ -98,10 +98,8 @@ export class Call {
 
   /** Something happens beside the phone, and the player should tell it. */
   happens(change: SituationChange) {
-    if (this.stage === "talk") this.news.push(change);
+    if (this.stage === "talk") this.talk.call.change(change);
   }
-
-  private readonly news: SituationChange[] = [];
 
   /** The player has found out what one cannot know from a distance. */
   sees(what: "awake" | "breathing") {
@@ -148,7 +146,7 @@ export class Call {
   get answers(): PhoneView["answers"] {
     if (this.stage !== "talk") return [];
     const { choices, asks } = this.talk.call.state;
-    return choices.map((c) => ({ label: both(asPlate(c.text, asks)), run: () => this.stage === "talk" && this.talk.choose(c.id) }));
+    return choices.map((c) => ({ news: c.news, label: both(asPlate(c.text, c.news ? null : asks)), run: () => this.stage === "talk" && this.talk.choose(c.id) }));
   }
 
   pass(dt: number, near: boolean) {
@@ -157,8 +155,6 @@ export class Call {
     if (!near) this.listen(false);
     this.time += dt;
     this.since += dt;
-    // As long as he asks for the address the answers are addresses. What has changed is told right after it.
-    if (this.news.length && this.stage === "talk" && !this.wantsPlace) this.talk.call.change(this.news.shift()!);
     const turns = this.talk.call.state.log.length;
     this.waited = turns === this.turns ? this.waited + dt : 0;
     this.turns = turns;

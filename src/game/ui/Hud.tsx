@@ -168,13 +168,20 @@ function Said({ phone }: { phone: PhoneView }) {
 /** Numbers look like the plate over a door, names of streets stand two in a row, and sentences below one another. */
 function Answers({ phone }: { phone: PhoneView }) {
   const text = useText();
-  return phone.answers.length ? (
-    <div className={styles.answers} data-asks={phone.asks === "number" || phone.asks === "street" || phone.asks === "age" ? phone.asks : undefined}>
-      {phone.answers.map((a) => (
-        <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
-      ))}
-    </div>
-  ) : null;
+  const { asks, answers } = phone;
+  const news = answers.find((a) => a.news), rest = answers.filter((a) => !a.news);
+  if (!answers.length) return null;
+  return (
+    <>
+      {/* It has nothing to do with his question, so it does not stand among the answers. */}
+      {news && <button type="button" className={styles.news} onClick={news.run}>{text(news.label)}</button>}
+      <div className={styles.answers} data-asks={asks === "number" || asks === "street" || asks === "age" ? asks : undefined}>
+        {rest.map((a) => (
+          <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
+        ))}
+      </div>
+    </>
+  );
 }
 
 /** The own words, typed or spoken. The browser's note about the microphone comes before the microphone. */

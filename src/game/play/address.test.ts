@@ -7,6 +7,7 @@ import { Accident } from "./accident";
 import { Arrest } from "./arrest";
 import { Choking } from "./choking";
 import type { Run } from "./run";
+import { TIMES } from "./lines";
 import { callAt } from "./situations";
 import { loadPeople, stageOf } from "./stage.testing";
 import type { Theatre } from "./theatre";
@@ -50,6 +51,10 @@ for (const place of [saigon, lisbon])
           }
     });
   });
+
+it("packs the time of each place for the tourniquet", () => {
+  expect(TIMES).toEqual([saigon.time, lisbon.time]);
+});
 
 describe("the plates can be read", () => {
   const stages = new Map<string, Theatre>();

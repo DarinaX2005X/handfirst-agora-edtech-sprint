@@ -82,7 +82,8 @@ export type PhoneView = {
   speaker: boolean;
   /** What the dispatcher wants to know: four numbers are laid out in another way than four sentences. */
   asks: string | null;
-  answers: { label: Text; run: () => void }[];
+  /** The answers to it. When something has happened that he does not know, the news stands before them. */
+  answers: { label: Text; run: () => void; news?: boolean }[];
   line: Text | null;
   /** The same sentence by sentence, and which of them is being spoken. */
   says: string[];

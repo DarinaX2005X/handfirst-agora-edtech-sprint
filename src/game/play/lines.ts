@@ -2,7 +2,7 @@ import { lineText, LINES as DISPATCHER, type LineId } from "@/call";
 import { SHOUTS } from "@/lessons/rules";
 import { LISBON } from "../places/lisbon.words";
 import type { Text } from "./types";
-import { A, C, CALL, W } from "./words";
+import { A, C, CALL, fill, W } from "./words";
 
 /**
  * Everything that can be heard in the game, as plain data: the tool that packs the recordings reads it, too.
@@ -20,8 +20,11 @@ export const ON_SPEAKER = "phone-on-speaker";
 export const shout = (id: string) => SHOUTS.find((s) => s.id === id)!;
 const shouted = [...ADVICE_BY.choking, ...ADVICE_BY.bleeding].map(([id]) => id as string).concat(ON_SPEAKER);
 
+/** What the clock says in the two places, for the time that is written on a tourniquet. */
+export const TIMES = ["18:47", "09:24"] as const;
+
 /** The people in the street, in both places. Whoever is quick hears any of them within half a minute, so the opening waits for them. */
-export const STREET: Text[] = [W, C, A, CALL, LISBON.W, LISBON.A].flatMap((group) => Object.values(group) as Text[]).concat(shouted.flatMap((id) => [shout(id).shout, shout(id).reply]));
+export const STREET: Text[] = [W, C, A, CALL, LISBON.W, LISBON.A].flatMap((group) => Object.values(group) as Text[]).concat(shouted.flatMap((id) => [shout(id).shout, shout(id).reply]), TIMES.map((time) => fill(A.meTime, { time })));
 
 /** The dispatcher speaks about a man, for he is one in every emergency here. Nobody reaches him in the first ten seconds, so he comes in the background. */
 export const DISPATCH: Text[] = (Object.keys(DISPATCHER) as LineId[]).map((id) => ({ en: lineText(id, "en", "m"), vi: lineText(id, "vi", "m") }));

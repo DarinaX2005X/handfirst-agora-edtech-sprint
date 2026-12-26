@@ -35,7 +35,8 @@ async function callUp(r: Run) {
   await pass(r, 3);
 }
 /** What stands on the buttons, and presses one of them. */
-const answers = (r: Run) => r.call!.answers.map((a) => a.label.en);
+const answers = (r: Run) => r.call!.answers.filter((a) => !a.news).map((a) => a.label.en);
+const news = (r: Run) => r.call!.answers.find((a) => a.news);
 async function press(r: Run, which: RegExp) {
   const a = r.call!.answers.find((x) => which.test(x.label.en));
   if (!a) throw new Error(`nothing like ${which} among ${answers(r).join(" | ")} (${r.call!.asks})`);
@@ -90,11 +91,17 @@ for (const place of [saigon, lisbon])
       r.call!.happens(CHANGES.out);
       await pass(r, 1);
       expect(r.call!.asks).toBe("street");
-      for (const a of answers(r)) expect(a, "a street").not.toMatch(/^He |^It /);
+      expect(answers(r)).toHaveLength(4);
+      for (const a of answers(r)) expect(a, "a street").not.toMatch(/^He |^It |^Wait/);
+      // The news has a button of its own. Whoever presses it is heard, and is asked for the street again.
+      expect(news(r)!.label.en).toMatch(/^Wait, it has come out/);
+      news(r)!.run();
+      await pass(r, 1);
+      expect(news(r)).toBeUndefined();
+      expect(r.call!.asks).toBe("street");
       await press(r, know.street);
       await press(r, know.choking);
       await press(r, /^Yes/);
-      expect(answers(r).some((a) => /It has come out/.test(a)), answers(r).join(" | ")).toBe(true);
       r.end();
     }, 120000);
 

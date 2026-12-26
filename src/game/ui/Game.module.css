@@ -931,6 +931,28 @@
   color: #fff6f0;
 }
 
+/* What has just happened, for whoever wants to tell it before he answers. */
+.news {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 13px;
+  padding: 7px 14px 9px;
+  border-radius: 13px;
+  background: #ffb13d;
+  box-shadow: 0 4px 0 #b06a12;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: left;
+  animation: rise 0.4s var(--spring) backwards;
+}
+
+.news:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b06a12;
+}
+
 .answers[data-asks] {
   grid-template-columns: 1fr 1fr;
 }

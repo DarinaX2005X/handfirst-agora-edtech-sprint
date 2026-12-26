@@ -1,4 +1,4 @@
-import { situation, type Answer, type Choice, type Situation, type SituationChange, type Text, type Truth } from "@/call";
+import { situation, type Answer, type Situation, type SituationChange, type Text, type Truth } from "@/call";
 import { fullAddress, houseAt, type Address, type House } from "../places/address";
 import type { EmergencyId } from "./types";
 
@@ -7,7 +7,7 @@ type Means = Answer["means"];
 const say = (en: string, vi: string, facts?: Means["facts"], ...acts: NonNullable<Means["acts"]>): Answer => ({ text: t(en, vi), means: { ...(facts && { facts }), ...(acts.length && { acts }) } });
 
 /** In the game things change when they happen, not after so many sentences. This one never comes. */
-const NEVER: SituationChange = { id: "never", after: Infinity, see: t("", ""), truth: {}, tells: [], say: [] };
+const NEVER: SituationChange = { id: "never", after: Infinity, see: t("", ""), truth: {}, tells: [] };
 
 const street = situation("street")!, table = situation("restaurant")!, crash = situation("crash")!;
 const adult = (years: number): Truth["age"] => ({ years, group: "adult" });
@@ -97,75 +97,44 @@ export function callAt(a: Address, emergency: EmergencyId, x: number, hard = fal
   }
 }
 
-/** Four things one could see, the true one first. Each says what it would mean. */
-function sees(...four: Answer[]): Choice[] {
-  const [right] = four;
-  return four.map((a) => ({ ...a, worth: a === right ? "good" : "bad", why: t(`What there was to see: ${right.text.en}.`, `Lúc đó bạn thấy: ${right.text.vi}.`) }));
-}
-const PASSED_OUT = say("He has passed out, his chest lies still", "Ảnh bất tỉnh rồi, ngực im luôn", undefined, "passed-out", "stopped-breathing");
-const HOLDS_THROAT = say("He still stands and holds his throat", "Ảnh còn đứng, hai tay ôm cổ", undefined, "no-change");
-
-/** What happens while somebody is on the line, and what one could say about it. */
+/**
+ * What happens while somebody is on the line. The news has a button of its own beside the answers: whoever presses
+ * it makes the dispatcher drop his question. What has come of it he then asks for, and one has to look again.
+ */
 export const CHANGES = {
   faints: {
     id: "faints", after: 0,
-    see: t("His knees give way. He does not react any more.", "Anh ấy khuỵu xuống, không còn phản ứng nữa."),
+    see: t("His knees give way. He does not react any more.", "Anh ấy khuỵu gối và không còn phản ứng nữa."),
     truth: { awake: "no", breathing: "none" },
-    tells: ["passed-out", "stopped-breathing"],
-    say: sees(
-      PASSED_OUT,
-      say("He has sat down and gets his breath back", "Ảnh ngồi xuống, thở lại từ từ", undefined, "breathes-again"),
-      say("It has come out, he coughs loudly", "Văng ra rồi, ảnh đang ho lớn", undefined, "thing-out"),
-      HOLDS_THROAT,
-    ),
+    tells: ["passed-out"],
+    news: say("Wait, he has just passed out!", "Khoan, ảnh vừa bất tỉnh rồi!", undefined, "passed-out"),
   },
   out: {
     id: "out", after: 0,
     see: t("It has come out. He breathes.", "Đồ ăn văng ra rồi. Anh ấy thở."),
     truth: { awake: "yes", breathing: "normal" },
     tells: ["thing-out", "breathes-again"],
-    say: sees(
-      // He has never stopped breathing for good, so nobody has to stop pushing now.
-      say("It has come out, he breathes again", "Văng ra rồi, ảnh thở lại được", undefined, "thing-out"),
-      PASSED_OUT,
-      HOLDS_THROAT,
-      say("He turns blue and gets no air", "Ảnh tím tái, không hít được hơi nào", undefined, "got-worse"),
-    ),
+    news: say("Wait, it has come out!", "Khoan, đồ ăn văng ra rồi!", undefined, "thing-out"),
   },
   pale: {
     id: "pale", after: 0,
     see: t("Blood comes through the cloth. He has turned pale and answers slowly.", "Máu thấm qua khăn. Mặt anh ấy tái đi, trả lời chậm dần."),
     truth: { awake: "dazed" },
     tells: ["got-worse"],
-    say: sees(
-      say("Blood comes through the cloth, he turns pale", "Máu thấm qua khăn, mặt ảnh tái đi", undefined, "got-worse"),
-      say("The cloth stays dry, he feels better", "Khăn vẫn khô, ảnh thấy đỡ hơn", undefined, "got-better"),
-      say("The bleeding has stopped, he gets up", "Máu ngưng rồi, ảnh đứng dậy", undefined, "got-better"),
-      say("He has passed out, his eyes are closed", "Ảnh bất tỉnh rồi, mắt nhắm lại", undefined, "passed-out"),
-    ),
+    news: say("Wait, the blood comes through the cloth!", "Khoan, máu thấm qua khăn rồi!", undefined, "got-worse"),
   },
   machine: {
     id: "machine", after: 0,
     see: t("Somebody has brought a defibrillator.", "Có người đem máy sốc tim tới."),
     truth: {},
     tells: ["aed-here"],
-    say: sees(
-      say("Somebody has brought a defibrillator", "Có người đem máy sốc tim tới", undefined, "aed-here"),
-      say("Somebody has brought a first aid kit", "Có người đem hộp cứu thương tới", undefined, "helper-here"),
-      say("Somebody has brought a warm blanket", "Có người đem tấm mền tới", undefined, "helper-here"),
-      say("Somebody has brought a glass of water", "Có người đem ly nước tới", undefined, "helper-here"),
-    ),
+    news: say("Wait, the defibrillator is here!", "Khoan, máy sốc tim tới rồi!", undefined, "aed-here"),
   },
   breathes: {
     id: "breathes", after: 0,
-    see: t("He moves, and his chest rises by itself.", "Có nhúc nhích, ngực tự lên xuống lại."),
+    see: t("He moves, and his chest rises by itself.", "Có nhúc nhích, ngực tự nhấp nhô."),
     truth: { breathing: "normal" },
     tells: ["breathes-again"],
-    say: sees(
-      say("He moves, his chest rises again", "Có nhúc nhích, ngực lên xuống lại", undefined, "breathes-again"),
-      say("He lies still, his chest does not move", "Nằm im, ngực không nhúc nhích", undefined, "no-change"),
-      say("He gasps once, then he lies still", "Ngáp một cái rồi lại nằm im", undefined, "no-change"),
-      say("He opens his eyes and speaks to me", "Mở mắt ra, nói chuyện với tôi", undefined, "woke-up"),
-    ),
+    news: say("Wait, he is moving again!", "Khoan, nhúc nhích lại rồi nè!", undefined, "breathes-again"),
   },
 } satisfies Record<string, SituationChange>;
