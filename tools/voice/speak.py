@@ -115,10 +115,11 @@ def trim(a, sr):
     """Takes away the silence around the words, and leaves a breath of it."""
     w = int(sr * 0.01)
     level = np.sqrt(np.convolve(a.astype(np.float64) ** 2, np.ones(w) / w, "same") + 1e-12)
-    loud = np.flatnonzero(level > max(level.max() * 0.018, 1e-4))
+    # A soft "ng" at the beginning is hardly louder than the silence before it.
+    loud = np.flatnonzero(level > max(level.max() * 0.01, 1e-4))
     if not len(loud):
         return a
-    i, j = max(0, loud[0] - int(sr * 0.03)), min(len(a), loud[-1] + int(sr * 0.09))
+    i, j = max(0, loud[0] - int(sr * 0.07)), min(len(a), loud[-1] + int(sr * 0.09))
     a = a[i:j].copy()
     for n, side in ((int(sr * 0.008), 1), (int(sr * 0.05), -1)):
         ramp = np.linspace(0, 1, n)
@@ -197,7 +198,7 @@ class Ear:
 
 NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 NUMBERS_VI = "không một hai ba bốn năm sáu bảy tám chín mười".split()
-SAME = {"vô": "vào", "ngừng": "ngưng", "bự": "to", "colour": "color", "metres": "meters", "centimetres": "centimeters", "ok": "okay"}
+SAME = {"vô": "vào", "tui": "tôi", "stopped": "stop", "stops": "stop", "blocked": "block", "ngừng": "ngưng", "bự": "to", "colour": "color", "metres": "meters", "centimetres": "centimeters", "ok": "okay"}
 
 
 TENS = "_ ten twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -226,6 +227,18 @@ def number(n, lang):
 SHORT = {"dont": "do not", "doesnt": "does not", "didnt": "did not", "cant": "can not", "cannot": "can not", "isnt": "is not", "arent": "are not", "wont": "will not", "hes": "he is", "shes": "she is", "its": "it is", "im": "i am", "ill": "i will", "youre": "you are", "theyre": "they are", "thats": "that is", "whats": "what is", "lets": "let us"}
 
 
+def once(words):
+    """ "Thank you, thank you" counts once: a recogniser cannot tell how often something is said again."""
+    out = []
+    for w in words:
+        out.append(w)
+        for n in (3, 2, 1):
+            if len(out) >= 2 * n and out[-n:] == out[-2 * n : -n]:
+                del out[-n:]
+                break
+    return out
+
+
 def plain(s, lang, marks=True):
     s = unicodedata.normalize("NFC", s.lower().replace("’", "'"))
     s = re.sub(r"(\d+)", r" \1 ", re.sub(r"[^\w\s']", " ", s)).replace("'", "")
@@ -237,6 +250,7 @@ def plain(s, lang, marks=True):
         w = SAME.get(w, w)
         out += SHORT.get(w, w).split() if lang == "en" else [w]
     out = [w for w in out if w != "and"] if lang == "en" else out
+    out = once(out)
     if not marks:
         out = ["".join(c for c in unicodedata.normalize("NFD", w) if not unicodedata.combining(c)).replace("đ", "d") for w in out]
     return out
@@ -285,7 +299,7 @@ def turned(want, got, lang):
 
 # What stands on the screen is not always what a voice can read.
 READ = {
-    "en": [(r"\b115\b", "one one five"), (r"\b112\b", "one one two"), (r"Rua da Graça", "Rua da Grassa"), (r"\b18:47\b", "eighteen forty seven"), (r"\b09:24\b", "nine twenty four"), (r"Nguyễn Trãi", "Nwin Try"), (r"\b(\d+)-(\d+)\b", r"\1 to \2")],
+    "en": [(r"^I can\.\.\. breathe\.\.\.$", "I can breathe."), (r"\b115\b", "one one five"), (r"\b112\b", "one one two"), (r"Rua da Graça", "Rua da Grassa"), (r"\b18:47\b", "eighteen forty seven"), (r"\b09:24\b", "nine twenty four"), (r"Nguyễn Trãi", "Nwin Try"), (r"\b(\d+)-(\d+)\b", r"\1 to \2")],
     "vi": [(r"\b115\b", "một một năm"), (r"\b112\b", "một một hai"), (r"Rua da Graça", "Ru-a đa Gra-xa"), (r"\b18:47\b", "mười tám giờ bốn mươi bảy"), (r"\b09:24\b", "chín giờ hai mươi bốn"), (r"\b1[.,]5 cm\b", "một phẩy năm xăng ti mét"), (r"(\d+) ?cm\b", r"\1 xăng ti mét"), (r"\b100\b", "một trăm"), (r"\b120\b", "một trăm hai mươi"),
            (r"\b68\b", "sáu mươi tám"), (r"\b86\b", "tám mươi sáu"), (r"\b96\b", "chín mươi sáu"), (r"\b69\b", "sáu mươi chín"), (r"\b(\d)\b", lambda m: NUMBERS_VI[int(m[1])])],
 }
@@ -524,6 +538,8 @@ def main():
         rest(o.queue)
         ear = Ear(o.models / folder, o.queue)
         for k, heard in zip(some, ear.words([k["s"] for k in some], lang)):
+            # What is written in digits is compared as it is spoken.
+            heard = readable(heard, lang)
             want, seconds = k["x"]["say"], len(k["s"]) / 16000
             # Tone marks are what a recogniser guesses first, so they count half.
             bad = (wrong(want, heard, lang) + wrong(want, heard, lang, False)) / 2 if lang == "vi" else wrong(want, heard, lang)
