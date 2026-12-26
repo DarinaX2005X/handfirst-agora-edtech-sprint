@@ -30,7 +30,7 @@ export function People({ view, open, onOpen, onRemove, load, over }: Props) {
       {!people.length ? (
         <p className={styles.empty}>{t.empty}</p>
       ) : (
-        <ul data-few={skills.length < 3 || undefined}>
+        <ul data-few={skills.length < 2 || undefined}>
           {people.map((p) => (
             <One
               key={p.id}
