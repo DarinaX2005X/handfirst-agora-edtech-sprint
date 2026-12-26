@@ -367,6 +367,8 @@ export function matters(f: FactId, m: Mind): boolean {
   // Fumes are dangerous for everybody in the room, pills are not.
   if (f === "danger") return p.some((x) => ["traffic", "drowning"].includes(x) || (x === "poison" && !m.swallowed));
   // Hands that push or hit are not stopped by a question whose answer is known already.
+  // Whoever shakes all over is not awake, and the breath is looked at when it has ended.
+  if ((f === "awake" || f === "breathing") && m.plan === "fit") return false;
   if (f === "awake" || f === "breathing") return !m.self && m.plan !== "heart" && m.plan !== "choking" && m.plan !== "cough";
   return true;
 }
@@ -398,7 +400,7 @@ export function missing(m: Mind): FactId[] {
 /** For somebody who does not wake up the breath decides, before anything else is asked. */
 const first = (m: Mind, f: FactId) => (f === "place" ? 2 : f === "breathing" && m.known.awake?.value === "no" ? 1 : 0);
 const FUMES = { en: /\b(?:gas|smoke|fumes?|exhaust|carbon|chlorine|vapou?rs?|breathed (?:it )?in|inhaled)\b/, vi: /khói|khí|hơi (?:độc|ga)|(?:^| )(?:ga|gas)(?= )|xịt|phun/ };
-const SWALLOWED = { en: /\b(?:took|taken|takes|swallow\w*|drank|drunk|drinks?|ate|eaten|eats|overdos\w*|pills?|tablets?)\b/, vi: /uống|nuốt|(?:^| )ăn(?= )|viên/ };
+const SWALLOWED = { en: /\b(?:took|taken|takes|swallow\w*|drank|drunk|drinks?|ate|eaten|eats|overdos\w*|od'?e?d|heroin|fentanyl|injected|pills?|tablets?)\b/, vi: /uống|nuốt|(?:^| )ăn(?= )|viên/ };
 const HOUSE = /^[\s,.]*(?:(?:it'?s|it is|number|no\.?|house|nhà|số|dạ|là)[\s,]+)*(\d{1,4}[a-z]?(?:\/\d{1,4}[a-z]?){0,3})[\s,.]*(?:ạ|nha|nhé|á|i think)?[\s.!]*$/iu;
 const SPINE = {
   en: /\b(?:hit|hits|hurt|hurts|injur\w+|broke\w*|bang\w*|landed|cracked|smashed|bump\w*)\b.*\b(?:head|neck|back|spine|skull)\b|\b(?:head|neck|back|spine|skull)\b.*\b(?:hurt|hurts|injur\w+|broke\w*|bleed\w*|wound|pain)\b/,
@@ -485,6 +487,7 @@ export function hear(m: Mind, u: Understanding): Answer {
   u = inContext(u, {
     lang: m.lang,
     choking: problemsBefore.includes("choking") && !m.events.includes("thing-out"),
+    fitting: m.plan === "fit",
     askedCough: m.check === "cough",
     askedBreathing: m.asking === "breathing",
     breaths: m.plan === "heart" && !!(m.said["heart.child.breaths"] || m.said["heart.drowned"]),
@@ -587,6 +590,13 @@ export function hear(m: Mind, u: Understanding): Answer {
   m.events.push(...change);
   const before = { awake: m.known.awake?.value, breathing: m.known.breathing?.value };
   const { fresh, conflict } = merge(m, u, change);
+  // Whoever has just passed out may have stopped breathing with it: what was told before is worth nothing now.
+  const sank = has("passed-out") || ((before.awake === "yes" || before.awake === "dazed") && m.known.awake?.value === "no");
+  if (sank && m.known.breathing && !u.facts.breathing && !(m.known.happened?.value.includes("choking") && !m.events.includes("thing-out")) && ["normal", "yes", "hard"].includes(m.known.breathing.value)) {
+    delete m.known.breathing;
+    m.asked.breathing = 0;
+    m.givenUp.delete("breathing");
+  }
   // Whoever is awake again breathes. How well, has to be looked at anew.
   if ((has("woke-up") || (before.awake === "no" && m.known.awake?.value === "yes")) && ["none", "odd"].includes(m.known.breathing?.value ?? "") && !u.facts.breathing) delete m.known.breathing;
   if (m.self) {

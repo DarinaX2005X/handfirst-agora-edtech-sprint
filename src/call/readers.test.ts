@@ -307,3 +307,31 @@ describe("questions of a helper", () => {
     expect(has(s, /^blood\./), s.text).toBe(true);
   });
 });
+
+describe("somebody who passes out during the call", () => {
+  it.each([
+    ["en", ["my grandma sat in the sun all day she is very hot and confused", EN, "yes", "she is awake", "breathing fast", "79"], "she's fainted"],
+    ["en", ["my dad's face hangs on one side", EN, "yes", "he's awake", "yes he breathes normally", "71"], "he's asleep now i can't wake him"],
+    ["vi", ["ông xã em méo miệng nói không rõ", VI, "đúng rồi", "còn tỉnh", "thở bình thường", "65"], "ổng ngủ rồi kêu không dậy"],
+  ] as const)("is looked at anew, whatever was said about the breath before (%s)", async (lang, before, words) => {
+    const s = last(await call(lang, ...before, words));
+    expect(has(s, /^ask\.breathing/), s.text).toBe(true);
+    expect(has(s, /^heart\.|^side\./), s.text).toBe(false);
+    const then = last(await call(lang, ...before, words, lang === "en" ? "yes normally" : "thở đều"));
+    expect(has(then, /^side\./), then.text).toBe(true);
+    const none = last(await call(lang, ...before, words, lang === "en" ? "no" : "không thở"));
+    expect(has(none, HEART), none.text).toBe(true);
+  });
+});
+describe("a seizure", () => {
+  it.each([["en", "my son has a seizure he is nine", "still shaking", "it's over"], ["en", "my son has a seizure he is nine", "he is still jerking", "he stopped"], ["vi", "vợ em bầu 7 tháng tự nhiên co giật", "đang giật", "hết rồi"], ["vi", "con em 2 tuổi bị co giật", "vẫn còn giật", "ngưng rồi"]] as const)("asks nothing silly while it lasts, and looks at the breath when it ends (%s, %s)", async (lang, first, during, end) => {
+    const all = await call(lang, first, lang === "en" ? EN : VI, "ok", during, during);
+    expect(all.some((s) => has(s, /^ask\.(awake|breathing)/)), all.map((s) => s.text).join("\n")).toBe(false);
+    const s = last(await call(lang, first, lang === "en" ? EN : VI, "ok", during, end));
+    expect(s.lines, s.text).toContain("change.fit-over");
+  });
+});
+it("knows what an overdose is called", async () => {
+  const all = await call("en", "my mate's OD'd i think, his lips are blue", "5 brook street", "yes");
+  expect(all.flatMap((s) => s.lines)).not.toContain("ask.happened");
+});

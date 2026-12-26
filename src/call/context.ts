@@ -9,6 +9,8 @@ export interface Context {
   lang: Lang;
   /** Somebody is choking, and it has not come out. */
   choking: boolean;
+  /** Somebody shakes all over, and nobody has said that it has ended. */
+  fitting: boolean;
   /** Asked was whether the person can speak or cough. */
   askedCough: boolean;
   /** Asked was how the person breathes. */
@@ -85,6 +87,11 @@ const RUNS_OUT: Both = {
 const DRAINS: Both = {
   en: /\b(?:press|push|squeez|pump|jump)\w*\b(?: [\w']+){0,3} (?:belly|stomach|tummy|abdomen)\b|\b(?:get|let|shake|drain|squeeze|press|push)\w*\b(?: [\w']+){0,2} water\b(?: [\w']+){0,3} out\b|\bupside down\b|\b(?:by|from) (?:his|her|the|its) (?:feet|legs|ankles)\b|\bover (?:my|his|the) shoulder/,
   vi: /xốc (?:nước|ngược|cho)|dốc (?:ngược|nước|đầu)|vác (?:\S+ )?(?:lên vai|chạy|ngược)|(?:ép|ấn|đè|nhấn) (?:\S+ ){0,2}bụng|cho (?:\S+ )?nước (?:nó |chảy |trào )?ra|treo ngược/,
+};
+/** "It's over", "hết rồi": during a seizure that is the news everybody waits for. */
+const OVER: Both = {
+  en: /\b(?:it|he|she|they|that|the (?:shaking|jerking|fit|seizure))(?: has|'s| is| have)? (?:just )?(?:over|stopped|finished|ended|done|calm\w*|still now|lying still)\b|\b(?:no longer|not|stopped) (?:shaking|jerking|fitting|twitching)|^ (?:over|stopped|finished|all over)/,
+  vi: /(?:hết|ngưng|ngừng|dừng|xong)(?: \S+){0,2} (?:rồi|giật)|(?:không|hết) (?:còn )?giật/,
 };
 const SNORES: Both = { en: /\bsnor\w+|\bgurgl\w+|\brattl\w+/, vi: /ngáy|khò khè|khọt khẹt/ };
 const BREATHS_DONE: Both = {
@@ -183,6 +190,11 @@ export function inContext(u: Understanding, c: Context): Understanding {
     } else if (c.breathing && !c.pushing && is(GAPS) && /breath|thở|ngáp|gasp/.test(t)) facts.breathing = { value: "odd", ...fact() };
   }
 
+  if (c.fitting && is(OVER) && !/\bbreath|thở/.test(t)) {
+    acts.add("fit-over");
+    delete facts.happened;
+    if (facts.awake && !/\b(?:awake|wak\w+|answer\w*|respond\w*)\b|tỉnh|trả lời|dậy/.test(t)) delete facts.awake;
+  }
   if (c.water && is(INTO_WATER)) {
     acts.add("ask-water");
     if (facts.place && !facts.place.value.enough) delete facts.place;

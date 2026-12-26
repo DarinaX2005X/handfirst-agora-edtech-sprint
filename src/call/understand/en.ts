@@ -296,7 +296,7 @@ const PROBLEM: Rule<ProblemId>[] = [
   ["(?:cut|cuts|sliced|chopped) (?:himself|herself|myself|{poss} (?:\\w+ )?(?:{body}))", "injury"],
   ["(?:stabbed|stab|shot|stabbing|wound|wounded|gunshot|crushed|head injury)", "injury"],
   ["go in (?:{poss} )?(?:{body})", "injury"],
-  ["(?:poison|poisoned|poisoning|overdose|overdosed|fumes|monoxide)", "poison"],
+  ["(?:poison|poisoned|poisoning|overdose|overdosed|overdosing|od had|od would|od d|od ed|oded|ods|fumes|monoxide|heroin|fentanyl|shooting up|shot up)", "poison"],
   ["(?:took|taken|take|swallowed|swallow|drank|drunk|drink|ate|eaten|eat) (?:{adv} |some |all of |a bottle of |a whole |whole |box |packet |full |entire |extra |too much |too many |a lot of |lots of |all |{poss} |many |the |a |of |bottle )*(?:wrong |sleeping )?(?:pill|pills|tablet|tablets|medicine|medicines|bleach|chemical|chemicals|battery|cleaner|pesticide|something at a party|drugs|mushrooms|detergent)", "poison"],
   ["(?:took|taken) something", "poison"],
   ["(?:gas|gases) (?:smell|leak|leaking) ~9 (?:dizzy|sick|sleepy|unconscious|vomiting|faint|headache)", "poison"],
