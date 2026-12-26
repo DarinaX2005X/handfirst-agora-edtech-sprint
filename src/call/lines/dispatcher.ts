@@ -123,7 +123,7 @@ export const DISPATCHER = {
   /* ------------------------------------------------- the heart has stopped */
   "heart.1": say("firm", "{His} heart may have stopped. You can help {him} now, and I tell you how.", "Có thể tim người bệnh ngưng rồi. Bạn giúp được, tôi sẽ chỉ từng bước.", "rcuk-bls"),
   "heart.2": say("firm", "Lay {him} flat on {his} back and kneel beside {his} chest.", "Để người bệnh nằm ngửa trên mặt phẳng, bạn quỳ sát bên ngực.", "sja-cpr", "erc-everyone", "skds-cardiac-arrest", "sja-child-cpr"),
-  "heart.3": say("firm", "Put the heel of one hand in the middle of the chest and the other hand on top. Straight arms.", "Đặt gót bàn tay vô giữa ngực, tay kia chồng lên. Hai tay thẳng.", "rcuk-bls", "sja-cpr"),
+  "heart.3": say("firm", "One hand goes on the middle of the chest, its heel on the bone. The other hand on top, and your arms straight.", "Đặt gót bàn tay vô giữa ngực, tay kia chồng lên. Hai tay thẳng.", "rcuk-bls", "sja-cpr"),
   "heart.4": say("urgent", "Push hard, five centimetres deep, almost twice a second. Let the chest come up again each time. Now!", "Ép mạnh, sâu năm phân, mỗi giây gần hai cái. Mỗi lần ép xong để ngực nảy lên lại. Bắt đầu đi!", "rcuk-bls", "sja-child-cpr"),
   /** After heart.4. From about the middle of a pregnancy the belly presses on the big vessels. */
   "heart.pregnant": say("firm", "If one more person is free, let them move {his} belly with both hands to {his} left side. You go on pushing on the chest.", "Nếu còn dư một người thì nhờ họ dùng hai tay đẩy bụng bầu qua bên trái của người bệnh. Còn bạn vẫn ép tim tiếp.", "rcuk-special", "rcuk-questions"),
