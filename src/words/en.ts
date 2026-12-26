@@ -218,7 +218,8 @@ export const en = {
   },
   footer: {
     learn: "Learn",
-    site: "On this page",
+    site: "On this site",
+    trainers: "For trainers",
     numbers: "Ambulance",
     made: "Practise on a cushion, never on a healthy person.",
   },

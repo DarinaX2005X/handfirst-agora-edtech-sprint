@@ -5,6 +5,7 @@ import { LESSON } from "@/ui/links";
 const OPEN: Partial<Record<LessonId, string>> = {
   compressions: LESSON,
   "defibrillator-round": "/lessons/defibrillator",
+  "wound-pressure": "/lessons/bleeding",
 };
 
 /** The address of a lesson, or null as long as it has none. */

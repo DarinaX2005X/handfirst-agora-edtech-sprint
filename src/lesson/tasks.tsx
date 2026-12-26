@@ -32,6 +32,8 @@ export function Task({ task, picture, done }: { task: TaskData; picture: string;
       return <Depth task={task} done={done} />;
     case "pace":
       return <Speed task={task} done={done} />;
+    case "hold":
+      return <Hold task={task} done={done} />;
     case "choose":
       return <Choose task={task} done={done} />;
     case "react":
@@ -539,6 +541,96 @@ function Order({ task, done }: Of<"order">) {
         ))}
       </ol>
       {found >= n ? <Said>{say(task.done)}</Said> : slip !== null && <Said tone="off">{say(task.slip)}</Said>}
+    </>
+  );
+}
+
+/** Press, and do not let go. Whoever lets go begins again, as in the body. */
+function Hold({ task, done }: Of<"hold">) {
+  const say = useText();
+  const words = useWords();
+  const room = useRoom();
+  const [held, setHeld] = useState(0);
+  const [down, setDown] = useState(false);
+  const [slipped, setSlipped] = useState(false);
+  const over = held >= task.seconds;
+
+  const press = useCallback(() => {
+    if (room?.push && !room.push()) return;
+    navigator.vibrate?.(18);
+    setDown(true);
+    setSlipped(false);
+  }, [room]);
+  const letGo = useCallback(() => {
+    setDown((was) => {
+      if (was) setHeld((h) => (h >= task.seconds ? h : 0));
+      return false;
+    });
+    // Once it is held long enough, the hands stay on the wound in the picture.
+    if (!over) room?.release?.();
+  }, [room, task.seconds, over]);
+
+  useEffect(() => {
+    if (!down) return;
+    const began = performance.now();
+    const timer = setInterval(() => setHeld((h) => Math.max(h, Math.min(task.seconds, (performance.now() - began) / 1000))), 100);
+    return () => clearInterval(timer);
+  }, [down, task.seconds]);
+  useEffect(() => {
+    if (over) done();
+  }, [over, done]);
+  useEffect(() => {
+    const space = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || (e.target as HTMLElement).closest("button, a, summary")) return;
+      e.preventDefault();
+      press();
+    };
+    const up = () => {
+      if (down && !over) setSlipped(true);
+      letGo();
+    };
+    const spaceUp = (e: KeyboardEvent) => (e.code === "Space" || e.code === "Enter") && up();
+    addEventListener("keydown", space);
+    addEventListener("keyup", spaceUp);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
+    addEventListener("blur", up);
+    return () => {
+      removeEventListener("keydown", space);
+      removeEventListener("keyup", spaceUp);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", up);
+      removeEventListener("blur", up);
+    };
+  }, [press, letGo, down, over]);
+  // Leaving the step takes the hands away as well.
+  useEffect(() => () => room?.release?.(), [room]);
+
+  return (
+    <>
+      <div className={styles.touch} data-press="" onPointerDown={press} />
+      <div className={styles.speed}>
+        <div className={styles.held} style={{ "--part": held / task.seconds } as CSSProperties}>
+          <i />
+          <span>
+            {Math.floor(held)} {words.lesson.seconds}
+          </span>
+        </div>
+        <Action
+          tone="paper"
+          size="large"
+          wide
+          aria-pressed={down}
+          onPointerDown={press}
+          onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if ((e.code === "Space" || e.code === "Enter") && !e.repeat) press();
+          }}
+        >
+          {say(task.act)}
+        </Action>
+      </div>
+      {over ? <Said>{say(task.done)}</Said> : slipped && !down && <Said tone="off">{say(task.let)}</Said>}
     </>
   );
 }

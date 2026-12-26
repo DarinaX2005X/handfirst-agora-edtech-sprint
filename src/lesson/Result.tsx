@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Offer } from "@/class/Offer";
 import { after } from "@/lessons/after";
 import { finished, type Run, runs } from "@/lib/runs";
 import type { Finding, PracticeResult } from "@/practice/types";
@@ -63,6 +64,7 @@ export function Result({ result, example, again, back }: Props) {
           ))}
         </dl>
       </header>
+      {!example && <Offer result={result} />}
       {result.reps.length > 5 && <Beats reps={result.reps} label={words.board.beats} />}
       <div className={styles.columns}>
         {change.length > 0 && <Sentences title={r.change} look={styles.change} items={change} />}

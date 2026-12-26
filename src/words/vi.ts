@@ -225,6 +225,7 @@ export const vi: Words = {
   footer: {
     learn: "Bài học",
     site: "Trên trang này",
+    trainers: "Cho giảng viên",
     numbers: "Số cấp cứu",
     made: "Chỉ tập trên gối, đừng bao giờ tập trên người khỏe mạnh.",
   },

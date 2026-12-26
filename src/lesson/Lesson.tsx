@@ -147,7 +147,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         </ol>
         {at < last ? (
           <Action tone={ready ? "shirt" : "floor"} onClick={() => go(at + 1)}>
-            {at === 0 ? t.begin : ready ? t.next : t.skip}
+            {at === 0 && step?.task.kind === "look" ? t.begin : ready ? t.next : t.skip}
           </Action>
         ) : (
           <span />

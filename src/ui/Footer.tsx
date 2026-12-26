@@ -44,6 +44,9 @@ export function Footer() {
           <li>
             <Way href="/#sources">{nav.sources}</Way>
           </li>
+          <li>
+            <Way href="/trainers">{t.trainers}</Way>
+          </li>
         </ul>
       </nav>
       <div>
