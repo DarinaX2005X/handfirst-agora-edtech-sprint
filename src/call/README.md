@@ -11,7 +11,9 @@ browser: no server, no key, no network. Nothing here dials a number.
 | `understand/` | From free speech to facts, in English and Vietnamese |
 | `context.ts` | The same sentence in the light of the call: "it's out" after five blows on the back |
 | `hearing/` | The speech recognition of all browsers behind one interface |
-| `situations.ts` | Seven emergencies with their truth, what changes in them, and things one could say |
+| `situations.ts` | Seven emergencies with their truth, their address and what changes in them |
+| `answers.ts` | Four answers of one kind to every question, the true one to be found in the scene |
+| `address.ts` | An address in its two halves: the street, and the number or what stands there |
 | `lines/` | Every line of the dispatcher, the people of the street, the ill person, a doctor and the crew |
 | `street.ts` | What the player says to the people around, and what they answer |
 | `review.ts` | What was said at once, what only after a question, what never |
@@ -43,7 +45,8 @@ What to show:
 | `state.failure` | Speaking does not work here. `FAILURE_WORDS[failure][lang]` says it, and typing goes on |
 | `call.facts` | What the dispatcher has written down: `fact`, `short`, `fresh`. Names in `FACT_NAMES` |
 | `call.open` | What is still missing |
-| `call.choices` | Three things to say now. Not all of them are good, and nothing tells which |
+| `call.choices` | Four answers of one kind to what is asked now, in a new order every time. Nothing tells which is true |
+| `call.asks` | What they are about: `street`, `number`, `near`, `awake`, `age`, `change`, … Four numbers can be laid out differently from four sentences |
 | `call.log` | Everything that was said |
 | `call.review` | After the end, see below |
 
@@ -56,7 +59,8 @@ own address into a situation; `own: ""` says that it is his own and still unknow
 `said` are the learner's own words, `right` is false when it was not what could be seen (a gasp taken for
 breathing). `better` is one good way to say it all, with the place and the person of this call, as things stood at
 its end: whoever choked and passed out is not "awake" any more. `placeAfter`:
-milliseconds until the ambulance knew where to go. `changes`: what changed and whether the learner told it.
+milliseconds until the ambulance knew where to go. `place`: the address it was sent to at last, whether it was the
+right one and when it was sure. `cost`: one sentence about what a wrong address has cost, or null. `changes`: what changed and whether the learner told it.
 `weakest`: the choice that helped least, with the reason.
 
 ## In the game
@@ -73,6 +77,29 @@ call.quiet(); // nobody spoke for some seconds: while the player pushes, the dis
 ```
 
 What the player says to the people around goes through `hearStreet`, see `street.ts`.
+
+### Where the answers come from
+
+A situation brings the material, and the four answers are made from it:
+
+```ts
+const mine: Situation = {
+  …, truth,
+  address: { street, number, near },                 // what is true
+  asks: {                                             // the true one first, then what one could mix it up with
+    street: [here, roundTheCorner, …], number: [this, nextDoor, …], near: [thisShop, theShopOpposite, …],
+  },
+  hidden: { awake, breathing },                       // what nobody can know before looking closer, and what one sees then
+};
+```
+
+What is missing in `asks` is made from `truth`: ages, states of the person, dangers, numbers of people. As long as
+something is hidden, "I do not know yet" is the right answer, and the dispatcher tells how to find it out. In a
+scene that one walks through, `looks: "told"` leaves the looking to the player: `call.look("breathing")` opens what
+was hidden. A wrong address is read back, and only the wrong half is asked for again. If nobody corrects it, the
+crew stands somewhere else (`call.lost()`) and the dispatcher asks once more.
+
+`npx tsx scripts/call/choices.ts en` prints all answers of all emergencies, `play.ts en father` a whole call.
 
 ## An example
 
@@ -108,7 +135,7 @@ wrong ones and in chat shorthand.
 People seldom name an illness: "his words come out as mush", "cục thịt nó chặn ngang họng". `cues.ts` puts such
 pictures together from groups of words when the rules proper have found nothing.
 
-`understand/sentences/` holds 1,482 sentences of frightened people, most of them written by somebody who has not seen the rules.
+`understand/sentences/` holds 1,768 sentences of frightened people, most of them written by somebody who has not seen the rules.
 220 of them (`held-*.jsonl`) stay unread by whoever works on the rules: `scripts/call/score.ts en held` prints
 only numbers. `score.ts en build` shows every mistake of the others, `choices.ts en` what is understood of every
 sentence on the buttons, and `check:microphone` proves in a browser that the ear is open only when it may be.
@@ -119,7 +146,7 @@ a child that cries is awake, and "breaths done" is no news about the breathing. 
 in `understand/index.ts` keep the names of streets out of the facts: Gò Vấp stumbles, and Burnside does not burn.
 
 `readers.test.ts` holds what people who had not seen the rules typed into the call and what had gone wrong, and
-`walks.test.ts` sends twelve kinds of people through every emergency and judges each instruction by the rules of the
+`scripts/call/storm.ts` makes calls out of sentences in any order. `walks.test.ts` sends twelve kinds of people through every emergency and judges each instruction by the rules of the
 lessons.
 
 A language model may take the place of the rules: `model.understand` in `understand/index.ts` has the same
@@ -144,6 +171,10 @@ const line = useVoice(step.line, lang);
 new line ends the old one. A short word while both hands are at work: `void voice().play([{ text }], lang)`;
 `voice().busy` tells whether somebody speaks already. In a call `talk.mute(true)` switches the dispatcher's voice
 off, `state.muted` tells it, and the words keep their time.
+
+Hundreds of recordings do not come one by one. `src/voice/lists.ts` says which lines belong together: an emergency, a
+lesson, a practice, the street of the game. While the site is built, `api/voice` puts each list into one file, and
+`loadPack("call-father", "en")` brings it with one request. A line that is not in it is fetched by itself.
 
 People in a scene are many mouths, each at its place:
 

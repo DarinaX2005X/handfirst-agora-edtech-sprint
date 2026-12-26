@@ -47,4 +47,10 @@ describe("an address is only an address", () => {
   it.each(["the red lion on high street, leeds", "outside the red lion on high street", "costa on king street"])("a name and a street are enough: %s", (text) => {
     expect(understand({ text, others: [], lang: "en", asked: "place", self: null }).facts.place?.value).toMatchObject({ says: text, enough: true });
   });
+  it.each(["gần trường tiểu học", "trong quán cà phê", "ở ngoài chợ", "xã tân thông hội củ chi", "trước cổng trường", "ở sân bóng", "khu phố", "ngay ngã ba"])("a kind of place without a name is not enough: %s", (text) => {
+    expect(understand({ text, others: [], lang: "vi", asked: "place", self: null }).facts.place?.value.enough ?? false).toBe(false);
+  });
+  it.each(["trước cổng trường tiểu học kim đồng", "xóm 4 thôn đông xã vân hà", "sân bóng đá hoa lư", "ga hà nội sảnh chính", "ngõ chợ khâm thiên nhà số 33"])("a named one is, from its first to its last word: %s", (text) => {
+    expect(understand({ text: `dạ ở ${text}`, others: [], lang: "vi", asked: "place", self: null }).facts.place?.value).toMatchObject({ says: text, enough: true });
+  });
 });

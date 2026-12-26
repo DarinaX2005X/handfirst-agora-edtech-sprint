@@ -1,0 +1,41 @@
+{"text": "hình như có ba người bị", "asked": "people", "expect": {"people": 3}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "hai đứa con trai của tôi", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "một người lớn tuổi thôi ạ", "asked": "people", "expect": {"people": 1, "age": {"group": "old"}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "bốn người, nặng nhất là bác tài xế", "asked": "people", "expect": {"people": 4}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "vợ tôi với đứa bé", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "dạ sáu ạ", "asked": "people", "expect": {"people": 6}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "chỉ thấy một cô nằm đây", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "hai xe máy nên chắc hai người", "asked": "people", "expect": {"people": 2}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "mười người trong xưởng", "asked": "people", "expect": {"people": 10}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "không có ai bị nữa đâu, có mình nó", "asked": "people", "expect": {"people": 1}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "ba công nhân với ông quản lý", "asked": "people", "expect": {"people": 4}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "nhiều người lắm không biết bao nhiêu", "asked": "people", "expect": {"people": "many"}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "anh nói gì em nghe chưa ra", "asked": null, "expect": {}, "unknown": [], "acts": ["repeat"], "from": "round on people, remarks and addresses"}
+{"text": "còn bao lâu nữa vậy", "asked": null, "expect": {}, "unknown": [], "acts": ["how-long"], "from": "round on people, remarks and addresses"}
+{"text": "chờ tí để tôi xuống mở cổng", "asked": null, "expect": {}, "unknown": [], "acts": ["hold-on"], "from": "round on people, remarks and addresses"}
+{"text": "biết rồi tôi đang ép", "asked": null, "expect": {}, "unknown": [], "acts": ["doing"], "from": "round on people, remarks and addresses"}
+{"text": "tay tôi run bần bật không ép nổi", "asked": null, "expect": {}, "unknown": [], "acts": ["cannot", "tired"], "from": "round on people, remarks and addresses"}
+{"text": "mệt đứt hơi rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["tired"], "from": "round on people, remarks and addresses"}
+{"text": "tôi không dám đụng vô người ta", "asked": null, "expect": {}, "unknown": [], "acts": ["afraid"], "from": "round on people, remarks and addresses"}
+{"text": "có mình tôi với ông cụ ở nhà", "asked": null, "expect": {"age": {"group": "old"}, "place": {"says": "ở nhà", "enough": false}}, "unknown": [], "acts": ["alone"], "from": "round on people, remarks and addresses"}
+{"text": "mấy anh dân phòng tới giúp rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["helper-here"], "from": "round on people, remarks and addresses"}
+{"text": "có anh bác sĩ khách sạn xuống đây", "asked": null, "expect": {}, "unknown": [], "acts": ["doctor-here"], "from": "round on people, remarks and addresses"}
+{"text": "đã có máy khử rung ở đây", "asked": null, "expect": {}, "unknown": [], "acts": ["aed-here"], "from": "round on people, remarks and addresses"}
+{"text": "khu này không có máy sốc tim đâu", "asked": null, "expect": {}, "unknown": [], "acts": ["no-aed"], "from": "round on people, remarks and addresses"}
+{"text": "giờ cho ăn cháo được chưa", "asked": null, "expect": {}, "unknown": [], "acts": ["ask-drink"], "from": "round on people, remarks and addresses"}
+{"text": "bế em bé lên được không", "asked": null, "expect": {"age": {"group": "baby"}}, "unknown": [], "acts": ["ask-move"], "from": "round on people, remarks and addresses"}
+{"text": "để tôi lấy xe chở đi bệnh viện", "asked": null, "expect": {}, "unknown": [], "acts": ["ask-drive"], "from": "round on people, remarks and addresses"}
+{"text": "bà khoẻ hơn rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["got-better"], "from": "round on people, remarks and addresses"}
+{"text": "thấy mặt ông càng ngày càng xanh", "asked": null, "expect": {}, "unknown": [], "acts": ["got-worse"], "from": "round on people, remarks and addresses"}
+{"text": "bên cấp cứu lên tới phòng rồi", "asked": null, "expect": {}, "unknown": [], "acts": ["crew-here"], "from": "round on people, remarks and addresses"}
+{"text": "điện thoại sắp tắt nguồn", "asked": null, "expect": {}, "unknown": [], "acts": ["phone-dying"], "from": "round on people, remarks and addresses"}
+{"text": "số 6 lô 2 khu đô thị trung hoà", "asked": "place", "expect": {"place": {"says": "số 6 lô 2 khu đô thị trung hoà", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "đình làng vẽ xã đông ngạc", "asked": "place", "expect": {"place": {"says": "đình làng vẽ xã đông ngạc", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "420 cộng hoà tân bình", "asked": "place", "expect": {"place": {"says": "420 cộng hoà tân bình", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "nhà máy bia sài gòn cổng 3", "asked": "place", "expect": {"place": {"says": "nhà máy bia sài gòn cổng 3", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "trước rạp cgv vincom đồng khởi", "asked": "place", "expect": {"place": {"says": "trước rạp cgv vincom đồng khởi", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "hẻm nhỏ cạnh trường học", "asked": "place", "expect": {"place": {"says": "hẻm nhỏ cạnh trường học", "enough": false}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "thôn 5 xã cư m'gar", "asked": "place", "expect": {"place": {"says": "thôn 5 xã cư m'gar", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "ở quê", "asked": "place", "expect": {"place": {"says": "quê", "enough": false}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "khu vực chợ đầu mối thủ đức nhà lồng b", "asked": "place", "expect": {"place": {"says": "khu vực chợ đầu mối thủ đức nhà lồng b", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
+{"text": "số 2 lê duẩn trước cửa hàng tiện lợi", "asked": "place", "expect": {"place": {"says": "số 2 lê duẩn trước cửa hàng tiện lợi", "enough": true}}, "unknown": [], "acts": [], "from": "round on people, remarks and addresses"}
