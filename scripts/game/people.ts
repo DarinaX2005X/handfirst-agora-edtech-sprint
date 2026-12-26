@@ -1,10 +1,11 @@
 /** Builds everybody who appears in the game: npx tsx scripts/game/people.ts [name] */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { bone, BONES, MATERIALS } from "../../src/stage/bones";
 import { mesh, normalAt, type Field, type V3 } from "../figures/sdf";
+import { folded } from "../figures/pack";
+import { file, type Head } from "./pack";
 import { person, type Part, type Spec } from "./person";
 
 const PEOPLE: Spec[] = [
@@ -25,17 +26,17 @@ const PEOPLE: Spec[] = [
 /** Triangles of a whole person for near, for some steps away, and for shadows, puddles and the far side. */
 const LEVELS = [15000, 4200, 1300];
 
-const out = path.resolve(import.meta.dirname, "../../public/game/people");
+const out = path.resolve(import.meta.dirname, "../../public/game/figures");
 mkdirSync(out, { recursive: true });
 const mirrors = new WeakSet<Part>();
 await MeshoptSimplifier.ready;
 
 const only = process.argv[2];
-for (const spec of PEOPLE) if (!only || only.split(",").includes(spec.name)) build(spec);
+for (const spec of PEOPLE) if (!only || only.split(",").includes(spec.name)) await build(spec);
 
 type Raw = { part: Part; src: Float32Array; indices: Uint32Array; weight: number };
 
-function build(spec: Spec) {
+async function build(spec: Spec) {
   const started = Date.now();
   const { joint, parts } = person(spec);
   const all: Part[] = parts.flatMap((p) => (isLeft(p) ? [p, mirror(p)] : [p]));
@@ -73,21 +74,8 @@ function build(spec: Spec) {
     return surface(list, budget, sum, level, whole);
   });
 
-  const head: Record<string, unknown> = { joints: BONES.map((n) => joint[n].map((v) => +v.toFixed(5))), levels: [] as unknown[] };
-  const blocks: Buffer[] = [];
-  for (const s of levels) {
-    (head.levels as unknown[]).push({ count: s.count, index: s.index.length, min: s.min, size: s.size });
-    for (const a of [s.P, s.N, s.I, s.W, s.index]) {
-      blocks.push(Buffer.from(a.buffer, a.byteOffset, a.byteLength));
-      const over = a.byteLength % 4;
-      if (over) blocks.push(Buffer.alloc(4 - over));
-    }
-  }
-  const text = Buffer.from(JSON.stringify(head));
-  const pad = (4 - (text.length % 4)) % 4;
-  const size = Buffer.alloc(4);
-  size.writeUInt32LE(text.length + pad);
-  const data = gzipSync(Buffer.concat([size, text, Buffer.alloc(pad, 32), ...blocks]), { level: 9 });
+  const head: Head = { joints: BONES.map((n) => joint[n].map((v) => +v.toFixed(5))), levels: levels.map((l) => ({ count: l.count, index: l.index.length, min: [...l.min], size: l.size })), planes: 1 };
+  const data = file(head, Buffer.concat(await Promise.all(levels.map((l) => folded(l.count, { position: l.P, normal: l.N, bones: l.I, weights: l.W, index: Uint32Array.from(l.index) })))));
   writeFileSync(path.join(out, `${spec.name}.bin`), data);
   console.log(`${spec.name}: ${levels.map((s) => `${s.index.length / 3}`).join(" / ")} triangles, ${(data.length / 1024).toFixed(0)} KB, ${Date.now() - started} ms`);
 }

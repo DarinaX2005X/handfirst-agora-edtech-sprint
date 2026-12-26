@@ -1,10 +1,10 @@
 /**
- * Packs the people of the game for the way over the network: npx tsx scripts/game/pack.ts public/game/people/*.bin
+ * Packs the people of the game for the way over the network: npx tsx scripts/game/pack.ts public/game/figures/*.bin
  * Each of the three finenesses is written as scripts/figures/pack.ts does it, one behind the other. No number changes.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { packed, type Arrays } from "../figures/pack";
+import { folded, type Arrays } from "../figures/pack";
 
 export type Level = { count: number; index: number; min: number[]; size: number };
 export type Head = { joints: number[][]; levels: Level[]; planes?: 1 };
@@ -22,12 +22,6 @@ export function file(head: Head, body: Buffer): Buffer {
 export function open(data: Buffer): { head: Head; body: Buffer } {
   const raw = gunzipSync(data), length = raw.readUInt32LE(0);
   return { head: JSON.parse(raw.subarray(4, 4 + length).toString("utf8")) as Head, body: raw.subarray(4 + length) };
-}
-
-/** The bytes of one fineness, without the head that belongs to a file of its own. */
-export async function planesOf(count: number, arrays: Arrays): Promise<Buffer> {
-  const raw = gunzipSync(await packed({ count }, arrays));
-  return raw.subarray(4 + raw.readUInt32LE(0));
 }
 
 /** The old form: the arrays of each fineness as they are, each ending at a multiple of four bytes. */
@@ -55,7 +49,7 @@ if (process.argv[1]?.replaceAll("\\", "/").endsWith("scripts/game/pack.ts"))
       continue;
     }
     const levels = plain(old);
-    const body = Buffer.concat(await Promise.all(levels.map((a, i) => planesOf(old.head.levels[i].count, a))));
+    const body = Buffer.concat(await Promise.all(levels.map((a, i) => folded(old.head.levels[i].count, a))));
     const now = file({ ...old.head, planes: 1 }, body);
     writeFileSync(path, now);
     console.log(`${path}: ${(data.length / 1024).toFixed(0)} KB, now ${(now.length / 1024).toFixed(0)} KB`);

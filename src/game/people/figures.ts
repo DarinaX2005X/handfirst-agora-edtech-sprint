@@ -16,7 +16,7 @@ export type Figure = {
 };
 
 export async function loadFigure(name: FigureName): Promise<Figure> {
-  const answer = await fetch(`/game/people/${name}.bin`);
+  const answer = await fetch(`/game/figures/${name}.bin`);
   if (!answer.ok) throw new Error(`The figure ${name} did not load (${answer.status})`);
   const buffer = await new Response(answer.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const length = new DataView(buffer).getUint32(0, true);
