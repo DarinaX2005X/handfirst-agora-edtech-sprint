@@ -8,8 +8,8 @@ export const bleeding: Lesson = {
   slug: "bleeding",
   title: text("Stopping heavy bleeding", "Cầm máu khi chảy nhiều"),
   able: text(
-    "You can tell which bleeding is dangerous and press on it so that the blood stops, without letting go until help is there.",
-    "Bạn biết vết thương nào nguy hiểm và biết đè sao cho máu ngưng chảy, không buông tay tới khi có người tới giúp.",
+    "Learn to tell which bleeding is dangerous, and to press on it without letting go until help is there.",
+    "Học cách nhận ra vết thương nào nguy hiểm, và đè lên đó không buông tay tới khi có người tới giúp.",
   ),
   steps: [
     // Three forearms, one after another, close: a graze with a few drops; blood that spurts in time with the pulse; a cloth soaked through with a dark pool under the elbow.

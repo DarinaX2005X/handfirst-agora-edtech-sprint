@@ -8,8 +8,8 @@ export const recoveryPosition: Lesson = {
   slug: "onto-the-side",
   title: text("Turning somebody onto the side", "Đặt nằm nghiêng an toàn"),
   able: text(
-    "You can turn somebody who is unconscious and breathes onto the side in a few seconds, also when he is heavier than you.",
-    "Bạn lật được một người bất tỉnh còn thở nằm nghiêng trong vài giây, dù người đó nặng hơn bạn.",
+    "Learn to turn somebody who is unconscious and breathes onto the side, also when he is heavier than you.",
+    "Học cách lật một người bất tỉnh còn thở nằm nghiêng, dù người đó nặng hơn bạn.",
   ),
   steps: [
     // Three people lying on their backs, one after another: a man whose chest moves evenly; a man who gasps once; a man beside a fallen ladder whose chest moves evenly.

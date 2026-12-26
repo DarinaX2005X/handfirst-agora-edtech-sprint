@@ -51,6 +51,7 @@ for (const lesson of [cardiacArrest, defibrillator, childCompressions, babyCompr
   for (const step of lesson.steps) {
     both(`lesson/${lesson.id}/${step.id}/say`, step.say, "teacher", "firm");
     both(`lesson/${lesson.id}/${step.id}/line`, step.line, "teacher", "warm");
+    if (step.must) both(`lesson/${lesson.id}/${step.id}/must`, step.must, "teacher", "firm");
   }
 }
 /* What the learner hears while both hands are at work. */

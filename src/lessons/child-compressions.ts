@@ -8,8 +8,8 @@ export const childCompressions: Lesson = {
   slug: "child-compressions",
   title: text("Compressions on a child", "Ép tim cho trẻ"),
   able: text(
-    "You can give a child five breaths and then push at the right depth and speed until help takes over.",
-    "Bạn biết thổi ngạt năm hơi cho trẻ, rồi ép tim đúng độ sâu, đúng tốc độ tới khi có người tới thay.",
+    "Learn to give a child five breaths and then to push at the right depth and speed until help takes over.",
+    "Học cách thổi ngạt năm hơi cho trẻ, rồi ép tim đúng độ sâu, đúng tốc độ tới khi có người tới thay.",
   ),
   steps: [
     // A girl of about five lies on her back in a yard, her ball beside her. Nothing she could have fallen from. A grown-up kneels at her side, one hand on her shoulder, the face close to hers.

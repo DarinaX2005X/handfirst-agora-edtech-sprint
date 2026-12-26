@@ -29,7 +29,7 @@ export interface Lesson {
   /** The address: /lessons/<slug> */
   slug: string;
   title: Text;
-  /** What the learner will be able to do, in one sentence. */
+  /** What one learns here, in one sentence. It stands in search engines and link previews and promises no success. */
   able?: Text;
   steps: Step[];
   /** What happens in the body, one sentence or two for each picture. */

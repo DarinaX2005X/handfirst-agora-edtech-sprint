@@ -8,8 +8,8 @@ export const defibrillator: Lesson = {
   slug: "defibrillator",
   title: text("Using a defibrillator (AED)", "Dùng máy sốc tim (AED)"),
   able: text(
-    "You can switch a defibrillator on, put the pads in the right places and keep the pauses between the pushes short.",
-    "Bạn biết bật máy sốc tim, dán đúng chỗ và chỉ ngưng ép thật ngắn trong lúc làm.",
+    "Learn to switch a defibrillator on, to put the pads in the right places and to keep the pauses between the pushes short.",
+    "Học cách bật máy sốc tim, dán đúng chỗ và chỉ ngưng ép thật ngắn trong lúc làm.",
   ),
   steps: [
     // The man lies on his back. The first helper kneels at his side and pushes on the chest. The second helper comes running with the closed machine in her hand.

@@ -8,8 +8,8 @@ export const cardiacArrest: Lesson = {
   slug: "cardiac-arrest",
   title: { en: "Chest compressions on an adult", vi: "Ép tim cho người lớn" },
   able: {
-    en: "You can recognise that somebody's heart has stopped, call for help and keep the blood moving with your hands until the ambulance takes over.",
-    vi: "Bạn nhận ra một người bị ngưng tim, biết gọi cấp cứu và dùng đôi tay giữ cho máu chảy tới khi xe cấp cứu tới thay.",
+    en: "Learn to recognise that somebody's heart has stopped, to call for help and to keep the blood moving with your hands until the ambulance takes over.",
+    vi: "Học cách nhận ra người bị ngưng tim, gọi cấp cứu và dùng đôi tay giữ cho máu chảy tới khi xe cấp cứu tới thay.",
   },
   steps: [
     {

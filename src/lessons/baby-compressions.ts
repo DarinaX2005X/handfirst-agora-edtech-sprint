@@ -8,8 +8,8 @@ export const babyCompressions: Lesson = {
   slug: "baby-compressions",
   title: text("Compressions on a baby", "Ép tim cho em bé"),
   able: text(
-    "You can give a baby small breaths and push on the tiny chest with two thumbs, deep enough and fast enough.",
-    "Bạn biết thổi ngạt nhẹ cho em bé và ép tim bằng hai ngón cái, đủ sâu và đủ nhanh.",
+    "Learn to give a baby small breaths and to push on the tiny chest with two thumbs, deep enough and fast enough.",
+    "Học cách thổi ngạt nhẹ cho em bé và ép tim bằng hai ngón cái, đủ sâu và đủ nhanh.",
   ),
   steps: [
     // A baby of about six months lies on its back on a table with a thin blanket. A grown-up stands before it and taps the sole of one foot with a finger.

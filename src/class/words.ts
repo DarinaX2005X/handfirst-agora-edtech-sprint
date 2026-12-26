@@ -62,7 +62,7 @@ const en = {
     practised: (a: number, b: number) => (a === b ? (b === 1 ? "The one learner in it has practised." : `All ${b} learners have practised.`) : `${a} of ${b} learners have practised.`),
     /** What the picture shows, with the sign that belongs to it. */
     legend: {
-      good: (n: number) => `${n} had everything right last time`,
+      good: (n: number) => `${n} had nothing to change last time`,
       yet: (n: number) => (n === 1 ? "1 does not get everything right yet" : `${n} do not get everything right yet`),
       plain: (n: number) => `${n} practised something that cannot be measured`,
       resting: (n: number) => (n === 1 ? "1 has not practised for more than five weeks" : `${n} have not practised for more than five weeks`),

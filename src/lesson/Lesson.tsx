@@ -131,7 +131,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
                   {step.wrong && <p>{say(step.wrong)}</p>}
                 </details>
               ) : null}
-              <Aloud said={step.line} />
+              <Aloud said={step.must ? [step.line, step.must] : step.line} />
               {step.line.sources.length > 0 && (
                 <div className={styles.source}>
                   <SourceLine of={step.must ? [...new Set([...step.line.sources, ...step.must.sources])] : step.line.sources} />

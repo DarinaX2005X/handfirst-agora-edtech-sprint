@@ -82,3 +82,10 @@ describe("no screen carries words of its own", () => {
   });
 });
 
+/** The counting misses some pushes, and nobody has measured the phone under a cushion: see src/practice/README.md. */
+it("promises no more than the camera and the phone can do", () => {
+  const said = JSON.stringify([en, vi]);
+  expect(said).not.toMatch(/(counts|feels|sees|knows|catches) (every|each|all)|every (push|pause|blow)\b/i);
+  expect(said).not.toMatch(/từng lần (ép|ngưng|vỗ)|đếm từng|cảm nhận (được )?từng/i);
+  expect(said).not.toMatch(/\b(exactly|perfectly|precisely|100 ?%|guaranteed|never wrong)\b|chính xác tuyệt đối/i);
+});

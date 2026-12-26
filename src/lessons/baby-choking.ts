@@ -8,8 +8,8 @@ export const babyChoking: Lesson = {
   slug: "choking-baby",
   title: text("When a baby chokes", "Khi em bé bị hóc"),
   able: text(
-    "You can hold a choking baby safely, give five blows on the back and five pushes on the chest, and change quickly between them.",
-    "Bạn biết giữ em bé bị hóc cho chắc, vỗ lưng năm cái, ấn ngực năm cái và lật bé thật nhanh giữa hai bước.",
+    "Learn to hold a choking baby safely, to give five blows on the back and five pushes on the chest, and to change quickly between them.",
+    "Học cách giữ em bé bị hóc cho chắc, vỗ lưng năm cái, ấn ngực năm cái và lật bé thật nhanh giữa hai bước.",
   ),
   steps: [
     // A baby of about eight months in a high chair, a spoon and pieces of fruit before it. Three scenes: it coughs loudly and red in the face; the mouth is wide open without a sound, the arms are stiff; it cries.

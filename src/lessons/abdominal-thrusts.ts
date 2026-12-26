@@ -8,8 +8,8 @@ export const abdominalThrusts: Lesson = {
   slug: "abdominal-thrusts",
   title: text("Thrusts for choking", "Ép bụng khi mắc nghẹn"),
   able: text(
-    "You can give five sharp pulls from behind in the right place, and you know who must never get them.",
-    "Bạn biết đứng sau lưng ép năm cái dứt khoát, đúng chỗ, và biết ai thì không bao giờ được ép bụng.",
+    "Learn to give five sharp pulls from behind in the right place, and who must never get them.",
+    "Học cách đứng sau lưng ép năm cái dứt khoát, đúng chỗ, và biết ai thì không bao giờ được ép bụng.",
   ),
   steps: [
     // Four people, one after another, standing and holding their throats, seen from the front to the knees: a man of forty; a woman in the last months of pregnancy; a boy of about seven; a baby on an arm.

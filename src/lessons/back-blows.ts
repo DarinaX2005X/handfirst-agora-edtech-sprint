@@ -8,8 +8,8 @@ export const backBlows: Lesson = {
   slug: "back-blows",
   title: text("Back blows for choking", "Vỗ lưng khi mắc nghẹn"),
   able: text(
-    "You can see the difference between a harmless cough and real choking, and give five blows that are hard enough.",
-    "Bạn phân biệt được ho sặc bình thường với mắc nghẹn thật, và vỗ được năm cái đủ mạnh.",
+    "Learn to see the difference between a harmless cough and real choking, and to give five firm blows on the back.",
+    "Học cách phân biệt ho sặc bình thường với mắc nghẹn thật, và vỗ lưng năm cái dứt khoát.",
   ),
   steps: [
     // A woman of about thirty at a small table with a bowl of soup. She has jumped up, both hands at her throat, the mouth open, no sound. The helper stands half a metre before her and looks into her face.

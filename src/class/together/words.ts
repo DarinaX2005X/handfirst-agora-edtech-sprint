@@ -102,7 +102,7 @@ const en = {
     without: "seconds without a push",
     of: (s: string) => `of ${s} seconds in all`,
     unmeasured: "Nothing was measured this time. Talk about it, and then change the parts.",
-    strip: "Every push, and the gaps between you",
+    strip: "The pushes that were counted, and the gaps between you",
     gaps: {
       first: (who: string) => `until ${who} began`,
       change: (who: string) => `until ${who} took over`,
@@ -254,7 +254,7 @@ const vi: TeamWords = {
     without: "giây không ai ép",
     of: (s: string) => `trong tổng cộng ${s} giây`,
     unmeasured: "Lần này không đo gì. Mọi người nói chuyện với nhau một chút rồi đổi vai.",
-    strip: "Từng lần ép, và những khoảng hở giữa mọi người",
+    strip: "Những lần ép đã đếm được, và những khoảng hở giữa mọi người",
     gaps: {
       first: (who: string) => `tới khi ${who} bắt đầu`,
       change: (who: string) => `tới khi ${who} vào thay`,

@@ -25,7 +25,7 @@ const PUSHES: PracticeId[] = ["compressions", "child-compressions", "baby-compre
 
 const COUNT: Record<"push" | "blow", Lines> = {
   push: {
-    good: text("{n} pushes were counted.", "Đếm được {n} lần ép."),
+    good: text("{n} pushes were counted. The real number can be a little higher.", "Đếm được {n} lần ép. Con số thật có thể cao hơn một chút."),
     unsure: text("Not one push was counted. Your face, your shoulders and your hands should all be in the picture, and then press straight down.", "Chưa đếm được lần ép nào. Phải thấy cả mặt, vai và bàn tay trong khung hình, rồi ép thẳng xuống."),
   },
   blow: {
