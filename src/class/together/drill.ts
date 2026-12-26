@@ -177,7 +177,7 @@ export class Drill {
       this.shockAt = at;
       // Everybody has let go now anyway, so this is the moment at which a change costs nothing. Whoever
       // has a finger on the button cannot kneel ready at the same time.
-      if (this.next !== this.fetcher && this.free(this.next) && at - this.turns.at(-1)!.from > this.turn / 3) this.changed(at);
+      if (this.takesOver(at)) this.changed(at);
       else this.due = null;
     }
   }
@@ -223,8 +223,14 @@ export class Drill {
     return this.now - last > STOP;
   }
 
+  /** Whether somebody else pushes after the shock: not when hardly anybody is tired yet. */
+  private takesOver(at: number) {
+    return this.next !== this.fetcher && this.free(this.next) && at - this.turns.at(-1)!.from > this.turn / 3;
+  }
+
   private jobs(): Record<string, Job> {
-    const near = this.changeIn() !== null;
+    // Whoever pushes after the shock kneels ready before the button is pressed.
+    const near = this.changeIn() !== null || (this.fetch === "looking" && this.takesOver(this.now));
     const jobs: Record<string, Job> = {};
     const spare: string[] = [];
     for (const who of this.people) {

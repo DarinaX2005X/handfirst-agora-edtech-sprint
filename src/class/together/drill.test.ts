@@ -76,6 +76,14 @@ describe("four people", () => {
       }
   });
 
+  it("keeps the one ready who pushes after the shock", () => {
+    const { seen } = run();
+    const away = seen.filter((n) => n.phase === "away");
+    const after = seen.find((n) => n.clock > away.at(-1)!.clock)!;
+    expect(after.pusher).not.toBe(away[0].pusher);
+    expect(away.at(-1)!.jobs[after.pusher]).toBe("next");
+  });
+
   it("measures how long nobody pushed, and why", () => {
     const { drill } = run();
     const o = drill.outcome();

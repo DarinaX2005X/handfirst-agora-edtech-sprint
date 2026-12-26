@@ -7,7 +7,7 @@ import { clothFor, type Palette } from "@/stage/material";
 import { LOOKS } from "@/stage/people";
 import { type Pose, solve, wear } from "@/stage/pose";
 import { cushion, defibrillator, dent, dialled, pad, phone, stool } from "@/stage/props";
-import { BYSTANDERS, pressing, shaking, standingClear } from "@/stage/scenes/poses";
+import { BYSTANDERS, pressing, standingClear } from "@/stage/scenes/poses";
 import { Spring, stroke } from "@/stage/spring";
 import { CASTS, Lamp, type Shot } from "@/stage/studio";
 import type { Fetch, Job, Now } from "./drill";
@@ -27,15 +27,64 @@ const CAST: { figure: FigureName; top: [string, string]; trousers: [string, stri
   { figure: "bob", top: ["#BDF3E1", "#4FA894"], trousers: ["#6E1B3A", "#3A0A1E"], skin: ["#C07C54", "#7A3A32"] },
 ];
 
-const LEFT: Spot = { x: 0, z: 0, turn: Math.PI / 2 };
-const RIGHT: Spot = { x: 0, z: 0, turn: -Math.PI / 2 };
+/** Left and right of the cushion, as the laptop sees it. */
+type Side = -1 | 1;
 const AED = new THREE.Vector3(0.34, 0, -0.36);
+/** Where the button is once the case stands there, a little turned. */
+const BUTTON = [0.384, 0.1, -0.315] as const;
 
-/** Kneeling on the other side, hands already above the hands that push. */
+/** Whoever pushes kneels at the cushion. Whoever takes over kneels so far back that both faces stay free. */
+const APART = 0.34;
+const kneeling = (side: Side, back = 0): Spot => ({ x: side * back, z: 0, turn: (-side * Math.PI) / 2 });
+/** Behind the cushion, opposite the laptop: from there the sheets are laid without reaching through anybody. */
+const BEHIND: Spot = { x: 0.03, z: -0.62, turn: 0 };
+const OUTSIDE: Spot = { x: 4.6, z: -0.62, turn: 1.35 };
+/** Where the others stand on each side. The first place is nearest to the laptop, and whoever calls stands there. */
+const PLACES: Spot[] = [
+  { x: 2.1, z: 0.04, turn: -0.42 },
+  { x: 1.36, z: -1.18, turn: -0.42 },
+  { x: 2.18, z: -1.22, turn: -0.4 },
+];
+/** The way to the last place leads between the two others. */
+const BETWEEN = { x: 1.76, z: -0.52 };
+/** Whoever has to change sides goes around the feet of the one who pushes, and past the laptop. */
+const AROUND = [{ x: 1.56, z: 0.1 }, { x: 1, z: 0.88 }];
+
+/** Kneeling on the other side, bent forward a little, the hands ready before the hands that push. */
 const READY: Pose = (() => {
   const p = pressing(0, 0.33);
-  return { ...p, hips: [0, 0.475, -0.47], turn: [0, 0.42, 0], head: [0, -0.3, 0] };
+  return { ...p, hips: [0, 0.475, -0.47], turn: [0, 0.36, 0], head: [0, -0.26, 0] };
 })();
+
+/** Looking down at the hands that push and counting along with one hand. The arms stay close, because others pass by. */
+function watching(t: number): Pose {
+  const p = BYSTANDERS.asking(0);
+  return {
+    ...p,
+    turn: [0.06, 0.16, 0],
+    neck: [0, 0.14, 0],
+    head: [0, 0.18 + t * 0.05, 0.03],
+    handL: { at: [0.17, 1.02 + t * 0.05, 0.27], fingers: [-0.25, 0.35, 0.9], palm: [-0.9, -0.1, -0.2], elbow: [0.8, -0.8, -0.4], bend: [0.3, 0.1, 0.7, 0.8, 0.85], spread: 0.3 },
+  };
+}
+
+/** Kneeling behind the cushion with a sheet in each hand, the arms stretched, the head away from the others. */
+function laying(t: number): Pose {
+  const p = standingClear(0, BUTTON);
+  const y = 0.2 + t * 0.035;
+  return {
+    ...p,
+    hips: [0, 0.475, -0.42],
+    turn: [0, 0.42, 0],
+    spine: [0, 0.16, 0],
+    chest: [0, 0.1, 0],
+    neck: [0, 0.02, 0],
+    head: [0, 0.16, 0],
+    shoulders: [0.12, 0.12],
+    handL: { at: [0.13, y, 0.36], fingers: [-0.2, -0.3, 0.93], palm: [-0.1, -0.93, -0.32], elbow: [1, 0.1, -0.3], bend: [0.25, 0.2, 0.22, 0.24, 0.28] },
+    handR: { at: [-0.13, y, 0.36], fingers: [0.2, -0.3, 0.93], palm: [0.1, -0.93, -0.32], elbow: [-1, 0.1, -0.3], bend: [0.25, 0.2, 0.22, 0.24, 0.28] },
+  };
+}
 
 type Member = {
   id: string;
@@ -43,11 +92,18 @@ type Member = {
   poses: Record<"push" | "next" | "call" | "carry" | "lay" | "clear" | "door" | "watch" | "room", Pair>;
   job: Job;
   /** From where and with what this person came to the present place. */
-  from: { spot: Spot; stand: Solved };
+  from: { spot: Spot; stand: Solved; behind?: boolean };
   spot: Spot;
+  /** The corners of the way there, the first and the last one included. */
+  way: { x: number; z: number }[];
   now: { x: number; z: number; turn: number };
   walk: number;
   long: number;
+  /** Seconds until this person begins to move: hands arrive when the others have gone. */
+  wait: number;
+  /** The side on which this person waits and kneels, and the place there while standing. */
+  side: Side;
+  place: number | null;
 };
 
 /** The team around the cushion, as the laptop on the floor would see it. Everybody does what they have to do now. */
@@ -67,7 +123,7 @@ export class TeamScene implements Shot {
   private fetch: Fetch = "going";
   private pusher = "";
   /** Which side of the cushion the one who pushes kneels on. */
-  private side: 1 | -1 = 1;
+  private side: Side = -1;
   private clock = 0;
   private hit = 0;
   private auto = false;
@@ -106,20 +162,20 @@ export class TeamScene implements Shot {
       this.scene.add(person.mesh);
       const s = (p: Pose) => solve(person, p);
       const both = (f: (t: number) => Pose): Pair => [s(f(0)), s(f(1))];
-      const button = [AED.x + 0.055 + 0.02, AED.y + 0.1, AED.z + 0.62] as const;
+      const button = [BUTTON[0] - BEHIND.x, BUTTON[1], BUTTON[2] - BEHIND.z] as const;
       const poses: Member["poses"] = {
         push: both((t) => pressing(t, TOP)),
         next: both((t) => ({ ...READY, hips: [0, 0.475 + t * 0.01, -0.47] })),
         call: both(BYSTANDERS.calling),
         carry: both(carrying),
-        lay: both((t) => shaking(t * 2 - 1)),
+        lay: both(laying),
         clear: both((t) => standingClear(t, button)),
         door: both(BYSTANDERS.waving),
-        watch: both(BYSTANDERS.asking),
+        watch: both(watching),
         room: both(BYSTANDERS.stepping),
       };
       const spot = { x: (i - 2.5) * 0.9, z: -0.9, turn: 0 };
-      this.everybody.push({ id: "", person, poses, job: "room", from: { spot, stand: poses.room[0] }, spot, now: { ...spot }, walk: 1, long: 0 });
+      this.everybody.push({ id: "", person, poses, job: "room", from: { spot, stand: poses.room[0] }, spot, way: [], now: { ...spot }, walk: 1, long: 0, wait: 0, side: -1, place: null });
       // Working out the poses of one person takes a moment, and the loading screen has to go on moving.
       await new Promise((go) => setTimeout(go, 0));
     }
@@ -131,9 +187,12 @@ export class TeamScene implements Shot {
     this.everybody.forEach((m, i) => {
       m.id = ids[i] ?? "";
       m.person.mesh.visible = i < ids.length;
+      // The sides change at every turn, so with an even number nobody ever has to cross over.
+      m.side = i % 2 ? 1 : -1;
+      m.place = null;
     });
     this.pusher = "";
-    this.side = 1;
+    this.side = -1;
   }
 
   /** What everybody does from now on. */
@@ -152,48 +211,48 @@ export class TeamScene implements Shot {
       this.scene.add(this.mobile);
     }
     if (now.pusher !== this.pusher) {
-      if (this.pusher) this.side = this.side === 1 ? -1 : 1;
+      if (this.pusher) this.side = -this.side as Side;
       this.pusher = now.pusher;
     }
     this.fetch = now.fetch;
-    const same = new Map<Job, number>();
     for (const m of this.all) {
       const job = now.jobs[m.id] ?? "room";
-      const nth = same.get(job) ?? 0;
-      same.set(job, nth + 1);
-      const spot = this.spotOf(job, nth);
+      const spot = this.spotOf(m, job);
+      const taking = job === "push" && m.job !== "push";
       if (!atOnce && job === m.job && spot.x === m.spot.x && spot.z === m.spot.z && spot.turn === m.spot.turn) continue;
-      m.from = { spot: { ...m.now }, stand: this.standing(m)[0] };
-      m.long = Math.hypot(spot.x - m.now.x, spot.z - m.now.z);
+      m.from = { spot: { ...m.now }, stand: this.standing(m)[0], behind: m.job === "fetch" && m.spot === BEHIND && job !== "fetch" };
+      m.way = way(m.now, spot);
+      m.long = m.way.reduce((sum, p, i) => sum + (i ? Math.hypot(p.x - m.way[i - 1].x, p.z - m.way[i - 1].z) : 0), 0);
       m.job = job;
       m.spot = spot;
       m.walk = atOnce ? 1 : 0;
+      // Whoever comes from behind the cushion lets the one who has pushed go first.
+      m.wait = atOnce ? 0 : taking ? 0.38 : m.from.behind ? 1 : 0;
       if (atOnce) m.now = { ...spot };
     }
     this.aed.visible = now.fetch !== "going";
     for (const s of this.sheets) s.visible = now.fetch === "looking" || now.fetch === "done";
   }
 
-  /** `nth` tells those apart who have the same task. */
-  private spotOf(job: Job, nth: number): Spot {
-    const here = this.side === 1 ? LEFT : RIGHT;
-    const there = this.side === 1 ? RIGHT : LEFT;
-    switch (job) {
-      case "push":
-        return here;
-      case "next":
-        return there;
-      case "call":
-        return { x: -1.9, z: -0.1, turn: 0.42 };
-      case "fetch":
-        return this.fetch === "going" ? { x: 4.6, z: -0.5, turn: 1.35 } : { x: 0.02, z: -0.18, turn: 0 };
-      case "door":
-        return { x: 1.85, z: -1.0, turn: -0.35 };
-      case "watch":
-        return { x: -1.18, z: -1.0, turn: 0.42 };
-      default:
-        return [{ x: -2, z: -1.1, turn: 0.4 }, { x: 1.12, z: -1.15, turn: -0.3 }, { x: 0.15, z: -1.42, turn: 0 }][nth % 3];
+  private spotOf(m: Member, job: Job): Spot {
+    if (job === "push" || job === "next") {
+      m.side = job === "push" ? this.side : (-this.side as Side);
+      m.place = null;
+      return kneeling(m.side, job === "next" ? APART : 0);
     }
+    if (job === "fetch") {
+      m.place = null;
+      return this.fetch === "going" ? OUTSIDE : BEHIND;
+    }
+    // Whoever stands somewhere stays there, whatever the task is called.
+    if (m.place === null) {
+      const free = (side: Side) => (job === "call" || m.job === "fetch" ? [0, 1, 2] : [1, 0, 2]).find((k) => !this.all.some((o) => o !== m && o.side === side && o.place === k));
+      const here = free(m.side);
+      if (here === undefined) m.side = -m.side as Side;
+      m.place = here ?? free(m.side) ?? 1;
+    }
+    const { x, z, turn } = PLACES[m.place];
+    return { x: x * m.side, z, turn: turn * m.side };
   }
 
   private standing(m: Member): Pair {
@@ -243,11 +302,10 @@ export class TeamScene implements Shot {
     const v = new THREE.Vector3();
     return this.all.map((m) => {
       const kneels = m.job === "push" || m.job === "next";
-      const side = m.job === "push" ? this.side : -this.side;
       // Three people may kneel close together: their names stand below each other's sides and in the middle.
       const middle = m.job === "fetch" && this.fetch !== "going";
-      const x = m.now.x + (kneels ? side * -0.66 * m.walk : 0);
-      const z = m.now.z + (kneels ? 0.28 : middle ? 0.18 + 0.6 * m.walk : 0.16);
+      const x = m.now.x + (kneels ? m.side * 0.66 * m.walk : 0);
+      const z = m.now.z + (kneels ? 0.28 : middle ? 0.62 + 0.6 * m.walk : 0.16);
       v.set(x, 0, z).project(this.camera);
       return { id: m.id, x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
     });
@@ -279,10 +337,11 @@ export class TeamScene implements Shot {
     const away = this.fetch === "looking";
     for (const m of this.all) {
       // Somebody who walks needs as long as the way is; changing the hands goes quickly.
-      m.walk = still ? 1 : Math.min(1, m.walk + dt / Math.max(0.42, m.long * 0.42));
+      if (m.wait > 0 && !still) m.wait -= dt;
+      else m.walk = still ? 1 : Math.min(1, m.walk + dt / Math.max(0.42, m.long * 0.42));
       const t = m.walk * m.walk * (3 - 2 * m.walk);
       const turn = Math.atan2(Math.sin(m.spot.turn - m.from.spot.turn), Math.cos(m.spot.turn - m.from.spot.turn));
-      m.now = { x: m.from.spot.x + (m.spot.x - m.from.spot.x) * t, z: m.from.spot.z + (m.spot.z - m.from.spot.z) * t, turn: m.from.spot.turn + turn * t };
+      m.now = m.walk < 1 ? { ...along(m.way, t * m.long), turn: m.from.spot.turn + turn * t } : { ...m.spot };
       const { mesh } = m.person;
       // While the machine looks, everybody who kneels at the cushion moves back a little.
       const back = away && (m.job === "push" || m.job === "next") ? -0.16 : 0;
@@ -298,6 +357,36 @@ export class TeamScene implements Shot {
     (foot.value as THREE.Color).set("#0C655D").lerp(new THREE.Color("#C9562C"), this.tone);
     (shadow.value as THREE.Color).set("#06443F").lerp(new THREE.Color("#A33F1C"), this.tone);
   }
+}
+
+/** From one place to another without going through the cushion or through anybody who is there. */
+function way(from: Spot, to: Spot): { x: number; z: number }[] {
+  // Where the body is: whoever kneels is half a metre beside the point from which the hands are measured.
+  const at = (s: Spot) => s.x - Math.sin(s.turn) * (Math.abs(s.x) < 0.5 && Math.abs(s.turn) > 1.2 ? 0.45 : 0);
+  const [a, b] = [Math.sign(at(from)), Math.sign(at(to))];
+  const last = (s: Spot) => Math.abs(Math.abs(s.x) - PLACES[2].x) < 0.02 && Math.abs(s.z - PLACES[2].z) < 0.02;
+  const across = Math.abs(at(from)) > 0.3 && Math.abs(at(to)) > 0.3 && a !== b;
+  const out: { x: number; z: number }[] = [from];
+  if (last(from)) out.push({ x: BETWEEN.x * a, z: BETWEEN.z });
+  if (across) {
+    for (const p of AROUND) out.push({ x: p.x * a, z: p.z });
+    for (const p of [...AROUND].reverse()) if (p.z > 0.5 || Math.abs(to.x) > 0.5) out.push({ x: p.x * b, z: p.z });
+  }
+  if (last(to)) out.push({ x: BETWEEN.x * b, z: BETWEEN.z });
+  return [...out, to];
+}
+
+function along(points: { x: number; z: number }[], far: number): { x: number; z: number } {
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    const long = Math.hypot(b.x - a.x, b.z - a.z);
+    if (far <= long || i === points.length - 1) {
+      const t = long ? Math.min(1, far / long) : 1;
+      return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+    }
+    far -= long;
+  }
+  return points[0];
 }
 
 /** The light figures of the game, in the form in which the site draws people. */
