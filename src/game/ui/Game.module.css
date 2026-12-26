@@ -252,6 +252,10 @@
   text-decoration: none;
 }
 
+.home[data-plain] {
+  padding: 0 16px;
+}
+
 /* Beside the way out, on every screen of a run, as long as somebody could be heard. */
 .microphone {
   position: absolute;
@@ -387,6 +391,31 @@
   gap: 14px;
   width: calc(100vw - 2 * var(--edge));
   transform: translateX(-50%);
+}
+
+/* Whoever reads a plate needs a free view: what waits at the edge comes back when the head turns there. */
+.over[data-reads] .anchor[data-off] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 761px) {
+  .over[data-phone] .bottom {
+    left: var(--edge);
+    width: calc(100vw - 2 * var(--edge) - 348px);
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* In the hand it needs the lower half. On the ground it leaves room for what the hands can do. */
+  .over[data-phone="held"] .tray {
+    display: none;
+  }
+
+  .over[data-phone="laid"] .phone {
+    bottom: 132px;
+  }
 }
 
 .tray {
@@ -784,7 +813,7 @@
 }
 
 .says {
-  min-height: 74px;
+  min-height: 52px;
   padding: 12px 14px 13px;
   border-radius: 16px 16px 16px 5px;
   background: #fff6f0;
@@ -881,6 +910,28 @@
 
 .ear button {
   color: #fff6f0;
+}
+
+.answers[data-asks] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.answers[data-asks] button {
+  text-align: center;
+}
+
+/* As the numbers hang over the doors. */
+.answers[data-asks="number"] button {
+  min-height: 54px;
+  background: #1f4fa8;
+  box-shadow: 0 4px 0 #11306c, inset 0 0 0 2px #fff6f0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 25px;
+}
+
+.answers[data-asks="number"] button:active {
+  box-shadow: 0 1px 0 #11306c, inset 0 0 0 2px #fff6f0;
 }
 
 .answers button:active {
@@ -1128,10 +1179,23 @@
   }
 }
 
-@media (max-height: 620px) and (min-width: 761px) {
+@media (max-height: 740px) and (min-width: 761px) {
+  .entrance {
+    padding-bottom: 18px;
+  }
+
   .card {
     gap: 12px;
-    padding: 20px 24px 22px;
+    padding: 18px 24px 22px;
+  }
+
+  .card p {
+    line-height: 1.32;
+  }
+
+  .places button,
+  .levels button {
+    padding: 8px 14px 9px;
   }
 
   .card h1 {

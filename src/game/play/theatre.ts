@@ -16,7 +16,7 @@ import { hold } from "../people/moves";
 import { ends } from "../people/poses";
 import { Ways } from "../people/ways";
 import { Wardrobe, type Worn } from "../people/worn";
-import type { Place } from "../places/place";
+import { SECOND, type Place } from "../places/place";
 import type { Part } from "../places/saigon.cast";
 import { defibrillator, OWN } from "../places/things";
 import { Traffic, Tram } from "../places/traffic";
@@ -309,6 +309,13 @@ export class Theatre {
     if (this.crumb) this.crumbs.add(this.m.makeRotationY(this.time * 9).setPosition(...this.crumb));
     this.crumbs.end();
 
+    // A plate that somebody looks for.
+    if (this.lit) {
+      const [lx, ly, lz] = this.lit, beat = 0.75 + 0.25 * Math.sin(this.time * 4.2);
+      field.shine(lx, ly, lz + 0.9, tones.head, 1.9 * beat, 1.1);
+      glows.add("halo", lx, ly, lz + 0.12, 0.75, tones.lamp, 0.55 * beat);
+    }
+
     // Lamps shine into the damp air.
     for (const l of this.place.lamps) {
       if (l.at[1] < 5) continue;
@@ -350,6 +357,14 @@ export class Theatre {
   phoneInHand = false;
   /** Somebody has taken the defibrillator out of its cabinet. */
   aedGone = false;
+  /** A plate in the street that gets a light. */
+  lit: readonly [number, number, number] | null = null;
+  /** Whether the plate of the street round the corner hangs in sight as well. */
+  set secondPlate(on: boolean) {
+    const plate = this.scene.getObjectByName(SECOND);
+    if (plate) plate.visible = on;
+  }
+
   /** What is left out on a slow machine: 0 nothing, 1 mirrors and blur, 2 also fine bodies and those far away. */
   light = 0;
   /** Whether the player touches the picture instead of using a mouse and keys. */

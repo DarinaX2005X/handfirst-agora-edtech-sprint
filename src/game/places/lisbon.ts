@@ -5,7 +5,8 @@ import { casa, heightOf, jacaranda, lantern, washing, type CasaSpec } from "./ca
 import { dice } from "./houses";
 import { CAST, RIDERS } from "./lisbon.cast";
 import { LISBON } from "./lisbon.words";
-import type { Place, Rect } from "./place";
+import { LISBON_ADDRESS } from "./address";
+import { SECOND, type Place, type Rect } from "./place";
 import { Signs } from "./signs";
 import { cat, motorbike, plant } from "./things";
 import { cabinet, chairOf, counter, crate, cup, flowers, oven, parasol, tableOf, tramStop } from "./rua.things";
@@ -159,6 +160,34 @@ function grocer(m: Mason, g: Signs) {
       else m.box(x - 1.65 + i * 0.195, 0.34 + k * 0.6, -3.32, 0.15, 0.2 + r() * 0.18, 0.14);
     }
   }
+  // The counter with its scales, sausages and garlic above it, and wine in crates on the floor.
+  m.use({ color: "#8A5A3A", surface: "planks", foot: 0.2 });
+  m.box(x + 0.55, 0, -2.1, 2.3, 0.92, 0.55, 0.01);
+  m.use({ color: "#F1E6D6", gloss: 0.5 });
+  m.box(x + 0.55, 0.92, -2.1, 2.4, 0.05, 0.64, 0.01);
+  m.use({ color: "#D93A34", gloss: 0.7 });
+  m.box(x + 1.15, 0.97, -2.1, 0.26, 0.12, 0.22, 0.02);
+  m.use({ color: "#C9D2DE", gloss: 0.9 });
+  m.cylinder(x + 1.15, 1.09, -2.1, 0.02, 0.1, 0.02, 6);
+  m.lathe(x + 1.15, 1.18, -2.1, [[0.02, 0], [0.17, 0.045], [0.18, 0.06]], 14);
+  m.use({ color: "#5B4636" });
+  m.tube([[x - 0.6, 2.35, -2.1], [x + 1.7, 2.35, -2.1]], 0.014, 5);
+  for (let i = 0; i < 12; i++) {
+    const at = x - 0.5 + i * 0.19;
+    m.use({ color: i % 3 === 1 ? "#F7F1E2" : i % 3 ? "#A83A30" : "#8E2F2A", gloss: 0.2 });
+    if (i % 3 === 1) for (let k = 0; k < 4; k++) m.ball(at, 2.26 - k * 0.075, -2.1, 0.042, 0.04, 0.042, 8, 6);
+    else m.tube([[at, 2.34, -2.1], [at + 0.02, 2.12, -2.09], [at - 0.01, 1.92, -2.1]], 0.026, 7);
+  }
+  for (const [dx, dz, a] of [[-1.35, -1.5, 0.2], [-1.3, -2.35, -0.1]]) m.in(x + dx, 0, dz, a, () => {
+    m.use({ color: "#C79A62", surface: "planks" });
+    m.box(0, 0, 0, 0.5, 0.3, 0.36);
+    for (let i = 0; i < 8; i++) {
+      m.use({ color: i % 3 ? "#23402F" : "#5A1E2A", gloss: 0.8 });
+      m.lathe(-0.17 + (i % 4) * 0.115, 0.2, -0.08 + Math.floor(i / 4) * 0.16, [[0.042, 0], [0.042, 0.2], [0.016, 0.27], [0.016, 0.35]], 9);
+    }
+  });
+  block(x - 0.65, -2.45, x + 1.75, -1.75);
+  block(x - 1.65, -2.65, x - 1.0, -1.25);
   g.hang(g.words("Mercearia  Fruta  Vinhos", "#2E7A5C", "#FFF3DC", { w: 900 }), x, 3.36, 0.2, 3.6, 0.52);
   marquee(m, x, 4.0, "#2E8F62", "#FFF6EA", 1.4);
   ["oranges", "lemons", "greens"].forEach((what, i) => m.in(x - 1.25 + i * 0.72, 0, 0.72, 0, () => crate(m, what as "oranges")));
@@ -183,6 +212,31 @@ function books(m: Mason, g: Signs) {
         at += t + (r() < 0.05 ? 0.12 : 0);
       }
     }
+  // A table with piles of books, a ladder against the shelves, and an armchair for those who stay.
+  m.use({ color: "#6E4630", surface: "planks" });
+  m.box(x - 0.55, 0.7, -1.85, 1.7, 0.05, 0.85, 0.01);
+  for (const [dx, dz] of [[-0.75, -0.34], [0.75, -0.34], [-0.75, 0.34], [0.75, 0.34]]) m.box(x - 0.55 + dx, 0, -1.85 + dz, 0.06, 0.7, 0.06);
+  for (let i = 0; i < 7; i++) {
+    let y = 0.75;
+    const px = x - 1.2 + (i % 4) * 0.42, pz = -2.05 + Math.floor(i / 4) * 0.4;
+    for (let k = 0; k < 2 + Math.floor(r() * 5); k++) {
+      const t = 0.025 + r() * 0.03;
+      m.use({ color: ["#A8322F", "#24507E", "#D9952E", "#F1E6DC", "#2E7A5C", "#5A3A6E"][Math.floor(r() * 6)] });
+      m.in(px, y, pz, (r() - 0.5) * 0.5, () => m.box(0, 0, 0, 0.17, t - 0.002, 0.24));
+      y += t;
+    }
+  }
+  m.use({ color: "#C79A62", surface: "planks" });
+  for (const e of [-0.2, 0.2]) m.tube([[x + 1.0 + e, 0, -2.55], [x + 1.0 + e, 2.6, -3.18]], 0.022, 5);
+  for (let i = 1; i < 9; i++) m.box(x + 1.0, i * 0.29, -2.55 - (i * 0.29 * 0.63) / 2.6, 0.4, 0.03, 0.05);
+  m.in(x + 1.35, 0, -1.35, -0.7, () => {
+    m.use({ color: "#2F6F62", surface: "cloth", foot: 0.2 });
+    m.box(0, 0.14, 0, 0.72, 0.3, 0.66, 0.05);
+    m.box(0, 0.3, -0.3, 0.74, 0.66, 0.16, 0.05);
+    for (const e of [-1, 1]) m.box(e * 0.36, 0.14, 0.02, 0.14, 0.48, 0.66, 0.05);
+  });
+  block(x - 1.5, -2.35, x + 0.4, -1.35);
+  block(x + 0.75, -3.3, x + 1.9, -0.9);
   g.hang(g.words("Livros & Flores", "#24507E", "#FFE9C8", { edge: "#FFD166" }), x, 3.36, 0.2, 3.4, 0.52);
   marquee(m, x, 4.2, "#2F6FB0", "#FFF6EA", 1.4);
   m.in(x + 1.6, 0, 0.5, 0, () => flowers(m, 3));
@@ -258,11 +312,7 @@ export const lisbon: Place = {
   number: "112",
   cast: CAST,
   tongue: LISBON,
-  address: {
-    says: LISBON.address,
-    leads: /\b96\b|ninety[- ]?six|chin (muoi )?sau|pastelaria|tiem banh/,
-    near: { en: "In Rua da Graça", vi: "Trên đường Rua da Graça" },
-  },
+  address: LISBON_ADDRESS,
   time: "09:24",
   bite: "#E3A83E",
   wares: { worn: "fruitCrate", pose: "bearing", tones: ["#FF9A2E", "#FFB347"], baskets: false },
@@ -390,7 +440,7 @@ export const lisbon: Place = {
     back.use({ color: "#CDBFAE", surface: "plaster", seed: 0.6, foot: 0.3 });
     for (const [x, e] of [[STEPS[0], 1], [STEPS[1], -1]] as const) {
       const [p, q] = e > 0 ? [-0.6, -16] : [-16, -0.6];
-      back.quad([x + e * 0.2, -7, q], [x + e * 0.2, -7, p], [x + e * 0.2, 0.04, p], [x + e * 0.2, 0.04, q], [0.6, 0.8, 1, 1]);
+      back.quad([x + e * 0.2, -7, p], [x + e * 0.2, -7, q], [x + e * 0.2, 0.04, q], [x + e * 0.2, 0.04, p], [0.8, 0.6, 1, 1]);
     }
     back.use({ color: "#E3D6C5", surface: "tiles", seed: 0.2 });
     back.quad([4, -4.42, -9.6], [19, -4.42, -9.6], [19, -4.42, -21], [4, -4.42, -21]);
@@ -477,7 +527,7 @@ export const lisbon: Place = {
       -3.24, 2.05, 0.06, 0.42, 0.59,
     );
 
-    const plate = (text: string, under: string) => g.draw(520, 200, (p, w, h) => {
+    const plate = (text: string, under: string, on = g) => on.draw(520, 200, (p, w, h) => {
       p.fillStyle = "#F7F1EA";
       p.fillRect(0, 0, w, h);
       p.strokeStyle = "#24507E";
@@ -491,7 +541,20 @@ export const lisbon: Place = {
       p.font = "600 34px 'Signika Variable', sans-serif";
       p.fillText(under, w / 2, h * 0.76, w * 0.8);
     });
-    g.hang(plate("Rua da Graça", "São Vicente"), 9.86, 2.6, 0.26, 0.86, 0.33);
+    // On a post at the kerb, turned towards the pavement, clear of all the awnings.
+    const [px, py, pz] = LISBON_ADDRESS.plate;
+    g.hang(plate("Rua da Graça", "N.º 80 a 112"), px, py, pz, 1.2, 0.46, -Math.PI * 0.75, 0, true);
+    near.use({ color: "#24324A", gloss: 0.4 });
+    near.cylinder(px - 0.45, 0, pz + 0.45, 0.035, py + 0.3, 0.03, 10);
+    near.lathe(px - 0.45, 0, pz + 0.45, [[0.09, 0], [0.09, 0.06], [0.04, 0.12]], 10);
+    near.ball(px - 0.45, py + 0.32, pz + 0.45, 0.05, 0.05, 0.05, 10, 6);
+    block(px - 0.55, pz + 0.35, px - 0.35, pz + 0.55);
+    // On hard the lane round the corner has its plate in sight as well.
+    const second = new Signs(1024), more = new THREE.Group();
+    more.name = SECOND;
+    second.hang(plate("Calçada do Monte", "N.º 1 a 23", second), 9.86, 2.86, 0.28, 1.15, 0.44);
+    second.place(more, air);
+    to.add(more);
     const number = (n: string) => g.draw(160, 130, (p, w, h) => {
       p.fillStyle = "#2F6FC0";
       p.fillRect(0, 0, w, h);
@@ -504,7 +567,7 @@ export const lisbon: Place = {
       p.font = "700 72px 'Signika Variable', sans-serif";
       p.fillText(n, w / 2, h * 0.55);
     });
-    [["98", SHOPS.pharmacy], ["96", SHOPS.pastry], ["94", SHOPS.grocer], ["92", SHOPS.books]].forEach(([n, x]) => g.hang(number(n as string), (x as number) + 1.96, 2.42, 0.06, 0.24, 0.2));
+    for (const h of LISBON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.52, 0.42);
 
     for (const [x, z, s] of [[-7.35, 0.4, 12], [5.35, 0.45, 31], [5.0, 0.4, 60]] as const) near.in(x, 0, z, 0, () => plant(near, s, 1.35, "#C9714A"));
     near.in(8.95, 0, 0.55, -0.6, () => cat(near, "#4A4048"));

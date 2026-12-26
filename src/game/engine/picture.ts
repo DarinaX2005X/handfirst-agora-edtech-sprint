@@ -17,9 +17,9 @@ export type Feel = {
   pulse: number;
   /** Light of a shock or a camera flash. */
   flash: number;
-  /** How strongly things outside the focus blur. */
+  /** How strongly things behind the focus blur. */
   blur: number;
-  /** Metres to what one looks at. */
+  /** Metres to the furthest person who needs help. Everybody up to there stays sharp. */
   focus: number;
   /** Tears and tiredness: the picture swims. */
   swim: number;
@@ -40,6 +40,17 @@ export type Stage = {
 const STEPS = 5;
 const COMPACT = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } as const;
 
+/** How far something lies behind the last one who has to stay sharp: 0 not at all, 1 far away. */
+const BEHIND = /* glsl */ `
+  uniform sampler2D depth; uniform vec2 reach; uniform float sharp, blur;
+  float behind(vec2 uv) {
+    float metres = reach.x * reach.y / (reach.y - texture(depth, uv).r * (reach.y - reach.x));
+    float past = max(0.0, metres - sharp) / sharp;
+    return min(1.0, blur * (1.0 - exp(-past * 1.4)));
+  }`;
+/** Metres behind the middle of somebody that belong to the body. */
+const BODY = 1.2;
+
 const SCREEN = /* glsl */ `
   in vec3 position;
   out vec2 vUv;
@@ -53,8 +64,9 @@ export class Picture {
   samples = 0;
   private main!: THREE.WebGLRenderTarget;
   private low!: THREE.WebGLRenderTarget;
-  private soft!: THREE.WebGLRenderTarget;
-  private bokeh!: THREE.WebGLRenderTarget;
+  private quarter!: THREE.WebGLRenderTarget;
+  private eighth!: THREE.WebGLRenderTarget;
+  private distance!: THREE.WebGLRenderTarget;
   private glow: THREE.WebGLRenderTarget[] = [];
   private readonly shadow: THREE.WebGLRenderTarget;
   private readonly sun = new THREE.OrthographicCamera(-6.5, 6.5, 6.5, -6.5, 0.5, 34);
@@ -97,57 +109,64 @@ export class Picture {
         /* glsl */ `
         uniform sampler2D map; uniform vec2 texel;
         vec3 at(vec2 o) { vec3 c = min(texture(map, vUv + o * texel).rgb, vec3(12.0)); float l = max(c.r, max(c.g, c.b)); return c * smoothstep(0.85, 2.2, l) ; }
-        void main() { color = vec4((at(vec2(0.0)) * 4.0 + at(vec2(-1.0, -1.0)) + at(vec2(1.0, -1.0)) + at(vec2(-1.0, 1.0)) + at(vec2(1.0, 1.0))) / 8.0, 1.0); }`,
+        void main() { color = vec4(0.25 * (at(vec2(-1.0)) + at(vec2(1.0, -1.0)) + at(vec2(-1.0, 1.0)) + at(vec2(1.0))), 1.0); }`,
         { map: v(null), texel: texel() },
       ),
-      down: pass(
-        /* glsl */ `
-        uniform sampler2D map; uniform vec2 texel;
-        void main() { vec3 c = texture(map, vUv).rgb * 4.0; c += texture(map, vUv + texel * vec2(-1.0, -1.0)).rgb + texture(map, vUv + texel * vec2(1.0, -1.0)).rgb + texture(map, vUv + texel * vec2(-1.0, 1.0)).rgb + texture(map, vUv + texel).rgb; color = vec4(c / 8.0, 1.0); }`,
-        { map: v(null), texel: texel() },
-      ),
-      up: pass(
+      /** One size larger: the glow of the smaller picture is laid over that of this one. */
+      grow: pass(
         /* glsl */ `
         uniform sampler2D map; uniform sampler2D own; uniform vec2 texel; uniform float share;
         void main() {
-          vec3 c = texture(map, vUv + texel * vec2(-1.0, 0.0)).rgb + texture(map, vUv + texel * vec2(1.0, 0.0)).rgb + texture(map, vUv + texel * vec2(0.0, -1.0)).rgb + texture(map, vUv + texel * vec2(0.0, 1.0)).rgb;
-          c += 2.0 * (texture(map, vUv + texel * vec2(-0.5, 0.5)).rgb + texture(map, vUv + texel * vec2(0.5, 0.5)).rgb + texture(map, vUv + texel * vec2(-0.5, -0.5)).rgb + texture(map, vUv + texel * vec2(0.5, -0.5)).rgb);
-          color = vec4(texture(own, vUv).rgb + c / 12.0 * share, 1.0);
+          vec3 c = texture(map, vUv + texel * 0.75).rgb + texture(map, vUv - texel * 0.75).rgb;
+          c += texture(map, vUv + texel * vec2(0.75, -0.75)).rgb + texture(map, vUv + texel * vec2(-0.75, 0.75)).rgb;
+          color = vec4(texture(own, vUv).rgb + c * 0.25 * share, 1.0);
         }`,
         { map: v(null), own: v(null), texel: texel(), share: v(1) },
       ),
-      /** Half as large, with the size of the blur of each point beside its colour. */
-      halve: pass(
+      /**
+       * The blur of the distance. Only what lies behind the people who matter is taken out of the picture, so no
+       * colour of somebody who stays sharp can run into it. A quarter as large, with the share of it in the fourth number.
+       */
+      apart: pass(
         /* glsl */ `
-        uniform sampler2D map; uniform sampler2D depth; uniform vec2 reach; uniform float focus; uniform float blur;
+        uniform sampler2D map; uniform vec2 texel; ${BEHIND}
         void main() {
-          float z = texture(depth, vUv).r;
-          float d = reach.x * reach.y / (reach.y - z * (reach.y - reach.x));
-          // What is nearer than the focus stays almost sharp: these are the own hands.
-          float c = clamp((1.0 / focus - 1.0 / d) * blur, -0.05, 1.0);
-          color = vec4(min(texture(map, vUv).rgb, vec3(9.0)), c);
+          vec4 sum = vec4(0.0);
+          for (int i = 0; i < 4; i++) {
+            vec2 uv = vUv + vec2(i % 2 == 0 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * texel;
+            float share = behind(uv);
+            sum += vec4(min(texture(map, uv).rgb, vec3(9.0)) * share, share);
+          }
+          color = sum * 0.25;
         }`,
-        { map: v(null), depth: v(null), reach: v(new THREE.Vector2()), focus: v(4), blur: v(0) },
+        { map: v(null), depth: v(null), texel: texel(), reach: v(new THREE.Vector2()), sharp: v(4), blur: v(0) },
       ),
-      gather: pass(
+      /** The mean of four by four points: half as large again. */
+      shrink: pass(
         /* glsl */ `
         uniform sampler2D map; uniform vec2 texel;
-        const float MOST = 9.0;
-        void main() {
-          vec4 here = texture(map, vUv);
-          float own = abs(here.a) * MOST;
-          vec3 sum = here.rgb; float total = 1.0; float r = 0.7; float a = fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2))) * 43758.5) * 6.28;
-          for (int i = 0; i < 20; i++) {
-            a += 2.39996; r += 0.62 / (0.12 * r + 0.45);
-            vec4 s = texture(map, vUv + vec2(cos(a), sin(a)) * texel * r);
-            float size = abs(s.a) * MOST;
-            if (s.a > here.a) size = clamp(size, 0.0, own * 2.0);
-            float m = smoothstep(r - 0.8, r + 0.8, size);
-            sum += mix(sum / total, s.rgb, m); total += 1.0;
-          }
-          color = vec4(sum / total, here.a);
-        }`,
+        void main() { color = 0.25 * (texture(map, vUv + texel) + texture(map, vUv - texel) + texture(map, vUv + vec2(texel.x, -texel.y)) + texture(map, vUv + vec2(-texel.x, texel.y))); }`,
         { map: v(null), texel: texel() },
+      ),
+      /** Laid together again: the further away, the more of the smaller picture. */
+      veil: pass(
+        /* glsl */ `
+        uniform sampler2D map; uniform sampler2D wide; uniform vec2 texel; uniform vec2 fine; ${BEHIND}
+        // Eight points on a ring: a lamp far away becomes a round spot.
+        vec4 around(sampler2D from, vec2 o) {
+          vec2 d = o * 0.7071;
+          vec4 sum = texture(from, vUv + d) + texture(from, vUv - d) + texture(from, vUv + vec2(d.x, -d.y)) + texture(from, vUv + vec2(-d.x, d.y));
+          return sum + texture(from, vUv + vec2(o.x, 0.0)) + texture(from, vUv - vec2(o.x, 0.0)) + texture(from, vUv + vec2(0.0, o.y)) + texture(from, vUv - vec2(0.0, o.y));
+        }
+        void main() {
+          // The nearest of the points below decides, so that an edge of somebody sharp stays sharp.
+          float share = min(min(behind(vUv + fine), behind(vUv - fine)), min(behind(vUv + vec2(fine.x, -fine.y)), behind(vUv + vec2(-fine.x, fine.y))));
+          if (share < 0.01) { color = vec4(0.0); return; }
+          vec4 a = around(map, texel * 1.1), b = around(wide, texel * 3.4);
+          vec3 soft = mix(a.rgb / max(a.a, 0.001), b.rgb / max(b.a, 0.001), smoothstep(0.25, 0.85, share));
+          color = vec4(soft, 1.0) * smoothstep(0.02, 0.2, share);
+        }`,
+        { map: v(null), wide: v(null), depth: v(null), texel: texel(), fine: texel(), reach: v(new THREE.Vector2()), sharp: v(4), blur: v(0) },
       ),
       last: pass(
         /* glsl */ `
@@ -155,7 +174,7 @@ export class Picture {
         uniform vec2 texel; uniform float time, narrow, rush, pulse, flash, blur, swim, dark, aspect, smoothing;
         vec3 shot(vec2 uv) {
           vec3 c = texture(map, uv).rgb;
-          if (blur > 0.01) { vec4 s = texture(soft, uv); c = mix(c, s.rgb, smoothstep(0.06, 0.2, abs(s.a))); }
+          if (blur > 0.01) { vec4 s = texture(soft, uv); c = c * (1.0 - s.a) + s.rgb; }
           return c;
         }
         // Without help from the graphics card the edges are smoothed here (after FXAA by Timothy Lottes).
@@ -231,7 +250,7 @@ export class Picture {
     if (w === this.width && h === this.height) return;
     this.width = w;
     this.height = h;
-    for (const t of [this.main, this.low, this.soft, this.bokeh, ...this.glow]) t?.dispose();
+    for (const t of [this.main, this.low, this.quarter, this.eighth, this.distance, ...this.glow]) t?.dispose();
     this.studio.reserve(w, h);
     const depth = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
     this.main = new THREE.WebGLRenderTarget(w, h, { ...COMPACT, samples: this.samples, depthTexture: depth, generateMipmaps: false });
@@ -240,8 +259,9 @@ export class Picture {
     this.mirror.map.value = this.low.texture;
     const hw = w >> 1, hh = h >> 1;
     const half = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false } as const;
-    this.soft = new THREE.WebGLRenderTarget(hw, hh, half);
-    this.bokeh = new THREE.WebGLRenderTarget(hw, hh, half);
+    this.quarter = new THREE.WebGLRenderTarget(Math.max(1, w >> 2), Math.max(1, h >> 2), half);
+    this.eighth = new THREE.WebGLRenderTarget(Math.max(1, w >> 3), Math.max(1, h >> 3), half);
+    this.distance = new THREE.WebGLRenderTarget(hw, hh, half);
     this.glow = Array.from({ length: STEPS }, (_, i) => new THREE.WebGLRenderTarget(Math.max(1, hw >> i), Math.max(1, hh >> i), { ...COMPACT, depthBuffer: false, generateMipmaps: false }));
   }
 
@@ -339,16 +359,16 @@ export class Picture {
     set(p.bright, this.main.texture, this.width, this.height);
     this.run(p.bright, this.glow[0]);
     for (let i = 1; i < STEPS; i++) {
-      set(p.down, this.glow[i - 1].texture, this.glow[i - 1].width, this.glow[i - 1].height);
-      this.run(p.down, this.glow[i]);
+      set(p.shrink, this.glow[i - 1].texture, this.glow[i - 1].width, this.glow[i - 1].height);
+      this.run(p.shrink, this.glow[i]);
     }
     // On the way back every step is added into the free targets of the size above.
     let last = this.glow[STEPS - 1].texture;
     for (let i = STEPS - 2; i >= 0; i--) {
       const to = this.back(i);
-      set(p.up, last, this.glow[i + 1].width, this.glow[i + 1].height);
-      p.up.uniforms.own.value = this.glow[i].texture;
-      this.run(p.up, to);
+      set(p.grow, last, this.glow[i + 1].width, this.glow[i + 1].height);
+      p.grow.uniforms.own.value = this.glow[i].texture;
+      this.run(p.grow, to);
       last = to.texture;
     }
 
@@ -356,14 +376,21 @@ export class Picture {
     const blur = light ? 0 : f.blur;
     if (blur > 0.01) {
       c?.start("blur");
-      p.halve.uniforms.map.value = this.main.texture;
-      p.halve.uniforms.depth.value = this.main.depthTexture;
-      (p.halve.uniforms.reach.value as THREE.Vector2).set(camera.near, camera.far);
-      p.halve.uniforms.focus.value = f.focus;
-      p.halve.uniforms.blur.value = blur * 2.2;
-      this.run(p.halve, this.soft);
-      set(p.gather, this.soft.texture, this.soft.width, this.soft.height);
-      this.run(p.gather, this.bokeh);
+      for (const m of [p.apart, p.veil]) {
+        m.uniforms.depth.value = this.main.depthTexture;
+        (m.uniforms.reach.value as THREE.Vector2).set(camera.near, camera.far);
+        m.uniforms.sharp.value = f.focus + BODY;
+        // Whoever bends close over somebody sees the rest of the street only dimly.
+        m.uniforms.blur.value = (blur * 2.2) / Math.max(0.45, f.focus);
+      }
+      set(p.apart, this.main.texture, this.width, this.height);
+      this.run(p.apart, this.quarter);
+      set(p.shrink, this.quarter.texture, this.quarter.width, this.quarter.height);
+      this.run(p.shrink, this.eighth);
+      set(p.veil, this.quarter.texture, this.quarter.width, this.quarter.height);
+      p.veil.uniforms.wide.value = this.eighth.texture;
+      (p.veil.uniforms.fine.value as THREE.Vector2).set(0.5 / this.width, 0.5 / this.height);
+      this.run(p.veil, this.distance);
       c?.stop();
     }
     c?.start("last");
@@ -371,7 +398,7 @@ export class Picture {
     const l = p.last;
     set(l, this.main.texture, this.width, this.height);
     l.uniforms.glow.value = last;
-    l.uniforms.soft.value = this.bokeh.texture;
+    l.uniforms.soft.value = this.distance.texture;
     l.uniforms.time.value = time;
     l.uniforms.aspect.value = this.width / this.height;
     l.uniforms.smoothing.value = this.samples ? 0 : 1;

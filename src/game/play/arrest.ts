@@ -244,10 +244,15 @@ export class Arrest extends Run {
   }
 
   protected report() {
-    const { en, vi } = this.ago;
+    const { en, vi } = this.ago, late = this.minutesAgo(Math.round(this.clock / 60) + 9);
     return {
-      first: { en: `A man, about sixty. He collapsed ${en} and did not breathe normally.`, vi: `Bác trai khoảng sáu mươi tuổi, ngã quỵ ${vi}, thở không bình thường.` },
-      guess: { en: "Perhaps the heat, or something he ate.", vi: "Chắc do trời nóng, hay ăn trúng gì đó." },
+      first: {
+        right: { en: `A man, about sixty. He collapsed ${en} and did not breathe normally.`, vi: `Bác trai khoảng sáu mươi tuổi, ngã quỵ ${vi}, thở không bình thường.` },
+        wrong: [
+          { en: `A man, about sixty. He choked on food ${en} and then lost consciousness.`, vi: `Bác trai khoảng sáu mươi tuổi, mắc nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
+          { en: `A man, about forty. He collapsed ${late.en} and breathed evenly the whole time.`, vi: `Anh khoảng bốn mươi tuổi, ngã quỵ ${late.vi}, từ đó tới giờ vẫn thở đều.` },
+        ],
+      },
       done: this.pushed,
     };
   }
@@ -276,6 +281,7 @@ export class Arrest extends Run {
 
   protected guide(): Text | null {
     if (this.phase !== "down" || this.now - this.fallAt < 3 || this.question || this.mode === "busy") return null;
+    if (this.call?.wantsPlace && this.phoneNear) return W.gPlace;
     switch (this.step()) {
       case "look": return W.gLook;
       case "halt": return W.gStop;

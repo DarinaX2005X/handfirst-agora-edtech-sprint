@@ -22,8 +22,10 @@ export type Bubble = { id: number; who: string; name: Text | null; text: Text; u
 /** A question one has to answer by looking. */
 export type Question = { title: Text; line?: Text; answers: { label: Text; run: () => void }[]; since: number; seconds: number; tall?: boolean };
 
-/** What somebody who was there can tell the crew: what they saw, what they only guess, and what has been done. */
-export type Report = { first: Text; guess: Text; done: Text };
+/** What somebody who was there can tell the crew: what has happened, and what has been done. */
+export type Report = { first: Told; done: Told };
+/** What is true, and what sounds just the same and is not. */
+export type Told = { right: Text; wrong: Text[] };
 
 export type Entry = {
   act: ActId;
@@ -78,6 +80,8 @@ export type PhoneView = {
   stage: "dial" | "ringing" | "talk" | "quiet" | "ended";
   digits: string;
   speaker: boolean;
+  /** What the dispatcher wants to know: four numbers are laid out in another way than four sentences. */
+  asks: string | null;
   answers: { label: Text; run: () => void }[];
   line: Text | null;
   seconds: number;

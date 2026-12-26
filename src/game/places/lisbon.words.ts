@@ -9,7 +9,7 @@ export const LISBON = {
     yesMetro: t("The one beside the pharmacy, I see it!", "Cái cạnh nhà thuốc đó hả, thấy rồi!"),
     pharmacyNo: t("It hangs outside on our wall! Take it!", "Nó treo ngoài tường đó! Lấy đi!"),
     callerWrong: t("Hello, 112? Rua da Graça, number 69...", "Alô, 112 hả? Đường Rua da Graça, số 69..."),
-    callerRight: t("Rua da Graça, number 96, in front of the pastelaria. They are coming!", "Rua da Graça, số 96, trước tiệm bánh. Họ tới liền!"),
+    callerRight: t("Rua da Graça, number 96, in front of the grocer. They are coming!", "Rua da Graça, số 96, trước tiệm tạp hóa. Họ tới liền!"),
     callerLate: t("They cannot find us! What is the number? 96! Ninety-six!", "Họ kiếm không ra! Số mấy? 96! Chín mươi sáu!"),
     correct: t("No! Number 96!", "Không phải! Số 96!"),
     meGrill: t("The tram is on the other side, and nothing is loose here. I can go to him.", "Xe điện ở phía bên kia, ở đây không có gì hở. Tới được."),
@@ -32,5 +32,4 @@ export const LISBON = {
     phone: t("Emergency 112", "Cấp cứu 112"),
   },
   place: t("Rua da Graça, Lisbon, a morning in June", "Rua da Graça, Lisbon, một sáng tháng Sáu"),
-  address: t("96 Rua da Graça, next to the pharmacy", "số 96 Rua da Graça, cạnh nhà thuốc"),
 } as const;

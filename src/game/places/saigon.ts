@@ -2,8 +2,9 @@ import * as THREE from "three";
 import type { Lamp } from "../engine/field";
 import { Mason } from "../engine/mason";
 import { dice, GROUND_FLOOR, house, lines, pole, tree, wall, type HouseSpec } from "./houses";
-import type { Place, Rect } from "./place";
 import { CAST, RIDERS } from "./saigon.cast";
+import { SAIGON_ADDRESS } from "./address";
+import { SECOND, type Place, type Rect } from "./place";
 import { Signs } from "./signs";
 import { bowl, breadCart, cat, grill, motorbike, OWN, plant, served, shrine, stool, table, toolbox, tyre } from "./things";
 
@@ -18,6 +19,8 @@ const FAR_KERB = 12.8;
 const FAR_WALL = 16.6;
 /** The alley on the eastern side of the café. */
 const ALLEY = [10, 13.4] as const;
+/** The own address stands under the name of every shop, as everywhere in this city. */
+const own = (number: string) => ({ under: `${number} ${SAIGON_ADDRESS.here}`, size: 0.52, small: 0.27 });
 
 const SHOPS = { pharmacy: -5.4, kitchen: -1.1, bikes: 3.2, cafe: 7.6 } as const;
 
@@ -153,7 +156,7 @@ function pharmacy(m: Mason, g: Signs) {
   m.use({ color: "#5B6488" });
   m.tube([[x + 1.5, 3.9, 0], [x + 1.5, 3.9, 0.34]], 0.02, 5);
   awning(m, x, 4.1, 3.06, "#2FB59B", "#E6FFF6");
-  g.hang(g.words("Nhà thuốc", "#15907F", "#FFF6F0", { edge: "#FFF6F0" }), x - 0.3, 3.4, 0.24, 3.0, 0.62, 0, 1.0);
+  g.hang(g.words("Nhà thuốc", "#15907F", "#FFF6F0", { edge: "#FFF6F0", ...own("90") }), x - 0.3, 3.4, 0.24, 3.0, 0.62, 0, 1.0);
   m.use({ color: "#E6FFF6", foot: 0.2 });
   m.box(x - 1.45, 0, 0.55, 0.5, 0.42, 0.34, 0.02);
 }
@@ -193,7 +196,7 @@ function kitchen(m: Mason, g: Signs) {
   tube(m, x, 2.86, -1.5, 1.4, "#FFE7B8");
   m.in(x + 1.6, 0, -0.8, -0.4, () => shrine(m));
   awning(m, x, 4.1, 3.06, "#FF5B5C", "#FFE9DF", 1.7, 0.6);
-  g.hang(g.words("Cơm tấm Sườn", "#B3173E", "#FFE9DF", { edge: "#FFC46B" }), x, 3.4, 0.24, 3.5, 0.62, 0, 1.15);
+  g.hang(g.words("Cơm tấm Sườn", "#B3173E", "#FFE9DF", { edge: "#FFC46B", ...own("88") }), x, 3.4, 0.24, 3.5, 0.62, 0, 1.15);
 
   // Out on the pavement: the grill and the low tables.
   m.in(x + 0.9, 0, 0.95, 0, () => grill(m));
@@ -220,7 +223,7 @@ function bikes(m: Mason, g: Signs) {
   m.use({ color: "#2A2440" });
   m.box(x + 1.5, 0.45, -1.3, 0.3, 0.22, 0.22, 0.02);
   tube(m, x - 0.6, 2.86, -1.5, 1.4);
-  g.hang(g.words("Sửa xe  Vá ép  Thay nhớt", "#FFB13D", "#3A0A1E", { w: 900 }), x, 3.34, 0.24, 3.6, 0.6, 0, 0.5);
+  g.hang(g.words("Sửa xe  Vá ép  Thay nhớt", "#FFB13D", "#3A0A1E", { w: 900, ...own("86") }), x, 3.34, 0.24, 3.6, 0.6, 0, 0.5);
   // The bike under repair, its wheel off, on the pavement in front.
   m.in(x - 0.25, 0.1, 0.85, 1.35, () => {
     m.use({ color: "#8A93B4" });
@@ -263,7 +266,7 @@ function cafe(m: Mason, g: Signs) {
     m.use({ color: "#FFD99A", glow: 0.95 });
     m.ball(x + dx, 2.13, dz, 0.07, 0.07, 0.07, 10, 7);
   }
-  g.hang(g.words("Cà phê Góc Phố", "#4A1430", "#FFC46B", { edge: "#FFC46B" }), x, 3.4, 0.24, 3.4, 0.62, 0, 1.0);
+  g.hang(g.words("Cà phê Góc Phố", "#4A1430", "#FFC46B", { edge: "#FFC46B", ...own("84") }), x, 3.4, 0.24, 3.4, 0.62, 0, 1.0);
   awning(m, x, 4.4, 3.06, "#4B2A46", "#FFC46B", 1.5, 0.5);
   // The side of the house towards the alley: a wall with an old advertisement and a small window.
   m.in(ALLEY[0], 0, 0, Math.PI / 2, () => {
@@ -362,11 +365,7 @@ export const saigon: Place = {
   smokes: [-0.2, 0.95, 0.95],
   cast: CAST,
   tongue: {},
-  address: {
-    says: { en: "86 Nguyễn Trãi Street, in front of the Cơm tấm Sườn kitchen", vi: "số 86 đường Nguyễn Trãi, trước quán Cơm tấm Sườn" },
-    leads: /\b86\b|eighty[- ]?six|tam (muoi )?sau|suon|com tam/,
-    near: { en: "On Nguyễn Trãi Street", vi: "Trên đường Nguyễn Trãi" },
-  },
+  address: SAIGON_ADDRESS,
   time: "18:47",
   bite: "#A6452E",
   wares: { worn: "baskets", pose: "carrying", tones: ["#FFB13D", "#D8456B"], baskets: true },
@@ -529,7 +528,7 @@ export const saigon: Place = {
       }
 
     // Where we are: the blue plate at the corner, and the number over every shop.
-    const plate = (text: string, under: string) => g.draw(512, 180, (p, w, h) => {
+    const plate = (text: string, under: string, on = g) => on.draw(512, 180, (p, w, h) => {
       p.fillStyle = "#1F4FA8";
       p.fillRect(0, 0, w, h);
       p.strokeStyle = "#FFFFFF";
@@ -543,8 +542,15 @@ export const saigon: Place = {
       p.font = "600 34px 'Signika Variable', sans-serif";
       p.fillText(under, w / 2, h * 0.76, w * 0.8);
     });
-    g.hang(plate("NGUYỄN TRÃI", "Phường Cầu Ông Lãnh"), 9.7, 2.75, 4.42, 0.92, 0.32, 0, 0.25);
-    g.hang(plate("NGUYỄN TRÃI", "Phường Cầu Ông Lãnh"), 9.7, 2.75, 3.98, 0.92, 0.32, Math.PI, 0.25);
+    // It is turned towards the pavement, so that whoever stands there can read it.
+    const [px, py, pz] = SAIGON_ADDRESS.plate;
+    g.hang(plate("NGUYỄN TRÃI", "Số 80 – 96, Phường Cầu Ông Lãnh"), px, py, pz, 1.32, 0.46, -Math.PI * 0.75, 0.3, true);
+    // On hard the street round the corner has its plate on the same pole.
+    const second = new Signs(512), more = new THREE.Group();
+    more.name = SECOND;
+    second.hang(plate("NGUYỄN CƯ TRINH", "Số 1 – 27, Phường Cầu Ông Lãnh", second), 9.7, 2.26, 3.44, 1.32, 0.46, Math.PI / 2, 0.3, true);
+    second.place(more, air);
+    to.add(more);
     const number = (n: string) => g.draw(160, 110, (p, w, h) => {
       p.fillStyle = "#1F4FA8";
       p.fillRect(0, 0, w, h);
@@ -557,7 +563,8 @@ export const saigon: Place = {
       p.font = "700 58px 'Signika Variable', sans-serif";
       p.fillText(n, w / 2, h * 0.54);
     });
-    [["88", SHOPS.pharmacy], ["86", SHOPS.kitchen], ["84", SHOPS.bikes], ["82", SHOPS.cafe]].forEach(([n, x]) => g.hang(number(n as string), (x as number) + 1.98, 2.35, 0.02, 0.26, 0.18, 0, 0.12));
+    // Over the middle of every door, so that nobody has to guess to which house it belongs.
+    for (const h of SAIGON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.5, 0.34, 0, 0.3, true);
 
     towers(back);
     const front = paint.place(to, near, { shadow: true, mirror: true });

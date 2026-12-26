@@ -1,159 +1,170 @@
-import { situation, type Choice, type Situation, type SituationChange, type Text, type Truth } from "@/call";
-import type { Place } from "../places/place";
+import { situation, type Answer, type Choice, type Situation, type SituationChange, type Text, type Truth } from "@/call";
+import { fullAddress, houseAt, type Address, type House } from "../places/address";
 import type { EmergencyId } from "./types";
 
 const t = (en: string, vi: string): Text => ({ en, vi });
-const say = (worth: Choice["worth"]) => (en: string, vi: string, whyEn: string, whyVi: string, ...sources: NonNullable<Choice["why"]["sources"]>): Choice => ({
-  text: t(en, vi),
-  worth,
-  why: { en: whyEn, vi: whyVi, ...(sources.length ? { sources } : {}) },
-});
-const good = say("good"), weak = say("weak"), bad = say("bad");
-
-/** Whether an address leads the crew to this corner: the number, or what stands in front of it. */
-export const leadsTo = (place: Place, words: string) => place.address.leads.test(words.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+type Means = Answer["means"];
+const say = (en: string, vi: string, facts?: Means["facts"], ...acts: NonNullable<Means["acts"]>): Answer => ({ text: t(en, vi), means: { ...(facts && { facts }), ...(acts.length && { acts }) } });
 
 /** In the game things change when they happen, not after so many sentences. This one never comes. */
 const NEVER: SituationChange = { id: "never", after: Infinity, see: t("", ""), truth: {}, tells: [], say: [] };
 
 const street = situation("street")!, table = situation("restaurant")!, crash = situation("crash")!;
-
-const placeOf = (at: Place): Choice[] => [
-  good("{place}", "{place}", "The number, the street and a sign that can be seen from the car.", "Số nhà, tên đường và một bảng hiệu nhìn từ trên xe thấy được."),
-  weak(at.address.near.en, at.address.near.vi, "It is a long street. Where on it?", "Đường này dài lắm. Khúc nào?"),
-  bad("I do not know, in the city centre", "Em không biết, ở trung tâm", "Look for a blue plate at a corner or over a door.", "Bạn nhìn bảng tên đường màu xanh ở góc đường, hoặc số nhà trên cửa."),
-];
-
 const adult = (years: number): Truth["age"] => ({ years, group: "adult" });
 
-/** The three emergencies as somebody on the phone knows them, at the corner where the run is. */
-export function callsAt(at: Place): Record<EmergencyId, Situation> {
-  const place = placeOf(at), PLACE = at.address.says;
+/**
+ * Where are you? The street, the number and what stands there, each time the true one first and then what one
+ * could mix it up with: the street round the corner, the house next door, the shop on the other side.
+ */
+function where(a: Address, x: number, hard: boolean): Pick<Situation, "address"> & { asks: NonNullable<Situation["asks"]>; house: House } {
+  const house = houseAt(a, x);
+  // Whoever lies nearly in front of the next house is found there as well. Then it is no wrong answer.
+  const elsewhere = a.houses.filter((h) => h !== house && (x < h.x0 - 0.4 || x > h.x1 + 0.4));
+  const streetOf = (name: string): Answer => ({ text: a.said(name), means: { street: a.said(name) } });
+  const numberOf = (n: string): Answer => ({ text: t(`Number ${n}`, `Số ${n}`), means: { number: n } });
+  const nearTo = (shop: Text): Answer => ({ text: t(upper(shop.en), upper(shop.vi)), means: { near: shop } });
+  const numbers = [...elsewhere.map((h) => h.number), ...a.beyond];
   return {
-  "cardiac-arrest": {
-    ...street,
-    id: "game-arrest",
-    better: t("I am at {place}. A man of about sixty has collapsed. He does not answer and only gasps now and then.", "Tôi ở {place}. Có chú khoảng sáu mươi tuổi ngã quỵ, gọi không trả lời, lâu lâu mới ngáp một cái."),
-    who: t("a man", "một chú"),
-    he: "chú ấy",
-    truth: { place: PLACE, happened: ["collapse"], awake: "no", breathing: "odd", people: 1, age: adult(60), bleeding: "none", danger: [] },
-    changes: [NEVER],
-    say: {
-      place,
-      first: [
-        good("At {place}, a man has collapsed and does not answer", "{place}, có chú bị ngã quỵ, gọi không trả lời", "Place and what has happened, in one breath.", "Địa chỉ và chuyện gì, trong một hơi."),
-        weak("A man has collapsed in the street", "Có người ngã ngoài đường", "In which street?", "Đường nào?"),
-        bad("Please come quickly, he is dying", "Tới lẹ lên, chú ấy sắp chết rồi", "Nobody can drive to it.", "Xe không biết chạy đi đâu."),
-      ],
-      happened: [
-        good("A man has collapsed in front of me", "Có chú ngã quỵ ngay trước mặt em", "You tell what you have seen.", "Bạn kể điều mình thấy."),
-        weak("Somebody is not feeling well", "Có người không khỏe", "Did he fall? Does he answer?", "Bị ngã hả? Có trả lời không?"),
-        bad("I think it is the heat", "Chắc tại trời nóng", "Do not guess. Tell what you see.", "Đừng đoán. Kể những gì bạn thấy."),
-      ],
-      age: [good("About sixty", "Khoảng sáu mươi tuổi", "A guess is enough.", "Áng chừng là đủ."), weak("Not young any more", "Cũng lớn tuổi rồi", "A number helps more.", "Nói con số thì dễ hơn."), bad("How should I know", "Sao em biết được", "Look at him and guess.", "Nhìn rồi đoán.")],
+    house,
+    address: { street: a.said(a.here), number: t(house.number, house.number), near: house.shop },
+    asks: {
+      // On hard both plates hang on the same pole, so both are to choose from.
+      street: [a.here, ...(hard ? [a.corner, ...a.others.slice(0, 2)] : [a.corner, ...a.others])].map(streetOf),
+      number: [house.number, ...numbers].map(numberOf),
+      near: [house.shop, ...a.across].map(nearTo),
     },
-  },
-  choking: {
-    ...table,
-    id: "game-choking",
-    better: t("I am at {place}. A man of about thirty is choking on food. He is awake, but he cannot speak, cough or breathe.", "Tôi ở {place}. Có anh khoảng ba mươi tuổi mắc nghẹn đồ ăn. Còn tỉnh nhưng không nói, không ho, không thở được."),
-    form: "m",
-    who: t("a man", "một anh"),
-    he: "anh ấy",
-    truth: { place: PLACE, happened: ["choking"], awake: "yes", breathing: "hard", people: 1, age: adult(30), bleeding: "none", danger: [] },
-    changes: [NEVER],
-    say: {
-      place,
-      first: [
-        good("At {place}, a man is choking, he cannot speak and cannot breathe", "{place}, có anh bị mắc nghẹn, không nói được, không thở được", "Place, what, breathing.", "Địa chỉ, chuyện gì, thở ra sao."),
-        weak("Somebody is choking, come quickly", "Có người mắc nghẹn, tới lẹ lên", "Nobody knows yet where to.", "Vẫn chưa ai biết phải tới đâu."),
-        bad("Something is wrong with him", "Ảnh bị sao đó", "What do you see, and where are you?", "Bạn thấy gì, và đang ở đâu?"),
-      ],
-      happened: [
-        good("He is choking on his food", "Anh ấy mắc nghẹn đồ ăn", "One word is enough: choking.", "Chỉ cần nói mắc nghẹn là đủ."),
-        weak("He suddenly got up and went quiet", "Tự nhiên ảnh đứng dậy rồi im re", "Was he eating?", "Lúc đó có đang ăn không?"),
-        bad("I think it is his asthma", "Chắc bị suyễn", "Do not guess. Tell what you see.", "Đừng đoán. Kể những gì bạn thấy."),
-      ],
-      breathing: [
-        good("No, he cannot get any air, he cannot even cough", "Không thở được, ho cũng không ra tiếng", "Whoever can still cough is left to cough. He cannot.", "Còn ho được thì để ho. Anh này thì không.", "msd-choking", "rcuk-first-aid"),
-        weak("Badly", "Khó thở lắm", "Can he speak, can he cough?", "Có nói được, có ho được không?"),
-        bad("Yes, he is still awake", "Có, ảnh còn tỉnh mà", "Somebody can be awake and get no air at all.", "Người còn tỉnh vẫn có thể không thở được chút nào.", "sja-choking"),
-      ],
-      age: [good("About thirty", "Khoảng ba mươi tuổi", "A guess is enough.", "Áng chừng là đủ."), weak("He is grown up", "Người lớn", "A number helps more.", "Nói con số thì dễ hơn."), bad("How should I know", "Sao em biết được", "Look at him and guess.", "Nhìn rồi đoán.")],
-    },
-  },
-  bleeding: {
-    ...crash,
-    id: "game-crash",
-    better: t("I am at {place}. A motorbike has crashed, two people are hurt. One is awake and bleeds heavily from the forearm. Motorbikes are still driving past us.", "Tôi ở {place}. Xe máy bị tai nạn, hai người bị thương. Một người còn tỉnh, cẳng tay chảy máu nhiều. Xe vẫn chạy sát bên."),
-    who: t("a rider", "một anh chạy xe"),
-    he: "anh ấy",
-    truth: { place: PLACE, happened: ["traffic", "bleeding"], awake: "yes", breathing: "yes", people: 2, age: adult(30), bleeding: "heavy", danger: ["traffic"] },
-    changes: [NEVER],
-    say: {
-      ...crash.say,
-      place,
-      first: [
-        good("A motorbike has crashed at {place}, two people are hurt, one is bleeding heavily from the arm", "Xe máy bị tai nạn ở {place}, hai người bị thương, một người chảy máu tay nhiều lắm", "Place, what, how many, the worst injury.", "Địa chỉ, chuyện gì, mấy người, vết thương nặng nhất."),
-        weak(`There was an accident. ${at.address.near.en}`, `Có tai nạn. ${at.address.near.vi}`, "Where on this long street, and how many people?", "Đường dài lắm, khúc nào, mấy người?"),
-        bad("A woman is screaming, please come", "Có cô la dữ lắm, tới giùm", "Who is quiet? Tell about him first.", "Còn ai nằm im? Kể người đó trước."),
-      ],
-      bleeding: [
-        good("Yes, a lot, it runs out of his forearm", "Có, nhiều lắm, máu ở cẳng tay tuôn ra", "How much and where.", "Nhiều hay ít, ở đâu."),
-        weak("Yes, there is blood", "Có, có máu", "A scratch or a stream?", "Trầy sơ hay chảy thành dòng?"),
-        bad("I cannot look at that", "Em không dám nhìn", "Say it, and ask somebody else to look.", "Cứ nói vậy, rồi nhờ người khác nhìn giùm."),
-      ],
-      age: [good("About thirty", "Chừng ba mươi", "A guess is enough.", "Áng chừng là đủ."), weak("Young", "Còn trẻ", "A number is better.", "Có con số thì tốt hơn."), bad("No idea", "Không biết", "Guess.", "Cứ đoán.")],
-    },
-  },
   };
 }
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-const change = (id: string, see: Text, truth: Partial<Truth>, tells: SituationChange["tells"], ...choices: Choice[]): SituationChange => ({ id, after: 0, see, truth, tells, say: choices });
+/** The three emergencies as somebody on the phone knows them, for whoever lies at x in this street. */
+export function callAt(a: Address, emergency: EmergencyId, x: number, hard = false): Situation {
+  const { house, address, asks } = where(a, x, hard);
+  const place = fullAddress(a, house);
+  const here = { address, stranger: true, changes: [NEVER] };
+  switch (emergency) {
+    case "cardiac-arrest":
+      return {
+        ...street, ...here, say: {}, asks,
+        id: "game-arrest",
+        better: t("I am at {place}. A man of about sixty has collapsed. He does not answer and only gasps now and then.", "Tôi ở {place}. Có chú khoảng sáu mươi tuổi ngã quỵ, gọi không trả lời, lâu lâu mới ngáp một cái."),
+        who: t("a man", "một chú"),
+        he: "chú ấy",
+        truth: { place, happened: ["collapse"], awake: "no", breathing: "odd", people: 1, age: adult(60), bleeding: "none", danger: [] },
+        // Nobody can know these from a distance. The run tells when somebody has looked.
+        hidden: { awake: t("He does not react when you shake him.", "Lay mà chú ấy không phản ứng."), breathing: t("He gasps once, then his chest lies still.", "Chú ấy ngáp một cái, rồi ngực nằm im.") },
+      };
+    case "choking":
+      return {
+        ...table, ...here, say: {}, asks,
+        id: "game-choking",
+        better: t("I am at {place}. A man of about thirty is choking on food. He is awake, but he cannot speak, cough or breathe.", "Tôi ở {place}. Có anh khoảng ba mươi tuổi mắc nghẹn đồ ăn. Còn tỉnh nhưng không nói, không ho, không thở được."),
+        form: "m",
+        who: t("a man", "một anh"),
+        he: "anh ấy",
+        truth: { place, happened: ["choking"], awake: "yes", breathing: "hard", people: 1, age: adult(30), bleeding: "none", danger: [] },
+      };
+    case "bleeding":
+      return {
+        ...crash, ...here, say: {},
+        id: "game-crash",
+        better: t("I am at {place}. A motorbike has crashed, two people are hurt. One is awake and bleeds heavily from the forearm. Motorbikes are still driving past us.", "Tôi ở {place}. Xe máy bị tai nạn, hai người bị thương. Một người còn tỉnh, cẳng tay chảy máu nhiều. Xe vẫn chạy sát bên."),
+        who: t("a rider", "một anh chạy xe"),
+        he: "anh ấy",
+        truth: { place, happened: ["traffic", "bleeding"], awake: "yes", breathing: "yes", people: 2, age: adult(30), bleeding: "heavy", danger: ["traffic"] },
+        asks: {
+          ...asks,
+          happened: [
+            say("A motorbike has run into somebody", "Xe máy tông trúng người ta", { happened: ["traffic"] }),
+            say("A car has run over a bicycle", "Xe hơi cán trúng xe đạp", { happened: ["traffic"] }),
+            say("Somebody has fallen off a ladder", "Có người té thang xuống", { happened: ["fall"] }),
+            say("A pot of hot oil has tipped over", "Chảo dầu nóng đổ trúng người", { happened: ["burn"] }),
+          ],
+          bleeding: [
+            say("A lot, it pours out of his forearm", "Nhiều lắm, máu ở cẳng tay tuôn ra", { bleeding: "heavy" }),
+            say("A lot, it pours out of his leg", "Nhiều lắm, máu ở chân tuôn ra", { bleeding: "heavy" }),
+            say("A little, a graze on his forehead", "Một chút, trầy nhẹ ở trán", { bleeding: "some" }),
+            say("Nothing, there is no blood anywhere", "Không có, không chảy máu ở đâu", { bleeding: "none" }),
+          ],
+          danger: [
+            say("Motorbikes drive right past us", "Xe máy chạy sát bên tụi tôi", { danger: ["traffic"] }),
+            say("Something is burning beside us", "Có lửa cháy ngay bên cạnh", { danger: ["fire"] }),
+            say("A torn wire lies on the ground", "Có dây điện đứt nằm dưới đất", { danger: ["electricity"] }),
+            say("Nothing, it is safe here", "Không có gì, ở đây an toàn", { danger: [] }),
+          ],
+        },
+      };
+  }
+}
+
+/** Four things one could see, the true one first. Each says what it would mean. */
+function sees(...four: Answer[]): Choice[] {
+  const [right] = four;
+  return four.map((a) => ({ ...a, worth: a === right ? "good" : "bad", why: t(`What there was to see: ${right.text.en}.`, `Điều nhìn thấy được là: ${right.text.vi}.`) }));
+}
+const PASSED_OUT = say("He has passed out, his chest lies still", "Ảnh ngất rồi, ngực nằm im", undefined, "passed-out", "stopped-breathing");
+const HOLDS_THROAT = say("He still stands and holds his throat", "Ảnh vẫn đứng, tay ôm cổ", undefined, "no-change");
 
 /** What happens while somebody is on the line, and what one could say about it. */
 export const CHANGES = {
-  faints: change(
-    "faints",
-    t("His knees give way. He does not react any more.", "Anh ấy khuỵu gối và không còn phản ứng nữa."),
-    { awake: "no", breathing: "none" },
-    ["passed-out", "stopped-breathing"],
-    good("He has passed out, he does not breathe", "Ảnh ngất rồi, không thở nữa", "From this moment the blows end and the pushing on the chest begins.", "Từ lúc này không vỗ lưng nữa mà phải ép tim.", "rcuk-first-aid"),
-    weak("It is getting worse", "Nặng hơn rồi", "What has changed? Awake, breathing?", "Khác ở chỗ nào? Còn tỉnh không, còn thở không?"),
-    bad("He is calm now", "Ảnh nằm yên rồi", "He is not calm. He is unconscious.", "Không phải nằm yên. Là bất tỉnh."),
-  ),
-  out: change(
-    "out",
-    t("It has come out. He breathes.", "Đồ ăn văng ra rồi. Anh ấy thở."),
-    { awake: "yes", breathing: "normal" },
-    ["thing-out", "breathes-again"],
-    good("It is out, he can breathe again", "Văng ra rồi, ảnh thở lại được", "Now the dispatcher knows that the blows can end.", "Giờ điều phối viên biết là ngưng vỗ được."),
-    weak("I think it is better", "Chắc đỡ rồi", "What do you see? Does he breathe, does he speak?", "Bạn thấy gì? Thở được chưa, nói được chưa?"),
-  ),
-  pale: change(
-    "pale",
-    t("Blood comes through the cloth. He has turned pale and answers slowly.", "Máu thấm qua khăn. Mặt anh ấy tái đi, trả lời chậm dần."),
-    { awake: "dazed" },
-    ["got-worse"],
-    good("The blood comes through the cloth and he is getting pale and confused", "Máu thấm qua khăn rồi, ảnh tái mặt, nói lơ mơ", "Two changes in one sentence, both matter.", "Hai thay đổi trong một câu, cái nào cũng quan trọng."),
-    weak("He does not look good", "Nhìn ảnh không ổn", "What do you see?", "Bạn thấy gì?"),
-    bad("I lift the cloth to see", "Để em nhấc khăn ra coi", "Each look takes the pressure away. Press on.", "Mỗi lần nhấc ra coi là mất lực đè. Cứ đè tiếp.", "skds-parents", "icrc-first-aid"),
-  ),
-  machine: change(
-    "machine",
-    t("Somebody has brought a defibrillator.", "Có người đem máy sốc tim tới."),
-    {},
-    ["aed-here"],
-    good("The defibrillator is here", "Máy sốc tim tới rồi", "Now the dispatcher tells you what comes first.", "Giờ điều phối viên sẽ nói phải làm gì trước."),
-    weak("Somebody has brought something", "Có người đem cái gì tới nè", "Say what it is.", "Nói rõ là cái gì."),
-    bad("I will wait for the ambulance with it", "Để đó chờ xe cấp cứu tới", "Each minute without a shock lowers the chance. Switch it on.", "Mỗi phút chưa sốc điện là bớt cơ hội sống. Bật máy lên.", "erc-everyone", "rcuk-bls"),
-  ),
-  breathes: change(
-    "breathes",
-    t("He moves, and his chest rises by itself.", "Có nhúc nhích, ngực tự nhấp nhô."),
-    { breathing: "normal" },
-    ["breathes-again"],
-    good("He breathes again", "Thở lại rồi", "Now the dispatcher can tell you what comes next.", "Giờ điều phối viên sẽ nói phải làm gì tiếp."),
-    weak("Something has changed", "Có gì khác rồi", "What do you see?", "Bạn thấy gì?"),
-  ),
+  faints: {
+    id: "faints", after: 0,
+    see: t("His knees give way. He does not react any more.", "Anh ấy khuỵu gối và không còn phản ứng nữa."),
+    truth: { awake: "no", breathing: "none" },
+    tells: ["passed-out", "stopped-breathing"],
+    say: sees(
+      PASSED_OUT,
+      say("He has sat down and gets his breath back", "Ảnh ngồi xuống, thở lại từ từ", undefined, "breathes-again"),
+      say("It has come out, he coughs loudly", "Văng ra rồi, ảnh ho to", undefined, "thing-out"),
+      HOLDS_THROAT,
+    ),
+  },
+  out: {
+    id: "out", after: 0,
+    see: t("It has come out. He breathes.", "Đồ ăn văng ra rồi. Anh ấy thở."),
+    truth: { awake: "yes", breathing: "normal" },
+    tells: ["thing-out", "breathes-again"],
+    say: sees(
+      say("It has come out, he breathes again", "Văng ra rồi, ảnh thở lại được", undefined, "thing-out", "breathes-again"),
+      PASSED_OUT,
+      HOLDS_THROAT,
+      say("He turns blue and gets no air", "Ảnh tím tái, không hít được hơi nào", undefined, "got-worse"),
+    ),
+  },
+  pale: {
+    id: "pale", after: 0,
+    see: t("Blood comes through the cloth. He has turned pale and answers slowly.", "Máu thấm qua khăn. Mặt anh ấy tái đi, trả lời chậm dần."),
+    truth: { awake: "dazed" },
+    tells: ["got-worse"],
+    say: sees(
+      say("Blood comes through the cloth, he turns pale", "Máu thấm qua khăn, mặt ảnh tái đi", undefined, "got-worse"),
+      say("The cloth stays dry, he feels better", "Khăn vẫn khô, ảnh thấy đỡ hơn", undefined, "got-better"),
+      say("The bleeding has stopped, he gets up", "Máu ngưng rồi, ảnh đứng dậy", undefined, "got-better"),
+      say("He has passed out, his eyes are closed", "Ảnh ngất rồi, mắt nhắm lại", undefined, "passed-out"),
+    ),
+  },
+  machine: {
+    id: "machine", after: 0,
+    see: t("Somebody has brought a defibrillator.", "Có người đem máy sốc tim tới."),
+    truth: {},
+    tells: ["aed-here"],
+    say: sees(
+      say("Somebody has brought a defibrillator", "Có người đem máy sốc tim tới", undefined, "aed-here"),
+      say("Somebody has brought a first aid kit", "Có người đem hộp cứu thương tới", undefined, "helper-here"),
+      say("Somebody has brought a warm blanket", "Có người đem tấm mền tới", undefined, "helper-here"),
+      say("Somebody has brought a glass of water", "Có người đem ly nước tới", undefined, "helper-here"),
+    ),
+  },
+  breathes: {
+    id: "breathes", after: 0,
+    see: t("He moves, and his chest rises by itself.", "Có nhúc nhích, ngực tự nhấp nhô."),
+    truth: { breathing: "normal" },
+    tells: ["breathes-again"],
+    say: sees(
+      say("He moves, his chest rises again", "Có nhúc nhích, ngực phập phồng lại", undefined, "breathes-again"),
+      say("He lies still, his chest does not move", "Nằm im, ngực không nhúc nhích", undefined, "no-change"),
+      say("He gasps once, then he lies still", "Ngáp một cái rồi lại nằm im", undefined, "no-change"),
+      say("He opens his eyes and speaks to me", "Mở mắt ra, nói chuyện với em", undefined, "woke-up"),
+    ),
+  },
 } satisfies Record<string, SituationChange>;

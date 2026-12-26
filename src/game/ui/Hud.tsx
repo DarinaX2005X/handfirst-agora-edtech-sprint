@@ -113,7 +113,7 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
   const call = run.call!;
   const heard = phone.speaker || phone.held;
   return (
-    <section className={styles.phone} aria-label={text(UI.phoneTitle)}>
+    <section id={PANEL} className={styles.phone} aria-label={text(UI.phoneTitle)}>
       {phone.stage === "dial" ? (
         <>
           <p>{phone.line ? text(phone.line) : text(UI.dial)}</p>
@@ -148,10 +148,11 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
   );
 }
 
+/** Numbers look like the plate over a door, names of streets stand two in a row, and sentences below one another. */
 function Answers({ phone }: { phone: PhoneView }) {
   const text = useText();
   return phone.answers.length ? (
-    <div className={styles.answers}>
+    <div className={styles.answers} data-asks={phone.asks === "number" || phone.asks === "street" || phone.asks === "age" ? phone.asks : undefined}>
       {phone.answers.map((a) => (
         <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
       ))}
@@ -232,6 +233,8 @@ function Line({ phone }: { phone: PhoneView }) {
 
 /** What stands at the upper edge. The words in the picture keep out of its way. */
 export const HEAD = "game-head";
+/** The phone. What hangs in the picture does not go under it. */
+export const PANEL = "game-phone";
 
 /** Buttons in the order in which the number keys choose them. */
 export function inOrder(options: Option[]) {
@@ -257,7 +260,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
   // Just beyond the hands, over the far side of the chest.
   const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
   return (
-    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined}>
+    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined} data-phone={!view.phone || pushing ? undefined : view.phone.held ? "held" : "laid"} data-reads={(view.phone?.held && ["street", "number", "near"].includes(view.phone.asks ?? "")) || undefined}>
       {listens && <Microphone call={run.call!} />}
       {view.push && <Rhythm push={view.push} easy={run.level === "easy"} at={over} hung={hung} />}
       {view.strike && <Strike strike={view.strike} hung={hung} />}

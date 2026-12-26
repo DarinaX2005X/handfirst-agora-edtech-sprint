@@ -10,7 +10,8 @@ import { Hands, RATE } from "../sim/hands";
 import { Call } from "./call";
 import type { Theatre } from "./theatre";
 import type { Said } from "@/lessons/types";
-import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Report, Text, View } from "./types";
+import { houseAt, plateOf } from "../places/address";
+import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Report, Text, Told, View } from "./types";
 import { CHANGES } from "./situations";
 import type { Noise } from "./sound";
 import { CALL, fill, NAMES, speakAs, W, WHY } from "./words";
@@ -29,6 +30,26 @@ const LOST = 130;
 
 /** 0 up to `a`, 1 from `b` on, and softly in between. */
 export const ramp = (v: number, a: number, b: number) => smooth((v - a) / (b - a));
+/** The lesson that belongs to what has happened. */
+const SKILL = { "cardiac-arrest": "compressions", choking: "back-blows", bleeding: "wound-pressure" } as const;
+
+/** "We began to push after 40 seconds. The machine has shocked once." */
+function pushedAfter(s: number, n: number): Text {
+  const [en, vi] = s < 60 ? [`${s} seconds`, `${s} giây`] : [`${Math.round(s / 60)} minute${s < 90 ? "" : "s"}`, `${Math.round(s / 60)} phút`];
+  return {
+    en: `We began to push after ${en}. ${n ? `The machine has shocked ${n === 1 ? "once" : `${n} times`}.` : "We had no defibrillator."}`,
+    vi: `Sau ${vi} là bắt đầu ép tim. ${n ? `Máy đã sốc ${n} lần.` : "Không có máy sốc tim."}`,
+  };
+}
+
+/** In another order each time, so that nobody learns where the right one stands. */
+export function mixed<T>(list: T[]): T[] {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
 const dist = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
 
 export type Scenery = { at: number; aed: Theatre["aed"]; pads: THREE.Matrix4[]; phone: THREE.Matrix4 | null; figure: Actor["figure"] };
@@ -166,6 +187,7 @@ export abstract class Run {
     this.number = stage.place.number;
     this.body = new Body(seed);
     stage.reset();
+    stage.secondPlate = level === "hard";
     stage.film.begin();
     this.him = stage.actors.get(who)!;
     this.view = this.draw();
@@ -267,10 +289,16 @@ export abstract class Run {
     } else this.happen(dt);
     this.find(dt);
     this.openView(dt);
+    this.showPlate(dt);
     this.move(dt);
     this.pushing(dt);
     this.helper(dt);
-    this.call?.pass(dt, this.phoneNear);
+    if (this.call) {
+      const { awake, breathing } = this.knows();
+      if (awake) this.call.sees("awake");
+      if (breathing) this.call.sees("breathing");
+      this.call.pass(dt, this.phoneNear);
+    }
     this.unasked();
     this.crew(dt);
 
@@ -331,7 +359,7 @@ export abstract class Run {
   silence: (() => void) | null = null;
 
   /** In the hand, or on the ground with the speaker on. */
-  private get phoneNear() {
+  protected get phoneNear() {
     return this.mode === "phone" || this.stage.phoneInHand || !!this.call?.speaker;
   }
 
@@ -533,6 +561,16 @@ export abstract class Run {
     if (this.call) this.call.eta = this.crewAt === null ? null : Math.max(0, this.crewAt - this.now);
   }
 
+  /** What the player has found out about him with his own hands and eyes. */
+  protected knows(): { awake: boolean; breathing: boolean } {
+    return { awake: this.asked, breathing: this.seen !== null };
+  }
+
+  /** Everybody who needs help. They are never blurred. */
+  inNeed(): { x: number; z: number }[] {
+    return [this.frame];
+  }
+
   /** From what happens to what one sees and feels. */
   protected sense(dt: number) {
     const g = this.target;
@@ -544,12 +582,16 @@ export abstract class Run {
     const calm = this.phase === "before" || this.over;
     g.narrow = calm ? 0 : fresh * 0.7 + (1 - fresh) * (scared * Math.max(0.35, 1 - this.clock / 90) + doing);
     g.rush = this.pace < 0.7 ? 0.5 : 0;
-    g.blur = calm ? 0 : this.mode === "free" || this.mode === "going" ? fresh * 0.6 : 0.42;
+    // Whoever looks for a number needs sharp eyes.
+    const reads = !!this.call?.wantsPlace && this.phoneNear;
+    g.blur = calm || reads ? 0 : this.mode === "free" || this.mode === "going" ? fresh * 0.6 : 0.42;
     g.swim = Math.max(0, this.tired - 0.6) * 0.5;
     const k = 1 - Math.exp(-dt * 4);
     for (const n of ["narrow", "rush", "blur", "swim"] as const) f[n] += (g[n] - f[n]) * k;
     const p = this.stage.eyes.camera.position;
-    f.focus += (Math.max(0.45, Math.hypot(p.x - this.frame.x, p.y - 0.3, p.z - this.frame.z)) - f.focus) * k;
+    let furthest = 0.45;
+    for (const at of this.inNeed()) furthest = Math.max(furthest, Math.hypot(p.x - at.x, p.y - 0.3, p.z - at.z));
+    f.focus += (furthest - f.focus) * k;
     f.pulse *= Math.exp(-dt * 7);
     f.flash *= Math.exp(-dt * 5);
     const u = this.stage.air.uniforms;
@@ -670,6 +712,7 @@ export abstract class Run {
     const { x, z } = this.keys;
     if ((!x && !z) || this.over || this.now < this.still) return;
     if (this.mode === "kneel" && z < 0) this.rise();
+    this.riseTalking();
     if (this.mode === "going") {
       me.order();
       this.mode = "free";
@@ -684,7 +727,9 @@ export abstract class Run {
   }
 
   walkTo(x: number, z: number) {
-    if (this.over || this.now < this.still || (this.mode !== "free" && this.mode !== "going")) return;
+    if (this.over || this.now < this.still) return;
+    this.riseTalking();
+    if (this.mode !== "free" && this.mode !== "going") return;
     this.mode = "going";
     this.stage.me.order({ go: [this.within(x), z], speed: WALK }, { run: () => void (this.mode = "free") });
     this.touch();
@@ -797,10 +842,11 @@ export abstract class Run {
     s.eyes.face(this.frame.yaw + 0.62, -0.98, 1.3);
     if (this.body.breath === "gasping") this.nextGasp = Math.min(this.nextGasp, 2.4);
     const since = this.now;
-    const answer = (breathes: boolean) => {
+    const answer = (seen: "gasps" | "nothing" | "breathes") => {
       this.question = null;
-      this.seen = breathes ? "breathes" : this.body.breath === "gasping" ? "gasps" : "nothing";
-      if (breathes !== (this.body.heart === "beats")) this.mistook++;
+      this.seen = seen;
+      // A gasp taken for nothing leads to the same help. Taken for breathing it costs a life.
+      if ((seen === "breathes") !== (this.body.heart === "beats")) this.mistook++;
       this.doing = null;
       s.eyes.face(this.frame.yaw - 0.1, -0.96, 0.8);
       s.me.play(hold("kneeling", 0.25), 0.6);
@@ -808,7 +854,7 @@ export abstract class Run {
       this.touch();
     };
     this.later(1.4, () => {
-      this.question = { title: W.question, line: W.questionLine, since, seconds: 10, answers: [{ label: W.breathesNot, run: () => answer(false) }, { label: W.breathes, run: () => answer(true) }] };
+      this.question = { title: W.question, line: W.questionLine, since, seconds: 10, answers: mixed([{ label: W.breathes, run: () => answer("breathes") }, { label: W.gasps, run: () => answer("gasps") }, { label: W.breathesNot, run: () => answer("nothing") }]) };
       this.touch();
     });
     this.doing = { label: W.checking, from: since, seconds: 10 };
@@ -1005,7 +1051,9 @@ export abstract class Run {
     this.call = new Call({
       number: this.number,
       emergency: this.emergency,
-      place: this.stage.place,
+      address: this.stage.place.address,
+      x: this.whereX,
+      hard: this.level === "hard",
       lang: this.lang,
       say: (text) => this.speak("phone", text, 0, "phone"),
       log: (what) => this.act(what === "called" ? "call-ambulance" : "speaker-on"),
@@ -1013,6 +1061,31 @@ export abstract class Run {
       changed: () => this.touch(),
     });
     this.touch();
+  }
+
+  /** Where along the street it has happened. The house there is the one the crew has to find. */
+  protected get whereX() {
+    return this.frame.x;
+  }
+
+  /** Whoever kneels with the phone at the ear gets up with it: the plates hang where the feet have to go. */
+  private riseTalking() {
+    if (this.mode !== "phone") return;
+    this.stage.me.leave(hold("reading", 0.5), 0.6);
+    this.stage.eyes.bend(false);
+    this.mode = "free";
+    this.touch();
+  }
+
+  /** On easy the plate gets a light when somebody looks for it a while, and a little later the head turns there. */
+  private showPlate(dt: number) {
+    const c = this.call, what = c?.wantsPlace ?? null;
+    const near = !!what && this.phoneNear;
+    this.stage.lit = null;
+    if (!c || !near || this.level !== "easy" || c.waited < 5) return;
+    const at = plateOf(this.stage.place.address, houseAt(this.stage.place.address, this.whereX), what);
+    this.stage.lit = at;
+    if (c.waited >= 9 && c.waited - dt < 9) this.stage.eyes.attend([...at], 1.6, 0.55);
   }
 
   /** The phone lies on the ground beside him, and both hands are free. */
@@ -1040,22 +1113,53 @@ export abstract class Run {
     this.touch();
   }
 
-  /** An address was given on the phone. A wrong one sends the crew somewhere else, until it is put right. */
+  /**
+   * An address was given on the phone, or put right. With a wrong one the ambulance drives as well, only to
+   * another door, and from there it has to find the way here.
+   */
   private addressed(right: boolean) {
-    if (right) {
-      this.dispatch();
-      return;
+    this.dispatch();
+    // Somebody else has already told them the right door.
+    if (right === !this.astray || (!right && this.errands.has("call") && !this.misled)) return;
+    this.astray = !right;
+    if (this.astray) this.astraySince = this.now;
+    else if (this.crewAt !== null && !this.over) {
+      // On the way it costs a turn. At the wrong door it costs the way from there.
+      const lost = this.stranded ? Math.max(0, this.now + 22 - this.promised) : Math.min(20, (this.now - this.astraySince) * 0.4);
+      this.crewAt = this.stranded ? this.now + 22 : this.crewAt + lost;
+      this.tellCost(lost);
+      this.stranded = false;
     }
-    if (this.astray) return;
-    this.astray = true;
-    this.later(75, () => {
-      if (this.crewAt !== null || this.over) return;
-      this.log.push({ act: "call-ambulance", at: this.clock, verdict: "missed", why: WHY.address, skill: "compressions", label: W.wrongNumber });
-      this.speak("phone", CALL.lost, 5, "phone");
-      this.dispatch();
-    });
   }
   private astray = false;
+  private astraySince = 0;
+  /** The crew stands at the wrong door. */
+  private stranded = false;
+  /** When it would have been here with the right address. */
+  private promised = 0;
+
+  /** The ambulance reaches the address it was given. When that is another door, nobody is there. */
+  private wrongDoor() {
+    if (!this.astray || this.stranded || this.crewAt === null || this.crewAt - this.now > 8) return;
+    this.stranded = true;
+    this.promised = this.crewAt;
+    this.crewAt = this.now + 70;
+    const c = this.call;
+    if (c && c.stage === "talk" && this.phoneNear) c.lost();
+    else this.speak("phone", CALL.lost, 5, "phone");
+    // They search the street from door to door when nobody tells them.
+    this.later(52, () => {
+      if (!this.stranded || this.over || this.crewAt === null) return;
+      this.stranded = this.astray = false;
+      this.tellCost(this.crewAt - this.promised);
+    });
+  }
+
+  private tellCost(seconds: number) {
+    const n = Math.round(seconds);
+    if (n < 5) return;
+    this.log.push({ act: "call-ambulance", at: this.clock, verdict: "missed", why: WHY.address, skill: "compressions", label: fill(W.wrongDoor, { n: String(n) }) });
+  }
 
   protected dispatch() {
     if (this.crewAt !== null) return;
@@ -1068,7 +1172,7 @@ export abstract class Run {
    * much later than if he had been asked. So every run finds its end, whatever the player does.
    */
   private unasked() {
-    if (this.phase !== "down" || this.crewAt !== null || this.errands.has("call") || this.astray) return;
+    if (this.phase !== "down" || this.crewAt !== null || this.errands.has("call")) return;
     const talks = this.call && this.call.stage !== "ended" && this.call.stage !== "dial";
     if (this.clock < (talks ? LOST : UNASKED)) return;
     const id = ["cook", "eater", "mechanic", "granny"].find((x) => this.pusher?.id !== x && ![...this.errands.values()].includes(x) && this.stage.actors.get(x) !== this.him)!;
@@ -1324,6 +1428,7 @@ export abstract class Run {
       }
     }
     if (this.crewAt === null || this.over) return;
+    this.wrongDoor();
     const [one, two] = [s.actors.get("crew")!, s.actors.get("crew2")!];
     if (this.crewStage === 0 && this.crewAt - this.now < 7) {
       this.crewStage = 1;
@@ -1417,13 +1522,13 @@ export abstract class Run {
 
   /** The crew asks, and the player tells: what was seen and what was done. The hands may go on meanwhile. */
   protected handOver() {
-    const { first, guess, done } = this.report();
+    const { first, done } = this.report();
     this.speak("crew", W.crewAsk, 4);
     const [cx, cz] = this.at(-0.42, 0.45);
     // With the hands on the chest their faces are too near to be looked at: then one only hears them.
     if (this.mode !== "push") this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
     const fact = (id: HandoverFact["id"]) => HANDOVER.find((f) => f.id === id)!;
-    const ask = (title: Text, right: Text, wrong: Text[], id: HandoverFact["id"], next: () => void) => {
+    const ask = (title: Text, { right, wrong }: Told, id: HandoverFact["id"], next: () => void) => {
       const since = this.now;
       let closed = false;
       const close = (said: Text | null) => {
@@ -1440,17 +1545,15 @@ export abstract class Run {
         this.later(well ? 3.4 : 8.4, next);
         this.touch();
       };
-      const answers = [right, ...wrong].map((label) => ({ label, run: () => close(label) }));
-      // The right one stands at another place every time.
-      answers.push(...answers.splice(0, Math.floor(Math.random() * answers.length)));
+      const answers = mixed([right, ...wrong].map((label) => ({ label, run: () => close(label) })));
       this.question = { title, since, seconds: 14, tall: true, answers };
       this.later(14, () => close(null));
       this.touch();
     };
     this.later(1.6, () =>
-      ask(W.qFirst, first, [guess, W.tellFright], "what", () => {
+      ask(W.qFirst, first, "what", () => {
         this.speak("crew", W.crewDone, 3);
-        this.later(1.2, () => ask(W.qDone, done, [W.tellAll, W.tellFast], "done", () => this.outcome()));
+        this.later(1.2, () => ask(W.qDone, done, "done", () => this.outcome()));
       }),
     );
   }
@@ -1459,21 +1562,18 @@ export abstract class Run {
   protected abstract report(): Report;
 
   protected get ago(): Text {
-    const n = Math.max(1, Math.round(this.clock / 60));
+    return this.minutesAgo(Math.max(1, Math.round(this.clock / 60)));
+  }
+  protected minutesAgo(n: number): Text {
     return { en: n === 1 ? "one minute ago" : `${n} minutes ago`, vi: `cách đây ${n} phút` };
   }
 
-  /** What was done at the chest, in words. */
-  protected get pushed(): Text {
-    const { pushes } = this.hands;
-    if (!pushes.length) return W.toldWatched;
+  /** What was done at the chest, in words: the truth, and two others that differ only in what they tell. */
+  protected get pushed(): Told {
+    const { pushes } = this.hands, n = this.shocks;
+    if (!pushes.length) return { right: W.toldWatched, wrong: [pushedAfter(20, 0), pushedAfter(60, 1)] };
     const s = Math.max(10, Math.round((pushes[0].at - this.fallAt) / 10) * 10);
-    const n = this.shocks;
-    const [en, vi] = s < 60 ? [`${s} seconds`, `${s} giây`] : [`${Math.round(s / 60)} minute${s < 90 ? "" : "s"}`, `${Math.round(s / 60)} phút`];
-    return {
-      en: `We began to push after ${en}. ${n ? `The machine has shocked ${n === 1 ? "once" : `${n} times`}.` : "We had no defibrillator."}`,
-      vi: `Sau ${vi} là bắt đầu ép tim. ${n ? `Máy đã sốc ${n} lần.` : "Không có máy sốc tim."}`,
-    };
+    return { right: pushedAfter(s, n), wrong: [pushedAfter(s < 70 ? s + 120 : 20, n), pushedAfter(s, n ? 0 : 1)] };
   }
 
   protected outcome() {
@@ -1568,24 +1668,53 @@ export abstract class Run {
   /** Answers to those who know better, and to a call that goes wrong. */
   protected replyOffers(add: Add) {
     const a = this.advice;
-    if (a && this.mode !== "busy")
-      add("reply", a.shout.reply, () => {
-        this.speak("me", a.shout.reply, 2.6, "me");
-        const who = this.stage.actors.get(a.who)!;
-        who.play(hold("standOther", 0.3), 0.4);
-        who.fear = 0.3;
-        this.answered++;
-        this.advice = null;
-        this.touch();
-      }, this.above(a.who), false, a.who);
+    if (a && this.mode !== "busy") {
+      // Yes or no, and nothing tells which: some of what the crowd shouts is right.
+      const at = this.above(a.who);
+      add("reply", W.yes, () => this.replies(a, true), at, a.shout.good, a.who);
+      add("reply-no", W.no, () => this.replies(a, false), at, !a.shout.good, a.who);
+    }
     if (this.misled && !this.corrected) {
-      const id = this.errands.get("call")!;
-      add("correct", W.correct, () => {
-        this.corrected = true;
+      const id = this.errands.get("call")!, at = this.above(id);
+      const { address } = this.stage.place, right = houseAt(address, this.whereX).number;
+      const other = address.houses.find((h) => h.number !== right && h.number > right)?.number ?? address.houses[0].number;
+      const says = (n: string) => () => {
+        this.speak("me", n === right ? W.correct : fill(W.numberIs, { n }), 2.4, "me");
+        this.corrected = n === right;
+        this.misled = n === right;
+        if (n !== right) return;
         this.speak(id, W.callerRight, 4);
         this.dispatch();
-      }, this.above(id), false, id);
+      };
+      add("correct", fill(W.numberIs, { n: right }), says(right), at, false, id);
+      add("correct-next", fill(W.numberIs, { n: other }), says(other), at, false, id);
+      add("correct-not", W.numberRight, () => void (this.misled = false), at, false, id);
     }
+  }
+
+  /** The player listens to somebody, or does not. */
+  private replies(a: { who: string; shout: Shout }, yes: boolean) {
+    const { who, shout } = a, person = this.stage.actors.get(who)!;
+    this.advice = null;
+    person.play(hold("standOther", 0.3), 0.4);
+    person.fear = 0.3;
+    if (yes === shout.good) {
+      this.speak("me", shout.reply, 2.6, "me");
+      this.answered++;
+      if (shout.good) {
+        if (shout.act === "speaker-on") this.call?.setSpeaker();
+        else if (shout.act === "send-someone-to-meet-ambulance" && this.crewAt !== null && !this.errands.has("meet")) this.errand(who, "meet");
+      }
+    } else {
+      this.speak("me", yes ? W.yes : W.no, 2, "me");
+      this.log.push({ act: shout.act ?? "reassure", at: this.clock, verdict: yes ? "harmful" : "useless", why: shout.why, skill: SKILL[this.emergency], label: yes ? W.agreed : W.refused, who });
+      if (yes) this.listened(shout);
+    }
+    this.touch();
+  }
+  /** What comes of bad advice. */
+  protected listened(shout: Shout) {
+    void shout;
   }
 
   /** What the hands can do at somebody who lies there and does not answer. */

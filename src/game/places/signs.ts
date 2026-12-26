@@ -6,8 +6,6 @@ import { signPaint } from "../engine/world";
 type Draw = (pen: CanvasRenderingContext2D, w: number, h: number) => void;
 type Area = { u0: number; v0: number; u1: number; v1: number };
 
-const SIDE = 2048;
-
 /** All painted boards of a place on one sheet, and the plates that carry pieces of it. */
 export class Signs {
   private readonly sheet = document.createElement("canvas");
@@ -21,21 +19,22 @@ export class Signs {
   private readonly glow: number[] = [];
   private readonly idx: number[] = [];
 
-  constructor() {
-    this.sheet.width = SIDE;
-    this.sheet.height = SIDE;
+  /** `side`: how many points the sheet is wide and high. */
+  constructor(private readonly side = 2048) {
+    this.sheet.width = side;
+    this.sheet.height = side;
     this.pen = this.sheet.getContext("2d")!;
   }
 
   /** Draws a board once; it can hang in several places. */
   draw(w: number, h: number, paint: Draw): Area {
     const gap = 4;
-    if (this.x + w + gap > SIDE) {
+    if (this.x + w + gap > this.side) {
       this.x = 0;
       this.y += this.row + gap;
       this.row = 0;
     }
-    if (this.y + h > SIDE) throw new Error("The sheet of signs is full");
+    if (this.y + h > this.side) throw new Error("The sheet of signs is full");
     const p = this.pen;
     p.save();
     p.beginPath();
@@ -44,14 +43,14 @@ export class Signs {
     p.translate(this.x, this.y);
     paint(p, w, h);
     p.restore();
-    const a = { u0: this.x / SIDE, v0: 1 - (this.y + h) / SIDE, u1: (this.x + w) / SIDE, v1: 1 - this.y / SIDE };
+    const a = { u0: this.x / this.side, v0: 1 - (this.y + h) / this.side, u1: (this.x + w) / this.side, v1: 1 - this.y / this.side };
     this.x += w + gap;
     this.row = Math.max(this.row, h);
     return a;
   }
 
   /** Words on a board: the usual sign over a shop. */
-  words(text: string, back: string, ink: string, { w = 768, h = 160, size = 0.66, edge = "", font = "800", under = "" } = {}) {
+  words(text: string, back: string, ink: string, { w = 768, h = 160, size = 0.66, edge = "", font = "800", under = "", small = 0.2 } = {}) {
     return this.draw(w, h, (p) => {
       p.fillStyle = back;
       p.fillRect(0, 0, w, h);
@@ -67,7 +66,7 @@ export class Signs {
       p.font = `${font} ${Math.round(h * size)}px 'Phudu Variable', sans-serif`;
       p.fillText(text, w / 2, y, w * 0.9);
       if (under) {
-        p.font = `600 ${Math.round(h * 0.2)}px 'Signika Variable', sans-serif`;
+        p.font = `650 ${Math.round(h * small)}px 'Signika Variable', sans-serif`;
         p.fillText(under, w / 2, h * 0.82, w * 0.9);
       }
     });

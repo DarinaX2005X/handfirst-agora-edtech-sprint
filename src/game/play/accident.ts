@@ -4,7 +4,7 @@ import type { Actor, Task } from "../people/actor";
 import { between, hold, through } from "../people/moves";
 import { ends } from "../people/poses";
 import { BONE, stance, type Stance } from "../people/rig";
-import { ramp, Run, WALK, type Add } from "./run";
+import { mixed, ramp, Run, WALK, type Add } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
 import type { Account, ActId, Level, Option, Text, View } from "./types";
@@ -89,6 +89,10 @@ export class Accident extends Run {
     this.him.play(hold("riding", 0), 0.01);
     this.bike = { x: 34, z: 5.25, y: -0.14, yaw: -Math.PI / 2, roll: 0, color: "#5BA7E8", siren: false };
     s.visitors.push(this.bike);
+  }
+
+  inNeed() {
+    return [this.frame, this.seller.root];
   }
 
   /* -------------------------------------------------------------- it happens */
@@ -223,7 +227,7 @@ export class Accident extends Run {
       a.gaze = { x: 0.4, y: 0.6, z: 3.6 };
     }
     this.later(19, () => this.closeIn());
-    const plan: [string, string, number][] = [["tobacco-on-wound", "cook", 24], ["take-my-motorbike", "driver", 40], ["let-me-see", "eater", 56], ["loosen-tourniquet", "filmer", 90]];
+    const plan: [string, string, number][] = [["tobacco-on-wound", "cook", 24], ["take-my-motorbike", "driver", 40], ["press-harder", "nurse", 12], ["let-me-see", "eater", 56], ["loosen-tourniquet", "filmer", 90]];
     for (const [id, who, at] of plan) {
       const shout = SHOUTS.find((q) => q.id === id);
       if (shout) this.later(at, () => (id === "loosen-tourniquet") === this.body.tourniquet && this.firstPress >= 0 && ![...this.errands.values()].includes(who) && this.presser?.id !== who && this.offerAdvice(who, shout));
@@ -644,7 +648,7 @@ export class Accident extends Run {
       this.touch();
     };
     this.later(1.4, () => {
-      this.question = { title: A.breathesShe, line: W.questionLine, since, seconds: 10, answers: [{ label: A.sheDoesNot, run: () => answer(false) }, { label: A.sheDoes, run: () => answer(true) }] };
+      this.question = { title: W.question, line: W.questionLine, since, seconds: 10, answers: mixed([{ label: A.sheDoes, run: () => answer(true) }, { label: A.sheGasps, run: () => answer(false) }, { label: A.sheDoesNot, run: () => answer(false) }]) };
       this.touch();
     });
     this.touch();
@@ -905,18 +909,27 @@ export class Accident extends Run {
   }
 
   protected report() {
-    const { en, vi } = this.ago, b = this.body;
-    const pressed = this.firstPress >= 0, p = this.hands.pushes.length ? this.pushed : null;
-    const done: Text = b.tourniquet
-      ? { en: `Pressure with both hands, then the tourniquet, on since ${this.stage.place.time}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${this.stage.place.time}.` }
-      : pressed
-        ? { en: `Pressure on the wound since ${this.minutes(this.firstPress)} after the accident.`, vi: `Đè vết thương từ ${this.minutes(this.firstPress)} sau tai nạn.` }
-        : { en: "Nobody has pressed on the wound yet.", vi: "Chưa ai đè vết thương." };
-    return {
-      first: { en: `Two people. He has a deep cut on his left forearm, for ${en.replace(" ago", "")}. She has hurt her ankle and is awake.`, vi: `Hai người. Anh này bị cắt sâu ở cẳng tay trái, ${vi}. Cô kia đau mắt cá, còn tỉnh.` },
-      guess: { en: "He surely rode too fast.", vi: "Chắc tại chạy nhanh quá." },
-      done: p ? { en: `${done.en} ${p.en}`, vi: `${done.vi} ${p.vi}` } : done,
+    const { en, vi } = this.ago, b = this.body, since = en.replace(" ago", ""), time = this.stage.place.time;
+    const first = {
+      right: { en: `Two people. He has a deep cut on his left forearm, for ${since}. She has hurt her ankle and is awake.`, vi: `Hai người. Anh này bị cắt sâu ở cẳng tay trái, ${vi}. Cô kia đau mắt cá, còn tỉnh.` },
+      wrong: [
+        { en: `Two people. She has a deep cut on her left forearm, for ${since}. He has hurt his ankle and is awake.`, vi: `Hai người. Cô kia bị cắt sâu ở cẳng tay trái, ${vi}. Anh này đau mắt cá, còn tỉnh.` },
+        { en: `One person. He has a deep cut on his left thigh, for ${since}. Nobody else has been hurt.`, vi: `Một người. Anh này bị cắt sâu ở đùi trái, ${vi}. Không ai khác bị thương.` },
+      ],
     };
+    const [h, m] = time.split(":").map(Number), earlier = `${h}:${String((m + 40) % 60).padStart(2, "0")}`;
+    const band = (at: string): Text => ({ en: `Pressure with both hands, then the tourniquet, on since ${at}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${at}.` });
+    const cloth: Text = { en: `Pressure with both hands, then a loose cloth, on since ${time}.`, vi: `Đè bằng hai tay, sau đó quấn khăn lỏng lúc ${time}.` };
+    const press = (s: number): Text => ({ en: `Pressure on the wound since ${this.minutes(s)} after the accident.`, vi: `Đè vết thương từ ${this.minutes(s)} sau tai nạn.` });
+    const none: Text = { en: "Nobody has pressed on the wound yet.", vi: "Chưa ai đè vết thương." };
+    const done = b.tourniquet
+      ? { right: band(time), wrong: [band(earlier), cloth] }
+      : this.firstPress >= 0
+        ? { right: press(this.firstPress), wrong: [press(this.firstPress + 150), none] }
+        : { right: none, wrong: [press(20), band(time)] };
+    if (!this.hands.pushes.length) return { first, done };
+    const p = this.pushed, and = (a: Text, c: Text): Text => ({ en: `${a.en} ${c.en}`, vi: `${a.vi} ${c.vi}` });
+    return { first, done: { right: and(done.right, p.right), wrong: [and(done.right, p.wrong[0]), and(done.wrong[0], p.right)] } };
   }
 
   account(): Account {

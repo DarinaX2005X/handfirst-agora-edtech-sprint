@@ -281,6 +281,7 @@ export class LookBack {
     feel.narrow = n * 0.16;
     feel.blur = n * 0.55;
     feel.focus = this.eye.distanceTo(this.a);
+    for (const at of this.run.inNeed()) feel.focus = Math.max(feel.focus, this.eye.distanceTo(this.b.set(at.x, 0.4, at.z)));
     feel.pulse *= Math.exp(-dt * 6);
   }
 }

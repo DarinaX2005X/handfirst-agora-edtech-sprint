@@ -1,6 +1,6 @@
 import { createTalk, type SituationChange, type Talk } from "@/call";
-import type { Place } from "../places/place";
-import { callsAt, leadsTo } from "./situations";
+import { leadsTo, type Address } from "../places/address";
+import { callAt } from "./situations";
 import type { EmergencyId, PhoneView, Text } from "./types";
 import { CALL } from "./words";
 
@@ -8,11 +8,15 @@ import { CALL } from "./words";
 export type CallWorld = {
   number: string;
   emergency: EmergencyId;
-  place: Place;
+  address: Address;
+  /** Where along the street the ill person is: it decides which house is the right one. */
+  x: number;
+  /** With the street round the corner always among the answers. */
+  hard: boolean;
   lang: "en" | "vi";
   say(text: Text): void;
   log(what: "called" | "speaker"): void;
-  /** The crew has an address. `right`: it leads to this corner. */
+  /** The crew has an address, or a new one. `right`: it leads to this door. */
   dispatched(right: boolean): void;
   changed(): void;
 };
@@ -22,6 +26,8 @@ export type Told = { after: number | null; better: string };
 
 const RINGS = 2.2;
 const both = (s: string): Text => ({ en: s, vi: s });
+/** On a button a number and a street stand as they hang in the street: "86", "Nguyễn Trãi". */
+const asPlate = (words: string, asks: string | null) => (asks === "number" ? words.replace(/^(?:Number|Số)\s+/, "") : asks === "street" ? words.replace(/ Street$/, "").replace(/^[Đđ]ường /, "") : words);
 
 /**
  * The phone in the hand of the player: a number to dial, and a dispatcher who understands sentences.
@@ -41,13 +47,13 @@ export class Call {
   private readonly off: (() => void)[] = [];
 
   constructor(private readonly world: CallWorld) {
-    this.talk = createTalk({ lang: world.lang, situation: callsAt(world.place)[world.emergency] });
+    this.talk = createTalk({ lang: world.lang, situation: callAt(world.address, world.emergency, world.x, world.hard), looks: "told" });
     this.off.push(
       this.talk.onState(() => world.changed()),
       this.talk.call.onState(() => world.changed()),
       this.talk.call.onEvent((e) => {
         if (e.type === "dispatcher") this.hears(both(e.utterance.text));
-        if (e.type === "fact" && e.fact === "place") world.dispatched(leadsTo(world.place, (e.value as { says: string }).says));
+        if (e.type === "fact" && e.fact === "place") world.dispatched(leadsTo(world.address, world.x, (e.value as { says: string }).says));
       }),
     );
     if (typeof window !== "undefined") {
@@ -95,6 +101,31 @@ export class Call {
     if (this.stage === "talk") this.talk.call.change(change);
   }
 
+  /** The player has found out what one cannot know from a distance. */
+  sees(what: "awake" | "breathing") {
+    if (this.known.has(what)) return;
+    this.known.add(what);
+    this.talk.call.look(what);
+  }
+  private readonly known = new Set<string>();
+
+  /** The crew stands at the address that was given, and nobody is there. */
+  lost() {
+    if (this.stage === "talk") this.talk.call.lost();
+  }
+
+  /** What is asked right now, and for how many seconds the question has been open. */
+  get asks() {
+    return this.stage === "talk" ? this.talk.call.state.asks : null;
+  }
+  /** One of the three questions whose answer hangs in the street. */
+  get wantsPlace(): "street" | "number" | null {
+    const a = this.asks;
+    return a === "street" ? "street" : a === "number" || a === "near" || a === "confirm" ? "number" : null;
+  }
+  waited = 0;
+  private turns = 0;
+
   /** What the player types. */
   tell(words: string) {
     if (this.stage === "talk") this.talk.say(words);
@@ -114,7 +145,8 @@ export class Call {
 
   get answers(): PhoneView["answers"] {
     if (this.stage !== "talk") return [];
-    return this.talk.call.state.choices.map((c) => ({ label: both(c.text), run: () => this.stage === "talk" && this.talk.choose(c.id) }));
+    const { choices, asks } = this.talk.call.state;
+    return choices.map((c) => ({ label: both(asPlate(c.text, asks)), run: () => this.stage === "talk" && this.talk.choose(c.id) }));
   }
 
   pass(dt: number, near: boolean) {
@@ -123,6 +155,9 @@ export class Call {
     if (!near) this.listen(false);
     this.time += dt;
     this.since += dt;
+    const turns = this.talk.call.state.log.length;
+    this.waited = turns === this.turns ? this.waited + dt : 0;
+    this.turns = turns;
     if (this.stage !== "ringing" || this.since < RINGS) return;
     if (this.digits === this.world.number) {
       this.stage = "talk";
@@ -158,7 +193,7 @@ export class Call {
   view(held: boolean): PhoneView {
     const { ear, failure } = this.talk.state;
     return {
-      stage: this.stage, digits: this.digits, speaker: this.speaker, answers: this.answers, line: this.line, seconds: this.time, eta: this.eta, held,
+      stage: this.stage, digits: this.digits, speaker: this.speaker, asks: this.asks, answers: this.answers, line: this.line, seconds: this.time, eta: this.eta, held,
       ear: { on: this.listens, open: ear.stage === "listening", words: ear.words, notice: this.talk.notice, failure },
     };
   }

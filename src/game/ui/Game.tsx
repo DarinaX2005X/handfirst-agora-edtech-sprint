@@ -7,7 +7,7 @@ import { Action } from "@/ui/Action";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
 import { LangSwitch } from "@/ui/LangSwitch";
-import { useLang, useText } from "@/words";
+import { useLang, useText, useWords } from "@/words";
 import { Way } from "@/words/way";
 import { BONE } from "../people/rig";
 import { lisbon } from "../places/lisbon";
@@ -23,7 +23,7 @@ import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
 import { End } from "./End";
 import styles from "./Game.module.css";
-import { HEAD, Hud, inOrder, type Hung } from "./Hud";
+import { HEAD, PANEL, Hud, inOrder, type Hung } from "./Hud";
 import { Pace } from "./pace";
 import { UI } from "./words";
 
@@ -44,6 +44,7 @@ function open(stage: Theatre, level: Level): Run {
 export function Game() {
   const text = useText();
   const lang = useLang();
+  const words = useWords();
   const spoken = useRef(lang);
   useEffect(() => {
     if (spoken.current !== lang) void loadVoices(lang);
@@ -369,6 +370,7 @@ export function Game() {
           {text(UI.leave)}
         </Way>
         {run && <Sound />}
+        {(!run || over) && <Way href="/lessons" className={styles.home} data-plain="" style={{ pointerEvents: "auto" }}>{words.shelf.header}</Way>}
       </div>
       <Opening />
     </main>
@@ -433,6 +435,10 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
   const head = document.getElementById(HEAD);
   const roof = head?.childElementCount ? head.offsetTop + head.offsetHeight + 12 : 0;
   const left = head ? head.offsetLeft - head.offsetWidth / 2 : 0;
+  // The phone stands on the right, or on a narrow screen at the bottom.
+  const panel = document.getElementById(PANEL);
+  const beside = panel && panel.offsetLeft > w * 0.4 ? panel.offsetLeft : w;
+  const above = panel && beside === w ? panel.offsetTop : h;
   for (const [el, t] of hung) {
     let at = t.at;
     if (t.who) {
@@ -460,10 +466,11 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
       y = h * 0.42;
     }
     el.toggleAttribute("data-away", !inside);
+    el.toggleAttribute("data-off", !p || !inside || p[1] < 0 || p[1] > 1);
     const slabs = !t.who;
-    x = Math.min(w - ew / 2 - 14, Math.max(ew / 2 + 14, x));
+    x = Math.max(ew / 2 + 14, Math.min(beside - ew / 2 - 14, x));
     const low = roof && x + ew / 2 > left && x - ew / 2 < left + head!.offsetWidth ? Math.max(76, roof) : slabs ? 84 : 76;
-    y = Math.min(h - eh / 2 - (slabs ? 96 : 150), Math.max(eh / 2 + low, y));
+    y = Math.min(above - eh / 2 - (above < h ? 10 : slabs ? 96 : 150), Math.max(eh / 2 + low, y));
     puts.push({ el, x, y, w: ew, h: eh, slabs });
   }
   puts.sort((a, b) => Number(b.slabs) - Number(a.slabs) || a.y - b.y);
@@ -483,7 +490,7 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
       }
     }
     // Where there is no room left a voice is not heard; what one can do is always there.
-    puts[i].el.toggleAttribute("data-covered", (!free || puts[i].y > h - puts[i].h / 2 - 70) && !puts[i].slabs);
+    puts[i].el.toggleAttribute("data-covered", (!free || puts[i].y > above - puts[i].h / 2 - (above < h ? 4 : 70)) && !puts[i].slabs);
   }
   for (const p of puts) p.el.dataset.placed = "";
   for (const p of puts) p.el.style.transform = `translate(${(p.x - p.w / 2).toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px)`;

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { SHOUTS, type StateId } from "@/lessons/rules";
+import { SHOUTS, type Shout, type StateId } from "@/lessons/rules";
 import type { Actor } from "../people/actor";
 import { collapse, HITS } from "../people/falls";
 import { between, hold, through } from "../people/moves";
@@ -118,6 +118,11 @@ export class Choking extends Run {
 
   private standing = false;
 
+  /** He has eaten at this table, whatever happens to him later. */
+  protected get whereX() {
+    return STAND.x;
+  }
+
   /** Whoever cannot speak turns to somebody who might understand: his hands and his face are for the player to see. */
   private pleads(dt: number) {
     if (!this.standing || !this.body.awake || this.body.plug <= 0 || this.mode === "hit" || this.him.walking) return;
@@ -164,6 +169,9 @@ export class Choking extends Run {
 
   private advise() {
     const plan: [string, string, number][] = [["drink-it-down", "friend", 6], ["swallow-rice", "granny", 26], ["finger-in-mouth", "cook", 40]];
+    // Not everything they shout is wrong.
+    const speaker = SHOUTS.find((q) => q.id === "phone-on-speaker")!;
+    for (const at of [14, 33, 52]) this.later(at, () => !this.advice && this.call?.stage === "talk" && !this.call.speaker && this.offerAdvice("mechanic", speaker));
     for (const [id, who, at] of plan) {
       // The ball of rice is the advice of one country only.
       if (id === "swallow-rice" && this.stage.place.id !== "saigon") continue;
@@ -555,11 +563,27 @@ export class Choking extends Run {
 
   protected report() {
     const { en, vi } = this.ago, n = this.given.length, p = this.pushed;
+    const with_ = (blows: Text, then: Text): Text => ({ en: `${blows.en} ${then.en}`, vi: `${blows.vi} ${then.vi}` });
+    const hit: Text = n ? { en: `${n} blows and pulls.`, vi: `Vỗ lưng và ép bụng ${n} lần.` } : { en: "No blows and no pulls.", vi: "Chưa vỗ lưng, chưa ép bụng." };
+    const not: Text = n ? { en: "No blows and no pulls.", vi: "Chưa vỗ lưng, chưa ép bụng." } : { en: "10 blows and pulls.", vi: "Vỗ lưng và ép bụng 10 lần." };
     return {
-      first: { en: `A man, about thirty. He choked on food ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, bị nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
-      guess: { en: "Perhaps he has asthma, I do not know.", vi: "Chắc ảnh bị suyễn, em không rõ." },
-      done: n ? { en: `${n} blows and pulls. ${p.en}`, vi: `Vỗ lưng và ép bụng ${n} lần. ${p.vi}` } : p,
+      first: {
+        right: { en: `A man, about thirty. He choked on food ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, bị nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
+        wrong: [
+          { en: `A man, about thirty. He held his chest ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, ôm ngực ${vi}, sau đó bất tỉnh.` },
+          { en: `A man, about sixty. He choked on food ${en} and was awake the whole time.`, vi: `Bác trai khoảng sáu mươi tuổi, bị nghẹn đồ ăn ${vi}, từ đó tới giờ vẫn tỉnh.` },
+        ],
+      },
+      done: { right: with_(hit, p.right), wrong: [with_(not, p.right), with_(hit, p.wrong[0])] },
     };
+  }
+
+  /** Water or fingers push the thing deeper. */
+  protected listened(shout: Shout) {
+    if (shout.act !== "give-water" && shout.act !== "blind-finger-sweep") return;
+    this.body.plug = Math.min(1.25, this.body.plug + 0.2);
+    this.jolt = 0.4;
+    this.later(1.6, () => this.body.awake && this.speak("friend", C.friendScreams, 2.4, "shout"));
   }
 
   account(): Account {

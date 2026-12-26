@@ -32,12 +32,14 @@ const offer = (r: Run, ...ids: string[]) => {
   }
   return undefined;
 };
-/** Answers what is asked: a look at the breathing, or what the crew wants to know. */
+/** Answers what is asked: what the chest does, or what the crew wants to know. */
 const answers = (r: Run) => {
   const q = r.view.question;
   if (!q) return false;
-  const yes = r.body.heart === "beats" || q.title.en.includes("she");
-  q.answers.find((a) => (q.tall ? /^(A man|Two people|We |Pressure|\d+ blows)/ : yes ? /^Yes/ : /^No/).test(a.label.en))?.run();
+  const her = q.answers.some((a) => /^Her /.test(a.label.en));
+  const look = her || r.body.heart === "beats" ? /evenly$/ : r.body.breath === "gasping" ? /^One gasp/ : /does not move/;
+  const tell = /did not breathe normally|choked on food .* lost consciousness|^Two people\. He has a deep cut/;
+  (q.answers.find((a) => (q.tall ? tell : look).test(a.label.en)) ?? q.answers[0]).run();
   return true;
 };
 const every = (r: Run, seconds: number) => Math.floor(r.now / seconds) !== Math.floor((r.now - STEP) / seconds);
