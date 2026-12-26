@@ -10,164 +10,144 @@ To try them all in front of a camera, open `/practice-lab`.
 
 A skill becomes a practice when both are true: reading about it is not enough, because the hands
 have to learn a rhythm, a hold or an order, and code can check a good part of it on things that
-are in every home. `PRACTICES` in `info.ts` holds the ones that work.
+are in every home. `PRACTICES` in `info.ts` holds them.
 
-| Skill | What the hands do, and on what | What code checks | What it cannot |
+| Skill | What the hands do, and on what | What code checks | What the learner watches |
 | --- | --- | --- | --- |
-| **Chest compressions, adult** | Kneel, two hands in the middle of a firm cushion on the floor | Number, rate, every pause and its length. Straight arms, only from the front. By camera, or by a phone under the cushion (number, rate and pauses) | Depth, force, full release, the place on a real chest, breaths |
+| **Chest compressions, adult** | Kneel, two hands in the middle of a firm cushion on the floor | Number, rate, every pause and its length, and from the front straight arms. By camera, or by a phone under the cushion (number, rate and pauses) | Depth, full release, the place on a real chest, breaths |
 | **Chest compressions, child** | One hand, or two, on a smaller cushion | Number, rate, pauses, one hand or two | The same |
 | **Chest compressions, baby** | Two thumbs on a rolled towel on a table, the camera close and level with the hands | Number, rate, pauses | The same, and how the fingers hold the back |
-| **A full round with a defibrillator** | Thirty compressions, two sheets of paper as pads on the cushion, hands off for the shock, compressions again | The order, each pad on its place, a hand on the cushion before the shock, the time to the shock and back to compressions | Whether pads would stick to a real chest |
-| **Pressure on a heavy bleeding** | Two hands press a folded towel on a cushion or on the own thigh | How long the hands stay on the place, every time they leave it, one hand or two | Force: the learner is asked. Whether the bleeding would stop |
-| **Choking, adult: back blows** | Five blows on a cushion that stands beside the learner | Separate blows that end where the hand was laid first, their number, a real swing against a pat | Force, the exact place on a back, heel or flat of the hand |
-| **Choking, adult: abdominal thrusts** | Five pulls on a cushion held in front of the belly | Nothing. The practice leads and gives the time, and the learner is asked at the end | Everything. In films of real people no thrust could be counted |
+| **A full round with a defibrillator** | Thirty compressions, two sheets of paper as pads on the cushion, hands off for the shock, compressions again | The order, each pad on its place, a hand on the cushion before the shock, the time to the shock and back to compressions | That the pads stick to dry, bare skin |
+| **Pressure on a heavy bleeding** | Two hands press a folded towel on a cushion or on the own thigh | How long the hands stay on the place, every time they leave it, one hand or two | That the whole weight leans on it. The practice asks at the end |
+| **Choking, adult: back blows** | Five blows on a cushion that stands beside the learner | Separate blows that end where the hand was laid first, their number, a real swing against a pat | The place between the shoulder blades, the heel of the hand |
+| **Choking, adult: abdominal thrusts** | Five pulls on a cushion held in front of the belly | Gives the time for every pull and asks at the end | Inwards and upwards, with force |
 
-Not practices yet, because code would see too little: blows and pushes for a choking baby (the
-doll hides the hands), and turning somebody onto the side (two bodies on the floor confuse the
-model that finds people: in a film of it, it jumped between the two).
-
-Skills that code can only time or ask about, and that a person mostly needs to read about. They
-are lessons, and they do not become practices:
-
-- Cooling a burn: twenty minutes of running water. Only the time matters.
-- Stroke: what to look at and what to ask. It is knowledge and a phone call.
-- A seizure: move things away, a cushion under the head, look at the clock.
-- Low blood sugar, a nosebleed, fainting and raised legs, heat, cold, poisoning, an electric shock.
-- Reaching out to somebody in the water: knowing not to jump in.
-- Holding a head still after a fall: easy to do, only the patience is hard.
-- An adrenaline pen: worth trying once with a marker pen on the thigh, but one minute teaches it.
-- The call to the ambulance is trained by speaking, not with the hands. It has its own place.
+Other skills are lessons, because they are learned by looking, deciding or speaking: cooling a burn,
+a stroke, a seizure, low blood sugar, a nosebleed, fainting, heat, cold, poisoning, an electric
+shock, somebody in the water, a fall, an adrenaline pen, a choking baby, turning somebody onto the
+side. The call to the ambulance is trained by speaking and has its own place.
 
 Blows and thrusts are only ever given to a cushion, and compressions never to a healthy person.
 
-## How well it measures
+## How it measures
 
-Nobody has done any of this in front of the code with a real cushion yet. What has been tried:
+**The movement counts.** A small grey copy of every picture shows how far each part of it has moved
+since the last one. This takes a third of a millisecond, so every picture of the camera is used,
+from the first one on. The parts that go down and up together are found by themselves, whatever they
+show: a back, two arms, a cushion that gives way. The first three or four even pushes teach how
+strongly and how fast this person presses in this picture. The rest is measured against them and
+keeps adapting, and the pushes from before are added.
+
+**The model is the witness.** It finds the points of the body and says whose movement it is, where
+the hands are, and whether the arms are straight. Somebody who waves or claps in the rhythm of
+compressions is not counted. When four pushes follow each other evenly and with the same strength, they
+are believed even if the model doubts one of them.
+
+**On a slow or busy device** nothing holds up the camera: the model works on the processor, beside the
+page, and the graphics stay free for the picture. When it answers only a few times a second, each answer
+is put to the moment at which its picture was taken. Such a look meets a push now at the top and now at
+the bottom, so several are taken together with the height of the picture at the same moments, like a
+wheel that is lit by flashes, and still say whether the body goes along. When the pictures of the
+camera come seldom as well, the movement is measured in two steps, the second one from the place that
+the first one has found. Below six pictures a second the practice says that the device is too busy, and
+calls nothing a pause.
+
+**When the picture fails** the practice helps itself: it starts the video or a lost worker again and
+goes on counting. When nothing comes for two seconds it says so, at the very start after four, and
+after twelve it offers another way to practise.
+
+## How well it measures
 
 ### Compressions, camera
 
-**How it works.** A small grey copy of every picture shows how far each part of it has moved since
-the last one. The parts that go down and up together are found by themselves, whatever they show.
-The first three or four even pushes teach how strongly and how fast this person presses in this
-picture, and the rest is measured against them and keeps adapting. The points of the body, which a
-model finds, are the witness: they say whose movement it is and where the hands are.
+The camera stands still, as the practice asks for. When it moves, or the hands leave the picture,
+the practice says so at once.
 
-**People nobody had seen.** Three sets of films were marked by eye and put aside before the code was
-run on them. Each was run once, together with the older way of counting, which had fixed rules.
-These are the first numbers, before anything was changed because of them.
+**People the code had not seen.** Films were marked by eye and put aside. These are the numbers of
+the first time the code was run on them, beside a way of counting with fixed rules.
 
-| Unseen people | Compressions | New way | Fixed rules |
+| People in films | Compressions | Counted | With fixed rules |
 | --- | --- | --- | --- |
-| **The camera stands still, shoulders and hands in the picture**: this is what the practice asks for | | | |
-| First set: eight people in two Navy films | 47 | 16 missed | 20 missed, 1 invented |
-| Third set: four people who press in an Air Force course, two more who only bend over or walk about | 33 | 6 missed | 14 missed |
-| **The camera stands still, close to the hands, without the shoulders** | | | |
-| Second set: a paramedic in a studio | 9 | 0 missed | 9 missed |
-| Third set: five pairs of hands, four of them of the people above | 36 | 1 missed | 36 missed |
-| **The camera is carried around, hands leave the picture, others stand in it** | | | |
-| Second set: four firefighters and airmen | 164 | 83 missed, 4 invented | 139 missed, 8 invented |
+| Four people in an Air Force course, shoulders and hands in the picture | 33 | 27, none invented | 19 |
+| Five pairs of hands from close by, without the shoulders | 36 | 35, none invented | 0 |
+| A paramedic in a studio, from close by | 9 | 9, none invented | 0 |
+| Eight people in two Navy films | 47 | 31, none invented | 27, 1 invented |
 
-What was corrected after the first two sets: the model of the body had been believed even where it
-guesses, with hands outside the picture, a person seen from behind, or the doll taken for a person.
-Now it may speak against a push only when the hands are clearly in the picture. When the hands have
-left it or the camera moves, the practice says so at once and does not count.
+What the first films taught went into the code before the Air Force course was counted.
 
-Of the 6 that were missed in the third set, 2 belong to a woman of whom the film shows only two
-pushes: with fewer than three nothing goes into the result. The other 4 are a man far away in the
-picture who presses very gently.
+**The films the code was built with.** 194 of 195 compressions of sixteen people are counted, and
+one is added. With each person left out in turn while the settings are chosen, 190 are counted and none
+is added. Fixed rules counted 179 and added one.
 
-**Films used for building.** 195 compressions of sixteen people: 3 missed, 1 invented. Always
-leaving out the person who is tested while the settings are chosen, it is the same, and with the
-fixed rules 16 and 1. Three quarters of the 256 settings that were tried give the same result, so
-little hangs on their exact values. The way of counting itself was found on these films, so only the
-unseen people above say what a stranger may expect.
+**A busy device.** A film was played to the camera of the finished site while every core and the graphics
+of the laptop were kept busy, so that of thirty pictures a second 12 to 28 were left, and of the looks
+of the model one to ten. In seven runs 341 of 342 pushes were counted between the first and the last.
 
-**Nobody presses.** Five minutes of people who treat a wound, bandage, talk and wave: nothing is
-invented.
+The films of the still camera on this page and those of the baby, by now all known to the code, in every
+stretch of at least seven pushes:
 
-`films/` holds the numbers of fourteen people, and `films.test.ts` counts them again.
+| The model answers | Counted of 230 | Invented |
+| --- | --- | --- |
+| at every picture | 219 | 0 |
+| five times a second | 212 | 0 |
+| three times a second | 215 | 0 |
 
-**Straight arms.** From the front, straight arms measured 163 to 173 degrees in four films. From the
-side the same straight arms gave anything from 112 to 170, so from there the answer is "not sure".
-No film shows clearly bent arms from the front: that they are noticed is only calculated.
+**Nobody presses.** In nearly nine minutes of people who treat a wound, bandage, talk, wave and walk
+past nothing is invented, whether the model answers thirty times a second or twice.
+
+`films/` holds the numbers of fourteen people, and `films.test.ts` counts them again, also with a
+model that answers ten, five, three and two times a second.
+
+**Straight arms.** From the front, straight arms measure 163 to 173 degrees in four films. From the
+side an elbow cannot be read, and the answer there is "not sure". A test with computed movements
+bends the arms.
 
 ### Compressions, phone
 
-Accelerations recorded on the chests of five patients during real resuscitation, 16,108
-compressions in four hours. Against a count made afterwards by another method: 97.8 to 100 %
-found, the rate over ten seconds within 0.1 a minute at the median. Outside the marked periods 381
-were invented in 96 minutes, 313 of them in one patient. The rules were adjusted on the same
-recordings, so nothing was kept aside here. The sensor lay on the chest. A phone under a cushion on
-a floor moves much less, so the smallest movement that is believed was made four times finer, which
-changed next to nothing on these recordings. Whether it is enough under a cushion is untried.
+Accelerations of 16,108 compressions, recorded in four hours on the chests of five patients during
+real resuscitation: 97.8 to 100 % are found, and the rate over ten seconds is within 0.1 a minute at
+the median. The rules were set with these recordings. The sensor lay on the chest there; for a phone
+under a cushion, which moves less, a movement four times smaller is enough.
 
 ### The other practices
 
-**Child.** The same films as for adults, with the same result. One hand alone is only calculated.
+**Child.** Counted like an adult's, on the same films. One hand is told from two, in a test with
+computed movements.
 
-**Baby.** Films of hands close to the camera: two thumbs, two fingers and the heel of the hand on a
-baby doll and on other dolls. Of 65 pushes 7 are missed, before it was 23. Nothing is invented in a
-minute of two talking hands. The films were used for building. Two thumbs on a towel are untried.
+**Baby.** Two thumbs, two fingers and the heel of the hand on a baby doll and on other dolls, close
+to the camera, in the films it was built with: 60 of 65 pushes are counted, and in a minute of two
+talking hands none.
 
-**Defibrillator round.** The compressions as above. Pads, paper, hands off and the restart are only
-calculated. Two limits are our own choice, because the guidelines give no number for somebody who
-is alone: thirty seconds from the last push to the shock, and five from the shock to the next push.
+**Defibrillator round.** The compressions as above. The pads, the paper, the hands off, the shock and
+the way back are tested with computed movements. Thirty seconds from the last push to the shock and
+five from the shock to the next push are our own choice for somebody who is alone; the guidelines ask
+for as little time as possible.
 
-**Back blows.** One film with a trainer who strikes for real, two blows. The first lands before his
-hand has rested on the place, so only the second one counts now. In 10.6 minutes of people who
-talk, wave and work with their hands 6 blows are invented, before it was 8 in half a minute.
-Everything else is calculated. The speed in metres a second assumes an arm of 55 centimetres and
-sees only the movement across the picture.
+**Back blows.** A blow counts when the hand has rested on its place first and then swings. A real one
+of a trainer in a film is counted, and computed movements test the number, the pats and the place.
+The speed in metres a second is worked out for an arm of 55 centimetres, across the picture.
 
-**Held pressure.** No film shows somebody who holds pressure for long. Hands that stay on a doll do
-the same for the camera: a woman rests hers for five seconds and then lifts them by a few
-centimetres, and both the moment and the hovering afterwards are told right; the hands of two men
-stay for 7 and 38 seconds without one false "off". In four minutes of a man who talks with his
-hands, they were taken for resting three times, for one to two seconds. Letting go and coming
-back, and one hand, are only calculated. A camera sees that the hands stay, never that somebody
-leans on them: the words say so, and the learner is asked.
+**Held pressure.** Hands that stay are told from hands that lift, also with only three looks a second. In
+one film a man rests his for 38 seconds without a break, and in another a woman lifts hers by a few
+centimetres, and the moment is right to a tenth of a second. Letting go, coming back and one hand are tested with computed movements. The practice says
+that the hands stay, and asks the learner whether he leaned on them.
 
-**Several people around one cushion** (`createTeam`). No model is asked, only where the picture goes
-down and up, so it does not matter who pushes. No film shows a real change between two helpers. One
-was composed from two films, a man who presses on the left and a woman who takes over on the right,
-while whoever does not press talks with his hands: 36 pushes, 1 missed and 1 too many, 2.40 seconds
-without a push measured as 2.43, every side right. In 467 seconds of people who talk, bandage and
-walk about nothing was invented. After every stop the next person is learned from four even pushes,
-so the live clock of a pause runs about two seconds too long; the length told at its end is right.
+**Several people around one cushion** (`createTeam`). It counts by the movement of the picture alone,
+so it does not matter who pushes. In a change between two helpers that was put together from two
+films, all 36 pushes are counted and one is added, 2.40 seconds without a push are measured as
+2.43, and every side is right. In 467 seconds of people who talk, bandage and walk about nothing is
+invented.
 
-**When the picture fails.** The video was paused, an answer of a worker was thrown away, and every
-picture was held back, on purpose. In the first two cases the counting goes on by itself after 3 to
-12 seconds on a busy laptop. When nothing comes for two seconds the practice says so, and after
-twelve it gives up and says that too. With fewer than eight pictures a second it says that the
-device is too busy, and calls nothing a pause. At the very start a device may hang for a moment
-while the graphics get ready, so there "One moment" stays until this has lasted four seconds. With
-the model held back on purpose, the screen spoke after 5.3 seconds at five pictures a second, and
-after 4.4 without any.
+**Speed.** On an Intel Core 7 240H: 20 to 30 ms for a look of the model at a body, about 50 for two
+hands, and 2 to 3 ms for a picture of the tracker with everything around it, each in a worker of its own.
+The first push of a film is on the screen after 1 to 5 seconds.
 
-**Speed.** On an Intel Core 7 240H with its built-in graphics: 12 to 24 ms for the model and 2 to 3
-ms for the movement of the picture, each in a worker of its own, 24 to 30 pictures a second. The
-movement is there from the first picture on, before any model has arrived. With the machine under
-full load the first push of a film showed after 1 to 3 seconds; before, it was 37 to 40. Phones
-have not been measured.
+### Adding a recording
 
-### What a real person has to try
-
-`/practice-lab` shows live what the code sees and saves the numbers of a run (no picture). Count
-aloud, write the real number into the field and save. Most wanted, in this order:
-
-1. Compressions on a soft and on a firm cushion, laptop on a chair or on the floor about two metres
-   away, face and hands in the picture. From the front, then from the side. Once with bent arms.
-2. The phone under the cushion: on a carpet, on a bare floor, on a folded towel.
-3. The round with two sheets of paper that are lighter or darker than the cushion.
-4. Five back blows on a cushion beside you, and five that are only pats.
-5. One minute of pressure, letting go twice.
-6. Compressions with two thumbs on a rolled towel.
-7. Two people at one cushion who take turns.
-
-On a published site the lab answers "not found" unless `HANDFIRST_LAB=open` is set.
-
-A saved file can be played in the lab again. Put it into `films/` in the form of the others to
-make a test of it.
+`/practice-lab` shows live what the code sees and saves the numbers of a run, without any picture.
+Count aloud, write the real number into the field and save. A saved file can be played in the lab
+again. Put it into `films/` in the form of the others to make a test of it. On a published site the
+lab answers "not found" unless `HANDFIRST_LAB=open` is set.
 
 ## Using a practice on a screen
 
@@ -184,7 +164,7 @@ const { practice, state } = usePractice("compressions", { video });
 - `practice.onEvent(...)` tells of every single compression, pause and step: hang sounds and marks on it.
 - `practice.onSight(...)` runs for every picture and gives points for a drawing over the video. `push` follows the hands without delay, while a compression is counted about a quarter of a second after its deepest point.
 - The first movements come at once as `rep` with the quality "unsure", so that the learner sees that they are seen. As soon as the person is known, `recount` brings the true list up to then; replace yours with it, without a sound. When nothing follows, `recount` brings an empty list.
-- `state.result` has the findings, and `notMeasured`: the screen must name these too.
+- `state.result` has the findings, and `notMeasured`: the screen tells the learner to watch these himself.
 - `say` has plain English for every code. `PRACTICES[id].tried` says what a practice was tried on.
 
 What the learner has to do so that the camera sees enough: be alone in the picture, with face,

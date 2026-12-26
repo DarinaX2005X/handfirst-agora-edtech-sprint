@@ -122,6 +122,33 @@ describe("compressions in films of real people", () => {
     expect(shown).toBeGreaterThan(7);
   });
 
+  /** A model that gives so many answers a second, each one late by as long as it took. The movement of every picture is there. */
+  const slowly = (looks: Look[], answers: number): Look[] => {
+    let sent = looks[0];
+    return looks.map((l) => {
+      if (l !== looks[0] && l.t - sent.t < 1000 / answers) return { ...l, pose: null, hands: [], looked: false as const };
+      const { pose, hands, t: at } = sent;
+      sent = l;
+      return { ...l, pose, hands, at };
+    });
+  };
+
+  it.each([10, 5, 3, 2])("counts just as well with a model that answers %i times a second", (answers) => {
+    let real = 0;
+    let missed = 0;
+    for (const name of films)
+      for (const stretch of read(name)) {
+        const got = compare("compressions", { ...stretch, looks: slowly(stretch.looks, answers) });
+        expect(got.extra).toBe(0);
+        // A person is known after four or five pushes, and then the first ones are added. Shorter pieces end before.
+        if (got.real < 5) continue;
+        real += got.real;
+        missed += got.missed;
+      }
+    expect(real).toBeGreaterThan(70);
+    expect(missed / real).toBeLessThan(0.05);
+  });
+
   it("misses at most three in a hundred", () => {
     expect(total.real).toBeGreaterThan(80);
     expect(total.missed / total.real).toBeLessThan(0.03);

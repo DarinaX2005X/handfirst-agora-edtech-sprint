@@ -15,7 +15,7 @@ const ROUND = 0.11;
 /** A hand this much further away still lays the pad on its place, and so big is the circle that is drawn. */
 const NEAR = 1.5;
 /** Milliseconds a hand must rest on a place. */
-const REST = 350;
+const REST = 300;
 /** A hand that moves less than this, in arm lengths, rests. */
 const CALM = 0.06;
 /** A sheet of paper has arrived when the colour changes this much more than the rest of the cushion. */

@@ -3,7 +3,9 @@ import { computedCompressions } from "./computed/compressions";
 import { computedBlows, computedHold, computedRound } from "./computed/round";
 import { judgeFor, judgeRecording } from "./judges";
 import { LedJudge } from "./judges/led";
+import { FLOW } from "./body";
 import { Session } from "./session";
+import { shift } from "./sources/shift";
 import type { SourceNews } from "./sources/source";
 import type { PracticeEvent, PracticeResult, Recording } from "./types";
 
@@ -214,6 +216,88 @@ describe("a practice that only leads", () => {
   });
 });
 
+describe("somebody who only waves, evenly and as fast as compressions", () => {
+  /** Shoulder, elbow and wrist of each side: which of the kept points they are. */
+  const [LEFT, RIGHT] = [
+    [3, 5, 7],
+    [4, 6, 8],
+  ];
+  const waving = (hands: number[][], below: number, looks: number): Recording => {
+    const { aspect, looks: all } = computedCompressions([{ reps: 5, rate: 110 }]);
+    const still = all![Math.floor(all!.length / 20)].pose!;
+    const height = (still[LEFT[0] * 4 + 1] + still[RIGHT[0] * 4 + 1]) / 2 + below;
+    let before = height;
+    let due = -Infinity;
+    const run = Array.from({ length: 600 }, (_, i) => {
+      const t = i * 33;
+      const now = height + (t > 1500 ? 0.06 * Math.sin((t / 545) * 2 * Math.PI) : 0);
+      const pose = [...still];
+      for (const [shoulder, elbow, wrist] of hands) {
+        pose[wrist * 4] = pose[shoulder * 4];
+        pose[wrist * 4 + 1] = now;
+        pose[wrist * 4 + 3] = 0.95;
+        pose[elbow * 4 + 1] = (height - below + now) / 2 + 0.05;
+      }
+      // The picture moves around the hand, and nowhere else.
+      const flow = Array.from({ length: FLOW.columns * FLOW.rows * 2 }, (_, k) => {
+        const at = k >> 1;
+        const near = Math.abs((at % FLOW.columns) - Math.floor(pose[hands[0][2] * 4] * FLOW.columns)) < 2 && Math.abs(Math.floor(at / FLOW.columns) - Math.floor(now * FLOW.rows)) < 2;
+        return k % 2 ? 60 + (near ? 140 : 0) : near ? Math.round((now - before) * 1e5) : 0;
+      });
+      before = now;
+      if (t < due) return { t, pose: null, hands: [], looked: false as const, flow };
+      due = t + 1000 / looks;
+      return { t, pose, hands: [], flow };
+    });
+    return { format: 1, practice: "compressions", way: "camera", from: "computed", aspect, looks: run };
+  };
+
+  it.each([
+    ["one hand above the head", [LEFT], -0.12],
+    ["both hands above the head", [LEFT, RIGHT], -0.12],
+    ["both hands before the chest", [LEFT, RIGHT], 0.05],
+    ["one hand on the thigh", [LEFT], 0.42],
+  ] as const)("counts nothing for %s, however often the model looks", (_, hands, below) => {
+    for (const looks of [30, 10, 5, 3]) expect(judgeRecording(waving(hands as unknown as number[][], below, looks)).result.reps).toHaveLength(0);
+  });
+});
+
+describe("a device on which the model looks only a few times a second", () => {
+  const seldom = (run: Recording, looks: number): Recording => {
+    let due = -Infinity;
+    return { ...run, looks: run.looks!.filter((l) => l.t >= due && ((due = l.t + 1000 / looks - 1), true)) };
+  };
+
+  it.each([7, 5, 3])("tells hands that stay from hands that lift with %i looks a second", (looks) => {
+    const { result } = judgeRecording(seldom(computedHold({ lifts: [[20, 1.5], [40, 2]] }), looks));
+    expect(value(result, "lifted").value).toBe(2);
+    expect(value(result, "held-time").value).toBeGreaterThan(54);
+  });
+
+  it("says that it is too busy for a blow, instead of waiting for one in silence", () => {
+    const { events } = judgeRecording(seldom(computedBlows(), 5));
+    expect(events.some((e) => e.type === "sight" && e.trouble.includes("busy"))).toBe(true);
+    expect(judgeRecording(computedBlows()).events.some((e) => e.type === "sight" && e.trouble.includes("busy"))).toBe(false);
+  });
+
+  it.each([5, 3])("sees both pads and gives the shock with %i looks a second", (looks) => {
+    const run = computedRound();
+    const judge = judgeFor("defibrillator-round", "camera", { aspect: run.aspect, target: null, length: null });
+    let sent = -Infinity;
+    for (const look of run.looks!) {
+      const laying = judge.now.step !== "compress";
+      if (laying && look.t - sent < 1000 / looks) judge.look!({ ...look, pose: null, hands: [], looked: false });
+      else {
+        judge.look!(look);
+        if (laying) sent = look.t;
+      }
+    }
+    const result = judge.finish();
+    expect(value(result, "pad-places").value).toBe(2);
+    expect(value(result, "time-to-shock").value).not.toBeNull();
+  });
+});
+
 describe("a start that hangs", () => {
   async function started() {
     let tell: (news: SourceNews) => void = () => undefined;
@@ -261,5 +345,29 @@ describe("a start that hangs", () => {
     expect(session.state.trouble).not.toContain("no-picture");
     tell({ type: "silent", lasts: 4100, why: "no-picture" });
     expect(session.state).toMatchObject({ stage: "placing", trouble: ["no-picture"] });
+  });
+});
+
+describe("the movement between two pictures", () => {
+  const [w, h] = [FLOW.width, 81];
+  /** Soft spots, moved down by so many points. */
+  const picture = (down: number) => Float32Array.from({ length: w * h }, (_, i) => 128 + 50 * Math.sin((i % w) / 4) * Math.cos((Math.floor(i / w) - down) / 4) + 30 * Math.sin((i % w) / 7 + (Math.floor(i / w) - down) / 6));
+  const moved = (down: number, seldom: boolean) => {
+    const steps = shift(picture(0), picture(down), w, h, seldom).filter((_, i) => i % 2 === 0).map((v) => (v / 1e5) * h);
+    return steps.sort((a, b) => a - b)[steps.length >> 1];
+  };
+
+  it("is nothing when nothing moves", () => {
+    expect(moved(0, false)).toBeCloseTo(0, 6);
+    expect(moved(0, true)).toBeCloseTo(0, 6);
+  });
+
+  it("is right for a small step", () => {
+    expect(Math.abs(moved(0.6, false) - 0.6)).toBeLessThan(0.1);
+  });
+
+  it("finds a large step too when the pictures come seldom", () => {
+    expect(Math.abs(moved(3.4, true) - 3.4)).toBeLessThan(0.3);
+    expect(Math.abs(moved(-3.4, true) + 3.4)).toBeLessThan(0.3);
   });
 });

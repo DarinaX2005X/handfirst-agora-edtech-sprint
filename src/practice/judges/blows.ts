@@ -33,6 +33,8 @@ const CALM = 0.07;
 const BESIDE_BODY = 0.4;
 /** An arm from shoulder to wrist, in metres: only to say a speed in words people know. */
 const ARM = 0.55;
+/** A swing takes a tenth of a second. With fewer looks a second than this it falls between two of them. */
+const FEWEST = 9;
 export const BLOWS = 5;
 
 interface Track {
@@ -50,7 +52,7 @@ interface Track {
  */
 export class BlowsJudge implements Judge {
   private readonly steady = new Steady(500, 900);
-  private readonly pace = new Pace();
+  private readonly pace = new Pace(FEWEST);
   private readonly tracks: Record<Side, Track> = { left: { past: [], free: false, spot: null }, right: { past: [], free: false, spot: null } };
   private readonly sizes: number[] = [];
   /** The hand that was laid down or struck last. */
@@ -72,7 +74,7 @@ export class BlowsJudge implements Judge {
     const dt = look.t - this.t;
     this.t = look.t;
     const arms = SIDES.map((s) => arm(look, s, aspect)).filter((a): a is Arm => a !== null && a.sure > 0.5);
-    const trouble: TroubleCode[] = look.light !== undefined && look.light < 0.12 ? ["too-dark"] : !look.pose ? ["nobody"] : !arms.length ? ["arms-hidden"] : [];
+    const trouble: TroubleCode[] = look.light !== undefined && look.light < 0.12 ? ["too-dark"] : this.pace.tooFew ? ["busy"] : !look.pose ? ["nobody"] : !arms.length ? ["arms-hidden"] : [];
     const was = this.steady.value;
     const enough = this.steady.push(look.t, trouble.length === 0);
     if (was !== enough) this.events.push({ type: "sight", at: look.t, enough, trouble });

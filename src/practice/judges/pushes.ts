@@ -33,6 +33,11 @@ const FASTEST = 330;
 const SLOWEST = 1000;
 /** Without a witness only a rhythm near the one that is asked for is believed. */
 const ALONE = { gap: [400, 760], even: 1.22 };
+/**
+ * Pushes in such a rhythm whose strongest is no more than this times the weakest are believed even when the
+ * model doubts a few of them or sees the hands jump: it loses hands more easily than the picture loses the beat.
+ */
+const ALIKE = 1.6;
 /** What a wrongly learned person looks like, and how often in a row it has to happen. */
 const MISFITS: Refusal[] = ["small", "echo", "too-big"];
 const MISTAKEN = 4;
@@ -119,7 +124,9 @@ export class Pushes {
     }
     const push = this.ask(beat, this.past);
     this.refused = push.drop < this.tuning.least ? "small" : push.against;
-    return this.learn(look.flow ? this.drift.again() : this.past);
+    const first = this.learn(look.flow ? this.drift.again() : this.past);
+    // Looked at again, the last push may not have come up far enough yet to be one. It belongs to them all the same.
+    return first.length && push.at - this.last > this.tuning.soon * this.learned!.gap ? [...first, ...this.compare(push)] : first;
   }
 
   /** The person was out of sight. What has been learned stays. */
@@ -151,7 +158,7 @@ export class Pushes {
       top = Math.min(top, y);
       drop = Math.max(drop, y - top);
     }
-    return { at, drop, ...this.witness.about(at - BACK, at + AFTER) };
+    return { at, drop, ...this.witness.about(at - BACK, at + AFTER, way, drop) };
   }
 
   /**
@@ -176,20 +183,29 @@ export class Pushes {
       if (few.length < n || few.some((p) => p.against)) continue;
       const witnessed = few.filter((p) => p.seen).length >= 2;
       if (n < alone && !witnessed) continue;
-      const gaps = few.slice(1).map((p, i) => p.at - few[i].at);
-      const drops = few.map((p) => p.drop);
+      const [gap, longer, , stronger] = spread(few);
       const [fastest, slowest] = witnessed ? [FASTEST, SLOWEST] : ALONE.gap;
-      if (Math.min(...gaps) < fastest || Math.max(...gaps) > slowest) continue;
-      if (Math.max(...gaps) > (witnessed ? even : ALONE.even) * Math.min(...gaps) || Math.max(...drops) > equal * Math.min(...drops)) continue;
+      if (gap < fastest || gap * longer > slowest) continue;
+      if (longer > (witnessed ? even : ALONE.even) || stronger > equal) continue;
       if ((this.witness.apart(few.map((p) => p.at)) ?? 0) > this.tuning.stays) continue;
-      this.learned = { drop: median(drops)!, gap: median(gaps)! };
-      this.last = few[n - 1].at;
-      this.refused = null;
-      return [...this.earlier(all, n), ...few].map(({ at, drop }) => ({ at, drop }));
+      return this.know(all, few);
+    }
+    const few = all.slice(-alone);
+    if (few.length === alone && few.filter((p) => p.against).length < alone / 2) {
+      const [gap, longer, , stronger] = spread(few);
+      if (gap >= ALONE.gap[0] && gap * longer <= ALONE.gap[1] && longer <= ALONE.even && stronger <= ALIKE) return this.know(all, few);
     }
     const newest = all[all.length - 1];
     if (newest && !newest.against) this.maybe = newest.at;
     return [];
+  }
+
+  /** From now on this person is known, by these pushes. */
+  private know(all: Asked[], few: Asked[]): Push[] {
+    this.learned = { drop: median(few.map((p) => p.drop))!, gap: median(few.slice(1).map((p, i) => p.at - few[i].at))! };
+    this.last = few[few.length - 1].at;
+    this.refused = null;
+    return [...this.earlier(all, few.length), ...few].map(({ at, drop }) => ({ at, drop }));
   }
 
   /** What came before the even ones, as long as it fits to them. */
@@ -218,4 +234,11 @@ export class Pushes {
     this.last = push.at;
     return [{ at: push.at, drop: push.drop }];
   }
+}
+
+/** The shortest time between these pushes, the longest as a multiple of it, and the same for their strength. */
+function spread(few: Push[]): [number, number, number, number] {
+  const gaps = few.slice(1).map((p, i) => p.at - few[i].at);
+  const drops = few.map((p) => p.drop);
+  return [Math.min(...gaps), Math.max(...gaps) / Math.min(...gaps), Math.min(...drops), Math.max(...drops) / Math.min(...drops)];
 }

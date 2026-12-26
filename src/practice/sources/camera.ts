@@ -8,6 +8,12 @@ import type { Source, SourceNews } from "./source";
 const ONLY_HANDS: PracticeId[] = ["baby-compressions"];
 /** Practices that are counted by the movement of the picture, also of those no model has looked at. */
 const BY_MOVEMENT: PracticeId[] = ["compressions", "child-compressions", "baby-compressions", "defibrillator-round"];
+/**
+ * A swing is over in a tenth of a second, so here the models work on the graphics, which are faster. While
+ * these get ready they hold up every picture, on a busy laptop for seconds in which no push would be seen.
+ * The other practices need only a few looks a second, and the processor gives them without holding up anything.
+ */
+const BY_GRAPHICS: PracticeId[] = ["back-blows"];
 /** The models look at 256 points anyway; a larger picture only takes time to copy. */
 const WIDTH = 480;
 /** Pictures from which it is known how fast this device is. */
@@ -17,8 +23,10 @@ const PATIENCE = 30000;
 /** Slower than this from picture to picture, and the models rest, so that the movement keeps up. */
 const TIGHT = 70;
 const REST = 350;
-/** Milliseconds from one picture to the next. With fewer than eight pictures a second a fast rhythm cannot be counted. */
-const HOPELESS = 150;
+/** Two hands take twice as long to find as a body. Twenty looks a second are enough for them. */
+const HANDS = 48;
+/** Milliseconds from one picture to the next. With fewer than six pictures a second a fast rhythm cannot be counted. */
+const HOPELESS = 170;
 
 /** Milliseconds after which a picture that has not come back is lost: small ones, and those for the models. */
 const LOST = 1200;
@@ -169,12 +177,12 @@ class Camera implements Source {
       hands: hands ? model : null,
       delegate,
     });
-    // The graphics are twice as fast but need some seconds to get ready the first time. The
-    // processor sees at once, and hands over as soon as the graphics can take its place.
     const processor = wake(order("CPU")).then((eye) => this.use(eye, false));
-    const graphics = wake(order("GPU")).then((eye) => this.use(eye, true));
-    void Promise.allSettled([processor, graphics]).then(() => URL.revokeObjectURL(wasmUrl));
-    await Promise.any([processor, graphics]);
+    const graphics = () => wake(order("GPU")).then((eye) => this.use(eye, true));
+    // Where the graphics are wanted the processor sees at once, and hands over as soon as they are ready.
+    const all = BY_GRAPHICS.includes(this.practice) ? [processor, graphics()] : [processor.catch(graphics)];
+    void Promise.allSettled(all).then(() => URL.revokeObjectURL(wasmUrl));
+    await Promise.any(all);
     progress(1);
   }
 
@@ -209,6 +217,7 @@ class Camera implements Source {
     };
     const small = { resizeWidth: FLOW.width, resizeHeight: Math.round((FLOW.width * video.videoHeight) / video.videoWidth), resizeQuality: "low" } as const;
     const byMovement = BY_MOVEMENT.includes(this.practice);
+    const onlyHands = ONLY_HANDS.includes(this.practice);
     this.took = [];
     this.usual = 33;
     this.slowSince = null;
@@ -228,33 +237,37 @@ class Camera implements Source {
       this.fresh = null;
       // Where only the models can tell something, a picture counts when they have looked at it.
       if (seen || byMovement || !this.eye) this.lately = performance.now();
-      if (seen) this.tell({ ...seen, ...data }, run, tell);
+      if (seen) this.tell({ ...seen, ...data, at: seen.t }, run, tell);
       else if (byMovement) this.tell({ pose: null, hands: [], looked: false, ...data }, run, tell);
     };
-    const move = async (now: number) => {
-      // While the graphics get ready a picture can get lost on its way. Nobody waits for it forever.
+    const move = async (now: number, t: number) => {
+      // On a busy device a picture can get lost on its way. Nobody waits for it forever.
       if (this.flowBusy && now - this.flowBusy < LOST) return;
       this.flowBusy = now;
       try {
         const picture = await createImageBitmap(video, small);
         this.flow ??= measure();
         this.flow.onmessage = heard;
-        const order: FlowOrder = { picture, t: now - began };
+        const order: FlowOrder = { picture, t };
         this.flow.postMessage(order, [picture]);
       } catch {
         this.flowBusy = 0;
       }
     };
-    const next = async (now: number) => {
+    let taken = 0;
+    const next = async (now: number, { captureTime }: VideoFrameCallbackMetadata) => {
       if (run !== this.run) return;
       this.frame = video.requestVideoFrameCallback(next);
-      void move(now);
+      // A busy page shows a picture late, but the hands were there when it was taken.
+      taken = Math.max(taken + 1, (captureTime && captureTime <= now && now - captureTime < LOST ? captureTime : now) - began);
+      const t = taken;
+      void move(now, t);
       if (!this.eye || (this.busy && now - this.busy < LOST_LONG)) return;
-      if (byMovement && this.usual > TIGHT && now - this.eyeAt < REST) return;
+      if (byMovement && now - this.eyeAt < (this.usual > TIGHT ? REST : onlyHands ? HANDS : 0)) return;
       this.eyeAt = this.busy = now;
       try {
         const picture = await createImageBitmap(video, { resizeWidth: width, resizeHeight: height, resizeQuality: "low" });
-        const order: EyeOrder = { type: "look", picture, t: now - began, watch: this.watched };
+        const order: EyeOrder = { type: "look", picture, t, watch: this.watched };
         this.eye.postMessage(order, [picture]);
       } catch {
         this.busy = 0;
@@ -269,7 +282,7 @@ class Camera implements Source {
 
   /**
    * Somebody on their knees must never wait for a picture that does not come. The browser pauses a
-   * video that is moved within the page, and pictures get lost while the graphics get ready.
+   * video that is moved within the page, and pictures get lost when the device is busy.
    */
   private keepAlive(run: number, tell: Tell, listen: () => void): void {
     const { video } = this;

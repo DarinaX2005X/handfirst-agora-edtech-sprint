@@ -79,16 +79,18 @@ export class Steady {
 }
 
 /** With fewer pictures a second than this, pushes fall between two of them. */
-const FEWEST = 8;
+const FEWEST = 6;
 
 /** Pictures per second over the last second. */
 export class Pace {
   private times: number[] = [];
 
+  constructor(private readonly fewest = FEWEST) {}
+
   /** Too few pictures to follow a push. Say so, and do not call it a pause. */
   get tooFew(): boolean {
     const span = this.times[this.times.length - 1] - this.times[0];
-    return span > 700 && ((this.times.length - 1) * 1000) / span < FEWEST;
+    return span > 700 && ((this.times.length - 1) * 1000) / span < this.fewest;
   }
 
   push(t: number): number {
