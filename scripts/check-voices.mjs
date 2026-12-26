@@ -5,7 +5,11 @@
  *
  *     npm run check:voices
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
@@ -25,12 +29,41 @@ for (const [lang, list] of Object.entries(lists)) {
   say(!missing.length, `${lang}: ${Object.keys(list).length} lines in ${files.size} files, ${(size / 1e6).toFixed(1)} MB, ${missing.length} missing`);
 }
 
+/* The packs: every line of a list is in it, and it is the same recording as the single file. */
+const source = (code) => build({ stdin: { contents: code, resolveDir: new URL(".", root).pathname.replace(/^\/(\w:)/, "$1"), loader: "ts" }, bundle: true, write: false, format: "esm", platform: "node", alias: { "@": new URL("src", root).pathname.replace(/^\/(\w:)/, "$1") } });
+const load = async (code) => import(`data:text/javascript;base64,${Buffer.from((await source(code)).outputFiles[0].contents).toString("base64")}`);
+const { LISTS, knownFrom, pack, unpack } = await load('export { LISTS } from "@/voice/lists"; export { knownFrom, pack, unpack } from "@/voice/pack"');
+const packs = {};
+// The lists of the game hold its buttons as well. What of them is spoken stands in the list of the recordings.
+const listed = join(mkdtempSync(join(tmpdir(), "voices-")), "lines.json");
+execFileSync(process.execPath, [fileURLToPath(new URL("node_modules/tsx/dist/cli.mjs", root)), "tools/voice/lines.ts", listed], { cwd: fileURLToPath(root), stdio: "ignore" });
+const spoken = new Set(JSON.parse(readFileSync(listed, "utf8")).map((l) => `${l.lang} ${l.shown ?? l.text}`));
+rmSync(dirname(listed), { recursive: true });
+for (const lang of ["en", "vi"]) {
+  const known = knownFrom(lists[lang]);
+  let lines = 0;
+  const wrong = [];
+  for (const [name, wanted] of Object.entries(LISTS)) {
+    const list = wanted(lang);
+    const { body, ids, missing } = pack(list, known, lang, (id) => read(`public/voice/${lang}/${id}.mp3`));
+    const inside = unpack(body.buffer);
+    lines += list.length;
+    wrong.push(...missing.filter((t) => !name.startsWith("game-") || spoken.has(`${lang} ${t}`)).map((t) => `${name}: no recording of "${t}"`), ...ids.filter((id) => !inside.has(id) || Buffer.compare(Buffer.from(inside.get(id)), read(`public/voice/${lang}/${id}.mp3`))).map((id) => `${name}: ${id} is not in the pack`));
+    packs[`/api/voice/${name}.${lang}.bin`] = Buffer.from(body);
+  }
+  const mine = Object.entries(packs).filter(([k]) => k.endsWith(`.${lang}.bin`)).map(([, b]) => b.length);
+  say(!wrong.length, `${lang}: ${lines} lines in ${mine.length} packs, the largest ${(Math.max(...mine) / 1e6).toFixed(1)} MB${wrong.length ? `. ${[...new Set(wrong)].slice(0, 4).join("; ")}` : ", none missing"}`);
+}
+
 const { outputFiles } = await build({ entryPoints: [new URL("src/voice/index.ts", root).pathname.replace(/^\/(\w:)/, "$1")], bundle: true, write: false, format: "iife", globalName: "V", alias: { "@": new URL("src", root).pathname.replace(/^\/(\w:)/, "$1") } });
 const browser = await chromium.launch({ args: ["--mute-audio"] });
 const page = await browser.newPage();
+const asked = [];
 await page.route("**/*", (route) => {
   const { pathname } = new URL(route.request().url());
   if (pathname === "/") return route.fulfill({ contentType: "text/html", body: "<button>start</button>" });
+  asked.push(pathname);
+  if (packs[pathname]) return route.fulfill({ body: packs[pathname], contentType: "application/octet-stream" });
   const file = new URL(`public${pathname}`, root);
   return existsSync(file) ? route.fulfill({ body: readFileSync(file), contentType: pathname.endsWith("json") ? "application/json" : "audio/mpeg" }) : route.fulfill({ status: 404 });
 });
@@ -116,6 +149,25 @@ for (const lang of ["en", "vi"]) {
   say(sum(near) > 2.5 * sum(far) && sum(far) > 0.002, `${lang}: near ${sum(near).toFixed(3)}, fourteen metres away ${sum(far).toFixed(3)}`);
   say(left.whole === false && Math.hypot(...left.after) < 0.001, `${lang}: silent as soon as it is told`);
   say((await from({ x: 0, z: 1 }, { en: `${text.en} Now!`, vi: `${text.vi} Nha!` })) === null, `${lang}: a changed sentence stays silent`);
+}
+/* Out of a pack: one request, and the line sounds without a file of its own. */
+for (const lang of ["en", "vi"]) {
+  const [first] = LISTS["lesson-compressions"](lang);
+  asked.length = 0;
+  const sides = await page.evaluate(
+    async ([words, l]) => {
+      if (!(await V.loadPack("lesson-compressions", l))) return null;
+      const said = V.voice().play([{ text: words }], l);
+      await new Promise((r) => setTimeout(r, 250));
+      const loud = await window.level(900);
+      V.voice().stop();
+      await said;
+      return loud;
+    },
+    [first.text, lang],
+  );
+  const files = asked.filter((p) => p.endsWith(".mp3")).length;
+  say(sides && Math.hypot(...sides) > 0.01 && files === 0, `${lang}: a line out of a pack sounds (${sides ? Math.hypot(...sides).toFixed(3) : "it did not come"}), ${asked.filter((p) => p.endsWith(".bin")).length} pack and ${files} single files asked for`);
 }
 await browser.close();
 if (failed.length) {

@@ -1,4 +1,4 @@
-import { voice as sharedVoice, type Voice } from "@/voice";
+import { loadPack, voice as sharedVoice, type Voice } from "@/voice";
 import { createCall, type Call, type CallOptions, type Way } from "./call";
 import { createHearing, notice, type Hearing, type HearingFailure, type HearingOptions, type HearingState } from "./hearing";
 import { voiceKey, type LineId } from "./lines";
@@ -38,6 +38,8 @@ export interface Talk {
   /** What the screen has to say before the microphone is asked for. */
   readonly notice: string;
   /** From a click. */
+  /** Loads the voice of the dispatcher before anybody presses anything. */
+  warm(): void;
   start(): void;
   say(text: string, way?: Way): void;
   choose(id: string): void;
@@ -63,6 +65,8 @@ class OneTalk implements Talk {
   state: TalkState;
   notice: string;
   private voice: Voice;
+  /** The recordings of this emergency in one file. A scene of its own brings its voices itself. */
+  private pack: string | null;
   private hearing: Hearing;
   private listeners = new Set<(s: TalkState) => void>();
   private off: (() => void)[] = [];
@@ -72,6 +76,7 @@ class OneTalk implements Talk {
 
   constructor(o: TalkOptions) {
     this.call = createCall(o);
+    this.pack = typeof o.situation === "string" ? `call-${o.situation}` : o.situation ? null : "call-free";
     this.voice = o.voice ?? sharedVoice();
     this.hearing = o.hearing ?? createHearing({ lang: o.lang, ...o.listen });
     this.notice = notice(this.hearing.ears, o.lang);
@@ -112,12 +117,21 @@ class OneTalk implements Talk {
     for (const l of this.listeners) l(this.state);
   }
 
+  /** The first sentence has to be there when somebody presses the button, and the others soon after. */
+  warm() {
+    void this.voice.ready([voiceKey("hello", this.call.lang, "n")], this.call.lang).then(() => {
+      // A call of the learner's own can go anywhere: that is much, and it waits until the call begins.
+      if (this.pack && this.pack !== "call-free") void loadPack(this.pack, this.call.lang);
+    });
+  }
+
   start() {
     this.voice.unlock();
     if (this.state.aloud) void this.prepare();
     this.call.start();
     // What nearly every call needs is on its way while the first sentence sounds.
-    void this.voice.ready(SOON.map((id) => voiceKey(id, this.call.lang, "n")), this.call.lang);
+    if (this.pack) void loadPack(this.pack, this.call.lang);
+    if (!this.pack || this.pack === "call-free") void this.voice.ready(SOON.map((id) => voiceKey(id, this.call.lang, "n")), this.call.lang);
   }
 
   private async answer() {

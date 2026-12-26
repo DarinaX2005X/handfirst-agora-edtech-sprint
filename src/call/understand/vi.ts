@@ -400,6 +400,8 @@ export function understandVi(said: Said): Understanding {
   if (age) out.facts.age = { value: age.value, quote: quote(age) };
   const people = peopleVi(line, asked, taken);
   if (people) out.facts.people = { value: people.value, quote: quote(people) };
+  // "Ba đứa nhỏ với một người lớn" tells no age: there are several.
+  if (asked === "people" && people && people.value !== 1 && out.facts.age && out.facts.age.value.years === null) delete out.facts.age;
 
   if (awakeNow) out.facts.awake = { value: awakeNow.value, quote: quote(awakeNow) };
   if (breathNow) out.facts.breathing = { value: breathNow.value, quote: quote(breathNow) };
@@ -455,7 +457,72 @@ function ageVi(line: Line, asked: FactId | null, self: boolean, taken: Taken): M
   return null;
 }
 
+const HUMAN = "người|nạn nhân|đứa|mẹ con|vợ chồng|anh em|chị em|bà cháu|ông cháu|bác cháu|chú cháu|cô cháu|cha con|bố con|ba con|cháu|em|bé|con nít|công nhân|học sinh|học trò|sinh viên|khách|hành khách|anh|chị|cô|bác|chú|ông|bà|cậu|thanh niên|phụ nữ|đàn ông|đàn bà|bạn|thằng|ca|mẹ|cha|bố|vợ|chồng|con";
+/**
+ * The answer to "how many are hurt?", counted. "Ba đứa nhỏ với một người lớn" are four, "hai người, một nặng
+ * một nhẹ" are two, and "có hai, à không, ba người" are three.
+ */
+function countVi(line: Line): Mark<number | "many"> | null {
+  const t = line.toks;
+  const digits = (i: number) => (t[i] && /^\d+$/.test(t[i].t) ? Number(t[i].t) : null);
+  interface Item { n: number | "many"; i: number; j: number; noun: string | null; plus: boolean; apart: boolean }
+  let items: Item[] = [];
+  const nounAt = (i: number) => HUMAN.split("|").sort((a, b) => b.length - a.length).find((h) => after(line, i, h)) ?? null;
+  let apart = false;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i].t === "|") {
+      apart = true;
+      continue;
+    }
+    // What follows such a word takes back what was said before it.
+    if (after(line, i, "à không|nhầm|không phải|để coi|để xem|à")) items = [];
+    const n = digits(i);
+    const plus = before(line, i, "với|và|cùng|cộng|cộng thêm|thêm");
+    if (n !== null) {
+      let j = i + 1;
+      // "Năm sáu người": at least five.
+      if (digits(j) === n + 1) j++;
+      const some = after(line, j, "mấy|chục");
+      const dozens = after(line, j, "chục");
+      if (some) j++;
+      if (after(line, j, "xe|chiếc|tuổi|phút|giờ|tháng|phần|cây|mét|lần")) {
+        i = j;
+        continue;
+      }
+      items.push({ n: some && !dozens ? "many" : dozens ? n * 10 : n, i, j, noun: nounAt(j), plus, apart });
+      i = j - 1;
+      apart = false;
+    } else if (after(line, i, "ba (?:mẹ con|cha con|bố con|bà cháu|ông cháu|anh em|chị em|người|đứa|thằng)")) {
+      items.push({ n: 3, i, j: i + 2, noun: "mẹ con", plus, apart });
+      apart = false;
+    } else if (plus && nounAt(i)) items.push({ n: 1, i, j: i + 1, noun: nounAt(i), plus, apart: false });
+    else if (after(line, i, "cả chục|chục|hàng chục")) items.push({ n: 10, i, j: i + 1, noun: null, plus: false, apart });
+  }
+  if (!items.length) {
+    const none = line.all(v("(?:không|chưa|đâu|chẳng) (?:{adv} |còn |có )*ai (?:{adv} )*(?:khác|nữa|đâu|bị|hết)|còn ai (?:nữa )?đâu"))[0];
+    const only = line.all(v(`(?:duy nhất|chỉ|chỉ có|có mỗi|mỗi|có mình|mỗi mình|đúng) (?:{adv} |một |1 |mình )*(?:${HUMAN})`))[0];
+    const one = only ?? none;
+    return one ? { value: 1, i: one.i, j: one.j, strong: true } : null;
+  }
+  const [head, ...rest] = items;
+  // "Anh tài xế với cô khách": the first one has no number either.
+  let total: number | "many" = head.plus && head.n === 1 && nounBefore(line, head.i) ? 2 : head.n;
+  if (total === "many") return { value: total, i: head.i, j: head.j, strong: true };
+  for (const x of rest) {
+    if (x.n === "many") return { value: "many", i: x.i, j: x.j, strong: true };
+    // Another kind of people counts as well, the same ones once more are a part of those before.
+    if (x.plus || (!x.apart && x.noun && head.noun && x.noun !== head.noun)) total += x.n;
+    else if (x.apart && x.n > total) total = x.n;
+  }
+  return { value: total, i: head.i, j: items[items.length - 1].j, strong: true };
+}
+const nounBefore = (line: Line, i: number) => HUMAN.split("|").some((h) => line.all(v(h)).some((f) => f.j < i));
+
 function peopleVi(line: Line, asked: FactId | null, taken: Taken): Mark<number | "many"> | null {
+  if (asked === "people" && !line.has(v("nhiều|đếm không xuể|vô số"))) {
+    const counted = countVi(line);
+    if (counted) return counted;
+  }
   const out: Mark<number | "many">[] = [];
   const add = (f: { i: number; j: number }, value: number | "many", strong = true) => out.push({ value, i: f.i, j: f.j, strong });
   const ILL = "bị|thương|nằm|ngất|bất tỉnh|chết|kẹt|mắc kẹt|văng|đuối|ngạt|đau|bị thương|gãy|chảy máu|xỉu|co giật|không thở|cần cấp cứu|nguy";
@@ -507,31 +574,31 @@ function peopleVi(line: Line, asked: FactId | null, taken: Taken): Mark<number |
 /* ------------------------------------------------------------------- acts */
 
 const ACTS: [ActId, string][] = [
-  ["repeat", "(?:nói|nhắc|đọc) (?:{adv} )*lại(?: (?:đi|được không|giúp|giùm|coi|xem))?|(?:tôi|em|con|cháu|mình) (?:{adv} )*nghe (?:{adv} )*(?:không|chưa|chẳng) (?:{adv} )*(?:rõ|ra|được|thấy|kịp|hiểu)|nghe không (?:rõ|ra|được)|không nghe (?:{adv} )*(?:rõ|gì|được|thấy|kịp)|(?:nói|hỏi) (?:cái )?(?:gì|chi|sao)(?: vậy| thế| cơ| đó)?$|(?:chị|anh|cô) nói (?:gì|chi|sao)|nói (?:to|chậm|lớn) (?:lên|lại|hơn|thôi)|không hiểu"],
-  ["how-long", "(?:bao giờ|khi nào|chừng nào|mấy giờ|bao lâu|khi mô|lâu chưa|gần đến chưa|bao lâu nữa|mấy phút nữa)|(?:xe|cấp cứu|bác sĩ) (?:{adv} |cấp cứu |cứu thương )*(?:đến|tới|đi) (?:{adv} |đâu )*(?:chưa|đâu|giờ nào)|sao (?:{adv} )*(?:lâu|chưa (?:đến|tới))|xe (?:đang )?ở đâu|còn (?:bao )?xa"],
-  ["hold-on", "(?:khoan|chờ|đợi) (?:{adv} |đã |chút |xíu |tí |một |1 |tôi |em |con |lát |ti )*(?:đã|chút|xíu|tí|lát|em|tôi|con|cháu)|^ (?:khoan|khoan đã|chờ|đợi)|để (?:{adv} )*(?:em|tôi|con|cháu)? ?(?:{adv} )*(?:hỏi|coi|xem|chạy|đặt|nhìn|bật|mở|ra|kiểm|đi) ~5 (?:đã|cái đã|chút)"],
-  ["ok", "^ (?:ok|được|được rồi|vâng|dạ vâng|dạ|hiểu rồi|ừ|rồi)(?: (?:ạ|em|chị|anh|rồi|em hiểu|hiểu|à|nha))*$|(?:tôi|em|con|cháu) (?:hiểu|biết|nghe) (?:rồi|được rồi)|(?:tôi|em|con|cháu) (?:sẽ |sẽ thử )?(?:làm|thử) (?:{adv} )*(?:liền|ngay|thử|theo|được|đi)|^ (?:vâng|dạ|ok) (?:{adv} )*(?:em |tôi |con |cháu )?(?:hiểu|làm|nghe|biết)|đã hiểu"],
-  ["doing", "(?:tôi|em|con|cháu|mình|bọn em|tụi em|mọi người|vợ tôi|chồng tôi|đang|vẫn|vẫn đang|thay phiên nhau) (?:{adv} |đang |thay phiên nhau )*(?:ấn|ép|nhấn|thổi ngạt|hà hơi|lật|đặt|giữ|băng|quấn|xối|xả|đếm|ép tim|nhồi tim|đẩy người|vỗ|đè)|1 2 3 4|(?:đang|vẫn) (?:ép|ấn|nhấn|thổi)"],
-  ["cannot", "(?:làm|ấn|ép|nhấc|bế|lật|quỳ|đỡ|bấm|đẩy|cúi|khiêng|với|mở|chạy|kéo|bế lên|giữ|vác|xoay) (?:{adv} |tim )*{not} (?:{adv} )*(?:nổi|được|kham|xuể|ra)|{not} (?:{adv} |thể |có )*(?:làm|ấn|ép|nhấc|lật|quỳ|khiêng|kéo|bế|dám|giữ|biết làm|biết cách|xoay) (?:{adv} |tim |thế nào |sao )*(?:được|nổi|làm|tiếp|đâu|nữa)?|không biết (?:làm|cách|ép|ấn)|{kin} (?:{adv} )*nặng (?:quá|lắm)"],
-  ["tired", "(?:tôi|em|con|cháu|tay|mình|ấn|ép|người) (?:{adv} |ấn |ép |nãy giờ |tim )*(?:mệt|mỏi tay|mỏi|đuối sức|đuối|rã rời|hết hơi|hết sức|kiệt sức|đứt hơi|hết nổi|run)|mệt (?:quá|lắm|rồi|lử|đứ|muốn xỉu)|mỏi (?:tay|quá|lắm|nhừ)|hết (?:hơi|sức) rồi|thở không ra hơi|đuối sức|thở hết nổi"],
+  ["repeat", "không nghe (?:{adv} )*(?:thấy )?gì|nói (?:to|lớn) (?:{adv} )*(?:lên|chút)|(?:cái )?gì cơ|(?:nói|nhắc|đọc) (?:{adv} )*lại(?: (?:đi|được không|giúp|giùm|coi|xem))?|(?:tôi|em|con|cháu|mình) (?:{adv} )*nghe (?:{adv} )*(?:không|chưa|chẳng) (?:{adv} )*(?:rõ|ra|được|thấy|kịp|hiểu)|nghe không (?:rõ|ra|được)|không nghe (?:{adv} )*(?:rõ|gì|được|thấy|kịp)|(?:nói|hỏi) (?:cái )?(?:gì|chi|sao)(?: vậy| thế| cơ| đó)?$|(?:chị|anh|cô) nói (?:gì|chi|sao)|nói (?:to|chậm|lớn) (?:lên|lại|hơn|thôi)|không hiểu"],
+  ["how-long", "mấy phút (?:{adv} )*(?:nữa|thì)|(?:sao )?(?:giờ này|nãy giờ) (?:{adv} )*(?:chưa|không) (?:thấy )?(?:ai|xe|tới|đến)|xe (?:{adv} )*(?:đi )?(?:tới|đến) đâu|sao lâu|lâu dữ|(?:bao giờ|khi nào|chừng nào|mấy giờ|bao lâu|khi mô|lâu chưa|gần đến chưa|bao lâu nữa|mấy phút nữa)|(?:xe|cấp cứu|bác sĩ) (?:{adv} |cấp cứu |cứu thương )*(?:đến|tới|đi) (?:{adv} |đâu )*(?:chưa|đâu|giờ nào)|sao (?:{adv} )*(?:lâu|chưa (?:đến|tới))|xe (?:đang )?ở đâu|còn (?:bao )?xa"],
+  ["hold-on", "(?:giữ|cầm) máy (?:{adv} )*(?:nha|nhé|giùm|em|tôi|chút|đó|đi)|(?:khoan|chờ|đợi) (?:{adv} |đã |chút |xíu |tí |một |1 |tôi |em |con |lát |ti )*(?:đã|chút|xíu|tí|lát|em|tôi|con|cháu)|^ (?:khoan|khoan đã|chờ|đợi)|để (?:{adv} )*(?:em|tôi|con|cháu)? ?(?:{adv} )*(?:hỏi|coi|xem|chạy|đặt|nhìn|bật|mở|ra|kiểm|đi) ~5 (?:đã|cái đã|chút)"],
+  ["ok", "^ (?:{adv} )*(?:được|ok|rồi) (?:\\| )?để (?:tôi|em|con|cháu|mình) (?:làm|thử)|(?:vâng|dạ|rồi) (?:rõ|nghe rõ) rồi|^ (?:ok|được|được rồi|vâng|dạ vâng|dạ|hiểu rồi|ừ|rồi)(?: (?:ạ|em|chị|anh|rồi|em hiểu|hiểu|à|nha))*$|(?:tôi|em|con|cháu) (?:hiểu|biết|nghe) (?:rồi|được rồi)|(?:tôi|em|con|cháu) (?:sẽ |sẽ thử )?(?:làm|thử) (?:{adv} )*(?:liền|ngay|thử|theo|được|đi)|^ (?:vâng|dạ|ok) (?:{adv} )*(?:em |tôi |con |cháu )?(?:hiểu|làm|nghe|biết)|đã hiểu"],
+  ["doing", "(?:đang|vẫn|vẫn đang) (?:{adv} )*(?:làm|theo lời)|(?:đè|ép|ấn|giữ) (?:{adv} )*(?:chặt|liên tục|hoài) (?:{adv} )*(?:rồi|nè|đây|nãy giờ)?|(?:tôi|em|con|cháu|mình|bọn em|tụi em|mọi người|vợ tôi|chồng tôi|đang|vẫn|vẫn đang|thay phiên nhau) (?:{adv} |đang |thay phiên nhau )*(?:ấn|ép|nhấn|thổi ngạt|hà hơi|lật|đặt|giữ|băng|quấn|xối|xả|đếm|ép tim|nhồi tim|đẩy người|vỗ|đè)|1 2 3 4|(?:đang|vẫn) (?:ép|ấn|nhấn|thổi)"],
+  ["cannot", "(?:yếu|nhỏ con|đau tay) (?:{adv} )*(?:ấn|ép|đè|làm) (?:{adv} )*không (?:xuống|nổi|được)|(?:ấn|ép|đè) (?:{adv} |tim )*không xuống|(?:làm|ấn|ép|nhấc|bế|lật|quỳ|đỡ|bấm|đẩy|cúi|khiêng|với|mở|chạy|kéo|bế lên|giữ|vác|xoay) (?:{adv} |tim )*{not} (?:{adv} )*(?:nổi|được|kham|xuể|ra)|{not} (?:{adv} |thể |có )*(?:làm|ấn|ép|nhấc|lật|quỳ|khiêng|kéo|bế|dám|giữ|biết làm|biết cách|xoay) (?:{adv} |tim |thế nào |sao )*(?:được|nổi|làm|tiếp|đâu|nữa)?|không biết (?:làm|cách|ép|ấn)|{kin} (?:{adv} )*nặng (?:quá|lắm)"],
+  ["tired", "(?:đuối|kiệt sức|đuối sức|rã rời|mỏi nhừ) (?:{adv} )*(?:rồi|quá|lắm|hết)|mỏi tay|(?:tôi|em|con|cháu|tay|mình|ấn|ép|người) (?:{adv} |ấn |ép |nãy giờ |tim )*(?:mệt|mỏi tay|mỏi|đuối sức|đuối|rã rời|hết hơi|hết sức|kiệt sức|đứt hơi|hết nổi|run)|mệt (?:quá|lắm|rồi|lử|đứ|muốn xỉu)|mỏi (?:tay|quá|lắm|nhừ)|hết (?:hơi|sức) rồi|thở không ra hơi|đuối sức|thở hết nổi"],
   ["afraid", "(?:sợ|lo|ngại|e) (?:{adv} |làm |mình |lỡ |sẽ |xương |lắm )*(?:gãy|đau|chết|hại|xương|trật|hư|sai|nguy|lây|đụng|làm|máu|bị|tội)|(?:tôi|em|con|cháu) (?:{adv} )*(?:sợ|run) (?:{adv} )*(?:quá|lắm)|không dám|gãy xương ~3 (?:không|sao|thì sao)"],
-  ["alone", "(?:có |chỉ có |đang |ở |ở nhà |sống |mỗi |một |1 )+(?:một |1 )?mình(?: (?:em|tôi|con|cháu))?(?! (?:{kin}) (?:bị|thôi))|{not} (?:{adv} )*(?:có ai|ai)(?: {adv})* (?:phụ|giúp|ở đây|bên cạnh|quanh đây|ở nhà)|chỉ có (?:tôi|em|con|cháu)(?: (?:à|thôi|hà))"],
+  ["alone", "vắng (?:tanh|hoe|ngắt|teo|quá)|không còn ai (?:{adv} )*(?:khác|ngoài|nữa)|(?:chẳng|không|đâu) có ai (?:ở đây|xung quanh|hết|cả|ngoài)|(?:xung quanh|quanh đây|ở đây) (?:{adv} )*không (?:có )?ai|(?:có )?một mình (?:tôi|tui|em|con) (?:xoay|lo|ở)|(?:có |chỉ có |đang |ở |ở nhà |sống |mỗi |một |1 )+(?:một |1 )?mình(?: (?:em|tôi|con|cháu))?(?! (?:{kin}) (?:bị|thôi))|{not} (?:{adv} )*(?:có ai|ai)(?: {adv})* (?:phụ|giúp|ở đây|bên cạnh|quanh đây|ở nhà)|chỉ có (?:tôi|em|con|cháu)(?: (?:à|thôi|hà))"],
   ["helper-here", "(?:có|được|may có|có thêm|thêm|mọi người|bà con|hàng xóm|chú|anh|chị|bác|cô|bạn|vợ|chồng|đứa|mấy|người) (?:{adv} |hàng xóm |chú |bác |cô |bảo vệ |hai |bảy |tư |năm |ba |qua |đến |tới |chạy |vào |sang |\\d |kia |mấy |đang )*(?:phụ|giúp|thay phiên|tiếp tay|hỗ trợ|thay cho|thay)(?! (?:em với|tôi với|với|con với|cháu với))|thay phiên(?: nhau)?|có người (?:đến|tới|phụ|giúp|vào)|(?:hàng xóm|bảo vệ|người nhà|mọi người) (?:{adv} |tôi |em )*(?:qua|đến|tới|chạy đến|chạy qua|sang)"],
   ["doctor-here", "(?:có|gặp|đây|may có|là|tìm được|có một|có 1) (?:{adv} |một |1 |vị )*(?:bác sĩ|y tá|y sĩ|điều dưỡng|dược sĩ|sinh viên y|hộ lý|nhân viên y tế)|(?:tôi|em) là (?:bác sĩ|y tá|điều dưỡng)|(?:bác sĩ|y tá|y sĩ|điều dưỡng) (?:{adv} |trạm xá |trạm y tế |phường |trường |của trường )*(?:đến|tới|ở đây|đang|ngay|qua|vào|chạy)"],
   ["aed-here", "(?:có|mang|đem|lấy|đưa|kiếm|tìm|thấy|mượn|cầm|vác) (?:{adv} |về |cái |đến |tới |một |1 |ra |được )*(?:máy sốc tim|máy sốc|máy sốt tim|máy khử rung|máy phá rung|máy tim|aed|sốc tim)|(?:máy sốc|máy khử rung|máy phá rung|aed|máy tim|máy sốt tim|máy sốc tim) (?:tim |điện |{adv} |đây )*(?:đến|tới|đây|nè|rồi|mở|bật|có|về)"],
   ["aed-no-shock", "(?:không|khỏi) (?:{adv} )*(?:cần |phải )?sốc(?: điện| tim)?(?! tim)|máy (?:{adv} )*(?:kêu|nói|báo|bảo|biểu) (?:{adv} )*(?:ép|tiếp tục|không)"],
   ["aed-shock", "(?:máy|nó) (?:{adv} )*(?:kêu|nói|báo|bảo|biểu|đòi) (?:{adv} |là |phải |cần )*(?:sốc|bấm|nhấn)|cần (?:phải )?sốc|(?:bấm|nhấn) (?:cái )?nút (?:sốc|cam|đỏ|đang chớp|nhấp nháy)|nút (?:{adv} )*(?:chớp|nhấp nháy|sáng)|đang sạc"],
   ["aed-clear", "đang phân tích|(?:máy|nó) (?:{adv} )*(?:kêu|nói|báo|bảo|biểu) (?:{adv} )*(?:tránh|đừng (?:{adv} |ai )*(?:chạm|đụng)|không (?:{adv} |ai |được )*(?:chạm|đụng))|(?:không|đừng) (?:{adv} |ai |được )*(?:chạm|đụng) (?:{adv} )*vào người bệnh"],
-  ["ask-drink", "(?:tôi|em|con|cháu|tui) (?:{adv} |có )*(?:uống|ăn) ~3 (?:được không|được hông|không|hông)|(?:nên|được|cần|phải|có) (?:{adv} )*cho ~3 (?:uống|ăn)|cho (?:{kin} |{adv} |ấy )*(?:uống|ăn) ~3 (?:được không|được hông|được hok|không|hông|hả|sao)"],
-  ["ask-drive", "(?:tự|tôi|em|con|cháu|tui) (?:{adv} |tự )*(?:chạy xe|lái xe|đi xe) ~3 (?:được không|được hông|không|hông|hả)|(?:nên|được|cần|phải|có|hay|tự|để) (?:{kin} |{adv} |tự )*(?:chở|đưa|đem|mang) ~3 (?:bệnh viện|viện|trạm xá|trạm y tế|phòng khám)|(?:chở|đưa|đem) ~4 (?:bệnh viện|viện|trạm xá) ~2 (?:được không|không|hông|hả|nhanh hơn)"],
-  ["ask-move", "(?:nên|được|cần|phải|có) (?:{adv} )*(?:bế|khiêng|di chuyển|dời|đỡ|nhấc|xốc|kéo|vác|cõng|dìu) (?:{kin}|{adv}|vào|vô|lên|dậy|ra)|(?:bế|khiêng|di chuyển|dời|đỡ|nhấc|xốc|cõng|vác|dìu) ~5 (?:được không|được hông|hả|không$)"],
+  ["ask-drink", "(?:nên|có|được|cần) (?:{adv} )*cho (?:{kin} |{adv} )*(?:uống|ăn|ngậm|bú)|cho (?:{kin} |{adv} |ấy )*(?:ngậm|bú|uống|ăn) ~4 (?:được không|được hông|không|hông|hả|được chưa)|(?:tôi|em|con|cháu|tui) (?:{adv} |có )*(?:uống|ăn) ~3 (?:được không|được hông|không|hông)|(?:nên|được|cần|phải|có) (?:{adv} )*cho ~3 (?:uống|ăn)|cho (?:{kin} |{adv} |ấy )*(?:uống|ăn) ~3 (?:được không|được hông|được hok|không|hông|hả|sao)"],
+  ["ask-drive", "(?:gọi|kêu|đi|bắt) (?:{adv} )*(?:taxi|grab|xe ôm|xe) ~2 (?:chở|đưa)|(?:chở|đưa|đem) (?:{adv} |{kin} )*(?:thẳng |luôn |tới |đến |vô |vào |ra |đi )*(?:bệnh viện|viện|trạm xá|cấp cứu)|(?:tự|tôi|em|con|cháu|tui) (?:{adv} |tự )*(?:chạy xe|lái xe|đi xe) ~3 (?:được không|được hông|không|hông|hả)|(?:nên|được|cần|phải|có|hay|tự|để) (?:{kin} |{adv} |tự )*(?:chở|đưa|đem|mang) ~3 (?:bệnh viện|viện|trạm xá|trạm y tế|phòng khám)|(?:chở|đưa|đem) ~4 (?:bệnh viện|viện|trạm xá) ~2 (?:được không|không|hông|hả|nhanh hơn)"],
+  ["ask-move", "(?:đỡ|bế|khiêng|dìu|xốc|cõng|kéo) ~4 (?:được chưa|được không|được hông|nha|nhé)$|(?:nên|được|cần|phải|có) (?:{adv} )*(?:bế|khiêng|di chuyển|dời|đỡ|nhấc|xốc|kéo|vác|cõng|dìu) (?:{kin}|{adv}|vào|vô|lên|dậy|ra)|(?:bế|khiêng|di chuyển|dời|đỡ|nhấc|xốc|cõng|vác|dìu) ~5 (?:được không|được hông|hả|không$)"],
   ["despair", "không (?:{adv} )*muốn (?:{adv} )*sống|muốn (?:{adv} )*chết|tự tử|tự vẫn|tự sát|chết cho rồi|sống (?:{adv} )*làm gì"],
   ["cold", "(?:{kin}) (?:{adv} |ấy |thấy |bị )*(?:lạnh|rét)(?! (?:ngắt|toát|tanh))(?: {adv})*|(?:lạnh|rét) (?:quá|lắm|run)"],
   ["baby-out", "(?:em bé|bé|đứa nhỏ|nó) (?:{adv} )*(?:ra|sinh|lọt) (?:{adv} )*(?:rồi|luôn)|(?:sinh|sanh|đẻ) (?:{adv} )*(?:rồi|xong)|em bé ra"],
   ["no-change", "không (?:{adv} |thấy |có |được )*(?:gì )?(?:thay đổi|tác dụng|ăn thua|hiệu quả|khá hơn|đỡ)(?: gì)?|(?:vẫn|cũng) (?:{adv} )*(?:vậy|y vậy|như cũ|không (?:thở|tỉnh|nhúc nhích|phản ứng|động đậy|dậy))|chưa (?:thấy )?(?:thay đổi|tỉnh|thở lại|phản ứng)(?: gì)?|không thấy gì hết"],
-  ["phone-dying", "(?:sắp|gần|muốn) (?:{adv} )*hết pin|(?:pin|điện thoại) (?:{adv} |còn |tôi |em )*(?:yếu|sắp tắt|sắp hết|\\d+ (?:phần trăm|%)?)|còn (?:{adv} )*\\d+ (?:phần trăm|%)|hết pin"],
+  ["phone-dying", "(?:pin|máy|điện thoại) ~4 \\d+ (?:phần trăm|%)|(?:máy|điện thoại|pin) (?:{adv} |tôi |em |con )*(?:sắp|gần|muốn) (?:hết|cạn|tắt)|(?:sắp|gần|muốn) (?:{adv} )*hết pin|(?:pin|điện thoại) (?:{adv} |còn |tôi |em )*(?:yếu|sắp tắt|sắp hết|\\d+ (?:phần trăm|%)?)|còn (?:{adv} )*\\d+ (?:phần trăm|%)|hết pin"],
   ["no-aed", "{not} (?:{adv} |thấy |có |kiếm |tìm |cái |ra |ai )*(?:máy sốc|máy khử rung|máy phá rung|aed|máy sốt tim|máy tim|máy đó|máy nào)|(?:máy sốc|aed|máy khử rung|máy sốc tim) (?:{adv} |tim |điện )*(?:không có|không|chưa (?:có|thấy))"],
-  ["crew-here", "(?:xe cấp cứu|xe cứu thương|cấp cứu|xe 115|115|bác sĩ 115|nhân viên y tế|đội cấp cứu|cứu thương) (?:{adv} |vào |đậu |đỗ |ngoài |trước |cửa )*(?:đến|tới|toi|vào|đậu|đỗ|ở trước|trước cửa)(?: (?:{adv}|nơi|nhà|cửa|trước|đến))*|(?:thấy|nghe) (?:{adv} |tiếng )*(?:xe cấp cứu|xe cứu thương|còi hú|xe 115|còi xe|còi cấp cứu|còi)|họ đến rồi|xe (?:{adv} )*(?:đến|tới) (?:rồi|nơi)"],
+  ["crew-here", "^ (?:{adv} )*xe (?:{adv} )*(?:tới|đến|vô|vào) (?:{adv} )*rồi|(?:nghe|thấy) (?:{adv} )*(?:tiếng )?(?:còi hụ|còi hú|đèn xanh đỏ)|(?:mấy )?(?:anh|chị|người) (?:bên )?cấp cứu (?:{adv} )*(?:tới|đến|vô|vào)|(?:xe cấp cứu|xe cứu thương|cấp cứu|xe 115|115|bác sĩ 115|nhân viên y tế|đội cấp cứu|cứu thương) (?:{adv} |vào |đậu |đỗ |ngoài |trước |cửa )*(?:đến|tới|toi|vào|đậu|đỗ|ở trước|trước cửa)(?: (?:{adv}|nơi|nhà|cửa|trước|đến))*|(?:thấy|nghe) (?:{adv} |tiếng )*(?:xe cấp cứu|xe cứu thương|còi hú|xe 115|còi xe|còi cấp cứu|còi)|họ đến rồi|xe (?:{adv} )*(?:đến|tới) (?:rồi|nơi)"],
   ["bye", "(?:cúp|tắt|gác|ngắt|dập|cất) (?:{adv} )*(?:máy|điện thoại)(?: (?:nha|đây|ạ|đã|trước|được))*(?! (?:không|đâu|xuống))|tạm biệt|bye|chào (?:chị|anh|em|cô)$|chào (?:{kin} )?(?:nha|nhé|ạ)$|thôi nha (?:chị|anh|em)"],
 ];
 
@@ -541,8 +608,8 @@ const CHANGES: [ActId, string][] = [
   ["woke-up", "(?:tỉnh|mở mắt) (?:{adv} |ra |táo )*(?:lại|dậy|rồi|ra|dần)|(?:đã|vừa|mới|giờ) (?:{adv} )*(?:tỉnh|mở mắt)|hồi tỉnh|(?:nói|cử động|phản ứng) (?:được |chuyện )*(?:lại|trở lại) (?:được )?rồi"],
   ["passed-out", "(?:giờ|tự nhiên|tự dưng|lại|vừa|mới|xong) (?:{adv} |lả đi )*(?:bất tỉnh|ngất|xỉu|im luôn|im re|lịm|không trả lời|không phản ứng|không biết gì|hôn mê|gọi không|mất ý thức|không tỉnh|không nói)|{not} (?:{adv} )*(?:trả lời|phản ứng|tỉnh|nói|biết gì) (?:{adv} |gì )*nữa|lả đi|lịm (?:đi|luôn)"],
   ["vomits", "(?:ói|nôn)(?! (?:nao|nóng))"],
-  ["got-worse", "(?:nặng|tệ|xấu|nguy|yếu) (?:{adv} )*(?:hơn|dần)|càng (?:ngày |lúc )?càng (?:tệ|nặng|xấu|yếu|khó|tím|nhiều|mệt|đỏ)|(?:tím|tái|xanh|nhợt|trắng) (?:{adv} )*(?:dần|tái|lại|bệch)|(?:trở|chuyển) (?:nặng|xấu)|không (?:{adv} )*(?:khá|đỡ|ổn) hơn"],
-  ["got-better", "(?:đỡ|khá|khoẻ|khỏe|ổn|tốt|khá hơn) (?:{adv} |nhiều |lại )*(?:rồi|nhiều|hơn|lên)|khá lên"],
+  ["got-worse", "(?:mặt|môi|người) (?:{adv} )*càng (?:lúc |ngày )?càng|yếu dần|lịm dần|(?:nặng|tệ|xấu|nguy|yếu) (?:{adv} )*(?:hơn|dần)|càng (?:ngày |lúc )?càng (?:tệ|nặng|xấu|yếu|khó|tím|nhiều|mệt|đỏ)|(?:tím|tái|xanh|nhợt|trắng) (?:{adv} )*(?:dần|tái|lại|bệch)|(?:trở|chuyển) (?:nặng|xấu)|không (?:{adv} )*(?:khá|đỡ|ổn) hơn"],
+  ["got-better", "(?:hồng hào|tỉnh táo|dễ chịu|thở dễ) (?:{adv} )*(?:lại|hơn)|(?:đỡ|khá|khoẻ|khỏe|ổn|tốt|khá hơn) (?:{adv} |nhiều |lại )*(?:rồi|nhiều|hơn|lên)|khá lên"],
   ["thing-out", "(?:cục|miếng|hạt|hột|xương|kẹo|viên|cái đó|dị vật|đồ ăn|thịt|đồng xu|nó) (?:{adv} |kẹo |thịt |đó |nhãn |cơm |xương |chôm chôm )*(?:văng|lòi|ra|rớt|rơi|tuột|bật|trôi|phun|lọt)(?: ra)?(?: (?:rồi|được|{adv}))*|(?:khạc|ho|nhổ|ói|nôn|nhả|phun|lấy) (?:{adv} |được )*(?:ra|cục|xương|miếng|dị vật) (?:{adv} )*(?:rồi|ra|được|cục|xương|miếng)?"],
   ["fit-over", "(?:hết|ngưng|ngừng|dừng|thôi|không|không còn|bớt) (?:{adv} )*(?:co )?giật|(?:co )?giật (?:{adv} )*(?:xong|hết|ngưng|ngừng|dừng)|cơn (?:co giật |động kinh )?(?:{adv} )*(?:qua|hết) rồi"],
 ];
@@ -561,7 +628,11 @@ function actsVi(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   no("cannot", f.awake?.value === "no" || !!f.breathing || acts.has("repeat") || facts > 1 || !!out.unknown.length || has("(?:tay|chân|đầu) (?:{adv} |trái |phải )*không (?:nhấc|cầm|cử động)|không đứng dậy|đi không nổi"));
   no("cannot", acts.has("cannot") && has("(?:{kin}) (?:{adv} )*(?:không )?(?:nhấc|đứng|đi|cầm|nói|làm)") && !has("(?:tôi|em|con|cháu|tay) ~4 (?:không|nặng)"));
   no("tired", (facts > 0 && !has("ấn|ép|nhấn")) || (!!f.breathing && f.breathing.value !== "none" && !has("ấn|ép|nhấn")) || (has("(?:ông|bà|mẹ|bố|vợ|chồng|anh|chị|bé) (?:{adv} |ấy |nội |ngoại |tôi |em )*mệt") && !has("ấn|ép|nhấn")));
-  no("afraid", facts > 1 || !has("sợ|lo|không dám|run|gãy xương ~3 (?:không|sao)"));
+  if (acts.has("afraid") && has("không dám|lỡ|sợ (?:làm )?(?:sai|gãy|đau)")) {
+    acts.delete("cannot");
+    acts.delete("tired");
+  }
+  no("afraid", facts > 1 || !has("sợ|lo|lỡ|không dám|run|gãy xương ~3 (?:không|sao)"));
   no("alone", asked === "people" || (!!f.people && !has("(?:một|1|mỗi|có) mình (?:tôi|em|con|cháu)")) || (has("(?:ông|bà|mẹ|bố|chú|cô|anh|chị) (?:{adv} |nội |ngoại |tôi |em )*(?:sống |ở )*(?:một|1) mình") && !has("mình (?:tôi|em|con|cháu)")));
   no("helper-here", facts > 1 || has("(?:cứu|giúp) (?:em|tôi|con|cháu|mẹ|ba|bố)?(?: {adv})* ?với|ai (?:{adv} |đó )*(?:giúp|phụ|cứu)|{not} (?:{adv} )*(?:có )?ai") || acts.has("crew-here") || acts.has("doctor-here"));
   no("doctor-here", has("(?:cần|gọi|kêu|xin|tìm|có ai) (?:{adv} |một |là )*(?:bác sĩ|y tá)|không (?:{adv} )*(?:có )?bác sĩ|bác sĩ (?:{adv} )*(?:không|bảo|nói|kê|dặn)"));

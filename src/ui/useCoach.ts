@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { loadManifest, recordingOf, voice } from "@/voice";
+import { loadManifest, loadPack, recordingOf, voice } from "@/voice";
 import { useLang } from "@/words";
 
 /** Between two sentences there is time to follow the first one, in milliseconds. */
@@ -46,6 +46,7 @@ export function useCoach(sentence: string | null, { praise, urgent }: { praise: 
     if (!loud) return;
     // The switch on the phone of the emergency call turns off the same voice.
     voice().muted = false;
+    void loadPack("practice", lang);
     return () => voice().stop();
-  }, [loud]);
+  }, [loud, lang]);
 }

@@ -34,3 +34,23 @@ export function wholeAddress(said: string, lang: Lang): Heard<"place"> | null {
   const from = said.normalize("NFC").indexOf(says);
   return { value: { says, enough: true, lacks: null }, quote: says, from, to: from + says.length };
 }
+
+/** What a place in Vietnam is called by, before its own name: a market, a hamlet, a tower, a roundabout. */
+const HEAD_VI = "chung cư|toà nhà|tòa nhà|toà|tòa|khu chung cư|khu dân cư|khu công nghiệp|khu đô thị|khu phố|khu|ký túc xá|nhà trọ|phòng trọ|nhà hàng|nhà thuốc|nhà thờ|nhà văn hoá|nhà văn hóa|nhà sách|nhà ga|khách sạn|quán cà phê|quán|tiệm|siêu thị|cửa hàng|công ty|xưởng|xí nghiệp|cây xăng|trạm xăng|trạm xe buýt|trạm|bến xe|bến tàu|bến phà|bến|ga|sân bay|sân bóng đá|sân bóng|sân vận động|sân|bưu điện|bệnh viện|phòng khám|trường tiểu học|trường mầm non|trường thpt|trường thcs|trường|đại học|cao đẳng|chợ|công viên|hồ bơi|hồ|cầu vượt|cầu|chân cầu|chùa|đình|đền|miếu|ngã tư|ngã ba|ngã năm|ngã sáu|vòng xoay|bùng binh|cao tốc|quốc lộ|tỉnh lộ|km|bãi biển|bãi|xóm|thôn|ấp|tổ|đội|buôn|bản|làng|xã|phường|kiệt|hẻm|ngõ|ngách|lô|big c|coopmart|lotte|vinhomes|landmark";
+const BESIDE_VI = "ngay|gần|cạnh|bên cạnh|kế|kế bên|sát|trước|trước cổng|trước cửa|sau|phía sau|sau lưng|đối diện|chỗ|dưới chân|dưới|trên|trong|cổng";
+const NO_NAME_VI = /(?:^|\s)(?:bị|ngất|xỉu|té|chảy|máu|thở|tỉnh|cứu|giúp|nhanh|không|chưa|rồi|đang|nằm|đau|tôi|tui|biết|nhớ|thấy|tới|đi|làm|chạy|của|nào|gì|đó|này|kia|lớn|nhỏ)(?=\s|$)/iu;
+const PLACE_VI = new RegExp(String.raw`^\s*${START_VI}(?:đang\s+ở\s+)?((?:(?:${BESIDE_VI})\s+){0,2}(?:${HEAD_VI})\s+(.{2,80}?))\s*[.!]?\s*$`, "iu");
+const NUMBERED_VI = new RegExp(String.raw`^\s*${START_VI}((?:(?:${BESIDE_VI})\s+)?\d[\da-z/]*\s+(?:${HEAD_VI})\s+(.{2,80}?))\s*[.!]?\s*$`, "iu");
+
+/**
+ * The whole answer to "where are you?" when it is the name of a place from its first to its last word. The
+ * rules for sentences stop at every word that could mean something else, and a hamlet may be called anything.
+ */
+export function namedPlace(said: string): Heard<"place"> | null {
+  const text = said.normalize("NFC");
+  const m = PLACE_VI.exec(text) ?? NUMBERED_VI.exec(text);
+  // A commune has twenty villages. Without one of them, or a number, nobody finds the house.
+  if (!m || NO_NAME_VI.test(m[2]) || m[1].split(/\s+/).length > 14 || (/^(?:xã|phường|làng)\s/iu.test(m[1]) && !/\d/.test(m[1]))) return null;
+  const from = text.indexOf(m[1]);
+  return { value: { says: m[1], enough: true, lacks: null }, quote: m[1], from, to: from + m[1].length };
+}

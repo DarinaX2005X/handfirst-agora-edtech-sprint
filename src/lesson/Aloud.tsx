@@ -7,9 +7,9 @@ import { useLang, useWords } from "@/words";
 import styles from "./Lesson.module.css";
 
 /** One or several sentences of the lesson to listen to. The button is there only when exactly these words have been recorded. */
-export function Aloud({ said }: { said: Text | readonly Text[] }) {
+export function Aloud({ said, pack }: { said: Text | readonly Text[]; pack?: string }) {
   const t = useWords().lesson;
-  const line = useVoice(said, useLang());
+  const line = useVoice(said, useLang(), pack);
   if (!line.there) return null;
   return (
     <button

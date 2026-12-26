@@ -1,6 +1,6 @@
 import type { Check, Said, Understand, Understanding } from "../types";
 import { understandEn } from "./en";
-import { wholeAddress } from "./address";
+import { namedPlace, wholeAddress } from "./address";
 import { isCheck } from "./text";
 import { understandVi } from "./vi";
 
@@ -117,6 +117,10 @@ function plain(said: Said): Understanding {
     if (place) return { ...NOTHING, facts: { place } };
   }
   const own = apart(said, rules({ ...said, text }), rules);
+  if (said.lang === "vi" && said.asked === "place" && !own.facts.place?.value.enough && !own.facts.happened && !own.facts.awake && !own.facts.breathing) {
+    const place = namedPlace(text);
+    if (place) return { ...NOTHING, facts: { place } };
+  }
   if (Object.keys(own.facts).length || said.lang === "vi" || !VIETNAMESE.test(text)) return own;
   // Somebody reads the site in English and shouts in the own language.
   const other = apart(said, understandVi({ ...said, text }), understandVi);

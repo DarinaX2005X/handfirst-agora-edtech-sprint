@@ -14,6 +14,7 @@ export function useTalk(options: TalkOptions & { key?: string | number }): { tal
   const [, tick] = useState(0);
   const again = useCallback(() => tick((n) => n + 1), []);
   useEffect(() => {
+    talk.warm();
     const off = [talk.onState(again), talk.call.onState(again)];
     return () => {
       for (const f of off) f();

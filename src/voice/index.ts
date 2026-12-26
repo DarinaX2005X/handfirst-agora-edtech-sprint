@@ -1,5 +1,6 @@
 import { sound } from "@/call/hearing";
 import type { Lang } from "@/call/types";
+import { find, knownFrom, packUrl, unpack, type Known, type Manifest } from "./pack";
 
 /**
  * Plays recorded lines. What has no recording yet is not spoken: then the same time passes in silence, so
@@ -11,20 +12,8 @@ export interface Recorded {
   file: string;
   ms: number;
 }
-/** public/voice/en.json: the name of a line, then the name of its file and its length in milliseconds. */
-export type Manifest = Record<string, [id: string, ms: number]>;
+export { packUrl, wordsId, type Manifest } from "./pack";
 
-/** A short name for a sentence. tools/voice/speak.py makes the same one. */
-export function wordsId(text: string, lang: Lang): string {
-  let h = 0x811c9dc5;
-  for (const c of `${lang} ${text.normalize("NFC")}`) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193) >>> 0;
-  return h.toString(36);
-}
-
-interface Known {
-  byKey: Map<string, [id: string, ms: number]>;
-  byWords: Map<string, [id: string, ms: number]>;
-}
 const known: Partial<Record<Lang, Known>> = {};
 const asked: Partial<Record<Lang, Promise<void>>> = {};
 
@@ -34,9 +23,7 @@ export function loadManifest(lang: Lang): Promise<void> {
     .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : {}))
     .catch(() => ({}))
     .then((m: Manifest) => {
-      const all = Object.entries(m);
-      // Two people may say the same words. The second one's file has a number behind the name.
-      known[lang] = { byKey: new Map(all), byWords: new Map(all.map(([, r]): [string, [string, number]] => [r[0].split("-")[0], r]).reverse()) };
+      known[lang] = knownFrom(m);
     }));
 }
 
@@ -44,9 +31,7 @@ export function loadManifest(lang: Lang): Promise<void> {
 export function recordingOf(text: string | null, lang: Lang, key?: string): Recorded | null {
   const k = known[lang];
   if (!k) return null;
-  const words = text === null ? null : wordsId(text, lang);
-  const named = key ? k.byKey.get(key) : undefined;
-  const r = named && (words === null || named[0].split("-")[0] === words) ? named : words && k.byWords.get(words);
+  const r = find(k, text, lang, key);
   return r ? { file: `${lang}/${r[0]}.mp3`, ms: r[1] } : null;
 }
 
@@ -106,6 +91,33 @@ function fetchFile(file: string): Promise<ArrayBuffer | null> {
   }
   return p;
 }
+const packs = new Map<string, Promise<boolean>>();
+/**
+ * Loads many recordings with one request, see src/voice/lists.ts for the names. Works before the first click.
+ * False when it did not come: then every line is fetched by itself as soon as it is needed.
+ */
+export function loadPack(name: string, lang: Lang, urgent = false): Promise<boolean> {
+  const id = `${name}.${lang}`;
+  let p = packs.get(id);
+  if (!p) {
+    p = fetch(packUrl(name, lang), { priority: urgent ? "high" : "low" })
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null)
+      .then((b) => {
+        const inside = b ? unpack(b) : new Map<string, ArrayBuffer>();
+        for (const [k, bytes] of inside) {
+          const file = `${lang}/${k}.mp3`;
+          arrived.set(file, bytes);
+          files.set(file, Promise.resolve(bytes));
+        }
+        if (!inside.size) packs.delete(id);
+        return inside.size > 0;
+      });
+    packs.set(id, p);
+  }
+  return p;
+}
+
 /** A whole street has hundreds of lines. Six at a time leave room for everything else that loads. */
 function turn(): Promise<void> {
   if (running < 6) {
@@ -261,8 +273,8 @@ export interface Speaking {
 export interface Crowd {
   /** Call it from the first click, or no browser lets it sound. */
   unlock(): void;
-  /** Loads what somebody may say soon. Give the whole scene behind its loading screen. */
-  ready(texts: Record<Lang, string>[], lang: Lang): Promise<void>;
+  /** Loads what somebody may say soon, with the name of a pack in one request. Give the whole scene behind its loading screen. */
+  ready(texts: Record<Lang, string>[], lang: Lang, pack?: string): Promise<void>;
   /** Where the player stands and looks: call it with every frame. `ahead` needs no particular length. */
   hear(at: Spot, ahead: Spot): void;
   /**
@@ -298,8 +310,10 @@ class People implements Crowd {
     wake();
   }
 
-  async ready(texts: Record<Lang, string>[], lang: Lang) {
-    await loadManifest(lang);
+  async ready(texts: Record<Lang, string>[], lang: Lang, pack?: string) {
+    const [, packed] = await Promise.all([loadManifest(lang), pack ? loadPack(pack, lang, true) : false]);
+    // What the pack leaves out is seldom said, and comes by itself when it is.
+    if (packed) return;
     await Promise.all(texts.map((t) => recordingOf(t[lang], lang)).map((r) => r && fetchFile(r.file)));
   }
 
