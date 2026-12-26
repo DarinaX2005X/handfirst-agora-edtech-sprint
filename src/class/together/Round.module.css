@@ -177,6 +177,7 @@
 }
 
 .cards li[data-job="push"] {
+  z-index: 2;
   background: var(--shirt-deep);
   box-shadow: 0 5px 0 #7e0f2e;
   color: var(--paper);
