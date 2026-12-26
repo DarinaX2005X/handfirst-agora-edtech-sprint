@@ -35,7 +35,7 @@ export function Camera() {
         <li>
           <h3>{t.blind}</h3>
           <p>
-            {t.miss} {say.notMeasured.depth}. {say.notMeasured.release}. {say.notMeasured["place-on-chest"]}.
+            {say.notMeasured.depth}. {say.notMeasured.release}. {say.notMeasured["place-on-chest"]}. {t.miss}
           </p>
         </li>
       </ul>

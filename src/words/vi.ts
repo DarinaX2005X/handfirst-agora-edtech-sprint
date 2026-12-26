@@ -130,7 +130,7 @@ export const vi: Words = {
     private: "Hình ảnh không gửi đi đâu cả",
     privateLine: "Hình được chuyển thành các điểm ngay trong trình duyệt rồi bỏ đi. Không lưu lại hình nào.",
     blind: "Những điều camera không biết được",
-    miss: "Camera có thể đếm sót. Trong lần thử gần nhất với phim quay những người nó chưa từng thấy, nó sót 7 trên 69 lần ép.",
+    miss: "Camera cũng có thể đếm sót: trong lần thử gần nhất, với phim quay những người nó chưa từng thấy, nó sót 7 trên 69 lần ép.",
   },
   calling: {
     start: "Bắt đầu gọi",

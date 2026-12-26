@@ -124,7 +124,7 @@ export const en = {
     private: "Your picture is not sent anywhere",
     privateLine: "It is turned into points inside your browser and then thrown away. No picture is kept.",
     blind: "What a camera cannot tell you",
-    miss: "It can miss a push. In the last test with films of people it had never seen, it missed 7 of 69.",
+    miss: "It can also miss a push: in the last test, with films of people it had never seen, it missed 7 of 69.",
   },
   calling: {
     start: "Make the call",
