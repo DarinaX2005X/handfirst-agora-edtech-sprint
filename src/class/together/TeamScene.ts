@@ -186,13 +186,13 @@ export class TeamScene implements Shot {
       case "call":
         return { x: -1.9, z: -0.1, turn: 0.42 };
       case "fetch":
-        return this.fetch === "going" ? { x: 2.35, z: -0.35, turn: 0.95 } : { x: 0.02, z: -0.18, turn: 0 };
+        return this.fetch === "going" ? { x: 4.6, z: -0.5, turn: 1.35 } : { x: 0.02, z: -0.18, turn: 0 };
       case "door":
-        return { x: 2.1, z: -1.0, turn: -0.35 };
+        return { x: 1.85, z: -1.0, turn: -0.35 };
       case "watch":
         return { x: -1.18, z: -1.0, turn: 0.42 };
       default:
-        return [{ x: 1.12, z: -1.15, turn: -0.3 }, { x: -1.95, z: -1.1, turn: 0.4 }, { x: 0.15, z: -1.42, turn: 0 }][nth % 3];
+        return [{ x: -2, z: -1.1, turn: 0.4 }, { x: 1.12, z: -1.15, turn: -0.3 }, { x: 0.15, z: -1.42, turn: 0 }][nth % 3];
     }
   }
 

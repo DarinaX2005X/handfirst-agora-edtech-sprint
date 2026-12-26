@@ -55,6 +55,15 @@ describe("four people", () => {
     expect(seen.at(-1)!.phase).toBe("over");
   });
 
+  it("lets nobody lose a task beside the cushion to somebody else", () => {
+    const { seen } = run();
+    for (let i = 1; i < seen.length; i++)
+      for (const who of team) {
+        const [a, b] = [seen[i - 1].jobs[who], seen[i].jobs[who]];
+        if (["watch", "door", "room"].includes(a) && ["watch", "door", "room"].includes(b)) expect(b).toBe(a);
+      }
+  });
+
   it("measures how long nobody pushed, and why", () => {
     const { drill } = run();
     const o = drill.outcome();

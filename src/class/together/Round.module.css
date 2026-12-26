@@ -172,6 +172,10 @@
   text-wrap: balance;
 }
 
+.cards li:is([data-job="push"], [data-job="next"]) {
+  z-index: 1;
+}
+
 .cards li[data-job="push"] {
   background: var(--shirt-deep);
   box-shadow: 0 5px 0 #7e0f2e;

@@ -102,6 +102,8 @@ export class Drill {
   private shockAt: number | null = null;
   private due: number | null = null;
   private k = 0;
+  /** The tasks beside the cushion, and who has them. */
+  private readonly spare = new Map<string, Job>();
 
   constructor(
     readonly people: readonly string[],
@@ -215,14 +217,20 @@ export class Drill {
 
   private jobs(): Record<string, Job> {
     const near = this.changeIn() !== null;
-    const spare: Job[] = ["door", "watch", "room"];
     const jobs: Record<string, Job> = {};
+    const spare: string[] = [];
     for (const who of this.people) {
       if (who === this.pusher) jobs[who] = "push";
       else if (who === this.caller && !this.called) jobs[who] = "call";
       else if (who === this.fetcher && this.fetch !== "done") jobs[who] = "fetch";
       else if (who === this.next && (near || this.many < 4)) jobs[who] = "next";
-      else jobs[who] = spare.shift() ?? "room";
+      else spare.push(who);
+    }
+    // Whoever has such a task keeps it. A task that wanders from one to another is done by nobody.
+    for (const who of [...this.spare.keys()]) if (!spare.includes(who)) this.spare.delete(who);
+    for (const who of spare) {
+      if (!this.spare.has(who)) this.spare.set(who, (["watch", "door"] as Job[]).find((j) => ![...this.spare.values()].includes(j)) ?? "room");
+      jobs[who] = this.spare.get(who)!;
     }
     return jobs;
   }
