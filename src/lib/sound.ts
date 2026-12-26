@@ -39,6 +39,25 @@ export function knock(good: boolean) {
   tap.start(now);
 }
 
+/** Told by ear, for a phone that lies under a cushion: two rising tones for ready, three falling ones for the end. */
+export function chime(what: "ready" | "over") {
+  if (!audio || audio.state !== "running") return;
+  const notes = what === "ready" ? [523, 784] : [784, 659, 523];
+  notes.forEach((pitch, i) => {
+    const at = audio!.currentTime + 0.02 + i * 0.2;
+    const tone = audio!.createOscillator();
+    const level = audio!.createGain();
+    tone.type = "triangle";
+    tone.frequency.value = pitch;
+    level.gain.setValueAtTime(0.0001, at);
+    level.gain.exponentialRampToValueAtTime(0.4, at + 0.015);
+    level.gain.exponentialRampToValueAtTime(0.0001, at + 0.34);
+    tone.connect(level).connect(audio!.destination);
+    tone.start(at);
+    tone.stop(at + 0.36);
+  });
+}
+
 let warmed: Promise<void> | null = null;
 
 /**

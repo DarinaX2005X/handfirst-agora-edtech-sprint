@@ -102,11 +102,12 @@ export abstract class Room implements Shot {
   constructor(
     protected readonly views: Record<string, View>,
     first: string,
+    land: { ground?: Parameters<typeof ground>[3]; wall?: Parameters<typeof wall>[1] } = {},
   ) {
     this.picture = first;
     this.view = structuredClone(views[first]);
     this.fromView = structuredClone(views[first]);
-    this.scene.add(ground(this.lamp, this.pulse), wall(this.lamp));
+    this.scene.add(ground(this.lamp, this.pulse, 0, land.ground), wall(this.lamp, land.wall));
   }
 
   protected put<T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T {

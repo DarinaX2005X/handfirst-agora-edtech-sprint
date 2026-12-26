@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { bone } from "../bones";
-import type { Person } from "../figure";
 import { type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
 import { type HandPose, pointOn, type Pose, solve, wayOn } from "../pose";

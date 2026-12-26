@@ -35,6 +35,8 @@ export const vi: Words = {
     counts: "Trang web kiểm tra",
     cannot: "Không kiểm tra được",
     open: "Mở bài học",
+    also: "Còn hai bài nữa để học:",
+    more: { "baby-choking": "Khi em bé bị hóc", "recovery-position": "Đặt người bệnh nằm nghiêng an toàn" },
     of: {
       compressions: {
         name: "Ép tim",
@@ -255,6 +257,7 @@ export const vi: Words = {
     begin: "Bắt đầu",
     why: "Vì sao",
     cushion: "Cái gối",
+    home: "Ở nhà",
     safe: "Ở đây không gọi đi số nào.",
     erase: "Xóa",
     ambulance: "là số cấp cứu ở",
@@ -308,7 +311,11 @@ export const vi: Words = {
     retry: "Thử lại",
     other: "Chọn cách khác",
     next: "Kỹ năng khác",
+    alone: "Bài này chưa có gì kiểm tra được. Làm thật chậm hai lần, vừa làm vừa nói to từng bước.",
     under: "Đặt điện thoại ngay dưới giữa cái gối, úp màn hình xuống, rồi bắt đầu ép.",
+    tones: "Hai tiếng báo là máy đã sẵn sàng. Mỗi lần ép có một tiếng gõ. Ba tiếng báo là hết giờ.",
+    ready2: "Ép đi",
+    hold: "Giữ ngón tay ở đây hai giây để kết thúc",
     result: {
       title: "Kết quả của bạn",
       exampleTitle: "Kết quả của ví dụ",

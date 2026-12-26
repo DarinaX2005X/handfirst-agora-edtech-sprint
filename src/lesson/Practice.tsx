@@ -3,12 +3,12 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Lesson } from "@/lessons/types";
 import { finished, keep } from "@/lib/runs";
-import { wakeSound } from "@/lib/sound";
+import { chime, wakeSound } from "@/lib/sound";
 import { loadExample } from "@/practice";
 import { PRACTICES } from "@/practice/info";
 import { usePractice } from "@/practice/react";
 import type { FailureCode, Practice as Session, PracticeId, PracticeState, Recording } from "@/practice/types";
-import { Action } from "@/ui/Action";
+import { Action, ActionLink } from "@/ui/Action";
 import { Board } from "@/ui/Board";
 import { ExamplePicture } from "@/ui/ExamplePicture";
 import { drawLines } from "@/ui/lines";
@@ -19,6 +19,7 @@ import { CameraSession } from "./camera";
 import { Led } from "./Led";
 import styles from "./Practice.module.css";
 import { Result } from "./Result";
+import { Sheet } from "./Sheet";
 import { Square } from "./Square";
 
 /** `beat` measures nothing: it keeps the time for somebody whose hands nothing here can see. */
@@ -125,6 +126,28 @@ function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: Pi
           </button>
         )}
       </p>
+    </div>
+  );
+}
+
+/** The end of a lesson whose movements nothing here can check: how to practise them all the same. */
+export function AtHome({ lesson }: { lesson: Lesson }) {
+  const t = useWords().practice;
+  const text = useText();
+  return (
+    <div className={styles.choice}>
+      <h1>{t.title}</h1>
+      <p>{text(lesson.home.prepare)}</p>
+      <ul className={styles.things}>
+        <li>{text(lesson.home.things)}</li>
+      </ul>
+      <p>{text(lesson.home.safety)}</p>
+      <p>{t.alone}</p>
+      <div>
+        <ActionLink href="/#skills" size="large" wide>
+          {t.next}
+        </ActionLink>
+      </div>
     </div>
   );
 }
@@ -325,7 +348,15 @@ function UnderCushion({ id, back, pick }: { id: PracticeId; back: () => void; pi
   const options = useMemo(() => ({ way: "phone" as const }), []);
   const { practice, state } = usePractice(id, options);
   const idle = state.stage === "idle";
+  const { stage } = state;
+  const lies = stage === "placing" || stage === "ready" || stage === "doing";
+  const over = stage === "finished";
+  useEffect(() => {
+    if (over) chime("over");
+  }, [over]);
   return (
+    <>
+    {lies && <Sheet state={state} stop={() => practice.stop()} />}
     <Running
       practice={practice}
       state={state}
@@ -335,6 +366,7 @@ function UnderCushion({ id, back, pick }: { id: PracticeId; back: () => void; pi
         idle ? (
           <div className={styles.cover}>
             <p>{t.under}</p>
+            <p>{t.tones}</p>
             <Action tone="paper" onClick={() => void practice.start()}>
               {words.lesson.begin}
             </Action>
@@ -343,8 +375,9 @@ function UnderCushion({ id, back, pick }: { id: PracticeId; back: () => void; pi
           <Stuck text={say.failure[state.failure ?? "broken"]} why={state.failure} id={id} retry={() => void practice.start()} pick={pick} />
         ) : null
       }
-      picture={<div className={styles.under}>{state.stage !== "doing" && !idle && <p>{t.under}</p>}</div>}
+      picture={<div className={styles.under} />}
     />
+    </>
   );
 }
 

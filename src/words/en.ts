@@ -29,6 +29,8 @@ export const en = {
     counts: "The site checks",
     cannot: "It cannot check",
     open: "Open the lesson",
+    also: "Two more lessons:",
+    more: { "baby-choking": "When a baby chokes", "recovery-position": "Turning somebody onto the side" },
     of: {
       compressions: {
         name: "Chest compressions",
@@ -253,6 +255,7 @@ export const en = {
     begin: "Begin",
     why: "Why",
     cushion: "Cushion",
+    home: "At home",
     safe: "Nothing is dialled here.",
     erase: "Delete",
     ambulance: "is the ambulance in",
@@ -305,7 +308,11 @@ export const en = {
     retry: "Try again",
     other: "Choose another way",
     next: "Another skill",
+    alone: "Nothing here can check this one. Do it twice, slowly, and say each step aloud.",
     under: "Lay the phone under the middle of the cushion, screen down, and start pushing.",
+    tones: "Two tones say that it is ready. Every push gives a knock. Three tones say that the minute is over.",
+    ready2: "Push now",
+    hold: "Hold a finger here for two seconds to finish",
     result: {
       title: "This is how it went",
       exampleTitle: "This is how the example went",

@@ -1,0 +1,62 @@
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--floor-deep);
+  color: var(--paper);
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sheet strong {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: min(46vw, 34svh);
+  line-height: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet p {
+  max-width: 20em;
+  font-size: 1.3125rem;
+  font-weight: 600;
+}
+
+.hold {
+  position: absolute;
+  inset: auto 16px 20px;
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+  padding: 10px 20px;
+  border-radius: 20px;
+  background: var(--floor);
+  overflow: hidden;
+  font-weight: 650;
+}
+
+.hold i {
+  position: absolute;
+  inset: 0;
+  background: var(--wall);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.2s;
+}
+
+.sheet[data-held] .hold i {
+  transform: none;
+  transition: transform 2s linear;
+}
+
+.hold span {
+  position: relative;
+}

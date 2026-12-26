@@ -15,7 +15,7 @@ import { SourceLine } from "@/ui/SourceLine";
 import { useText, useWords } from "@/words";
 import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
-import { Practice, practiceOf } from "./Practice";
+import { AtHome, Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
 import { CAST, ROOMS } from "./rooms";
 import { Task } from "./tasks";
@@ -34,7 +34,8 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   const [covered, setCovered] = useState(false);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const practice = practiceOf(lesson);
-  const last = lesson.steps.length - (practice ? 0 : 1);
+  /** After the steps comes the practice, or what one can do at home where nothing can check it. */
+  const last = lesson.steps.length;
   const step = at < lesson.steps.length ? lesson.steps[at] : null;
 
   useStage(
@@ -76,7 +77,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));
   };
   const ready = done.has(id);
-  const names = [...lesson.steps.map((s) => ({ id: s.id, name: say(s.name) })), ...(practice ? [{ id: "practice", name: t.cushion }] : [])];
+  const names = [...lesson.steps.map((s) => ({ id: s.id, name: say(s.name) })), { id: "practice", name: practice ? t.cushion : t.home }];
 
   return (
     <Room.Provider value={room}>
@@ -127,7 +128,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
             </div>
           </div>
         ) : (
-          practice && <Practice lesson={lesson} id={practice} onCover={setCovered} />
+          practice ? <Practice lesson={lesson} id={practice} onCover={setCovered} /> : <AtHome lesson={lesson} />
         )}
       </main>
       <nav className={styles.way} aria-label={say(lesson.title)}>

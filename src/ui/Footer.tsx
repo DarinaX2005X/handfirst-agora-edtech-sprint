@@ -27,6 +27,11 @@ export function Footer() {
               <Way href={lessonAt(s.id) ?? "/#skills"}>{words.skills.of[s.id].name}</Way>
             </li>
           ))}
+          {(["baby-choking", "recovery-position"] as const).map((id) => (
+            <li key={id}>
+              <Way href={lessonAt(id)!}>{words.skills.more[id]}</Way>
+            </li>
+          ))}
         </ul>
       </nav>
       <nav aria-label={t.site}>

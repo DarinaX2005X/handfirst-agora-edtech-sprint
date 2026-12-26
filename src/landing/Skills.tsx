@@ -12,8 +12,12 @@ import { ActionLink } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { Switch } from "@/ui/Switch";
 import { useWords } from "@/words";
+import { Way } from "@/words/way";
 import { aimAt } from "./frame";
 import styles from "./Skills.module.css";
+
+/** Lessons for which nothing can check a practice yet. */
+const MORE = ["baby-choking", "recovery-position"] as const;
 
 export function Skills() {
   const t = useWords().skills;
@@ -127,6 +131,14 @@ export function Skills() {
           )}
         </dl>
       </div>
+      <p className={styles.also}>
+        <span>{t.also}</span>
+        {MORE.map((id) => (
+          <Way key={id} href={lessonAt(id)!}>
+            {t.more[id]}
+          </Way>
+        ))}
+      </p>
     </section>
   );
 }
