@@ -53,9 +53,9 @@ export function loadManifest(): Promise<Manifest> {
   manifest ??= fetch("/voice/manifest.json")
     .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : { lines: {} }))
     .catch(() => ({ lines: {} }))
-    .then((m) => {
+    .then((m: Manifest) => {
       known = m;
-      const all = Object.values(m.lines).flatMap((l) => Object.values(l) as Recorded[]);
+      const all = Object.values(m.lines).flatMap((l) => Object.values(l));
       spoken = new Map(all.map((r): [string, Recorded] => [r.of, r]));
       return m;
     });
