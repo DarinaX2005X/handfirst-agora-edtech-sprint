@@ -667,7 +667,7 @@ export const SOURCES = {
     url: "https://www.gov.uk/foreign-travel-advice/china/getting-help",
   },
   "gov-usa": {
-    title: "the United States",
+    title: "United States",
     by: "UK Government, getting help abroad",
     date: null,
     url: "https://www.gov.uk/foreign-travel-advice/usa/getting-help",

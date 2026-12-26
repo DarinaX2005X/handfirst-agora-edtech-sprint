@@ -9,7 +9,7 @@ import { stillWanted, useStage } from "@/stage/useStage";
 import { Action, ActionLink } from "@/ui/Action";
 import { LESSON } from "@/ui/links";
 import { Pace } from "@/ui/Pace";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import styles from "./Hero.module.css";
 import { fitHero } from "./frame";
 
@@ -18,7 +18,8 @@ const HER_RATE = 110;
 const PATIENCE = 3200;
 
 export function Hero() {
-  const t = en.hero;
+  const words = useWords();
+  const t = words.hero;
   const canvas = useRef<HTMLCanvasElement>(null);
   const hands = useRef({ held: false, since: 0, pushes: [] as number[], landed: false });
   const [ready, setReady] = useState(false);
@@ -115,7 +116,7 @@ export function Hero() {
 
   return (
     <section className={styles.hero} data-ready={ready || undefined}>
-      <h1 className={styles.name}>{en.name}</h1>
+      <h1 className={styles.name}>{words.name}</h1>
       <canvas ref={canvas} className={styles.scene} role="img" aria-label={t.scene} />
       <button type="button" className={styles.chest} aria-label={t.push} onPointerDown={down} tabIndex={-1} />
       <div className={styles.column}>

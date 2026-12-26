@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import type { Lang } from "@/words";
+import type { Lang } from "@/words/address";
+import { about } from "@/words/about";
 
 type Page = { title: string; line?: string };
 
@@ -20,10 +20,14 @@ const PAGES = {
   },
 } satisfies Record<string, Record<Lang, Page>>;
 
+const ADDRESS: Record<keyof typeof PAGES, string> = { make: "/trainers/new", lead: "/trainers/class", enter: "/class", door: "/class/me" };
+
 /** These addresses hold a key or lead to people, so no search engine and no other page may learn them. */
 const SECRET: (keyof typeof PAGES)[] = ["lead", "door"];
 
-export function metaOf(page: keyof typeof PAGES, lang: Lang): Metadata {
-  const { title, line }: Page = PAGES[page][lang];
-  return { title, description: line, ...(SECRET.includes(page) ? { robots: { index: false }, referrer: "no-referrer" as const } : {}) };
+export function metaOf(page: keyof typeof PAGES) {
+  const { en, vi }: Record<Lang, Page> = PAGES[page];
+  const line = en.line && vi.line ? { en: en.line, vi: vi.line } : undefined;
+  const secret = SECRET.includes(page);
+  return about(secret ? null : ADDRESS[page], { en: en.title, vi: vi.title }, line, secret ? { robots: { index: false }, referrer: "no-referrer" } : undefined);
 }

@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import { Spring } from "@/stage/spring";
 import { kept } from "@/stage/keep";
 import { useStage } from "@/stage/useStage";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import styles from "./CushionFloor.module.css";
 import { aimAt } from "./frame";
 
 /** The floor of the first screen with a cushion on it. It can be pushed. */
 export function CushionFloor({ from = 0.42 }: { from?: number }) {
+  const words = useWords();
   const canvas = useRef<HTMLCanvasElement>(null);
   const hand = useRef({ held: false, since: -1e9, landed: true });
 
@@ -56,7 +57,7 @@ export function CushionFloor({ from = 0.42 }: { from?: number }) {
       ref={canvas}
       className={styles.floor}
       role="img"
-      aria-label={en.closing.scene}
+      aria-label={words.closing.scene}
       onPointerDown={() => {
         hand.current = { held: true, since: performance.now(), landed: false };
       }}

@@ -10,7 +10,7 @@ import { CLAIMS } from "@/data/sources";
 import { Action } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { Pace } from "@/ui/Pace";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import { aimAt } from "./frame";
 import styles from "./Return.module.css";
 
@@ -18,7 +18,8 @@ const TIMES = 10;
 
 /** The rhythm from memory: ten pushes without any number, and only then the speed. */
 export function Return() {
-  const t = en.again;
+  const words = useWords();
+  const t = words.again;
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Pad | null>(null);
   const hand = useRef({ held: false, since: -1e9, landed: true });
@@ -123,7 +124,7 @@ export function Return() {
                 }}
                 onKeyUp={() => (hand.current.held = false)}
               >
-                {en.hero.push}
+                {words.hero.push}
               </Action>
             </>
           ) : (

@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { knock } from "@/lib/sound";
 import type { Practice, PracticeState, Reading, Rep } from "@/practice/types";
-import { useWords } from "@/words";
+import { useDecimal, useWords } from "@/words";
 import { useSay } from "@/words/say";
 import { Beats } from "./Beats";
 import styles from "./Board.module.css";
@@ -30,6 +30,7 @@ type Props = {
 export function Board({ practice, state, picture, note, aspect, sound, cover, live, foot }: Props) {
   const words = useWords();
   const say = useSay();
+  const decimal = useDecimal();
   const t = words.board;
   const [loud, setLoud] = useState(!!sound);
   const [reps, setReps] = useState<Rep[]>([]);
@@ -87,7 +88,7 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
           {rows.map((r) => (
             <div key={r.id} data-stands={running && off(r) ? "off" : undefined}>
               <dt>{say.reading[r.id]}</dt>
-              <dd>{running ? spoken(r, t) : t.later}</dd>
+              <dd>{running ? spoken(r, t, (v, digits) => `${decimal(v, digits)} ${say.unit.seconds}`) : t.later}</dd>
             </div>
           ))}
         </dl>
@@ -116,12 +117,12 @@ function shown(r: Reading | undefined): string {
 const off = (r: Reading) => (r.id === "pause" ? !!r.value : r.stands === "below" || r.stands === "above");
 
 /** A reading beside the main number, as a word where a word says more. */
-function spoken(r: Reading, t: ReturnType<typeof useWords>["board"]): string {
-  if (r.id === "pause") return r.value ? `${r.value.toFixed(1)} s` : t.no;
+function spoken(r: Reading, t: ReturnType<typeof useWords>["board"], seconds: (value: number, digits: number) => string): string {
+  if (r.id === "pause") return r.value ? seconds(r.value, 1) : t.no;
   if (r.value === null) return t.unseen;
   if (r.id === "arms") return r.stands === "below" ? t.bent : t.straight;
   if (r.id === "swing") return r.stands === "below" ? t.pat : t.blow;
-  if (r.unit === "seconds") return `${Math.round(r.value)} s`;
+  if (r.unit === "seconds") return seconds(r.value, 0);
   if (r.unit === "share") return `${Math.round(r.value * 100)}%`;
   return `${Math.round(r.value)}`;
 }

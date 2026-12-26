@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { lessonAt } from "@/data/open";
 import type { PracticeId } from "@/practice/types";
 import { ActionLink } from "@/ui/Action";
 import { useSay } from "@/words/say";
+import { Way } from "@/words/way";
 import { api, reason } from "../api";
 import { useDays } from "../days";
 import { latest } from "../insight";
@@ -89,7 +89,7 @@ export function Mine({ view, token, onChange, onLeave }: Props) {
             );
             return (
               <li key={p} data-done={!!last || undefined}>
-                {href ? <Link href={href}>{inside}</Link> : <div>{inside}</div>}
+                {href ? <Way href={href}>{inside}</Way> : <div>{inside}</div>}
               </li>
             );
           })}

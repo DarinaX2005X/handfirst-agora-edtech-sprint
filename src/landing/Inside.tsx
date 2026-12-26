@@ -7,7 +7,7 @@ import { CLAIMS } from "@/data/sources";
 import { insideScene, insideStates } from "@/stage/ready";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { SourceLine } from "@/ui/SourceLine";
-import { useWords } from "@/words";
+import { useDecimal, useWords } from "@/words";
 import { aimAt } from "./frame";
 import styles from "./Inside.module.css";
 
@@ -25,20 +25,23 @@ export function InsideView({ onDepth, lesson }: Props) {
   const handle = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   /** Many times a second, so it goes straight to the page. */
+  const decimal = useDecimal();
+  const speak = useRef(decimal);
   const write = (cm: number) => {
     const b = box.current;
     if (!b || !handle.current || !figure.current) return;
     b.style.setProperty("--cm", cm.toFixed(3));
-    const text = cm.toFixed(1);
+    const text = speak.current(cm);
     if (figure.current.textContent === text) return;
     figure.current.textContent = text;
     b.dataset.state = cm < DEEP.min - 0.05 ? "shallow" : cm > DEEP.max + 0.05 ? "deep" : "good";
-    handle.current.setAttribute("aria-valuenow", text);
+    handle.current.setAttribute("aria-valuenow", cm.toFixed(1));
     handle.current.setAttribute("aria-valuetext", `${text} cm`);
   };
   const told = useRef(onDepth);
   useEffect(() => {
     told.current = onDepth;
+    speak.current = decimal;
   });
 
   useStage(
@@ -166,7 +169,7 @@ export function InsideView({ onDepth, lesson }: Props) {
         }}
       >
         <b>
-          <span ref={figure}>0.0</span>
+          <span ref={figure}>{decimal(0)}</span>
           <small>{t.cm}</small>
         </b>
       </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { Lesson } from "@/lessons/types";
 import type { LessonScene } from "@/stage/scenes/room";
@@ -8,10 +7,12 @@ import { kept, warmUp } from "@/stage/keep";
 import { insideScene, insideStates, watchScene, watchStates } from "@/stage/ready";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { Action } from "@/ui/Action";
+import { LangSwitch } from "@/ui/LangSwitch";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
 import { SourceLine } from "@/ui/SourceLine";
 import { useText, useWords } from "@/words";
+import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
 import { Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
@@ -79,11 +80,14 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     <Room.Provider value={room}>
       <Opening />
       <header className={styles.top}>
-        <Link href="/" className={styles.home} aria-label={words.name}>
+        <Way href="/" className={styles.home} aria-label={words.name}>
           <Mark size={34} />
           <span aria-hidden="true">{words.name}</span>
-        </Link>
-        <p>{say(lesson.title)}</p>
+        </Way>
+        <div className={styles.at}>
+          <LangSwitch />
+          <p>{say(lesson.title)}</p>
+        </div>
       </header>
       <main className={styles.lesson} data-step={step ? step.picture : "practice"}>
         <canvas

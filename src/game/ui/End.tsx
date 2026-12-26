@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { lessonAt } from "@/data/open";
 import { Action } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { useText } from "@/words";
+import { Way } from "@/words/way";
 import type { LookBack } from "../play/lookback";
 import type { Entry } from "../play/types";
 import { DONE } from "./acts";
@@ -112,7 +112,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
             <h3>{text(m.what)}</h3>
             <p>{text(m.missed)}</p>
             <SourceLine of={m.missed.sources} />
-            {lesson && <Link className={styles.lesson} href={lesson}>{text(UI.lesson)}</Link>}
+            {lesson && <Way className={styles.lesson} href={lesson}>{text(UI.lesson)}</Way>}
           </>
         ) : (
           <p>{text(UI.nothingLine)}</p>

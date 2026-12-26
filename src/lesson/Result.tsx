@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { after } from "@/lessons/after";
 import { finished, type Run, runs } from "@/lib/runs";
 import type { Finding, PracticeResult } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { Beats } from "@/ui/Beats";
-import { useText, useWords } from "@/words";
+import { useDecimal, useText, useWords } from "@/words";
 import { useSay } from "@/words/say";
+import { Way } from "@/words/way";
 import styles from "./Result.module.css";
 
 type Props = { result: PracticeResult; example?: boolean; again: () => void; back: () => void };
@@ -74,9 +74,9 @@ export function Result({ result, example, again, back }: Props) {
         <Action tone="paper" onClick={back}>
           {t.other}
         </Action>
-        <Link href="/#skills" className={styles.on}>
+        <Way href="/#skills" className={styles.on}>
           {t.next}
-        </Link>
+        </Way>
       </footer>
     </section>
   );
@@ -96,13 +96,15 @@ function Sentences({ title, look, items }: { title: string; look: string; items:
 }
 
 function Value({ f }: { f: Pick<Finding, "value" | "unit"> }) {
+  const say = useSay();
+  const decimal = useDecimal();
   const v = f.value;
   if (v === null) return "0";
   if (f.unit === "share") return `${Math.round(v * 100)}%`;
   if (f.unit === "seconds")
     return (
       <>
-        {v < 30 ? v.toFixed(1) : Math.round(v)} <small>s</small>
+        {v < 30 ? decimal(v) : Math.round(v)} <small>{say.unit.seconds}</small>
       </>
     );
   return `${Math.round(v)}`;

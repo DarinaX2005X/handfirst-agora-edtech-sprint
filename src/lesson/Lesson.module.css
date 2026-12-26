@@ -11,6 +11,14 @@
   font-weight: 600;
 }
 
+/* The language, and which lesson this is. */
+.at {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 38px);
+  min-width: 0;
+}
+
 .home {
   display: flex;
   align-items: center;
@@ -290,5 +298,12 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* On a phone the sign alone leads home. */
+@media (max-width: 480px) {
+  .home span {
+    display: none;
   }
 }

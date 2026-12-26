@@ -11,12 +11,12 @@ import { stillWanted, useStage } from "@/stage/useStage";
 import { ActionLink } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { Switch } from "@/ui/Switch";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import { aimAt } from "./frame";
 import styles from "./Skills.module.css";
 
 export function Skills() {
-  const t = en.skills;
+  const t = useWords().skills;
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
   const [skill, setSkill] = useState<PracticeId>("compressions");

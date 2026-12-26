@@ -1,7 +1,9 @@
+"use client";
+
 import { NUMBERS } from "@/data/numbers";
 import { SKILLS } from "@/data/skills";
 import { CLAIMS, SOURCES, type SourceId } from "@/data/sources";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
 import styles from "./Sources.module.css";
 
 /** What this page itself rests on. Every lesson names its own sources at each step. */
@@ -12,7 +14,7 @@ const HERE = new Set<SourceId>([
 ]);
 
 export function Sources() {
-  const t = en.sources;
+  const t = useWords().sources;
   const groups = new Map<string, { title: string; url: string }[]>();
   for (const id of HERE) {
     const s = SOURCES[id];

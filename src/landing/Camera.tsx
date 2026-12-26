@@ -1,16 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { loadExample, say } from "@/practice";
+import { loadExample } from "@/practice";
 import { usePractice } from "@/practice/react";
 import type { Recording } from "@/practice/types";
 import { Board } from "@/ui/Board";
 import { ExamplePicture } from "@/ui/ExamplePicture";
-import { en } from "@/words/en";
+import { useWords } from "@/words";
+import { useSay } from "@/words/say";
 import styles from "./Camera.module.css";
 
 export function Camera() {
-  const t = en.camera;
+  const t = useWords().camera;
+  const say = useSay();
   const [example, setExample] = useState<Recording | null>(null);
   useEffect(() => {
     loadExample("compressions").then(setExample, (e) => console.error(e));
@@ -43,6 +45,7 @@ export function Camera() {
 
 function Example({ example }: { example: Recording }) {
   const { practice, state } = usePractice("compressions", { replay: example });
+  const { note } = useWords().camera;
   const begin = useCallback(() => void practice.start(), [practice]);
   // The example starts over a little after it has ended.
   useEffect(() => {
@@ -50,5 +53,5 @@ function Example({ example }: { example: Recording }) {
     const wait = setTimeout(() => void practice.again(), 3500);
     return () => clearTimeout(wait);
   }, [practice, state.stage]);
-  return <Board practice={practice} state={state} picture={<ExamplePicture practice={practice} onNear={begin} />} note={en.camera.note} />;
+  return <Board practice={practice} state={state} picture={<ExamplePicture practice={practice} onNear={begin} />} note={note} />;
 }

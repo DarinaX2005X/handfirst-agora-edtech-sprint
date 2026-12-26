@@ -38,3 +38,10 @@
     display: none;
   }
 }
+
+/* On a phone the sign alone leads home. */
+@media (max-width: 480px) {
+  .home span {
+    display: none;
+  }
+}

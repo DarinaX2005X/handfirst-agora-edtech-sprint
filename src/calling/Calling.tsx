@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FAILURE_WORDS } from "@/call/hearing";
 import { useTalk } from "@/call/react";
@@ -10,6 +9,7 @@ import { FACT_NAMES } from "@/call/words";
 import { type Country, NUMBERS } from "@/data/numbers";
 import { Action } from "@/ui/Action";
 import { useLang, useWords } from "@/words";
+import { Way } from "@/words/way";
 import styles from "./Calling.module.css";
 import { Held } from "./Held";
 import { Where } from "./Where";
@@ -257,9 +257,9 @@ function Told({ review, full, again, other }: { review: Review; full?: boolean; 
             {t.other}
           </Action>
         ) : (
-          <Link className={styles.more} href="/call">
+          <Way className={styles.more} href="/call">
             {t.other}
-          </Link>
+          </Way>
         )}
       </div>
     </div>

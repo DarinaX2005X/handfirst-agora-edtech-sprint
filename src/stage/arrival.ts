@@ -1,3 +1,5 @@
+import { langOf } from "@/words/address";
+import { letters } from "@/words/letters";
 import { settle, sleep } from "./play";
 
 /**
@@ -27,6 +29,7 @@ async function work() {
   sleep(true);
   // All sections announce themselves in the same moment; wait until the last one has.
   await breath();
+  await letters(langOf(location.pathname));
   while (waiting.length) {
     const { name, make } = waiting.shift()!;
     const step = (part: number) => tell({ part: (done + Math.min(1, part)) / total });

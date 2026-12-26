@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { NUMBERS } from "@/data/numbers";
 import { lessonAt } from "@/data/open";
 import { SKILLS } from "@/data/skills";
 import { useWords } from "@/words";
+import { Way } from "@/words/way";
 import styles from "./Footer.module.css";
 import { Mark } from "./Mark";
 
@@ -24,7 +24,7 @@ export function Footer() {
         <ul>
           {SKILLS.map((s) => (
             <li key={s.id}>
-              <Link href={lessonAt(s.id) ?? "/#skills"}>{words.skills.of[s.id].name}</Link>
+              <Way href={lessonAt(s.id) ?? "/#skills"}>{words.skills.of[s.id].name}</Way>
             </li>
           ))}
         </ul>
@@ -33,16 +33,16 @@ export function Footer() {
         <h2>{t.site}</h2>
         <ul>
           <li>
-            <Link href="/#learn">{nav.learn}</Link>
+            <Way href="/#learn">{nav.learn}</Way>
           </li>
           <li>
-            <Link href="/#call">{nav.call}</Link>
+            <Way href="/#call">{nav.call}</Way>
           </li>
           <li>
-            <Link href="/#game">{nav.game}</Link>
+            <Way href="/#game">{nav.game}</Way>
           </li>
           <li>
-            <Link href="/#sources">{nav.sources}</Link>
+            <Way href="/#sources">{nav.sources}</Way>
           </li>
         </ul>
       </nav>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { build } from "@/stage/arrival";
 import { kept } from "@/stage/keep";
@@ -8,6 +7,7 @@ import { Action } from "@/ui/Action";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
 import { useLang, useText } from "@/words";
+import { Way } from "@/words/way";
 import { BONE } from "../people/rig";
 import { saigon } from "../places/saigon";
 import { CAST } from "../places/saigon.cast";
@@ -303,10 +303,10 @@ export function Game() {
         </div>
       )}
       <div className={styles.top} style={{ pointerEvents: "none" }}>
-        <Link href="/" className={styles.home} style={{ pointerEvents: "auto" }}>
+        <Way href="/" className={styles.home} style={{ pointerEvents: "auto" }}>
           <Mark size={26} />
           {text(UI.leave)}
-        </Link>
+        </Way>
       </div>
       <Opening />
     </main>

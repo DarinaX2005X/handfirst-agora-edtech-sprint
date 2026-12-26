@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Calling } from "@/calling/Calling";
 import { type Country, NUMBERS } from "@/data/numbers";
 import { CLAIMS } from "@/data/sources";
 import { SourceLine } from "@/ui/SourceLine";
 import { useWords } from "@/words";
+import { Way } from "@/words/way";
 import styles from "./Call.module.css";
 
 /** An emergency call that the visitor makes, not one to watch: the operator really answers what is said. */
@@ -32,7 +32,7 @@ export function Call() {
         </div>
         <div className={styles.foot}>
           <SourceLine of={[now.source, ...CLAIMS["call.facts"]]}>{country === "vn" ? t.vietnamese : null}</SourceLine>
-          <Link href="/call">{t.all}</Link>
+          <Way href="/call">{t.all}</Way>
         </div>
       </div>
     </section>

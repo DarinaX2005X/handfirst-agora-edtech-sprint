@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Way } from "@/words/way";
 import styles from "./Action.module.css";
 
 type Look = { tone?: "shirt" | "paper" | "wall" | "floor"; small?: boolean; wide?: boolean; size?: "large" };
@@ -9,9 +9,9 @@ const look = ({ tone = "shirt", small, wide, size }: Look) =>
 
 export function ActionLink({ href, children, ...rest }: Look & { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={look(rest)}>
+    <Way href={href} className={look(rest)}>
       {children}
-    </Link>
+    </Way>
   );
 }
 

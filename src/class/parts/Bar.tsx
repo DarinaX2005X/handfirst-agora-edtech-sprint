@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LangSwitch } from "@/ui/LangSwitch";
 import { Mark } from "@/ui/Mark";
 import { useLang } from "@/words";
 import { at } from "../links";
@@ -18,7 +19,10 @@ export function Bar({ children }: { children?: ReactNode }) {
         <Mark size={34} />
         <span aria-hidden="true">Handfirst</span>
       </Link>
-      <div>{children}</div>
+      <div>
+        <LangSwitch />
+        {children}
+      </div>
     </header>
   );
 }

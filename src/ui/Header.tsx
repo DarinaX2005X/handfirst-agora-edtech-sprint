@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useWords } from "@/words";
+import { Way } from "@/words/way";
 import { ActionLink } from "./Action";
 import styles from "./Header.module.css";
+import { LangSwitch } from "./LangSwitch";
 import { LESSON } from "./links";
 import { Mark } from "./Mark";
 
@@ -23,20 +24,23 @@ export function Header({ opening }: { opening?: boolean }) {
   }, [opening]);
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.home} aria-label={words.name} data-named={named || undefined}>
+      <Way href="/" className={styles.home} aria-label={words.name} data-named={named || undefined}>
         <Mark size={40} />
         <span aria-hidden="true">{words.name}</span>
-      </Link>
+      </Way>
       <nav aria-label={t.label} className={styles.nav}>
-        <Link href="/#skills">{t.skills}</Link>
-        <Link href="/#learn">{t.learn}</Link>
-        <Link href="/#call">{t.call}</Link>
-        <Link href="/#game">{t.game}</Link>
-        <Link href="/#sources">{t.sources}</Link>
+        <Way href="/#skills">{t.skills}</Way>
+        <Way href="/#learn">{t.learn}</Way>
+        <Way href="/#call">{t.call}</Way>
+        <Way href="/#game">{t.game}</Way>
+        <Way href="/#sources">{t.sources}</Way>
       </nav>
-      <ActionLink href={LESSON} tone="paper" small>
-        {t.start}
-      </ActionLink>
+      <div className={styles.end}>
+        <LangSwitch />
+        <ActionLink href={LESSON} tone="paper" small>
+          {t.start}
+        </ActionLink>
+      </div>
     </header>
   );
 }

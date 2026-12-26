@@ -201,6 +201,11 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  /* "Khuỷu tay" and "chưa thấy" need the whole width. */
+  .numbers dl:lang(vi) {
+    grid-template-columns: 1fr;
+  }
+
   .numbers dl div {
     padding: 0 12px;
   }
