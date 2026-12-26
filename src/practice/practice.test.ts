@@ -3,6 +3,8 @@ import { computedCompressions } from "./computed/compressions";
 import { computedBlows, computedHold, computedRound } from "./computed/round";
 import { judgeFor, judgeRecording } from "./judges";
 import { LedJudge } from "./judges/led";
+import { Session } from "./session";
+import type { SourceNews } from "./sources/source";
 import type { PracticeEvent, PracticeResult, Recording } from "./types";
 
 const value = (r: PracticeResult, id: string) => r.findings.find((f) => f.id === id)!;
@@ -209,5 +211,55 @@ describe("a practice that only leads", () => {
     const judge = new LedJudge({ aspect: 1, target: null, length: null }, "back-blows");
     judge.look({ t: 1000, pose: null, hands: [] });
     expect(judge.finish()).toMatchObject({ lasted: 0, ask: null });
+  });
+});
+
+describe("a start that hangs", () => {
+  async function started() {
+    let tell: (news: SourceNews) => void = () => undefined;
+    const session = new Session("compressions", { way: "camera" }, { source: { stream: null, start: async (t) => void (tell = t), pause: () => undefined, close: () => undefined } });
+    await session.start();
+    tell({ type: "loading", part: 0.5 });
+    tell({ type: "open", aspect: 16 / 9 });
+    /** Pictures that no model has looked at. */
+    const pictures = (from: number, to: number, every: number) => {
+      for (let t = from; t < to; t += every) tell({ type: "look", look: { t, pose: null, hands: [], looked: false } });
+    };
+    return { session, tell, pictures };
+  }
+
+  it("goes on waiting while the files are on their way and the pictures come", async () => {
+    const { session, pictures } = await started();
+    pictures(0, 20000, 33);
+    expect(session.state).toMatchObject({ stage: "loading", trouble: [] });
+  });
+
+  it("says that the device is too busy instead of one moment for ever", async () => {
+    const { session, tell, pictures } = await started();
+    pictures(0, 4000, 200);
+    expect(session.state.stage).toBe("loading");
+    pictures(4000, 6000, 200);
+    expect(session.state).toMatchObject({ stage: "placing", trouble: ["busy"] });
+    // The rest of the files does not lay the cover over it again.
+    tell({ type: "loading", part: 1 });
+    expect(session.state.stage).toBe("placing");
+  });
+
+  it("says so as well when pictures come and the models never look", async () => {
+    const { session, tell, pictures } = await started();
+    tell({ type: "loading", part: 1 });
+    pictures(0, 3900, 33);
+    expect(session.state).toMatchObject({ stage: "loading", trouble: [] });
+    pictures(3900, 5000, 33);
+    expect(session.state).toMatchObject({ stage: "placing", trouble: ["busy"] });
+  });
+
+  it("does not call two seconds without a picture trouble at the start, but four", async () => {
+    const { session, tell } = await started();
+    tell({ type: "silent", lasts: 2300, why: "no-picture" });
+    expect(session.state.stage).toBe("loading");
+    expect(session.state.trouble).not.toContain("no-picture");
+    tell({ type: "silent", lasts: 4100, why: "no-picture" });
+    expect(session.state).toMatchObject({ stage: "placing", trouble: ["no-picture"] });
   });
 });

@@ -42,6 +42,8 @@ class Camera implements Source {
   private flowBusy = 0;
   /** When the last picture had been looked at. */
   private lately = 0;
+  /** When the last picture came through, whether or not a model has looked at it. */
+  private pictured = 0;
   /** What the model saw last, until it has been handed on. */
   private fresh: Look | null = null;
   private heard: ((answer: EyeAnswer) => void) | null = null;
@@ -221,6 +223,7 @@ class Camera implements Source {
       // An answer that was given up may still arrive, after newer ones.
       if (run !== this.run || data.t <= last) return;
       last = data.t;
+      this.pictured = performance.now();
       const seen = this.fresh;
       this.fresh = null;
       // Where only the models can tell something, a picture counts when they have looked at it.
@@ -271,7 +274,7 @@ class Camera implements Source {
   private keepAlive(run: number, tell: Tell, listen: () => void): void {
     const { video } = this;
     let helped = 0;
-    this.lately = performance.now();
+    this.lately = this.pictured = performance.now();
     const pulse = setInterval(() => {
       if (run !== this.run) return clearInterval(pulse);
       // Nobody looks at a hidden page, and the browser gives it no pictures.
@@ -281,11 +284,12 @@ class Camera implements Source {
         helped = 0;
         return;
       }
-      if (silent > SILENT) tell({ type: "silent" });
+      const pictures = performance.now() - this.pictured < LOST;
+      if (silent > SILENT) tell({ type: "silent", lasts: silent, why: pictures ? "busy" : "no-picture" });
       if (silent > GONE) {
         const taken = this.stream?.getVideoTracks()[0]?.muted;
         this.pause();
-        return tell({ type: "failed", failure: taken ? "camera-busy" : "broken" });
+        return tell({ type: "failed", failure: taken ? "camera-busy" : pictures ? "too-slow" : "broken" });
       }
       // First the gentle help, then everything anew.
       if (helped === 0 || (helped === 1 && silent > 2 * SILENT)) {

@@ -139,7 +139,10 @@ so the live clock of a pause runs about two seconds too long; the length told at
 picture was held back, on purpose. In the first two cases the counting goes on by itself after 3 to
 12 seconds on a busy laptop. When nothing comes for two seconds the practice says so, and after
 twelve it gives up and says that too. With fewer than eight pictures a second it says that the
-device is too busy, and calls nothing a pause.
+device is too busy, and calls nothing a pause. At the very start a device may hang for a moment
+while the graphics get ready, so there "One moment" stays until this has lasted four seconds. With
+the model held back on purpose, the screen spoke after 5.3 seconds at five pictures a second, and
+after 4.4 without any.
 
 **Speed.** On an Intel Core 7 240H with its built-in graphics: 12 to 24 ms for the model and 2 to 3
 ms for the movement of the picture, each in a worker of its own, 24 to 30 pictures a second. The

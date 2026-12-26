@@ -8,6 +8,12 @@ import { replaySource } from "./sources/replay";
 import type { Source, SourceNews } from "./sources/source";
 import type { Practice, PracticeEvent, PracticeId, PracticeInfo, PracticeOptions, PracticeResult, PracticeState, Recording, Sight, Way } from "./types";
 
+/**
+ * Milliseconds for which a start may hang behind the words "one moment". A device that gets the graphics
+ * ready hangs for two or three seconds, and that is no trouble. After this the screen says what is wrong.
+ */
+const HANGS = 4000;
+
 const FRESH: PracticeState = {
   stage: "idle",
   loading: 0,
@@ -31,6 +37,9 @@ export class Session implements Practice {
   private now = 0;
   /** The models have looked at least once. */
   private looked = false;
+  /** Since when the start hangs, and whether the screen has said so. */
+  private hangs: number | null = null;
+  private hung = false;
   private readonly states = new Set<(s: PracticeState) => void>();
   private readonly happenings = new Set<(e: PracticeEvent) => void>();
   private readonly sights = new Set<(s: Sight) => void>();
@@ -38,8 +47,8 @@ export class Session implements Practice {
   constructor(
     id: PracticeId,
     private readonly options: PracticeOptions = {},
-    /** Another way to judge the same source, and whether it needs the models at all. */
-    private readonly other: { judge?: (settings: JudgeSettings) => Judge; models?: boolean } = {},
+    /** Another way to judge the same source, whether it needs the models at all, and another source. */
+    private readonly other: { judge?: (settings: JudgeSettings) => Judge; models?: boolean; source?: Source } = {},
   ) {
     const info = PRACTICES[id];
     if (!info) throw new Error(`There is no practice called ${id} yet`);
@@ -54,7 +63,7 @@ export class Session implements Practice {
 
   async start(): Promise<void> {
     // Without waiting for anything first: an iPhone asks for the sensor only straight after a touch.
-    this.source ??= this.makeSource();
+    this.source ??= this.other.source ?? this.makeSource();
     await this.run();
   }
 
@@ -103,6 +112,8 @@ export class Session implements Practice {
     this.judge = null;
     this.now = 0;
     this.looked = false;
+    this.hangs = null;
+    this.hung = false;
     this.set({ ...FRESH, stage: "asking" });
     await this.source!.start((news) => this.take(news));
   }
@@ -123,15 +134,20 @@ export class Session implements Practice {
 
   private take(news: SourceNews): void {
     if (news.type === "loading") {
-      // Who is already pushing is not sent back to waiting.
+      // Who is already pushing, or knows what is wrong, is not sent back to waiting.
       const { stage } = this.state;
-      this.set({ ...this.state, stage: stage === "doing" || stage === "finished" ? stage : "loading", loading: news.part });
+      this.set({ ...this.state, stage: stage === "doing" || stage === "finished" || this.hung ? stage : "loading", loading: news.part });
     }
     else if (news.type === "failed") this.set({ ...FRESH, stage: "failed", failure: news.failure });
     else if (news.type === "open") this.begin(news.aspect);
     else if (!this.judge || this.state.stage === "finished") return;
     else if (news.type === "end") this.finish();
-    else if (news.type === "silent") this.set({ ...this.state, trouble: ["no-picture"], hint: null });
+    else if (news.type === "silent") {
+      const { stage } = this.state;
+      if (stage === "loading" && news.lasts < HANGS) return;
+      this.hung ||= stage === "loading";
+      this.set({ ...this.state, stage: stage === "loading" ? "placing" : stage, trouble: [news.why], hint: null });
+    }
     else {
       if (news.type === "look") {
         this.now = news.look.t;
@@ -155,12 +171,18 @@ export class Session implements Practice {
     if (now.sight) for (const l of this.sights) l(now.sight);
     for (const e of this.judge!.takeEvents()) for (const l of this.happenings) l(e);
     const waits = this.way === "camera" && !this.looked && this.other.models !== false;
-    const stage = now.began !== null ? "doing" : waits ? "loading" : now.enough ? "ready" : "placing";
+    // Behind "one moment" nobody would learn that the device does not keep up.
+    const stuck = waits && (now.trouble.length > 0 || this.state.loading === 1);
+    this.hangs = stuck ? (this.hangs ?? this.now) : null;
+    if (this.hangs !== null && this.now - this.hangs > HANGS) this.hung = true;
+    const covered = waits && !this.hung;
+    const stage = now.began !== null ? "doing" : covered ? "loading" : now.enough && !waits ? "ready" : "placing";
     this.set({
       ...this.state,
       stage,
       loading: waits ? this.state.loading : 1,
-      trouble: now.trouble,
+      // Pictures come, the models are there, and still nobody has looked: that is the device as well.
+      trouble: waits && this.hung && !now.trouble.length ? ["busy"] : now.trouble,
       hint: now.hint,
       elapsed: now.began === null ? 0 : this.now - now.began,
       readings: now.readings,

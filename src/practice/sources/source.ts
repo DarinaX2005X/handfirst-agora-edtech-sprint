@@ -16,8 +16,11 @@ export type SourceNews =
   | { type: "open"; aspect: number }
   | { type: "look"; look: Look }
   | { type: "moves"; moves: Move[] }
-  /** Nothing has come from the camera for a while, although it is on. */
-  | { type: "silent" }
+  /**
+   * Nothing to judge has come for this many milliseconds, although the camera is on: there are no pictures,
+   * or the models do not get through with them.
+   */
+  | { type: "silent"; lasts: number; why: "no-picture" | "busy" }
   | { type: "failed"; failure: FailureCode }
   /** Only a recording ends by itself. */
   | { type: "end" };
