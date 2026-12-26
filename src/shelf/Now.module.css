@@ -1,0 +1,98 @@
+/* A slab like all others here: a page of paper on the left, and a window into the room of the lesson on the right. */
+.now {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  min-height: clamp(222px, 32svh, 300px);
+  border-radius: 26px;
+  overflow: clip;
+  background: var(--wall);
+}
+
+.words {
+  --big: clamp(1.0625rem, 1.5vw, 1.25rem);
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: 24px 28px 28px;
+  border-radius: 0 26px 26px 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.words h2 {
+  font-size: clamp(1.75rem, 2.9vw, 2.625rem);
+}
+
+.words > p {
+  font-size: var(--big);
+  line-height: 1.4;
+}
+
+.outs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* The window reaches a little under the round corner of the page of paper. */
+.view {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: calc(100% / 2.36 + 28px);
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.view canvas[data-ready] {
+  opacity: 1;
+}
+
+.view[data-still] canvas {
+  opacity: 0;
+}
+
+.view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  /* The round corners of the picture lie outside. */
+  scale: 1.12;
+}
+
+@media (max-width: 860px) {
+  .now {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 204px auto;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .words {
+    --big: 1.125rem;
+    grid-row: 2;
+    margin-top: -24px;
+    padding: 24px var(--edge) 28px;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .words h2 {
+    font-size: 2rem;
+  }
+
+  .view {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 204px;
+  }
+}

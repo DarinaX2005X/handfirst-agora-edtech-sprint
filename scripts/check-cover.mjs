@@ -109,7 +109,7 @@ async function pages(lang) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
   const page = await context.newPage();
   page.on("pageerror", (e) => expect(false, `${lang}: ${e.message.slice(0, 140)}`));
-  for (const path of ["", "/call", "/progress"])
+  for (const path of ["", "/call", "/lessons"])
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height });
       await page.goto(`${base}${lang === "vi" ? "/vi" : ""}${path}` || base);
@@ -121,14 +121,14 @@ async function pages(lang) {
         for (const w of await look(page, false)) expect(false, `${lang} ${path || "/"} at ${width}x${height}, ${y} px down: ${w}`);
       }
     }
-  console.log(`     ${lang}: landing page, call and progress at every height`);
+  console.log(`     ${lang}: landing page, call and lessons at every height`);
   await context.close();
 }
 
 /** Somebody who already goes somewhere while the ground still falls must not find the name lying over the page. */
 async function opening() {
   const ways = {
-    "a press on the menu": (p) => p.locator('header a[href$="#skills"]').first().click({ force: true, noWaitAfter: true }),
+    "a press on the menu": (p) => p.locator('header a[href$="#learn"]').first().click({ force: true, noWaitAfter: true }),
     "the keyboard": (p) => p.keyboard.press("PageDown"),
     "the wheel": (p) => p.mouse.wheel(0, 500),
     "another address": (p) => p.evaluate(() => void (location.hash = "#skills")),

@@ -1,0 +1,65 @@
+.sheet {
+  width: min(94vw, 470px);
+  max-height: 96svh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 0 9px 0 #d99a98;
+  color: var(--ink);
+  overflow: hidden auto;
+}
+
+.sheet::backdrop {
+  background: #2a0615d9;
+}
+
+.sheet[open] {
+  animation: arrive 0.45s var(--spring);
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+.sheet > div {
+  display: grid;
+  gap: 16px;
+  padding: 26px 30px 34px;
+}
+
+.sheet h2 {
+  font-size: 2rem;
+}
+
+.sheet p {
+  font-size: 1.0625rem;
+  line-height: 1.42;
+}
+
+.code {
+  display: block;
+  width: min(100%, 44svh, 340px);
+  margin: 0 auto;
+  border-radius: 14px;
+}
+
+.outs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.outs > :first-child {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}

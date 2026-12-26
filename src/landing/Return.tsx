@@ -112,7 +112,7 @@ export function Return() {
         <h2 id="again-title">{t.title}</h2>
         <p>{t.line}</p>
         <p>
-          <Way href="/progress" className={styles.see}>
+          <Way href="/lessons" className={styles.see}>
             {words.progress.title}
           </Way>
         </p>

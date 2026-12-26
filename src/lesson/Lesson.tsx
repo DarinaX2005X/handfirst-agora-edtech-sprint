@@ -19,6 +19,7 @@ import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
 import { Aloud } from "./Aloud";
 import { More } from "./More";
+import { Onward } from "./Onward";
 import { AtHome, Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
 import { CAST, HOLD, ROOMS } from "./rooms";
@@ -119,6 +120,9 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
           <Mark size={34} />
           <span aria-hidden="true">{words.name}</span>
         </Way>
+        <Way href="/lessons" className={styles.all}>
+          {words.shelf.header}
+        </Way>
         <div className={styles.at}>
           <LangSwitch />
           <p>{say(lesson.title)}</p>
@@ -193,7 +197,12 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
           </Action>
         )}
       </nav>
-      {!step && !covered && <More lesson={lesson} />}
+      {!step && !covered && (
+        <>
+          <More lesson={lesson} />
+          <Onward from={lesson.id} />
+        </>
+      )}
     </Room.Provider>
   );
 }

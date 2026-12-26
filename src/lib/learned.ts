@@ -1,6 +1,6 @@
 import type { Topic } from "@/lessons/checks/types";
-import { forgetRuns, runs } from "./runs";
-import { forgetSteps } from "./steps";
+import { adoptRuns, forgetRuns, type Run, runs } from "./runs";
+import { adoptSteps, forgetSteps, type Stays } from "./steps";
 
 /** Something the learner has really done: a lesson to its end, a practice, a call or a short check. It stays in this browser. */
 export interface Mark {
@@ -36,9 +36,25 @@ export function mark(m: Omit<Mark, "at">): void {
   }
 }
 
+/** What this device has kept itself, without the practices, which lie in runs.ts. */
+export const keptMarks = kept;
+
 /** Everything the learner has done, the oldest first. */
 export function marks(): Mark[] {
   return [...kept(), ...runs().map((r): Mark => ({ topic: r.practice, at: r.at, how: "practice", good: r.good }))].sort((a, b) => a.at - b.at);
+}
+
+/** Puts what two devices know together in the place of what this one knew. */
+export function adopt(marks: readonly Mark[], all: readonly Run[], stays: Stays): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(marks.slice(-600)));
+    adoptRuns(all);
+    adoptSteps(stays);
+    dispatchEvent(new Event("handfirst-runs"));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Deletes everything the site knows of the learner on this device: lessons, checks, calls and practices. */

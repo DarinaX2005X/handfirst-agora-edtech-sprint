@@ -1,0 +1,128 @@
+/* The painted wall on the left, the tiled floor of the page, and the darker corner in which the cushions lie. */
+.page {
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  min-height: 100svh;
+  background: linear-gradient(to right, var(--wall) 212px, var(--floor) 0);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+}
+
+.middle {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  padding: 24px 28px 44px;
+}
+
+.came {
+  margin-top: 14px;
+  padding: 13px 20px 15px;
+  border-radius: 16px;
+  background: var(--leaf);
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.came[data-tone="off"] {
+  background: var(--fruit);
+}
+
+.now {
+  scroll-margin-top: 16px;
+}
+
+/* The lower edge of the slab. It lies outside of what the slab cuts off. */
+.now > * {
+  box-shadow: 0 8px 0 #2a0615;
+}
+
+.last {
+  margin-top: 14px;
+}
+
+.last:empty {
+  display: none;
+}
+
+.cushions {
+  padding: 26px 24px 40px;
+  background: var(--floor-deep);
+}
+
+/* A smaller laptop: the wall gets narrow, and the cushions lie below the lessons, side by side. */
+@media (max-width: 1180px) {
+  .page {
+    grid-template-columns: 178px minmax(0, 1fr);
+    background: linear-gradient(to right, var(--wall) 178px, var(--floor) 0);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 16px;
+  }
+
+  .middle {
+    display: contents;
+  }
+
+  .head,
+  .now,
+  .facts,
+  .cards,
+  .last {
+    padding-inline: 24px;
+  }
+
+  .last {
+    order: 2;
+    margin: 0;
+    padding-block: 14px 40px;
+  }
+
+  .cushions {
+    order: 1;
+    padding: 28px 24px 34px;
+  }
+}
+
+/* A phone: one column in the order of what one needs. The parts of both columns are mixed here. */
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "home lang" "body body" "groups groups" "foot foot";
+    min-height: 0;
+    background: var(--floor);
+  }
+
+  .body {
+    grid-area: body;
+    gap: 24px;
+    padding-top: 18px;
+  }
+
+  .head,
+  .facts,
+  .cards,
+  .last {
+    padding-inline: var(--edge);
+  }
+
+  .now {
+    padding-inline: 0;
+  }
+
+  .cushions {
+    padding: 30px var(--edge) 36px;
+  }
+
+  .last {
+    padding-block: 6px 0;
+  }
+}

@@ -1,0 +1,42 @@
+.onward {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  padding: 56px var(--edge) 84px;
+  background: var(--floor);
+}
+
+.onward img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.onward > div:only-child {
+  grid-column: 1 / -1;
+}
+
+.onward h2 {
+  font-size: clamp(2.125rem, 3.6vw, 3.25rem);
+}
+
+.onward p {
+  margin-top: 14px;
+  font-size: 1.25rem;
+}
+
+.outs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .onward {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 40px var(--edge) 64px;
+  }
+}

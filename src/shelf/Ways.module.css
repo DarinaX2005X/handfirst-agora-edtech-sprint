@@ -1,0 +1,150 @@
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  height: 100svh;
+  padding: 18px 16px 18px 22px;
+  background: var(--wall);
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4375rem;
+  line-height: 1;
+}
+
+.ways ul {
+  display: grid;
+  gap: 2px;
+}
+
+.ways a,
+.ways span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: -12px;
+  padding: 0 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: transform 0.35s var(--spring), background-color 0.2s;
+}
+
+.ways a:hover {
+  transform: translateX(6px);
+  background: var(--wall-deep);
+}
+
+/* The page one is on lies there as a slab, the way the chosen skill does on the first page. */
+.ways span {
+  background: var(--fruit);
+  color: var(--ink);
+}
+
+.groups h2 {
+  font-size: 1.1875rem;
+}
+
+.groups ul {
+  margin-top: 6px;
+}
+
+.groups a {
+  display: block;
+  padding: 8px 0;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.lang {
+  margin-top: auto;
+}
+
+.foot {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.quiet {
+  min-height: 40px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.both {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 1180px) {
+  .side {
+    padding: 16px 12px 16px 18px;
+    gap: 20px;
+  }
+
+  .home {
+    font-size: 1.25rem;
+  }
+
+  .ways a,
+  .ways span {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .side {
+    display: contents;
+  }
+
+  .home {
+    grid-area: home;
+    height: 60px;
+    padding-left: var(--edge);
+    background: var(--wall-deep);
+  }
+
+  .lang {
+    grid-area: lang;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    margin: 0;
+    padding-right: var(--edge);
+    background: var(--wall-deep);
+  }
+
+  .ways {
+    display: none;
+  }
+
+  .groups {
+    grid-area: groups;
+    padding: 30px var(--edge) 0;
+  }
+
+  .groups h2 {
+    font-size: 1.625rem;
+  }
+
+  .foot {
+    grid-area: foot;
+    padding: 26px var(--edge) 34px;
+  }
+}

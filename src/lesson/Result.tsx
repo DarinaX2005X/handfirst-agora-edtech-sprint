@@ -89,8 +89,8 @@ export function Result({ result, example, again, back }: Props) {
           {t.next}
         </Way>
         {!example && (
-          <Way href="/progress" className={styles.on}>
-            {words.progress.link}
+          <Way href="/lessons" className={styles.on}>
+            {words.shelf.title}
           </Way>
         )}
       </footer>

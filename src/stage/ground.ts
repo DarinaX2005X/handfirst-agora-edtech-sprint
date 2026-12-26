@@ -110,7 +110,7 @@ export function ground(lamp: Lamp, pulse: Pulse, fade = 0, colors = LACQUER) {
       dark: { value: new THREE.Color(colors.dark) },
     },
   });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 9).rotateX(-Math.PI / 2).translate(0, 0, 2.9), material);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 9).rotateX(-Math.PI / 2).translate(0, 0, 2.9), material);
   floor.userData.ground = true;
   return floor;
 }
@@ -154,5 +154,7 @@ export function wall(lamp: Lamp, colors: { foot: string; band: string; shadow: s
       rise: { value: 0.36 },
     },
   });
-  return new THREE.Mesh(new THREE.PlaneGeometry(14, 6).translate(0, 3, -1.5), material);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(44, 6).translate(0, 3, -1.5), material);
+  face.userData.ground = true;
+  return face;
 }

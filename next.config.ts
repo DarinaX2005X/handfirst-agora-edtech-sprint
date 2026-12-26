@@ -51,7 +51,12 @@ const config: NextConfig = {
     { source: "/voice/:lang/:file", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
   ],
   // Every page lies under its language (src/app/[lang]). English is shown at the plain address.
-  redirects: async () => [{ source: "/en/:path*", destination: "/:path*", permanent: true }],
+  redirects: async () => [
+    { source: "/en/:path*", destination: "/:path*", permanent: true },
+    // The cushions lie on the page of the lessons now.
+    { source: "/progress", destination: "/lessons", permanent: true },
+    { source: "/vi/progress", destination: "/vi/lessons", permanent: true },
+  ],
   rewrites: async () => ({
     beforeFiles: [],
     afterFiles: [{ source: "/:path((?!(?:en|vi)(?:/|$)|api/|_next/).*)", destination: "/en/:path" }],

@@ -1,0 +1,47 @@
+.facts {
+  display: grid;
+  grid-template-columns: repeat(var(--many), minmax(0, 1fr));
+  gap: 10px 24px;
+  padding: 13px 24px 16px;
+  border-radius: 18px;
+  background: var(--floor-deep);
+}
+
+.facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.facts dt {
+  color: var(--paper-deep);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.facts dd {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.05;
+}
+
+:lang(vi) .facts dd {
+  line-height: 1.2;
+}
+
+@media (max-width: 860px) {
+  .facts {
+    gap: 10px 14px;
+    padding: 14px 16px 16px;
+  }
+
+  .facts dd {
+    font-size: 1.1875rem;
+  }
+
+  .facts dt {
+    font-size: 0.875rem;
+  }
+}

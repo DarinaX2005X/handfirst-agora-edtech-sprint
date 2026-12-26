@@ -11,6 +11,18 @@
   font-weight: 600;
 }
 
+/* The way to all lessons, always in the same place. */
+.all {
+  margin-right: auto;
+  margin-left: clamp(4px, 1.6vw, 24px);
+  padding: 8px 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--fruit);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
 /* The language, and which lesson this is. */
 .at {
   display: flex;

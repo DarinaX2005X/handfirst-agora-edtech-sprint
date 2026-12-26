@@ -160,6 +160,13 @@ function cloth() {
     p.setXYZ(i, x, y, 0.152 - 2.9 * x * x - 0.012 * smooth(1.15, 1.34, y) + fold);
   }
   g.computeVertexNormals();
+  // Cloth that hangs: the light sees it almost as one face, and only its edges turn away.
+  const n = g.attributes.normal;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < n.count; i++) {
+    v.fromBufferAttribute(n, i).lerp(new THREE.Vector3(0, 0.2, 1), 0.8).normalize();
+    n.setXYZ(i, v.x, v.y, v.z);
+  }
   return g;
 }
 

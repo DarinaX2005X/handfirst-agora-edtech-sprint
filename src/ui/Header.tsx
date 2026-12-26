@@ -35,9 +35,10 @@ export function Header({ opening }: { opening?: boolean }) {
         <span aria-hidden="true">{words.name}</span>
       </Way>
       <nav aria-label={t.label} className={styles.nav}>
+        {/* The first way on every page, and the one that stays on a phone. */}
+        <Way href="/lessons">{words.shelf.header}</Way>
         {(
           [
-            ["skills", t.skills],
             ["learn", t.learn],
             ["call", t.call],
             ["game", t.game],
@@ -59,8 +60,8 @@ export function Header({ opening }: { opening?: boolean }) {
       <div className={styles.end}>
         <LangSwitch />
         {/* Whoever has practised here before goes on where the hands are needed. */}
-        <ActionLink href={known ? "/progress" : LESSON} tone="paper" small>
-          {known ? words.progress.link : t.start}
+        <ActionLink href={known ? "/lessons" : LESSON} tone="paper" small>
+          {known ? t.goOn : t.start}
         </ActionLink>
       </div>
     </header>

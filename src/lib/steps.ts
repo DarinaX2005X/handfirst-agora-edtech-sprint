@@ -53,6 +53,10 @@ export function leave(lesson: LessonId): void {
   write(rest);
 }
 
+export function adoptSteps(all: Stays): void {
+  localStorage.setItem(KEY, JSON.stringify(all));
+}
+
 export function forgetSteps(): void {
   localStorage.removeItem(KEY);
 }

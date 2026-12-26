@@ -50,7 +50,7 @@ export function Footer() {
             <Way href="/#sources">{nav.sources}</Way>
           </li>
           <li>
-            <Way href="/progress">{words.progress.link}</Way>
+            <Way href="/lessons">{words.shelf.title}</Way>
           </li>
           {CLASSES_OPEN && (
             <>

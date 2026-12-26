@@ -207,8 +207,8 @@ export function heldAround(jolt: number): Pose {
     head: [0, 0.02 - jolt * 0.12, 0],
     shoulders: [0.25, 0.25],
     // His arms are up and out of the way, so that one sees the hands around his belly.
-    handL: { at: [-0.4 - jolt * 0.03, 1.38 + jolt * 0.04, 0.3], fingers: [-0.8, 0.35, 0.2], palm: [-0.1, -1, -0.1], elbow: [0.3, -0.1, 1], bend: EASY, spread: 0.9 },
-    handR: { at: [-0.4 - jolt * 0.03, 1.38 + jolt * 0.04, -0.3], fingers: [-0.8, 0.35, -0.2], palm: [-0.1, -1, 0.1], elbow: [0.3, -0.1, -1], bend: EASY, spread: 0.9 },
+    handL: { at: [-0.4 - jolt * 0.03, 1.3 + jolt * 0.04, 0.4], fingers: [-0.8, 0.3, 0.35], palm: [-0.1, -1, -0.1], elbow: [0.3, -0.1, 1], bend: EASY, spread: 0.9 },
+    handR: { at: [-0.4 - jolt * 0.03, 1.3 + jolt * 0.04, -0.4], fingers: [-0.8, 0.3, -0.35], palm: [-0.1, -1, 0.1], elbow: [0.3, -0.1, -1], bend: EASY, spread: 0.9 },
     ...stand(-0.02, 0, 0.11),
   };
 }

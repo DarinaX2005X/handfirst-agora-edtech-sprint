@@ -58,6 +58,10 @@ export function keep(result: PracticeResult, good?: boolean): Run {
   return run;
 }
 
+export function adoptRuns(all: readonly Run[]): void {
+  localStorage.setItem(KEY, JSON.stringify(all.slice(-400)));
+}
+
 /** Deletes every practice from this device, the ones of older versions included. */
 export function forgetRuns(): void {
   for (const key of [KEY, "handfirst.runs", "handfirst.runs.1"]) localStorage.removeItem(key);
