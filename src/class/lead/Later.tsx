@@ -68,7 +68,7 @@ export function Later({ view, over, now, change }: { view: LeadView; over: boole
               {view.next && (
                 <Action
                   small
-                  tone="paper"
+                  tone="floor"
                   onClick={() => {
                     setChoosing(false);
                     void change({ next: null });

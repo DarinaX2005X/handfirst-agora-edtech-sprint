@@ -48,11 +48,20 @@ const en = {
   price: {
     title: "What it costs",
     line: "Learners never pay, and every lesson is open to them, with a class or without one.",
-    first: { name: "The first class", price: "Free", line: "You make it right here." },
-    one: { name: "One class", line: "Up to 25 learners, twelve months" },
-    ten: { name: "Ten classes", line: "For trainers who teach every month" },
-    sum: "A class of 20 at 400,000 dong a seat brings 8 million dong, and Handfirst costs 490,000 of them. In Vietnam that is about one seat, in the United States about half of one.",
-    now: "For now every further class is free as well.",
+    first: { name: "The first class", price: "Free", line: "With everything in it." },
+    one: { name: "One class", line: (n: number) => `Up to ${n} learners, twelve months` },
+    ten: { name: "Ten classes", line: "For trainers who teach every month." },
+    dong: (price: string) => `${price} in Vietnam`,
+    dollars: (price: string) => `${price} everywhere else`,
+    inside: [
+      "You read where to begin before you open the door",
+      "Your learners practise before the class, and for twelve months after it",
+      "A picture of the class for the whole room, without names",
+      "A message that brings people back to practise, ready to send",
+      "A sheet for your files, to print or to save",
+    ],
+    sum: (one: string) => `A class of 20 at 400,000 dong a seat brings 8 million dong, and Handfirst costs ${one} of them. In Vietnam that is about one seat, in the United States about half of one.`,
+    now: "While Handfirst is opening, your classes are free.",
   },
 
   limits: {
@@ -119,11 +128,20 @@ const vi: Words = {
   price: {
     title: "Giá bao nhiêu",
     line: "Học viên không bao giờ phải trả tiền, và bài học nào cũng mở cho họ, có lớp hay không có lớp.",
-    first: { name: "Lớp đầu tiên", price: "Miễn phí", line: "Bạn mở ngay tại đây." },
-    one: { name: "Một lớp", line: "Tối đa 25 học viên, mười hai tháng" },
-    ten: { name: "Mười lớp", line: "Dành cho giảng viên tháng nào cũng dạy" },
-    sum: "Lớp 20 người, mỗi người 400.000 đồng, thu về 8 triệu đồng, trong đó Handfirst là 490.000 đồng. Ở Việt Nam đó là khoảng một chỗ học, ở Mỹ khoảng nửa chỗ.",
-    now: "Hiện nay các lớp sau cũng miễn phí.",
+    first: { name: "Lớp đầu tiên", price: "Miễn phí", line: "Có đủ mọi thứ như các lớp khác." },
+    one: { name: "Một lớp", line: (n) => `Tối đa ${n} học viên, mười hai tháng` },
+    ten: { name: "Mười lớp", line: "Dành cho giảng viên tháng nào cũng dạy." },
+    dong: (price) => `${price} ở Việt Nam`,
+    dollars: (price) => `${price} ở các nước khác`,
+    inside: [
+      "Bạn biết nên bắt đầu từ đâu trước khi mở cửa lớp",
+      "Học viên tập trước buổi học và mười hai tháng sau đó",
+      "Hình ảnh cả lớp để chiếu cho mọi người coi, không có tên ai",
+      "Lời nhắn soạn sẵn để mời người ta tập lại",
+      "Tờ giấy để lưu hồ sơ, in ra hoặc lưu lại",
+    ],
+    sum: (one) => `Lớp 20 người, mỗi người 400.000 đồng, thu về 8 triệu đồng, trong đó Handfirst là ${one}. Ở Việt Nam đó là khoảng một chỗ học, ở Mỹ khoảng nửa chỗ.`,
+    now: "Trong thời gian Handfirst mới mở cửa, các lớp của bạn đều miễn phí.",
   },
 
   limits: {

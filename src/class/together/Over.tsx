@@ -120,7 +120,7 @@ export function Over({ outcome: o, people, measured, example, again }: { outcome
             </Action>
             {family && measured && o.whole && !example && (
               <Action
-                tone="paper"
+                tone="floor"
                 disabled={sent !== "no"}
                 onClick={async () => {
                   setSent("going");

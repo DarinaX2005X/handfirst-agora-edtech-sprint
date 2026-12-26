@@ -110,7 +110,7 @@ const en = {
         swung: { title: "Begin with the swing", say: (n, all) => `${n} of ${all} patted the cushion instead of striking it.`, aloud: () => "A pat does nothing. Take the whole arm back and hit firmly with the heel of your hand." },
         count: { title: "Begin with five in a row", say: (n, all) => `${n} of ${all} did fewer than five.`, aloud: () => "We do five in a row now, and each one stands by itself." },
       } as Partial<Record<FindingId, Begin>>,
-      note: "The camera or the phone of each learner has measured this at home on a cushion. How deep and how hard they push, nothing at home can measure.",
+      note: "The camera or the phone of each learner has measured this at home on a cushion. How deep and how hard they push is for you to see on the manikin.",
     },
     people: {
       title: "Your learners",
@@ -415,7 +415,7 @@ const vi: Words = {
         swung: { title: "Bắt đầu từ cú vung tay", say: (n, all) => `${n} trên ${all} người chỉ vỗ nhẹ chứ chưa vung tay thật.`, aloud: () => "Vỗ nhẹ không ăn thua. Vung cả cánh tay ra sau rồi vỗ mạnh bằng gót bàn tay." },
         count: { title: "Bắt đầu từ năm cái liên tiếp", say: (n, all) => `${n} trên ${all} người làm chưa đủ năm cái.`, aloud: () => "Giờ mình làm năm cái liên tiếp, cái nào ra cái đó." },
       },
-      note: "Camera hoặc điện thoại của từng học viên đã đo khi họ tập với cái gối ở nhà. Ép sâu bao nhiêu, mạnh bao nhiêu thì ở nhà không gì đo được.",
+      note: "Camera hoặc điện thoại của từng học viên đã đo khi họ tập với cái gối ở nhà. Ép sâu và mạnh bao nhiêu thì bạn coi trên hình nộm.",
     },
     people: {
       title: "Học viên của bạn",

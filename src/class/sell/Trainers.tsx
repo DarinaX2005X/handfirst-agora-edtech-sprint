@@ -20,8 +20,10 @@ import { Legend } from "../lead/Legend";
 import { seatOf } from "../lead/seats";
 import { at } from "../links";
 import { Room } from "../parts/Room";
+import { MOST } from "../types";
 import { useClassWords } from "../words";
 import { example, type Moment } from "./example";
+import { dollars, dong, PRICE } from "./price";
 import styles from "./Trainers.module.css";
 import { useSellWords } from "./words";
 
@@ -235,14 +237,16 @@ function Year() {
 function Price() {
   const { price: t, make } = useSellWords();
   const lang = useLang();
-  const both = (dong: number, dollars: number) => {
-    const a = `${new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-GB").format(dong)} ₫`;
-    const b = `$${dollars}`;
-    // The reader's own currency stands first and large.
-    return lang === "vi" ? [a, b] : [b, a];
+  /** The reader's own currency stands first and large, the other one below it. */
+  const both = (p: (typeof PRICE)["one" | "ten"]) => {
+    const [here, there] = lang === "vi" ? [dong(p.dong, lang), t.dollars(dollars(p.dollars))] : [dollars(p.dollars), t.dong(dong(p.dong, lang))];
+    return (
+      <>
+        <strong>{here}</strong>
+        <em>{there}</em>
+      </>
+    );
   };
-  const [one, oneToo] = both(490_000, 49);
-  const [ten, tenToo] = both(4_400_000, 440);
   return (
     <section className={styles.price} aria-labelledby="sell-price">
       <div className={styles.words}>
@@ -250,30 +254,36 @@ function Price() {
         <p>{t.line}</p>
       </div>
       <ul>
-        <li data-first="">
+        <li data-one="">
+          <div>
+            <h3>{t.one.name}</h3>
+            {both(PRICE.one)}
+            <p>{t.one.line(MOST.class)}</p>
+          </div>
+          <ul>
+            {t.inside.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </li>
+        <li>
           <h3>{t.first.name}</h3>
           <strong>{t.first.price}</strong>
           <p>{t.first.line}</p>
-          <ActionLink href={at(lang, "/trainers/new")} tone="floor" wide>
-            {make}
-          </ActionLink>
-        </li>
-        <li>
-          <h3>{t.one.name}</h3>
-          <strong>{one}</strong>
-          <em>{oneToo}</em>
-          <p>{t.one.line}</p>
         </li>
         <li>
           <h3>{t.ten.name}</h3>
-          <strong>{ten}</strong>
-          <em>{tenToo}</em>
+          {both(PRICE.ten)}
           <p>{t.ten.line}</p>
         </li>
       </ul>
-      <p className={styles.sum}>
-        {t.sum} {t.now}
-      </p>
+      <div className={styles.now}>
+        <p>{t.now}</p>
+        <ActionLink href={at(lang, "/trainers/new")} tone="floor" size="large">
+          {make}
+        </ActionLink>
+      </div>
+      <p className={styles.sum}>{t.sum(dong(PRICE.one.dong, lang))}</p>
     </section>
   );
 }
