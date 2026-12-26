@@ -139,11 +139,23 @@ async function opening() {
     await page.goto(base);
     await page.waitForSelector('[data-stage="falling"]', { timeout: 90000 });
     await page.waitForTimeout(150);
+    // Measured in the page itself. How long it takes depends on what else the computer does; that it ends does not.
+    const took = page.evaluate(
+      () =>
+        new Promise((tell) => {
+          const from = performance.now();
+          const look = () => {
+            const gone = !document.querySelector("[data-stage]");
+            if (gone || performance.now() - from > 4000) tell(gone ? Math.round(performance.now() - from) : null);
+            else setTimeout(look, 16);
+          };
+          look();
+        }),
+    );
     await go(page);
-    await page.waitForTimeout(450);
-    const left = await page.locator("[data-stage]").count();
-    expect(!left, `after ${name} during the opening it is gone`);
-    console.log(`     opening: ${name}, ${left ? "still there" : "gone within half a second"}`);
+    const ms = await took;
+    expect(ms !== null && ms < 1500, `after ${name} during the opening it is gone (${ms === null ? "still there after 4 seconds" : `${ms} ms`})`);
+    console.log(`     opening: ${name}, gone after ${ms} ms`);
     await context.close();
   }
   const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
