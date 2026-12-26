@@ -141,7 +141,7 @@
 }
 
 .shelf li button[aria-pressed="true"] {
-  background: var(--floor-light);
+  background: var(--floor-deep);
 }
 
 /* A finger on a cushion leaves its dent. */

@@ -65,7 +65,7 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
 
   return (
     <div className={styles.board}>
-      <figure className={styles.picture} style={aspect ? { aspectRatio: aspect } : undefined}>
+      <figure className={styles.picture} data-covered={!!cover || undefined} style={aspect ? { aspectRatio: aspect } : undefined}>
         {picture}
         {cover}
         {live && (

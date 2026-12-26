@@ -217,3 +217,15 @@
     padding: 14px var(--edge);
   }
 }
+
+@media (max-width: 860px) {
+  .cover {
+    position: relative;
+    min-height: 320px;
+  }
+
+  .outs > * {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

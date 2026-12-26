@@ -38,7 +38,7 @@ export function Progress() {
   const at = chosen ?? first?.topic ?? "compressions";
   const mine = state.find((s) => s.topic === at)!;
   const name = (topic: Topic) => t.names[topic];
-  const ago = (last: number) => new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-Math.floor((now - last) / 86_400_000) || 0, "day");
+  const ago = (last: number) => new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-Math.max(0, Math.floor((now - last) / 86_400_000)) || 0, "day");
   const pick = (topic: Topic) => {
     setChosen(topic);
     setRound(round + 1);
@@ -50,7 +50,7 @@ export function Progress() {
         {!here ? null : mine.last === null ? (
           <Begin topic={at} name={name(at)} empty={!all.length} />
         ) : (
-          <OneCheck key={`${at}-${round}`} topic={at} name={name(at)} met={all.flatMap((m) => m.check ?? [])} more={() => setRound(round + 1)} />
+          <OneCheck key={`${at}-${round}`} topic={at} name={name(at)} met={all.flatMap((m) => m.check ?? [])} stay={() => setChosen(at)} more={() => setRound(round + 1)} />
         )}
       </div>
       <section className={styles.shelf} aria-labelledby="shelf-title">
@@ -109,7 +109,7 @@ function Begin({ topic, name, empty }: { topic: Topic; name: string; empty: bool
 }
 
 /** A moment from ordinary life, one decision, and then the hands. */
-function OneCheck({ topic, name, met, more }: { topic: Topic; name: string; met: string[]; more: () => void }) {
+function OneCheck({ topic, name, met, stay, more }: { topic: Topic; name: string; met: string[]; stay: () => void; more: () => void }) {
   const text = useText();
   const t = useWords().progress;
   const [check] = useState<Check>(() => nextCheck(topic, met));
@@ -121,6 +121,8 @@ function OneCheck({ topic, name, met, more }: { topic: Topic; name: string; met:
   const right = answers.find((a) => a.right)!;
   const pick = (i: number) => {
     setPicked(i);
+    // The cushion rises now and another one needs it more. The answer still has to be read here.
+    stay();
     mark({ topic, how: "check", good: answers[i].right, check: check.id });
     requestAnimationFrame(() => after.current?.focus({ preventScroll: true }));
   };

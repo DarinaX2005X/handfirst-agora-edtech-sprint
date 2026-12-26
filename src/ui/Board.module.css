@@ -171,6 +171,11 @@
     aspect-ratio: 1;
   }
 
+  /* What covers the picture may need more room than the picture has. */
+  .picture[data-covered] {
+    aspect-ratio: auto !important;
+  }
+
   .numbers {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { chime } from "@/lib/sound";
 import type { PracticeState } from "@/practice/types";
 import { useWords } from "@/words";
@@ -13,6 +14,7 @@ const HOLD = 2000;
  * Lies over everything while the phone is under the cushion. Cloth and hands touch the screen there, so no
  * button may be within reach, and only a finger that stays ends the run. What nobody can see under a cushion
  * is told by the sound: two tones when it is ready, a knock for every push, three tones at the end.
+ * It hangs on the page itself: within the lesson the header and the bar with "Back" would lie above it.
  */
 export function Sheet({ state, stop }: { state: PracticeState; stop: () => void }) {
   const t = useWords().practice;
@@ -31,7 +33,7 @@ export function Sheet({ state, stop }: { state: PracticeState; stop: () => void 
     if (ready) chime("ready");
   }, [ready]);
   const count = state.readings.find((r) => r.id === "count")?.value ?? 0;
-  return (
+  return createPortal(
     <div
       className={styles.sheet}
       data-held={held || undefined}
@@ -47,6 +49,7 @@ export function Sheet({ state, stop }: { state: PracticeState; stop: () => void 
         <i />
         <span>{t.hold}</span>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
