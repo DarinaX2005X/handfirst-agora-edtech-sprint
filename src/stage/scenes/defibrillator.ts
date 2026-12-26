@@ -47,18 +47,24 @@ const run = (step: 1 | -1): Pose => ({
   footR: { at: step > 0 ? [-0.08, 0.34, -0.42] : [-0.08, 0.1, 0.4], toe: step > 0 ? [0, -0.9, 0.3] : [0, 0.15, 1], sole: step > 0 ? [0, -0.3, -1] : [0, -1, 0.15], knee: [-0.05, 0.1, 1] },
 });
 
-/** Kneeling before the machine, one finger above its button. `down` 1: pressed. */
-const reaching = (down: number): Pose => ({
-  hips: [0, 0.43, 0],
-  turn: [0.1, 0.42, 0],
-  spine: [0.05, 0.2, 0],
-  chest: [0.05, 0.12, 0],
-  neck: [0, 0.05, 0],
-  head: [0.1, 0.08, 0],
-  shoulders: [0.02, 0.08],
+/** Where the wrist is while the finger stands above a button and while it lies on it. */
+const BUTTONS = {
+  power: [[-0.081, 0.322, 0.237], [-0.065, 0.279, 0.251]],
+  shock: [[0.02, 0.326, 0.274], [0.036, 0.283, 0.288]],
+} as const;
+
+/** Kneeling before the machine, one finger above one of its buttons. `down` 1: pressed. */
+const reaching = (down: 0 | 1, button: keyof typeof BUTTONS): Pose => ({
+  hips: [0, 0.42, -0.05],
+  turn: [0, button === "shock" ? 0.5 : 0.42, 0],
+  spine: [0, 0.2, 0],
+  chest: [0, 0.12, 0],
+  neck: [0, 0.02, 0],
+  head: [0, 0.06, 0],
+  shoulders: [0.06, 0.06],
   handL: { at: [0.27, 0.36, 0.2], fingers: [-0.1, -0.5, 0.8], palm: [0, -1, -0.3], elbow: [1, 0, -0.4], bend: EASY },
-  handR: { at: [-0.06, 0.29 - down * 0.035, 0.33], fingers: [0.12, -0.7, 0.6], palm: [0.1, -0.6, -0.8], elbow: [-1, 0.4, -0.4], bend: [0.5, 0, 0.9, 0.95, 1] },
-  ...kneel(),
+  handR: { at: BUTTONS[button][down], fingers: [0.11, -0.79, 0.61], palm: [-0.1, -0.61, -0.78], elbow: [-1, 0.4, -0.4], bend: [0.5, 0, 0.9, 0.95, 1] },
+  ...kneel(0.06),
 });
 
 const push = pressing(0);
@@ -85,20 +91,22 @@ const P = {
   } as Pose,
   runA: run(1),
   runB: run(-1),
-  point: reaching(0),
-  press: reaching(1),
-  /** Both hands at the collar of the shirt. */
+  point: reaching(0, "power"),
+  press: reaching(1, "power"),
+  aim: reaching(0, "shock"),
+  fire: reaching(1, "shock"),
+  /** At his head, far enough from the one who pushes, both hands at the collar of the shirt. */
   bare: {
-    hips: [0, 0.42, 0.2],
-    turn: [0, 0.76, 0],
+    hips: [0, 0.44, 0.02],
+    turn: [0, 0.6, 0],
     spine: [0, 0.22, 0],
     chest: [0, 0.14, 0],
-    neck: [0, -0.1, 0],
-    head: [0, -0.05, 0],
-    shoulders: [0.1, 0.1],
-    handL: { at: [0.21, 0.35, 0.76], fingers: [-0.35, -0.5, 0.8], palm: [-0.4, -0.8, -0.2], elbow: [1, 0.2, -0.3], bend: [0.5, 0.5, 0.55, 0.6, 0.65] },
-    handR: { at: [-0.02, 0.36, 0.78], fingers: [0.35, -0.5, 0.8], palm: [0.4, -0.8, -0.2], elbow: [-1, 0.2, -0.3], bend: [0.5, 0.5, 0.55, 0.6, 0.65] },
-    ...kneel(-0.2),
+    neck: [0, -0.02, 0],
+    head: [0, 0.04, 0],
+    shoulders: [0.08, 0.08],
+    handL: { at: [0.13, 0.3, 0.62], fingers: [-0.3, -0.45, 0.85], palm: [-0.4, -0.8, -0.2], elbow: [1, 0.2, -0.3], bend: [0.5, 0.5, 0.55, 0.6, 0.65] },
+    handR: { at: [-0.12, 0.31, 0.63], fingers: [0.3, -0.45, 0.85], palm: [0.4, -0.8, -0.2], elbow: [-1, 0.2, -0.3], bend: [0.5, 0.5, 0.55, 0.6, 0.65] },
+    ...kneel(-0.02),
   } as Pose,
   /** Somebody who holds the hand of the man on the ground. */
   hold: {
@@ -115,20 +123,22 @@ const P = {
   } as Pose,
   /** She has let go and moved back, her hands at her own chest. */
   gone: {
-    hips: [0, 0.42, -0.1],
+    hips: [0, 0.42, -0.34],
     turn: [0, -0.04, 0],
     spine: [0, 0.04, 0],
     chest: [0, 0.04, 0],
     neck: [0.1, 0.12, 0],
     head: [0.3, 0.14, 0],
     shoulders: [0.16, 0.16],
-    handL: { at: [0.13, 0.86, 0.14], fingers: [-0.5, 1, 0], palm: [-0.3, 0, -1], elbow: [1, -1, 0], bend: EASY },
-    handR: { at: [-0.13, 0.84, 0.14], fingers: [0.5, 1, 0], palm: [0.3, 0, -1], elbow: [-1, -1, 0], bend: EASY },
-    ...kneel(0.1),
+    handL: { at: [0.13, 0.86, -0.1], fingers: [-0.5, 1, 0], palm: [-0.3, 0, -1], elbow: [1, -1, 0], bend: EASY },
+    handR: { at: [-0.13, 0.84, -0.1], fingers: [0.5, 1, 0], palm: [0.3, 0, -1], elbow: [-1, -1, 0], bend: EASY },
+    ...kneel(0.34),
   } as Pose,
+  /** His arms close to the body, so that floor can be seen between him and everybody. */
   flat: lying,
+  close: { ...lying, handL: { ...lying.handL, at: [0.34, 0.045, -0.3] }, handR: { ...lying.handR, at: [0.34, 0.045, 0.3], fingers: [0.95, -0.05, 0.1] } } as Pose,
   /** His hand lies in the hands of his wife. */
-  held: { ...lying, handR: { at: [0.36, 0.215, 0.36], fingers: [0.85, 0.2, 0.45], palm: [0.1, 0.9, -0.3], elbow: [0, -0.4, 1], bend: [0.3, 0.4, 0.45, 0.5, 0.55] } } as Pose,
+  held: { ...lying, handL: { ...lying.handL, at: [0.34, 0.045, -0.3] }, handR: { at: [0.36, 0.215, 0.36], fingers: [0.85, 0.2, 0.45], palm: [0.1, 0.9, -0.3], elbow: [0, -0.4, 1], bend: [0.3, 0.4, 0.45, 0.5, 0.55] } } as Pose,
 };
 
 type Sign = "off" | "on" | "shock" | "none";
@@ -324,9 +334,10 @@ export class DefibrillatorRoom extends Room implements LessonScene {
     if (m === "aed-after-shock") this.lan.to(P.ready, P.ready, atOnce);
     if (this.running) this.mai.to(P.runA, P.runB, atOnce);
     else if (m === "aed-bare-chest") this.mai.to(P.bare, P.bare, atOnce);
+    else if (late) this.mai.to(P.aim, P.fire, atOnce);
     else this.mai.to(P.point, P.press, atOnce);
     this.wife.to(P.hold, P.hold, atOnce);
-    this.bared.to(m === "aed-clear" ? P.held : P.flat, undefined, atOnce);
+    this.bared.to(m === "aed-clear" ? P.held : late ? P.close : P.flat, undefined, atOnce);
   }
 
   private work(on: boolean, atOnce = false) {
@@ -357,7 +368,7 @@ export class DefibrillatorRoom extends Room implements LessonScene {
   breathe(show: string) {
     const holds = show === "relative-holds-hand";
     this.wife.to(holds ? P.hold : P.gone);
-    this.bared.to(holds ? P.held : P.flat);
+    this.bared.to(holds ? P.held : P.close);
   }
 
   /** The right answer happens at once in the picture. In the last step the round grows with the order the learner finds. */
@@ -373,7 +384,11 @@ export class DefibrillatorRoom extends Room implements LessonScene {
     }
     if (i === 1) this.bare = true;
     if (i === 2) this.stuck = [0, 1];
-    if (i === 3) this.work(false);
+    if (i === 3) {
+      this.work(false);
+      this.bared.to(P.close);
+      this.mai.to(P.aim, P.fire);
+    }
     if (i === 4) this.shock();
     if (i === 5) this.work(true);
   }
@@ -438,6 +453,10 @@ export class DefibrillatorRoom extends Room implements LessonScene {
       if (u > 0.36 && !this.beaten) this.pulse.beat(0.8);
       this.beaten = u > 0.36;
     } else this.down *= 1 - ease(12);
+    // Hands off means a whole step back, and not only the hands.
+    const back = this.pushing || m === "aed-after-shock" ? 0 : -0.34;
+    const lan = this.lan.person.mesh.position;
+    lan.z += (back - lan.z) * ease(6);
     this.lan.tick(dt, this.down);
     this.helper(dt, still, ease);
 

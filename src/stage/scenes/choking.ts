@@ -4,8 +4,9 @@ import { bone } from "../bones";
 import type { Person } from "../figure";
 import { type Light, type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
-import { type HandPose, pointOn, type Pose, solve, wayOn } from "../pose";
+import { type HandPose, pointOn, type Pose, solve } from "../pose";
 import { mandarin, stool } from "../props";
+import { type Back, backOf } from "./back";
 import { BYSTANDERS, choking, heldAround, pulling, striking } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -121,19 +122,6 @@ const bent = (person: Person, lean: number, jolt: number): Pose => {
   return at(pointOn(person, solve(person, at([-0.4, 1.25, 0.1])), "neck", [0.125, 1.365, 0.1]));
 };
 
-/** Everything the helper has to know about a back: where the shoulder blades are, and which way they look. */
-export type Back = { at: V; into: V; along: V; hold: { at: V; palm: V } };
-const backOf = (person: Person, pose: Pose): Back => {
-  const s = solve(person, pose);
-  const front = pointOn(person, s, "chest", [-0.02, 1.2, 0.15]);
-  return {
-    at: pointOn(person, s, "chest", [0.01, 1.26, -0.125]),
-    into: wayOn(s, "chest", [0, 0, 1]),
-    along: wayOn(s, "chest", [0, 1, 0]),
-    hold: { at: [front[0] + 0.05, front[1] - 0.03, front[2] - 0.12], palm: wayOn(s, "chest", [0, 0, -1]) },
-  };
-};
-
 /** The soup shop: a round table, a bowl with chopsticks, low stools. */
 export function shop(light: Light) {
   const room = new THREE.Group();
@@ -225,13 +213,15 @@ export class ChokingRoom extends Room implements LessonScene {
     this.back = backOf(mai, this.poses.down);
     this.side.crossVectors(new THREE.Vector3(...this.back.along), new THREE.Vector3(...this.back.into)).normalize();
     const { at, into, along, hold } = this.back;
+    // The hand is aimed at the back as it is in the moment of the blow.
+    const hit = backOf(mai, this.poses.down2);
     const belly = pointOn(mai, solve(mai, this.poses.held), "spine", [0, 1.075, 0.12]);
     this.help = {
       ask: turned(BYSTANDERS.asking(0.3), -2.05, 0.66, 0.42),
       beside: striking(1, straight.at, straight.into, straight.along, straight.hold),
       over: striking(1, at, into, along, hold),
       raised: striking(0, at, into, along, hold),
-      landed: striking(1, at, into, along, hold),
+      landed: striking(1, hit.at, hit.into, hit.along, hit.hold),
       pull: pulling(0, belly),
       pulled: pulling(1, belly),
     };
@@ -370,7 +360,8 @@ export class ChokingRoom extends Room implements LessonScene {
     let body = jerk;
     if (m === "choking-blows") {
       hand = this.blow < 0.13 ? (this.blow / 0.13) ** 2 : this.blow < 0.24 ? 1 : Math.max(0, 1 - (this.blow - 0.24) / 0.42);
-      body = this.blow > 0.1 && this.blow < 0.6 ? Math.exp(-(this.blow - 0.1) * 7) : jerk * 0.4;
+      // The back gives way as the hand lands, stays down as long as it lies there, and comes up after it.
+      body = this.blow < 0.1 || this.blow > 0.8 ? jerk * 0.4 : this.blow < 0.14 ? (this.blow - 0.1) / 0.04 : Math.min(1, Math.exp(-(this.blow - 0.24) * 7));
     }
     if (this.pulling) {
       hand = still ? 0 : beat < 0.12 ? beat / 0.12 : beat < 0.24 ? 1 : Math.max(0, 1 - (beat - 0.24) / 0.3);

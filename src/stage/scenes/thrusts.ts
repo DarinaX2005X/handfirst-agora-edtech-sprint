@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { bone } from "../bones";
 import { type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
-import { type HandPose, pointOn, type Pose, solve, wayOn } from "../pose";
+import { type HandPose, pointOn, type Pose, solve } from "../pose";
 import { chair, dialled, phone } from "../props";
 import { stroke } from "../spring";
 import { shop, turned } from "./choking";
+import { backOf } from "./back";
 import { BYSTANDERS, choking, dialling, heldAround, lying, pressing, pulling, striking } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -203,17 +204,13 @@ export class ThrustRoom extends Room implements LessonScene {
       return of(pointOn(nam, solve(nam, of([-0.3, 1.3, 0.1])), "neck", [0.125, 1.365, 0.1]));
     };
     this.own = { throat: upright(0), throat2: upright(1), bent: stoop(0), bent2: stoop(1), held, held2: heldAround(1), low: { ...lying } };
-    const b = solve(nam, this.own.bent);
-    const back = pointOn(nam, b, "chest", [0.01, 1.26, -0.125]);
-    const into = wayOn(b, "chest", [0, 0, 1]);
-    const along = wayOn(b, "chest", [0, 1, 0]);
-    const front = pointOn(nam, b, "chest", [-0.02, 1.2, 0.15]);
-    const hold = { at: [front[0] + 0.05, front[1] - 0.03, front[2] - 0.12] as V, palm: wayOn(b, "chest", [0, 0, -1]) };
+    const { at: back, into, along, hold } = backOf(nam, this.own.bent);
+    const hit = backOf(nam, this.own.bent2);
     this.help = {
       ask: turned(BYSTANDERS.asking(0.3), Q + 0.35, -0.62, 0.28),
       side: turned(BYSTANDERS.asking(0), -Q + 0.2, 0.5, 0.16),
       raised: striking(0, back, into, along, hold),
-      landed: striking(1, back, into, along, hold),
+      landed: striking(1, hit.at, hit.into, hit.along, hit.hold),
       pull: pulling(0, this.at),
       pulled: pulling(1, this.at),
       dial: turned(BYSTANDERS.calling(0), -0.5, 0.62, -0.1),

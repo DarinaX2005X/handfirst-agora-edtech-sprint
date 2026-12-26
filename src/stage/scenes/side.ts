@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { bone } from "../bones";
 import { type Light, type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
-import type { HandPose, Pose } from "../pose";
+import { between, type HandPose, type Pose } from "../pose";
 import { dialled, phone } from "../props";
 import { lying } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
@@ -28,9 +28,10 @@ const EASY: HandPose["bend"] = [0.3, 0.3, 0.36, 0.42, 0.48];
 const TURN = 1.98;
 
 const OUT: HandPose = { at: [-0.44, 0.05, -0.43], fingers: [-0.95, 0.05, -0.2], palm: [0.05, 1, 0], elbow: [0.35, -0.3, -1], bend: EASY, spread: 0.4 };
-const CHEEK: HandPose = { at: [-0.275, 0.215, -0.03], fingers: [-0.75, -0.05, -0.65], palm: [-0.1, 0.75, -0.6], elbow: [0.55, 0.65, 0.55], bend: [0.1, 0.12, 0.14, 0.16, 0.2] };
+/** The back of the far hand flat on the near cheek, the fingers towards the temple. */
+const CHEEK: HandPose = { at: [-0.311, 0.2, -0.075], fingers: [-0.695, -0.609, -0.382], palm: [-0.069, 0.585, -0.808], elbow: [0.46, 0.672, 0.671], bend: [0.12, 0.12, 0.16, 0.2, 0.14] };
 
-const HIM = {
+export const HIM = {
   flat: lying,
   arm: { ...lying, handL: OUT } as Pose,
   cheek: { ...lying, handL: OUT, handR: CHEEK } as Pose,
@@ -56,7 +57,7 @@ const HIM = {
   } as Pose,
   tilted: null as unknown as Pose,
 };
-HIM.tilted = { ...HIM.side, neck: [0, -0.18, -0.1], head: [0, -0.26, -0.08] };
+HIM.tilted = { ...HIM.side, neck: [0, -0.28, -0.1], head: [0, -0.4, -0.08] };
 
 const knees = (x: number, z: number): Pick<Pose, "footL" | "footR"> => ({
   footL: { at: [x + 0.13, 0.085, z], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.12, -0.2, 1] },
@@ -75,19 +76,47 @@ const over = (x: number, z: number, lean: number): Pick<Pose, "hips" | "turn" | 
 const grip = (at: HandPose["at"], fingers: HandPose["fingers"], palm: HandPose["palm"], side: 1 | -1): HandPose => ({ at, fingers, palm, elbow: [side, 0.15, -0.35], bend: [0.35, 0.45, 0.48, 0.5, 0.54] });
 
 /** She kneels at his waist; her left hand is on the side of his feet, her right hand on the side of his head. */
-const HER = {
+export const HER = {
   kneels: {
     ...over(0.02, -0.68, 0.24),
     handL: { at: [0.2, 0.42, -0.36], fingers: [-0.1, -0.3, 0.9], palm: [0, -1, -0.3], elbow: [1, 0, -0.4], bend: EASY },
     handR: { at: [-0.14, 0.42, -0.36], fingers: [0.15, -0.3, 0.9], palm: [0, -1, -0.3], elbow: [-1, 0, -0.4], bend: EASY },
   } as Pose,
   arm: { ...over(-0.08, -0.74, 0.5), handL: grip([-0.14, 0.13, -0.42], [-0.4, -0.55, 0.6], [-0.2, -0.9, -0.3], 1), handR: grip([-0.38, 0.14, -0.52], [0.1, -0.7, 0.6], [0.3, -0.8, -0.3], -1) } as Pose,
-  cheek: { ...over(-0.12, -0.62, 0.62), handL: grip([0.06, 0.34, -0.18], [-0.4, -0.4, 0.8], [-0.1, -0.9, -0.4], 1), handR: grip([-0.36, 0.3, -0.2], [0.25, -0.35, 0.9], [0.35, -0.85, 0.1], -1) } as Pose,
-  knee: { ...over(0.08, -0.62, 0.6), handL: grip([0.45, 0.57, -0.08], [-0.2, -0.3, 0.9], [0, -0.95, -0.25], 1), handR: grip([-0.36, 0.3, -0.2], [0.25, -0.35, 0.9], [0.35, -0.85, 0.1], -1) } as Pose,
+  /** Her palm lies on his palm and holds it at the cheek. */
+  cheek: {
+    ...over(-0.317, -0.721, 0.831),
+    turn: [-0.064, 0.831, 0],
+    chest: [0, 0.3, 0],
+    head: [0, 0.24, 0.03],
+    handL: grip([0.06, 0.34, -0.18], [-0.4, -0.4, 0.8], [-0.1, -0.9, -0.4], 1),
+    handR: { at: [-0.384, 0.235, -0.157], fingers: [0.432, -0.86, 0.272], palm: [-0.396, -0.13, 0.909], elbow: [-1, 0.15, -0.35], bend: [0.4, 0.38, 0.34, 0.42, 0.42] },
+  } as Pose,
+  knee: {
+    ...over(-0.107, -0.585, 0.742),
+    hips: [-0.107, 0.47, -0.585],
+    turn: [-0.2, 0.742, 0],
+    spine: [0, 0.3, 0],
+    chest: [0, 0.265, 0],
+    neck: [0, 0.089, 0],
+    head: [0, 0.24, 0.03],
+    handL: grip([0.45, 0.57, -0.08], [-0.2, -0.3, 0.9], [0, -0.95, -0.25], 1),
+    handR: { at: [-0.349, 0.206, -0.181], fingers: [-0.202, 0.024, 0.979], palm: [0.372, -0.87, 0.325], elbow: [-1, 0.15, -0.35], bend: [0, 0.4, 0.42, 0.44, 0.4] },
+  } as Pose,
   /** She leans back and pulls. */
-  roll: { ...over(0.06, -0.98, 0.22), handL: grip([0.42, 0.26, -0.68], [-0.1, -0.4, 0.9], [0, -0.9, -0.4], 1), handR: grip([-0.28, 0.24, -0.52], [0, -0.45, 0.9], [0.2, -0.9, 0], -1) } as Pose,
+  roll: { ...over(0.06, -0.86, 0.36), handL: grip([0.5, 0.2, -0.56], [-0.1, -0.4, 0.9], [0, -0.9, -0.4], 1), handR: { at: [-0.17, 0.36, -0.3], fingers: [-0.25, -0.3, 0.92], palm: [-0.1, -0.94, -0.3], elbow: [-1, 0.15, -0.35], bend: [0.2, 0.28, 0.3, 0.32, 0.34], spread: 0.4 } } as Pose,
   /** Fingertips under the chin, the other hand on the forehead. */
-  chin: { ...over(-0.24, -0.92, 0.5), handL: { at: [-0.22, 0.13, -0.42], fingers: [-0.55, -0.05, 0.75], palm: [-0.3, 0.75, 0.4], elbow: [1, 0.2, -0.3], bend: [0.5, 0.1, 0.12, 0.8, 0.9] }, handR: { at: [-0.5, 0.25, -0.34], fingers: [0.35, -0.25, 0.9], palm: [0.4, -0.75, 0.3], elbow: [-1, 0.2, -0.3], bend: [0.1, 0.1, 0.12, 0.14, 0.18] } } as Pose,
+  chin: {
+    ...over(-0.373, -0.771, 1.093),
+    hips: [-0.373, 0.431, -0.771],
+    turn: [0.47, 1.093, 0],
+    spine: [0, 0.119, 0],
+    chest: [0, 0.174, 0],
+    neck: [0.234, 0.02, 0],
+    head: [0.062, 0.04, 0.03],
+    handL: { at: [-0.182, 0.107, -0.389], fingers: [-0.67, 0.081, 0.738], palm: [0.328, 0.924, 0.196], elbow: [1, 0.2, -0.3], bend: [0, 0, 0.03, 0.9, 0.92] },
+    handR: { at: [-0.48, 0.127, -0.215], fingers: [-0.285, -0.653, 0.702], palm: [0.683, 0.375, 0.627], elbow: [-1, 0.2, -0.3], bend: [0, 0.06, 0.06, 0.19, 0.28] },
+  } as Pose,
   watch: {
     ...over(-0.2, -1.02, 0.3),
     handL: { at: [0.0, 0.42, -0.7], fingers: [-0.1, -0.3, 0.9], palm: [0, -1, -0.3], elbow: [1, 0, -0.4], bend: EASY },
@@ -114,6 +143,8 @@ export class SideRoom extends Room implements LessonScene {
   private readonly jacket: THREE.Mesh;
   private breathing = "breathes";
   private breathAt = 0;
+  /** Seconds since he began to roll; the hand of the helper goes with his. */
+  private rolling = 9;
 
   constructor() {
     super(VIEWS, "side-who");
@@ -162,6 +193,7 @@ export class SideRoom extends Room implements LessonScene {
     this.man.to(him, undefined, atOnce);
     this.lan.to(her, undefined, atOnce);
     this.breathing = "breathes";
+    this.rolling = 9;
   }
 
   states() {
@@ -176,6 +208,32 @@ export class SideRoom extends Room implements LessonScene {
     const [, , him, her] = this.plan[this.picture as Picture];
     if (him) this.man.to(him);
     if (her) this.lan.to(her);
+    this.rolling = him === HIM.side ? 0 : 9;
+  }
+
+  /**
+   * While he rolls, her right palm stays on his palm and keeps it at the cheek, and her left hand pulls at the knee.
+   * Only when he lies on the side does she let go.
+   */
+  private follows(): Pose {
+    const { mesh, bones } = this.man.person;
+    mesh.updateMatrixWorld(true);
+    const here = (name: string, x: number, y: number, z: number) => mesh.worldToLocal(bones[bone(name)].localToWorld(new THREE.Vector3(x, y, z)));
+    const palm = here("handR", -0.039, -0.057, 0);
+    const looks = here("handR", 0.032, -0.128, 0).sub(palm).normalize();
+    const knee = here("shinR", 0, 0.02, 0.05);
+    const p = looks.clone().negate();
+    const f = new THREE.Vector3(-0.2, 0.02, 0.98).addScaledVector(p, -new THREE.Vector3(-0.2, 0.02, 0.98).dot(p)).normalize();
+    const at = palm.clone().addScaledVector(looks, 0.028).addScaledVector(f, -0.068);
+    const k = Math.min(1, this.rolling / 1.15);
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    const body = between(HER.knee, HER.roll, smooth(k));
+    const holds: Pose = {
+      ...body,
+      handL: { ...HER.knee.handL, at: [knee.x - 0.02, knee.y + 0.05, knee.z - 0.1] },
+      handR: { ...HER.knee.handR, at: at.toArray(), fingers: f.toArray(), palm: p.toArray() },
+    };
+    return between(holds, HER.roll, smooth(Math.min(1, Math.max(0, (k - 0.72) / 0.28))));
   }
 
   breathe(show: string) {
@@ -197,6 +255,7 @@ export class SideRoom extends Room implements LessonScene {
     if (!now) return;
     this.man.to(now[0]);
     this.lan.to(now[1]);
+    this.rolling = now[0] === HIM.side ? 0 : 9;
   }
 
   tick(dt: number, still = false) {
@@ -215,8 +274,14 @@ export class SideRoom extends Room implements LessonScene {
     this.jacket.rotation.y = TURN;
     this.jacket.position.set(0.02, 0, -0.06).applyAxisAngle(new THREE.Vector3(0, 1, 0), TURN);
     this.mobile.visible = m === "side-watch" || m === "side-round";
-    this.lan.tick(dt);
     this.man.tick(dt);
+    this.rolling += dt;
+    if (this.rolling < 1.15) this.lan.now(this.follows());
+    else if (this.rolling < 9) {
+      this.lan.to(HER.roll, undefined, true);
+      this.rolling = 9;
+    }
+    this.lan.tick(dt);
 
     let lift = 0;
     if (this.breathing === "gasps") {

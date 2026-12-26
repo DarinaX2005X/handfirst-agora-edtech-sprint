@@ -5,9 +5,10 @@ import { loadFigure, Person } from "../figure";
 import { ground, Pulse } from "../ground";
 import { clothFor } from "../material";
 import { LOOKS } from "../people";
-import { pointOn, solve, wayOn, wear, type Pose } from "../pose";
+import { pointOn, solve, wear, type Pose } from "../pose";
 import { chair, cushion, defibrillator, dent, dialled, foldedTowel, pad, phone, rolledTowel } from "../props";
 import { CASTS, Lamp, type Shot } from "../studio";
+import { backOf } from "./back";
 import {
   choking,
   heldAround,
@@ -233,12 +234,7 @@ export class Skills implements Shot {
       return choking(jolt, pointOn(this.dressed, guess, "neck", [0.125, 1.365, 0.1]));
     };
     const bent = o(throat(0), throat(1));
-    const back = pointOn(this.dressed, bent[0], "chest", [0.01, 1.25, -0.125]);
-    const into = wayOn(bent[0], "chest", [0, 0, 1]);
-    const along = wayOn(bent[0], "chest", [0, 1, 0]);
-    const front = pointOn(this.dressed, bent[0], "chest", [-0.02, 1.2, 0.15]);
-    const outwards = wayOn(bent[0], "chest", [0, 0, -1]);
-    const hold = { at: [front[0] + 0.05, front[1] - 0.03, front[2] - 0.12] as const, palm: outwards };
+    const { at: back, into, along, hold } = backOf(this.dressed, throat(0));
     const upright = o(heldAround(0), heldAround(1));
     const belly = pointOn(this.dressed, upright[0], "spine", [0, 1.075, 0.12]);
 

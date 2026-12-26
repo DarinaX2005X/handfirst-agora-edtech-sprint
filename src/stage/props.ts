@@ -153,7 +153,14 @@ export function defibrillator(light: Light) {
   group.add(lid);
   const button = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.036, 0.016, 28).translate(0, 0.1, 0), thingFor("#FFB13D", "#DB6A2A", light, 0.6));
   button.position.set(0.055, 0, 0.03);
+  // A flash on the button that gives the shock, and a second, green one that only switches the machine on.
+  const zig = new THREE.Shape([[0.006, 0.022], [-0.013, -0.003], [-0.002, -0.003], [-0.007, -0.022], [0.013, 0.004], [0.002, 0.004]].map(([x, y]) => new THREE.Vector2(x, y)));
+  button.add(new THREE.Mesh(new THREE.ShapeGeometry(zig).rotateX(-Math.PI / 2).translate(0, 0.1092, 0), thingFor("#4A0F24", "#3A0A1E", light)));
   group.add(button);
+  const power = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.014, 24).translate(0, 0.1, 0), thingFor("#39D098", "#14875E", light, 0.6));
+  power.position.set(0.062, 0, -0.058);
+  group.add(power);
+  group.userData.power = power;
   group.add(new THREE.Mesh(box(0.09, 0.008, 0.06, 0.003, 2).translate(-0.05, 0.097, 0.03), thingFor("#15907F", "#0C655D", light)));
   group.userData.button = button;
   return group;

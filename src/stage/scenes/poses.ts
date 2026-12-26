@@ -2,8 +2,6 @@ import type { HandPose, Pose } from "../pose";
 
 const Q = Math.PI / 2;
 
-/** One hand flat on the chest. */
-const lower: Pick<HandPose, "bend" | "spread"> = { bend: [0.15, 0.02, 0, 0, 0.02], spread: 0.6 };
 /**
  * Two hands on top of one another in one direction. Only the heel of the lower one touches the breastbone: its
  * fingers are lifted off the ribs, and the fingers of the upper one close between them and hold them up.
@@ -139,39 +137,57 @@ export function choking(jolt: number, throat: readonly [number, number, number])
   };
 }
 
-/** Beside and a little behind somebody, one hand holding the chest, the other one raised or landing. */
+/** Where she stands and how she holds, once beside an upright back and once beside one that is bent far forward. */
+const BESIDE = {
+  up: { hips: [0.354, 0.866, -0.163], turn: [-1.139, 0.054], spine: [0, 0.121], chest: [0, 0.112], neck: [0, 0.137], head: [0, 0.34], hold: [0.012, -0.01, -0.063], fingers: [-0.483, 0.223, 0.847], palm: [0.869, 0.235, 0.435] },
+  bent: { hips: [0.564, 0.89, -0.218], turn: [-1.302, 0.275], spine: [0.065, 0.35], chest: [0.04, 0.096], neck: [0, -0.1], head: [0, 0.2], hold: [0.025, -0.044, -0.039], fingers: [-0.741, 0.318, 0.592], palm: [0.435, 0.898, 0.061] },
+} as const;
+
+/**
+ * Beside and a little behind somebody. One hand holds the chest, the heel of the other one is raised, 0, or lands
+ * between the shoulder blades, 1. `target` is that place, `into` leads into the back and `along` up to the neck.
+ */
 export function striking(
   land: number,
   target: readonly [number, number, number],
   into: readonly [number, number, number],
   along: readonly [number, number, number],
-  hold: { at: readonly [number, number, number]; palm: readonly [number, number, number] },
-  at: readonly [number, number, number] = [0.4, 0.9, -0.2],
+  hold: { at: readonly [number, number, number]; palm?: readonly [number, number, number] },
+  /** Where the hips are, when it is a cushion on a chair and nobody's back. */
+  stands?: readonly [number, number, number],
 ): Pose {
   const u = 1 - land;
+  const k = Math.min(1, Math.max(0, (along[1] - 0.235) / 0.754));
+  const mix = (name: keyof typeof BESIDE.up, i: number) => BESIDE.bent[name][i]! + (BESIDE.up[name][i]! - BESIDE.bent[name][i]!) * k;
   const lift = [0.24, 0.44, 0.05];
+  const x = stands ? stands[0] : target[0] + mix("hips", 0);
+  const z = stands ? stands[2] : mix("hips", 2);
+  const wrist = (i: 0 | 1 | 2) => target[i] - into[i] * 0.02 - along[i] * 0.028 + (i === 2 ? 0.014 : 0) + lift[i] * u;
   return {
-    hips: [at[0] - land * 0.02, at[1], at[2]],
-    turn: [-Q + 0.18 + u * 0.3, 0.2 + land * 0.1, 0],
-    spine: [u * 0.12, 0.06 + land * 0.06, 0],
-    chest: [u * 0.14, 0.05 + land * 0.05, 0],
-    neck: [-u * 0.1, 0.05, 0],
-    head: [-u * 0.12, 0.08, 0],
+    hips: [x + u * 0.02, stands ? stands[1] : mix("hips", 1), z],
+    turn: [mix("turn", 0) + u * 0.3, mix("turn", 1) - u * 0.08, 0],
+    spine: [mix("spine", 0) + u * 0.12, mix("spine", 1) - u * 0.06, 0],
+    chest: [mix("chest", 0) + u * 0.14, mix("chest", 1) - u * 0.05, 0],
+    neck: [mix("neck", 0) - u * 0.1, mix("neck", 1), 0],
+    head: [mix("head", 0) - u * 0.12, mix("head", 1), 0],
     shoulders: [0.05 + u * 0.35, 0.05],
     handL: {
-      at: [
-        target[0] - into[0] * 0.045 - along[0] * 0.07 + lift[0] * u,
-        target[1] - into[1] * 0.045 - along[1] * 0.07 + lift[1] * u,
-        target[2] - into[2] * 0.045 - along[2] * 0.07 + lift[2] * u,
-      ],
+      at: [wrist(0), wrist(1), wrist(2)],
       fingers: [along[0] * land - 0.25 * u, along[1] * land + 1 * u, along[2]],
       palm: [into[0] * land - 1 * u, into[1] * land - 0.2 * u, into[2]],
       elbow: [0.9, -0.15 + u * 0.2, 0.7],
       bend: [0.1, 0.06, 0.06, 0.08, 0.1],
       spread: 0.4,
     },
-    handR: { at: hold.at, fingers: [-0.75, 0.05, 0.6], palm: hold.palm, elbow: [0.2, -1, -0.5], bend: [0.1, 0.12, 0.14, 0.16, 0.2], spread: 0.4 },
-    ...stand(at[0] + 0.03, at[2], 0.13),
+    handR: {
+      at: hold.palm ? hold.at : [hold.at[0] + mix("hold", 0), hold.at[1] + mix("hold", 1), hold.at[2] + mix("hold", 2)],
+      fingers: hold.palm ? [-0.75, 0.05, 0.6] : [mix("fingers", 0), mix("fingers", 1), mix("fingers", 2)],
+      palm: hold.palm ?? [mix("palm", 0), mix("palm", 1), mix("palm", 2)],
+      elbow: [0.2, -1, -0.5],
+      bend: [0.1, 0.12, 0.14, 0.16, 0.2],
+      spread: 0.4,
+    },
+    ...stand(x + 0.03, z, 0.13),
   };
 }
 

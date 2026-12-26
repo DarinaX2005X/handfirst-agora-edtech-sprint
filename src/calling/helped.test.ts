@@ -22,6 +22,6 @@ describe("whether a call has helped", () => {
     expect(helped(told([{}, { fact: "awake" }, { fact: "breathing" }, { fact: "age", when: "never", right: null }]))).toBe(true);
   });
   it("does not ask for breathing where nobody is ill", () => {
-    expect(helped(told([{}, { fact: "what" }]))).toBe(true);
+    expect(helped(told([{}, { fact: "happened" }]))).toBe(true);
   });
 });
