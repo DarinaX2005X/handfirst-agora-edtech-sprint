@@ -47,7 +47,7 @@ export const SAIGON_ADDRESS: Address = {
     { number: "84", x0: 5.4, x1: 9.85, shop: t("in front of the coffee shop", "trước quán cà phê"), finds: /coffee|cafe|ca phe/, plate: [7.6, 2.78, 0.06] },
   ],
   beyond: ["92", "80"],
-  across: [t("in front of the hairdresser", "trước tiệm hớt tóc"), t("in front of the dentist", "trước nha khoa"), t("in front of the hotel", "trước khách sạn")],
+  across: [t("in front of the hairdresser", "trước tiệm hớt tóc"), t("in front of the dentist", "trước phòng nha"), t("in front of the hotel", "trước khách sạn")],
   plate: [10.14, 2.8, 3.76],
   board: { y: 3.18, z: 0.3 },
 };
@@ -64,7 +64,7 @@ export const LISBON_ADDRESS: Address = {
     { number: "94", x0: 5.36, x1: 9.85, shop: t("in front of the bookshop", "trước tiệm sách"), finds: /book|livros|tiem sach/, plate: [7.6, 2.72, 0.12] },
   ],
   beyond: ["102", "92"],
-  across: [t("in front of the barber", "trước tiệm hớt tóc"), t("in front of the butcher", "trước tiệm thịt"), t("in front of the shoemaker", "trước tiệm sửa giày")],
+  across: [t("in front of the barber", "trước tiệm hớt tóc"), t("in front of the butcher", "trước tiệm bán thịt"), t("in front of the shoemaker", "trước tiệm sửa giày")],
   plate: [6.42, 2.72, 4.03],
   board: null,
 };

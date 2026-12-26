@@ -910,16 +910,16 @@ export class Accident extends Run {
   protected report() {
     const { en, vi } = this.ago, b = this.body, since = en.replace(" ago", ""), time = this.stage.place.time;
     const first = {
-      right: { en: `Two people. He has a deep cut on his left forearm, for ${since}. She has hurt her ankle and is awake.`, vi: `Hai người. Anh này bị cắt sâu ở cẳng tay trái, ${vi}. Cô kia đau mắt cá, còn tỉnh.` },
+      right: { en: `Two people. He has a deep cut on his left forearm, for ${since}. She has hurt her ankle and is awake.`, vi: `Hai người. Anh này bị cắt sâu ở cẳng tay trái, ${vi}. Cô kia đau mắt cá chân, còn tỉnh.` },
       wrong: [
-        { en: `Two people. She has a deep cut on her left forearm, for ${since}. He has hurt his ankle and is awake.`, vi: `Hai người. Cô kia bị cắt sâu ở cẳng tay trái, ${vi}. Anh này đau mắt cá, còn tỉnh.` },
-        { en: `One person. He has a deep cut on his left thigh, for ${since}. Nobody else has been hurt.`, vi: `Một người. Anh này bị cắt sâu ở đùi trái, ${vi}. Không ai khác bị thương.` },
+        { en: `Two people. She has a deep cut on her left forearm, for ${since}. He has hurt his ankle and is awake.`, vi: `Hai người. Cô kia bị cắt sâu ở cẳng tay trái, ${vi}. Anh này đau mắt cá chân, còn tỉnh.` },
+        { en: `One person. He has a deep cut on his left thigh, for ${since}. Nobody else has been hurt.`, vi: `Một người. Anh này bị cắt sâu ở đùi trái, ${vi}. Không còn ai khác bị thương.` },
       ],
     };
     const [h, m] = time.split(":").map(Number), earlier = `${h}:${String((m + 40) % 60).padStart(2, "0")}`;
     const band = (at: string): Text => ({ en: `Pressure with both hands, then the tourniquet, on since ${at}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${at}.` });
     const cloth: Text = { en: `Pressure with both hands, then a loose cloth, on since ${time}.`, vi: `Đè bằng hai tay, sau đó quấn khăn lỏng lúc ${time}.` };
-    const press = (s: number): Text => ({ en: `Pressure on the wound since ${this.minutes(s)} after the accident.`, vi: `Đè vết thương từ ${this.minutes(s)} sau tai nạn.` });
+    const press = (s: number): Text => ({ en: `Pressure on the wound since ${this.minutes(s)} after the accident.`, vi: `Bắt đầu đè vết thương lúc ${this.minutes(s)} sau tai nạn.` });
     const none: Text = { en: "Nobody has pressed on the wound yet.", vi: "Chưa ai đè vết thương." };
     const done = b.tourniquet
       ? { right: band(time), wrong: [band(earlier), cloth] }

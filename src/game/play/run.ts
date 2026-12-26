@@ -38,7 +38,7 @@ function pushedAfter(s: number, n: number): Text {
   const [en, vi] = s < 60 ? [`${s} seconds`, `${s} giây`] : [`${Math.round(s / 60)} minute${s < 90 ? "" : "s"}`, `${Math.round(s / 60)} phút`];
   return {
     en: `We began to push after ${en}. ${n ? `The machine has shocked ${n === 1 ? "once" : `${n} times`}.` : "We had no defibrillator."}`,
-    vi: `Sau ${vi} là bắt đầu ép tim. ${n ? `Máy đã sốc ${n} lần.` : "Không có máy sốc tim."}`,
+    vi: `Tụi em bắt đầu ép tim sau ${vi}. ${n ? `Máy đã sốc ${n} lần.` : "Không có máy sốc tim."}`,
   };
 }
 

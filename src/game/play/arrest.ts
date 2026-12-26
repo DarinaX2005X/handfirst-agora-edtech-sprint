@@ -239,10 +239,10 @@ export class Arrest extends Run {
     const { en, vi } = this.ago, late = this.minutesAgo(Math.round(this.clock / 60) + 9);
     return {
       first: {
-        right: { en: `A man, about sixty. He collapsed ${en} and did not breathe normally.`, vi: `Bác trai khoảng sáu mươi tuổi, ngã quỵ ${vi}, thở không bình thường.` },
+        right: { en: `A man, about sixty. He collapsed ${en} and did not breathe normally.`, vi: `Chú này khoảng sáu mươi tuổi, ngã quỵ ${vi}, thở không bình thường.` },
         wrong: [
-          { en: `A man, about sixty. He choked on food ${en} and then lost consciousness.`, vi: `Bác trai khoảng sáu mươi tuổi, mắc nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
-          { en: `A man, about forty. He collapsed ${late.en} and breathed evenly the whole time.`, vi: `Anh khoảng bốn mươi tuổi, ngã quỵ ${late.vi}, từ đó tới giờ vẫn thở đều.` },
+          { en: `A man, about sixty. He choked on food ${en} and then lost consciousness.`, vi: `Chú này khoảng sáu mươi tuổi, bị nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
+          { en: `A man, about forty. He collapsed ${late.en} and breathed evenly the whole time.`, vi: `Anh này khoảng bốn mươi tuổi, ngã quỵ ${late.vi}, từ đó tới giờ vẫn thở đều.` },
         ],
       },
       done: this.pushed,

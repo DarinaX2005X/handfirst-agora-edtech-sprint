@@ -52,7 +52,7 @@ export function callAt(a: Address, emergency: EmergencyId, x: number, hard = fal
         he: "chú ấy",
         truth: { place, happened: ["collapse"], awake: "no", breathing: "odd", people: 1, age: adult(60), bleeding: "none", danger: [] },
         // Nobody can know these from a distance. The run tells when somebody has looked.
-        hidden: { awake: t("He does not react when you shake him.", "Lay mà chú ấy không phản ứng."), breathing: t("He gasps once, then his chest lies still.", "Chú ấy ngáp một cái, rồi ngực nằm im.") },
+        hidden: { awake: t("He does not react when you shake him.", "Lay mà chú ấy không phản ứng."), breathing: t("He gasps once, then his chest lies still.", "Chú ấy ngáp một cái rồi ngực im luôn.") },
       };
     case "choking":
       return {
@@ -75,16 +75,16 @@ export function callAt(a: Address, emergency: EmergencyId, x: number, hard = fal
         asks: {
           ...asks,
           happened: [
-            say("A motorbike has run into somebody", "Xe máy tông trúng người ta", { happened: ["traffic"] }),
+            say("A motorbike has run into somebody", "Xe máy tông trúng một người", { happened: ["traffic"] }),
             say("A car has run over a bicycle", "Xe hơi cán trúng xe đạp", { happened: ["traffic"] }),
-            say("Somebody has fallen off a ladder", "Có người té thang xuống", { happened: ["fall"] }),
+            say("Somebody has fallen off a ladder", "Có người té từ trên thang xuống", { happened: ["fall"] }),
             say("A pot of hot oil has tipped over", "Chảo dầu nóng đổ trúng người", { happened: ["burn"] }),
           ],
           bleeding: [
             say("A lot, it pours out of his forearm", "Nhiều lắm, máu ở cẳng tay tuôn ra", { bleeding: "heavy" }),
             say("A lot, it pours out of his leg", "Nhiều lắm, máu ở chân tuôn ra", { bleeding: "heavy" }),
-            say("A little, a graze on his forehead", "Một chút, trầy nhẹ ở trán", { bleeding: "some" }),
-            say("Nothing, there is no blood anywhere", "Không có, không chảy máu ở đâu", { bleeding: "none" }),
+            say("A little, a graze on his forehead", "Chút xíu thôi, trầy nhẹ ở trán", { bleeding: "some" }),
+            say("Nothing, there is no blood anywhere", "Không có, không thấy máu ở đâu hết", { bleeding: "none" }),
           ],
           danger: [
             say("Motorbikes drive right past us", "Xe máy chạy sát bên tụi tôi", { danger: ["traffic"] }),
@@ -100,22 +100,22 @@ export function callAt(a: Address, emergency: EmergencyId, x: number, hard = fal
 /** Four things one could see, the true one first. Each says what it would mean. */
 function sees(...four: Answer[]): Choice[] {
   const [right] = four;
-  return four.map((a) => ({ ...a, worth: a === right ? "good" : "bad", why: t(`What there was to see: ${right.text.en}.`, `Điều nhìn thấy được là: ${right.text.vi}.`) }));
+  return four.map((a) => ({ ...a, worth: a === right ? "good" : "bad", why: t(`What there was to see: ${right.text.en}.`, `Lúc đó bạn thấy: ${right.text.vi}.`) }));
 }
-const PASSED_OUT = say("He has passed out, his chest lies still", "Ảnh ngất rồi, ngực nằm im", undefined, "passed-out", "stopped-breathing");
-const HOLDS_THROAT = say("He still stands and holds his throat", "Ảnh vẫn đứng, tay ôm cổ", undefined, "no-change");
+const PASSED_OUT = say("He has passed out, his chest lies still", "Ảnh bất tỉnh rồi, ngực im luôn", undefined, "passed-out", "stopped-breathing");
+const HOLDS_THROAT = say("He still stands and holds his throat", "Ảnh còn đứng, hai tay ôm cổ", undefined, "no-change");
 
 /** What happens while somebody is on the line, and what one could say about it. */
 export const CHANGES = {
   faints: {
     id: "faints", after: 0,
-    see: t("His knees give way. He does not react any more.", "Anh ấy khuỵu gối và không còn phản ứng nữa."),
+    see: t("His knees give way. He does not react any more.", "Anh ấy khuỵu xuống, không còn phản ứng nữa."),
     truth: { awake: "no", breathing: "none" },
     tells: ["passed-out", "stopped-breathing"],
     say: sees(
       PASSED_OUT,
       say("He has sat down and gets his breath back", "Ảnh ngồi xuống, thở lại từ từ", undefined, "breathes-again"),
-      say("It has come out, he coughs loudly", "Văng ra rồi, ảnh ho to", undefined, "thing-out"),
+      say("It has come out, he coughs loudly", "Văng ra rồi, ảnh đang ho lớn", undefined, "thing-out"),
       HOLDS_THROAT,
     ),
   },
@@ -141,7 +141,7 @@ export const CHANGES = {
       say("Blood comes through the cloth, he turns pale", "Máu thấm qua khăn, mặt ảnh tái đi", undefined, "got-worse"),
       say("The cloth stays dry, he feels better", "Khăn vẫn khô, ảnh thấy đỡ hơn", undefined, "got-better"),
       say("The bleeding has stopped, he gets up", "Máu ngưng rồi, ảnh đứng dậy", undefined, "got-better"),
-      say("He has passed out, his eyes are closed", "Ảnh ngất rồi, mắt nhắm lại", undefined, "passed-out"),
+      say("He has passed out, his eyes are closed", "Ảnh bất tỉnh rồi, mắt nhắm lại", undefined, "passed-out"),
     ),
   },
   machine: {
@@ -158,14 +158,14 @@ export const CHANGES = {
   },
   breathes: {
     id: "breathes", after: 0,
-    see: t("He moves, and his chest rises by itself.", "Có nhúc nhích, ngực tự nhấp nhô."),
+    see: t("He moves, and his chest rises by itself.", "Có nhúc nhích, ngực tự lên xuống lại."),
     truth: { breathing: "normal" },
     tells: ["breathes-again"],
     say: sees(
-      say("He moves, his chest rises again", "Có nhúc nhích, ngực phập phồng lại", undefined, "breathes-again"),
+      say("He moves, his chest rises again", "Có nhúc nhích, ngực lên xuống lại", undefined, "breathes-again"),
       say("He lies still, his chest does not move", "Nằm im, ngực không nhúc nhích", undefined, "no-change"),
       say("He gasps once, then he lies still", "Ngáp một cái rồi lại nằm im", undefined, "no-change"),
-      say("He opens his eyes and speaks to me", "Mở mắt ra, nói chuyện với em", undefined, "woke-up"),
+      say("He opens his eyes and speaks to me", "Mở mắt ra, nói chuyện với tôi", undefined, "woke-up"),
     ),
   },
 } satisfies Record<string, SituationChange>;

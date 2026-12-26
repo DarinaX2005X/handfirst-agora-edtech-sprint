@@ -566,10 +566,10 @@ export class Choking extends Run {
     const not: Text = n ? { en: "No blows and no pulls.", vi: "Chưa vỗ lưng, chưa ép bụng." } : { en: "10 blows and pulls.", vi: "Vỗ lưng và ép bụng 10 lần." };
     return {
       first: {
-        right: { en: `A man, about thirty. He choked on food ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, bị nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
+        right: { en: `A man, about thirty. He choked on food ${en} and then lost consciousness.`, vi: `Anh này khoảng ba mươi tuổi, bị nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
         wrong: [
-          { en: `A man, about thirty. He held his chest ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, ôm ngực ${vi}, sau đó bất tỉnh.` },
-          { en: `A man, about sixty. He choked on food ${en} and was awake the whole time.`, vi: `Bác trai khoảng sáu mươi tuổi, bị nghẹn đồ ăn ${vi}, từ đó tới giờ vẫn tỉnh.` },
+          { en: `A man, about thirty. He held his chest ${en} and then lost consciousness.`, vi: `Anh này khoảng ba mươi tuổi, ôm ngực ${vi}, sau đó bất tỉnh.` },
+          { en: `A man, about sixty. He choked on food ${en} and was awake the whole time.`, vi: `Chú này khoảng sáu mươi tuổi, bị nghẹn đồ ăn ${vi}, từ đó tới giờ vẫn tỉnh.` },
         ],
       },
       done: { right: with_(hit, p.right), wrong: [with_(not, p.right), with_(hit, p.wrong[0])] },
