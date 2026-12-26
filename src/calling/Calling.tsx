@@ -142,7 +142,7 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
           </>
         )}
         {stage === "ended" && call.review && (
-          <Told review={call.review} full={full} again={again} other={other} />
+          <Told review={call.review} full={full} words={call.log.some((e) => e.by === "learner" && e.way !== "chosen")} again={again} other={other} />
         )}
       </div>
       <div className={styles.held} ref={phone} data-talking={stage === "talking" || undefined}>
@@ -244,8 +244,11 @@ function Typed({ say, children }: { say: (text: string) => void; children: React
 
 type Review = NonNullable<ReturnType<typeof useTalk>["call"]["review"]>;
 
-/** What the ambulance knew, what it had to ask for, and one good way to say it all. */
-function Told({ review, full, again, other }: { review: Review; full?: boolean; again: () => void; other?: () => void }) {
+/**
+ * What the ambulance knew, what it had to ask for, and one good way to say it all. Whoever chose every answer could
+ * only say one thing at a time, so what had to be asked for is told only after own `words`.
+ */
+function Told({ review, full, words, again, other }: { review: Review; full?: boolean; words: boolean; again: () => void; other?: () => void }) {
   const lang = useLang();
   const t = useWords().calling;
   const names = (when: Review["facts"][number]["when"]) => review.facts.filter((f) => f.when === when).map((f) => FACT_NAMES[f.fact][lang]);
@@ -268,7 +271,7 @@ function Told({ review, full, again, other }: { review: Review; full?: boolean; 
           {t.missing} <b>{missing.join(", ")}</b>
         </p>
       )}
-      {full && asked.length > 0 && (
+      {words && asked.length > 0 && (
         <p>
           {t.asked} <b>{asked.join(", ")}</b>
         </p>
