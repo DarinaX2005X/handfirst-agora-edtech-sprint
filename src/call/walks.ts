@@ -117,7 +117,7 @@ export const ACT_OF: Partial<Record<LineId, Act[]>> = {
 };
 
 /** Everything that brings somebody's hands to the patient. */
-export const HANDS = /^(heart\.(?!1$|aed$)|aed\.(?!none$)|side\.(?!2$)|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|burn\.|fit\.1|heat\.|sugar\.|poison\.|stroke\.2|rest\.|watch\.|speaker$)/;
+export const HANDS = /^(heart\.(?!1$|aed$)|aed\.(?!none$)|side\.(?!2$)|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|burn\.|fit\.1|heat\.|sugar\.|poison\.|stroke\.2|rest\.|watch\.|cold\.|birth\.|may\.(?!drive$)|self\.(?!door$|alone$|age$|drive$)|speaker$)/;
 
 export interface Step {
   by: "D" | "L";

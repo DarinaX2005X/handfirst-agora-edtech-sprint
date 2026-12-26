@@ -558,6 +558,54 @@ export const SOURCES = {
     date: null,
     url: "https://www.nhs.uk/conditions/bronchiolitis/",
   },
+  "nhs-heart-attack": {
+    title: "Heart attack",
+    by: "NHS",
+    date: "2026-03-31",
+    url: "https://www.nhs.uk/conditions/heart-attack/",
+  },
+  "nhs-low-sugar": {
+    title: "Low blood sugar (hypoglycaemia)",
+    by: "NHS",
+    date: "2023-08-03",
+    url: "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/",
+  },
+  "nhs-broken-leg": {
+    title: "Broken leg",
+    by: "NHS",
+    date: "2025-06-11",
+    url: "https://www.nhs.uk/conditions/broken-leg/",
+  },
+  "nhs-hypothermia": {
+    title: "Hypothermia",
+    by: "NHS",
+    date: "2023-06-09",
+    url: "https://www.nhs.uk/conditions/hypothermia/",
+  },
+  "sja-hypothermia": {
+    title: "Hypothermia",
+    by: "St John Ambulance",
+    date: "2025-04-28",
+    url: "https://www.sja.org.uk/first-aid-advice/hypothermia/",
+  },
+  "anzcor-cold": {
+    title: "Guideline 9.3.3, hypothermia and injuries from cold",
+    by: "Australian and New Zealand Committee on Resuscitation",
+    date: null,
+    url: "https://www.anzcor.org/home/first-aid/guideline-9-3-3-first-aid-management-of-hypothermia-and-cold-related-injuries",
+  },
+  "rcuk-newborn": {
+    title: "Newborn resuscitation and support of transition of infants at birth",
+    by: "Resuscitation Council UK",
+    date: "2025-10-27",
+    url: "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-resuscitation-and-support-transition-infants-birth",
+  },
+  "vnexpress-stroke": {
+    title: "Gọi cấp cứu đột quỵ thế nào",
+    by: "VnExpress with Tâm Anh General Hospital, Ho Chi Minh City",
+    date: "2024-06-26",
+    url: "https://vnexpress.net/goi-cap-cuu-dot-quy-the-nao-4762889.html",
+  },
   "nhs-aspirin-pregnancy": {
     title: "Aspirin, pregnancy and breastfeeding",
     by: "NHS",
@@ -727,6 +775,7 @@ const BY_VI: Record<string, string> = {
   "Emergency Center 115 of Ho Chi Minh City, in Tuổi Trẻ": "Trung tâm Cấp cứu 115 TP.HCM",
   "Vietnam National Children's Hospital": "Bệnh viện Nhi Trung ương",
   "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
+  "VnExpress with Tâm Anh General Hospital, Ho Chi Minh City": "VnExpress và Bệnh viện Đa khoa Tâm Anh, TP.HCM",
   "World Health Organization": "WHO",
   "UK Government, getting help abroad": "Chính phủ Anh (chỉ dẫn khi ở nước ngoài)",
 };

@@ -13,13 +13,15 @@ export const SPEAKS_OF = {
     "brc-children-bleeding", "brc-children-burns", "brc-children-poisoning", "brc-children-bones", "brc-children-seizure", "brc-children-allergy",
     "anzcor-airway", "anzcor-bleeding", "anzcor-burns", "anzcor-spine", "anzcor-shock", "anzcor-allergy", "anzcor-heat", "anzcor-poisoning",
     "ascia-allergy", "nhs-febrile", "nhs-bronchiolitis", "arc-child-tourniquet", "nice-children-low-sugar", "nhi-trung-uong",
+    // Not for the first hours of life, that is what rcuk-newborn is for.
+    "anzcor-cold", "rcuk-newborn",
   ],
   /** From one year on. */
   child: [
     "rcuk-children", "sja-child-cpr", "sja-child-choking", "brc-child-not-breathing",
     "brc-children-bleeding", "brc-children-burns", "brc-children-poisoning", "brc-children-bones", "brc-children-seizure", "brc-children-asthma", "brc-children-allergy",
     "anzcor-airway", "anzcor-bleeding", "anzcor-burns", "anzcor-spine", "anzcor-shock", "anzcor-stroke", "anzcor-asthma", "anzcor-allergy", "anzcor-low-sugar", "anzcor-heat", "anzcor-poisoning",
-    "ascia-allergy", "nhs-febrile", "arc-child-tourniquet", "nice-children-low-sugar",
+    "ascia-allergy", "nhs-febrile", "arc-child-tourniquet", "nice-children-low-sugar", "anzcor-cold",
   ],
   pregnant: ["rcuk-special", "rcuk-questions", "who-first-aid", "ifrc-first-aid", "medline-choking", "korea-bls", "arc-choking", "nhs-allergy", "ascia-allergy", "nhs-aspirin-pregnancy", "nice-pregnancy-diabetes"],
 } as const satisfies Record<string, readonly SourceId[]>;
@@ -28,7 +30,7 @@ export const SPEAKS_OF = {
  * What a pregnancy changes: how somebody lies, where one presses, and what is swallowed. The other lines hold
  * for a pregnant woman as for every adult.
  */
-export const PREGNANCY_MATTERS = /^(side\.(1|pregnant)$|blood\.lie|allergy\.2|chest\.2|choke\.pull|sugar\.|heart\.pregnant$)/;
+export const PREGNANCY_MATTERS = /^(side\.(1|pregnant)$|blood\.lie|allergy\.2|chest\.2|choke\.pull|sugar\.|heart\.pregnant$|birth\.(1|head|blood)$|may\.drink\.yes$)/;
 
 /** They are about the work of the helper, or they only ask. No age changes them. */
 // Pushing keeps the blood going at every age: RCUK, questions about basic life support, says it of children and adults alike.

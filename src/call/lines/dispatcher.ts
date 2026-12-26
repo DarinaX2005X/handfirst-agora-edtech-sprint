@@ -56,6 +56,24 @@ export const DISPATCHER = {
   "self.door": say("calm", "If you can, unlock the door, then sit down again. Put the phone on speaker.", "Nếu được thì bạn mở khóa cửa rồi ngồi xuống lại. Bật loa ngoài lên.", "singhealth-alone", "rcuk-first-aid"),
   "self.alone": say("warm", "Are you alone? Is there anybody you can call out to?", "Bạn có một mình không? Có ai gần đó để gọi không?"),
   "self.age": say("calm", "How old are you?", "Bạn bao nhiêu tuổi?"),
+  /** After a fall, a crash or with a broken bone. */
+  "self.still": say("firm", "Stay just as you are and do not try to get up. Keep your head still.", "Bạn cứ giữ nguyên như vậy, đừng ráng ngồi dậy. Giữ yên đầu, đừng quay qua quay lại.", "sja-spine", "anzcor-spine", "sja-fractures"),
+  "self.blood": say("urgent", "Press on the wound yourself with a clean cloth, as hard as you can. Do not let go.", "Bạn lấy vải sạch tự đè lên vết thương, đè hết sức. Đừng buông tay.", "ifrc-first-aid", "icrc-first-aid", "sja-bleeding"),
+  /** Nobody knows whether the caller is pregnant, so both ways are named. */
+  "self.blood.lie": say("firm", "Lie down, on your left side if you are pregnant, and keep warm. Go on pressing.", "Bạn nằm xuống, có bầu thì nằm nghiêng bên trái, đắp cho ấm. Vẫn đè tiếp nha.", "sja-bleeding", "who-first-aid"),
+  "self.sit": say("firm", "Sit down on the floor and lean back against something. Do not walk about any more.", "Bạn ngồi xuống sàn, dựa lưng vô tường hay vô giường. Đừng đi lại nữa.", "nhs-heart-attack", "singhealth-alone", "ifrc-first-aid"),
+  "self.aspirin": say("calm", "If you have aspirin, and you are an adult, not pregnant and not allergic to it, chew three hundred milligrams slowly.", "Nếu có aspirin, mà bạn là người lớn, không có bầu và không bị dị ứng, thì nhai chậm ba trăm miligam.", "nhs-heart-attack", "rcuk-first-aid", "sja-heart-attack", "nhs-aspirin-pregnancy"),
+  "self.air": say("firm", "Sit up straight. If you have an inhaler of your own, use it now.", "Bạn ngồi thẳng lưng lên. Có thuốc xịt của mình thì xịt ngay đi.", "nhs-asthma", "rcuk-first-aid"),
+  "self.allergy": say("urgent", "Do you have an adrenaline pen? Press it into the outer side of your thigh now, as it says on the pen.", "Bạn có bút tiêm adrenaline không? Tiêm ngay vô mặt ngoài đùi, làm đúng như hướng dẫn trên bút.", "nhs-allergy", "sja-allergy", "rcuk-first-aid"),
+  "self.allergy.lie": say("firm", "Lie down, on your left side if you are pregnant, and do not get up again. If breathing is hard, sit with your legs stretched out.", "Bạn nằm xuống, có bầu thì nằm nghiêng bên trái, đừng đứng dậy nữa. Khó thở thì ngồi, duỗi hai chân ra.", "nhs-allergy", "ascia-allergy"),
+  "self.poison": say("firm", "Do not make yourself vomit, and do not eat or drink anything. Keep the packet or the bottle beside you for the crew.", "Đừng móc họng cho ói, cũng đừng ăn uống gì nữa. Để vỏ thuốc hay chai ngay bên cạnh cho người của xe cấp cứu coi.", "sja-poisoning", "anzcor-poisoning"),
+  "self.sugar": say("calm", "Sit down and drink something sweet now, juice or sugar water. If you cannot swallow well, put nothing into your mouth.", "Bạn ngồi xuống, uống liền nước trái cây hay nước đường. Nuốt không được thì đừng bỏ gì vô miệng.", "nhs-low-sugar", "sja-low-sugar", "rcuk-first-aid", "nice-pregnancy-diabetes"),
+  /** Good for somebody who is hurt too: nobody has to get up for it. */
+  "self.warm": say("firm", "Cover yourself with whatever is dry, your head too. If you can, put something between you and the ground.", "Lấy cái gì khô đắp lên người, trùm luôn đầu cho ấm. Nếu được thì lót gì đó ở dưới, đừng nằm sát đất.", "nhs-hypothermia", "sja-hypothermia", "ifrc-first-aid"),
+  "self.birth": say("firm", "Take the position that is most comfortable for you, and put clean cloths under you. When the baby comes, hold it and do not pull.", "Bạn nằm hay ngồi sao cho dễ chịu nhất, lót khăn sạch ở dưới. Em bé ra thì đỡ bé, đừng kéo.", "ifrc-first-aid"),
+  /** In place of may.drink and may.drive. */
+  "self.drink": say("firm", "No, do not eat or drink anything for now, and take no pills unless I tell you.", "Khoan ăn uống gì hết, cũng đừng uống thuốc, trừ khi tôi dặn.", "nhs-broken-leg", "singhealth-alone", "sja-stroke", "anzcor-bleeding"),
+  "self.drive": say("firm", "Do not drive to the hospital yourself. The ambulance comes to you.", "Bạn đừng tự chạy xe tới bệnh viện. Xe cấp cứu sẽ tới chỗ bạn.", "nhs-heart-attack", "nhs-asthma", "singhealth-alone"),
 
   /* ---------------------------------------------- when things do not fit */
   "clear.gasps": say("firm", "Gasping now and then is not breathing. We act as if {his} heart has stopped.", "Lâu lâu ngáp một cái thì không phải là thở. Mình coi như tim người bệnh ngưng rồi.", "rcuk-bls", "erc-everyone"),
@@ -199,6 +217,26 @@ export const DISPATCHER = {
   "rest.1": say("calm", "Let {him} lie or sit as it is comfortable, and stay with {him}.", "Cho nằm hay ngồi sao cho dễ chịu, và bạn ở bên cạnh.", "icrc-first-aid", "nhs-call", "anzcor-shock"),
   /** Where no source knows more for this person: nothing is tried, but nobody is left alone. */
   "watch.1": say("warm", "Keep {him} warm, talk to {him} calmly and watch {his} breathing. If anything changes, tell me at once.", "Giữ ấm, nói chuyện nhẹ nhàng cho người bệnh yên tâm và canh nhịp thở. Có gì khác là báo tôi liền.", "anzcor-shock"),
+
+  /* ------------------------------------------------- out in the cold and wet */
+  "cold.1": say("firm", "Cover {him} with something dry and warm, the head too. If {he} {is} not injured, bring {him} out of the wind and take off what is wet.", "Lấy mền hay đồ khô đắp lên người, che luôn đầu, chừa mặt ra. Nếu không bị thương thì đưa vô chỗ kín gió, thay đồ ướt ra.", "nhs-hypothermia", "sja-hypothermia", "anzcor-cold", "ifrc-first-aid"),
+
+  /* ---------------------------------------------------------------- a birth */
+  // Two people are spoken of, so the lines name the mother and the baby and use no {him}.
+  "birth.1": say("firm", "Let the mother take the position that is most comfortable, and lay clean cloths under her. When the baby comes, hold it and do not pull.", "Để sản phụ nằm hay ngồi sao cho dễ chịu nhất, lót khăn sạch ở dưới. Em bé ra thì đỡ bé, đừng kéo.", "ifrc-first-aid"),
+  "birth.head": say("firm", "The baby is slippery, so hold its head in both hands as it comes out. Do not pull, and do not push on the mother's belly.", "Bé trơn lắm, nên lấy hai tay đỡ đầu bé khi bé ra. Đừng kéo bé, cũng đừng đè bụng mẹ.", "ifrc-first-aid"),
+  "birth.2": say("firm", "Dry the baby with a clean cloth and lay it on the mother's bare chest. Cover both of them, the baby's head too, and leave its face free.", "Lấy khăn sạch lau khô bé, rồi đặt bé nằm lên ngực trần của mẹ. Đắp ấm cho cả hai mẹ con, che luôn đầu bé, chừa mặt ra.", "ifrc-first-aid", "rcuk-newborn"),
+  "birth.3": say("firm", "Leave the cord as it is, do not cut it and do not pull on it. The afterbirth comes by itself, keep it for the crew.", "Dây rốn thì để yên, đừng cắt, đừng kéo. Nhau sẽ tự ra, giữ lại đưa cho người của xe cấp cứu.", "ifrc-first-aid"),
+  "birth.breath": say("urgent", "Rub the baby dry, its back and the soles of its feet. Tell me at once: does it breathe or cry?", "Lấy khăn khô chà lưng và lòng bàn chân bé. Nói tôi nghe liền: bé có thở hay khóc không?", "ifrc-first-aid", "rcuk-newborn"),
+  /** The mother bleeds heavily after the birth. In place of blood.press: there is no wound to press on. */
+  "birth.blood": say("firm", "Lay the mother down and keep her warm. Do not push on her belly and do not pull on the cord.", "Cho người mẹ nằm xuống và giữ ấm. Đừng đè lên bụng, cũng đừng kéo dây rốn.", "ifrc-first-aid"),
+
+  /* ----------------------------------------------------- what callers ask */
+  "may.drink": say("firm", "No, nothing to eat or to drink for now, and no pills unless I tell you. {He} could choke on it, or may need an operation.", "Khoan cho ăn uống gì hết, thuốc cũng vậy, trừ khi tôi dặn. Người bệnh có thể bị sặc, hoặc lát nữa phải mổ.", "sja-stroke", "anzcor-stroke", "anzcor-bleeding", "nhs-broken-leg"),
+  /** In labour, in the heat and in the cold. */
+  "may.drink.yes": say("calm", "Yes, if {he} {is} fully awake and can swallow. No alcohol.", "Được, nếu còn tỉnh táo và nuốt được. Đừng cho uống rượu bia.", "ifrc-first-aid", "anzcor-heat", "anzcor-cold"),
+  "may.move": say("firm", "Leave {him} where {he} {is}, as long as it is safe there. The crew will carry {him}.", "Cứ để nguyên chỗ đó, miễn là chỗ đó an toàn. Đội cấp cứu tới sẽ khiêng.", "erc-everyone", "ifrc-first-aid", "sja-spine", "anzcor-spine"),
+  "may.drive": say("firm", "Please wait for the ambulance. The crew can treat {him} as soon as they arrive, and on the way in your car nobody could.", "Bạn chờ xe cấp cứu nha. Đội cấp cứu tới là xử trí liền, còn tự chở đi thì dọc đường không ai làm được.", "vnexpress-stroke"),
 
   /* ------------------------------------------------------------- the people */
   "people.door": say("calm", "Send somebody down to the street to wave to the ambulance.", "Nhờ người ra đầu đường đón xe cấp cứu.", "nguyen-tri-phuong-115"),
