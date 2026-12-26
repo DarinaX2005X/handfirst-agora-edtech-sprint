@@ -33,6 +33,9 @@ const FASTEST = 330;
 const SLOWEST = 1000;
 /** Without a witness only a rhythm near the one that is asked for is believed. */
 const ALONE = { gap: [400, 760], even: 1.22 };
+/** What a wrongly learned person looks like, and how often in a row it has to happen. */
+const MISFITS: Refusal[] = ["small", "echo", "too-big"];
+const MISTAKEN = 4;
 /** Milliseconds that are looked at again while a person is learned. */
 const KEEP = 6000;
 /** What came before the even pushes has to be this strong: it may also be the hands that were laid down. */
@@ -68,6 +71,8 @@ export class Pushes {
   private readonly past: { t: number; step: number }[] = [];
   private y = 0;
   private last = -Infinity;
+  /** Movements in a row that did not fit to what was learned. */
+  private misfits = 0;
   private lost = -Infinity;
 
   constructor(
@@ -104,7 +109,14 @@ export class Pushes {
     const beat = this.beats.push(look.t, -this.y);
     this.maybe = null;
     if (!beat) return [];
-    if (this.learned) return this.compare(this.ask(beat, this.past));
+    if (this.learned) {
+      const found = this.compare(this.ask(beat, this.past));
+      this.misfits = found.length ? 0 : this.refused && MISFITS.includes(this.refused) ? this.misfits + 1 : this.misfits;
+      if (this.misfits < MISTAKEN) return found;
+      // So many movements in a row that do not fit: the person was learned wrongly, from the first
+      // jerky pictures for example, or has changed. Everything since the last push is looked at again.
+      this.relearn(this.last);
+    }
     const push = this.ask(beat, this.past);
     this.refused = push.drop < this.tuning.least ? "small" : push.against;
     return this.learn(look.flow ? this.drift.again() : this.past);
@@ -121,6 +133,7 @@ export class Pushes {
   relearn(after: number): void {
     this.learned = null;
     this.lost = after;
+    this.misfits = 0;
   }
 
   private turns(): Beats {

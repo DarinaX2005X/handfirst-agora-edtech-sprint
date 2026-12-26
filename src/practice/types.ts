@@ -72,6 +72,8 @@ export type FailureCode =
 
 /** Why the code cannot see enough at this moment, the most important first. */
 export type TroubleCode =
+  /** The camera is on, but its picture has stopped. The practice is starting it again by itself. */
+  | "no-picture"
   | "nobody"
   | "too-dark"
   | "too-far"
@@ -92,7 +94,6 @@ export type HintCode =
   | "whole-body"
   | "swing-more"
   | "cushion-beside"
-  | "sharper"
   | "press-again"
   | "both-hands"
   | "keep-holding"
@@ -185,7 +186,6 @@ export type FindingId =
   | "straight-arms"
   | "hands"
   | "swung"
-  | "sharp"
   | "held-time"
   | "lifted"
   | "pad-places"

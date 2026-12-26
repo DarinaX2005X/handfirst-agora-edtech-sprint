@@ -17,6 +17,13 @@ const WARM_UP = 15000;
 /** Milliseconds from one picture to the next. With fewer than eight pictures a second a fast rhythm cannot be counted. */
 const HOPELESS = 150;
 
+/** Milliseconds after which a picture that has not come back is lost: small ones, and those for the models. */
+const LOST = 1200;
+const LOST_LONG = 6000;
+/** Milliseconds without any picture after which the learner is told, and after which it is given up. */
+const SILENT = 2000;
+const GONE = 12000;
+
 type Tell = (news: SourceNews) => void;
 
 /**
@@ -29,14 +36,17 @@ class Camera implements Source {
   private readonly video: HTMLVideoElement;
   private eye: Worker | null = null;
   private flow: Worker | null = null;
-  private flowBusy = false;
+  private flowBusy = 0;
+  /** When the last picture had been looked at. */
+  private lately = 0;
   /** What the model saw last, until it has been handed on. */
   private fresh: Look | null = null;
   private heard: ((answer: EyeAnswer) => void) | null = null;
   private opening: Promise<void> | null = null;
   private progress: (part: number) => void = () => undefined;
   private closed = false;
-  private busy = false;
+  /** Since when the eye has been looking at a picture; 0 when it is free. */
+  private busy = 0;
   private frame = 0;
   private run = 0;
   private took: number[] = [];
@@ -116,8 +126,8 @@ class Camera implements Source {
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
     this.video.srcObject = null;
-    this.busy = false;
-    this.flowBusy = false;
+    this.busy = 0;
+    this.flowBusy = 0;
     this.fresh = null;
   }
 
@@ -126,8 +136,7 @@ class Camera implements Source {
     this.pause();
     this.eye?.terminate();
     this.eye = null;
-    this.flow?.terminate();
-    this.flow = null;
+    this.dropFlow();
   }
 
   /** Opens the eye once, however often it is asked for. */
@@ -164,7 +173,7 @@ class Camera implements Source {
     if (this.closed || (this.eye && !better)) return eye.terminate();
     this.eye?.terminate();
     this.eye = eye;
-    this.busy = false;
+    this.busy = 0;
     this.took = [];
     eye.onmessage = ({ data }: MessageEvent<EyeAnswer>) => {
       if (eye === this.eye) this.heard?.(data);
@@ -178,7 +187,7 @@ class Camera implements Source {
     const height = Math.round((WIDTH * video.videoHeight) / video.videoWidth);
     tell({ type: "open", aspect: video.videoWidth / video.videoHeight });
     this.heard = (answer) => {
-      this.busy = false;
+      this.busy = 0;
       if (run !== this.run) return;
       if (answer.type === "broken") {
         this.pause();
@@ -192,41 +201,106 @@ class Camera implements Source {
     const small = { resizeWidth: FLOW.width, resizeHeight: Math.round((FLOW.width * video.videoHeight) / video.videoWidth), resizeQuality: "low" } as const;
     const byMovement = BY_MOVEMENT.includes(this.practice);
     this.took = [];
-    this.flow ??= new Worker(new URL("./flow.worker.ts", import.meta.url), { type: "module" });
-    this.flow.onmessage = ({ data }: MessageEvent<FlowAnswer>) => {
-      this.flowBusy = false;
-      if (run !== this.run) return;
+    let last = -1;
+    const measure = () => {
+      const worker = new Worker(new URL("./flow.worker.ts", import.meta.url), { type: "module" });
+      worker.onerror = () => this.dropFlow();
+      return worker;
+    };
+    const heard = ({ data }: MessageEvent<FlowAnswer>) => {
+      this.flowBusy = 0;
+      // An answer that was given up may still arrive, after newer ones.
+      if (run !== this.run || data.t <= last) return;
+      last = data.t;
       const seen = this.fresh;
       this.fresh = null;
+      // Where only the models can tell something, a picture counts when they have looked at it.
+      if (seen || byMovement || !this.eye) this.lately = performance.now();
       if (seen) this.tell({ ...seen, ...data }, run, tell);
       else if (byMovement) this.tell({ pose: null, hands: [], looked: false, ...data }, run, tell);
     };
-    const move = async (t: number) => {
-      if (this.flowBusy) return;
-      this.flowBusy = true;
+    const move = async (now: number) => {
+      // While the graphics get ready a picture can get lost on its way. Nobody waits for it forever.
+      if (this.flowBusy && now - this.flowBusy < LOST) return;
+      this.flowBusy = now;
       try {
         const picture = await createImageBitmap(video, small);
-        const order: FlowOrder = { picture, t };
-        this.flow!.postMessage(order, [picture]);
+        this.flow ??= measure();
+        this.flow.onmessage = heard;
+        const order: FlowOrder = { picture, t: now - began };
+        this.flow.postMessage(order, [picture]);
       } catch {
-        this.flowBusy = false;
+        this.flowBusy = 0;
       }
     };
     const next = async (now: number) => {
       if (run !== this.run) return;
       this.frame = video.requestVideoFrameCallback(next);
-      void move(now - began);
-      if (this.busy || !this.eye) return;
-      this.busy = true;
+      void move(now);
+      if (!this.eye || (this.busy && now - this.busy < LOST_LONG)) return;
+      this.busy = now;
       try {
         const picture = await createImageBitmap(video, { resizeWidth: width, resizeHeight: height, resizeQuality: "low" });
         const order: EyeOrder = { type: "look", picture, t: now - began, watch: this.watched };
         this.eye.postMessage(order, [picture]);
       } catch {
-        this.busy = false;
+        this.busy = 0;
       }
     };
     this.frame = video.requestVideoFrameCallback(next);
+    this.keepAlive(run, tell, () => {
+      video.cancelVideoFrameCallback(this.frame);
+      this.frame = video.requestVideoFrameCallback(next);
+    });
+  }
+
+  /**
+   * Somebody on their knees must never wait for a picture that does not come. The browser pauses a
+   * video that is moved within the page, and pictures get lost while the graphics get ready.
+   */
+  private keepAlive(run: number, tell: Tell, listen: () => void): void {
+    const { video } = this;
+    let helped = 0;
+    this.lately = performance.now();
+    const pulse = setInterval(() => {
+      if (run !== this.run) return clearInterval(pulse);
+      // Nobody looks at a hidden page, and the browser gives it no pictures.
+      if (document.hidden) this.lately = performance.now();
+      const silent = performance.now() - this.lately;
+      if (silent < LOST) {
+        helped = 0;
+        return;
+      }
+      if (silent > SILENT) tell({ type: "silent" });
+      if (silent > GONE) {
+        const taken = this.stream?.getVideoTracks()[0]?.muted;
+        this.pause();
+        return tell({ type: "failed", failure: taken ? "camera-busy" : "broken" });
+      }
+      // First the gentle help, then everything anew.
+      if (helped === 0 || (helped === 1 && silent > 2 * SILENT)) {
+        if (helped) {
+          this.dropFlow();
+          video.srcObject = null;
+          video.srcObject = this.stream;
+          if (!BY_MOVEMENT.includes(this.practice)) {
+            this.eye?.terminate();
+            this.eye = null;
+            this.busy = 0;
+            this.ready(() => undefined).catch(() => undefined);
+          }
+        }
+        helped++;
+        video.play().catch(() => undefined);
+        listen();
+      }
+    }, 300);
+  }
+
+  private dropFlow(): void {
+    this.flow?.terminate();
+    this.flow = null;
+    this.flowBusy = 0;
   }
 
   /** Hands a look on, and gives up only on a device that stays too slow. */

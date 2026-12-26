@@ -52,22 +52,29 @@ The first three or four even pushes teach how strongly and how fast this person 
 picture, and the rest is measured against them and keeps adapting. The points of the body, which a
 model finds, are the witness: they say whose movement it is and where the hands are.
 
-**People nobody had seen.** Two sets of films were marked by eye and put aside before the code was
+**People nobody had seen.** Three sets of films were marked by eye and put aside before the code was
 run on them. Each was run once, together with the older way of counting, which had fixed rules.
+These are the first numbers, before anything was changed because of them.
 
 | Unseen people | Compressions | New way | Fixed rules |
 | --- | --- | --- | --- |
-| Eight people in two Navy films, camera nearly still, hands in the picture | 47 | 16 missed, 0 invented | 20 missed, 1 invented |
-| One paramedic in a studio, close, without his head in the picture | 9 | 0 missed, 0 invented | 9 missed, 0 invented |
-| Four people filmed by hand: the camera walks around, goes so close that the hands leave the picture, others stand in it | 164 | 83 missed, 4 invented | 139 missed, 8 invented |
+| **The camera stands still, shoulders and hands in the picture**: this is what the practice asks for | | | |
+| First set: eight people in two Navy films | 47 | 16 missed | 20 missed, 1 invented |
+| Third set: four people who press in an Air Force course, two more who only bend over or walk about | 33 | 6 missed | 14 missed |
+| **The camera stands still, close to the hands, without the shoulders** | | | |
+| Second set: a paramedic in a studio | 9 | 0 missed | 9 missed |
+| Third set: five pairs of hands | 36 | 1 missed | 36 missed |
+| **The camera is carried around, hands leave the picture, others stand in it** | | | |
+| Second set: four firefighters and airmen | 164 | 83 missed, 4 invented | 139 missed, 8 invented |
 
-Then the reasons were looked for. The model of the body had been believed even where it guesses:
-hands outside the picture, a person seen from behind, the doll taken for a person. Now it may speak
-against a push only when the hands are clearly in the picture. When the hands have left the picture
-or the camera moves, the practice says so at once and does not count. On the same films, which are
-now no longer unseen: 6 of the 47 are missed (one man who only hints at pushing while he explains),
-0 of the 9, and in the films made by hand the practice says for about half of the time that it
-cannot see.
+What was corrected after the first two sets: the model of the body had been believed even where it
+guesses, with hands outside the picture, a person seen from behind, or the doll taken for a person.
+Now it may speak against a push only when the hands are clearly in the picture. When the hands have
+left it or the camera moves, the practice says so at once and does not count.
+
+Of the 6 that were missed in the third set, 2 belong to a woman of whom the film shows only two
+pushes: with fewer than three nothing goes into the result. The other 4 are a man far away in the
+picture who presses very gently.
 
 **Films used for building.** 195 compressions of sixteen people: 3 missed, 1 invented. Always
 leaving out the person who is tested while the settings are chosen: 8 missed and 2 invented, with
@@ -108,8 +115,13 @@ talk, wave and work with their hands 6 blows are invented, before it was 8 in ha
 Everything else is calculated. The speed in metres a second assumes an arm of 55 centimetres and
 sees only the movement across the picture.
 
-**Held pressure.** Only calculated. A camera sees that the hands stay, never that somebody leans on
-them, and the words say so.
+**Held pressure.** No film shows somebody who holds pressure for long. Hands that stay on a doll do
+the same for the camera: a woman rests hers for five seconds and then lifts them by a few
+centimetres, and both the moment and the hovering afterwards are told right; the hands of two men
+stay for 7 and 38 seconds without one false "off". In four minutes of a man who talks with his
+hands, they were taken for resting three times, for one to two seconds. Letting go and coming
+back, and one hand, are only calculated. A camera sees that the hands stay, never that somebody
+leans on them: the words say so, and the learner is asked.
 
 **Speed.** On an Intel Core 7 240H with its built-in graphics: 12 to 24 ms for the model and 2 to 3
 ms for the movement of the picture, each in a worker of its own, 24 to 30 pictures a second. The

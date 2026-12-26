@@ -26,6 +26,7 @@ export const say = {
   } satisfies Record<ThingCode, string>,
 
   trouble: {
+    "no-picture": "The camera picture has stopped. One moment, I am starting it again.",
     nobody: "I can't see you yet. Your face, shoulders and hands should all be in the picture.",
     "too-dark": "It is too dark here. Turn on a light in front of you.",
     "too-far": "Come a little closer.",
@@ -57,7 +58,6 @@ export const say = {
     "whole-body": "Press with your whole body, not only with your arms",
     "swing-more": "Swing from the shoulder",
     "cushion-beside": "Stand the cushion beside you, not in front of you",
-    sharper: "Pull sharply, in and up",
     "press-again": "Press again",
     "both-hands": "Use both hands",
     "keep-holding": "Keep holding",
@@ -97,7 +97,6 @@ export const say = {
     "straight-arms": "Straight arms",
     hands: "Hands on the chest",
     swung: "Blows with a real swing",
-    sharp: "Sharp pulls",
     "held-time": "Hands stayed on the place",
     lifted: "Times the hands left it",
     "pad-places": "Pads in the right places",

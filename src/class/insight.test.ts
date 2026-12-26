@@ -22,7 +22,7 @@ describe("what is not right yet", () => {
   it("is judged by the same limits as in the practices", async () => {
     let seen = 0;
     for (const id of Object.keys(PRACTICES) as PracticeId[]) {
-      if (id === "baby-compressions") continue;
+      if (id === "baby-compressions" || !PRACTICES[id]!.ways.includes("camera")) continue;
       const result = await play(id);
       const v = Object.fromEntries(result.findings.filter((f) => f.value !== null).map((f) => [f.id, f.value!]));
       const mine = notYet({ p: id, v });

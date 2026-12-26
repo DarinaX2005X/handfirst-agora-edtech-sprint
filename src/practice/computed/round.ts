@@ -172,29 +172,3 @@ export function computedBlows(options: BlowsOptions = {}): Recording {
   }
   return { format: 1, practice: "back-blows", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { reps } };
 }
-
-/** A fist and a hand on a cushion in front of the belly, pulled up sharply or slowly. Calculated. */
-export function computedThrusts(options: ComputedOptions & { pulls?: ("sharp" | "slow")[]; every?: number } = {}): Recording {
-  const { fps = 30, noise = 0.0025, seed = 13, pulls = ["sharp", "sharp", "sharp", "sharp", "sharp"], every = 1300 } = options;
-  const chance = new Chance(seed);
-  const beats: { at: number; up: number; high: number }[] = [];
-  let t = 2800;
-  for (const kind of pulls) {
-    t += chance.around(every, every * 0.06);
-    beats.push({ at: Math.round(t), up: kind === "sharp" ? 190 : 620, high: chance.around(0.075, 0.008) });
-  }
-  const looks: Look[] = [];
-  for (let now = 0; now < t + 1500; now += 1000 / fps + chance.around(0, 1.5)) {
-    const down = Math.min(1, Math.max(0, (now - 900) / 600));
-    let lift = 0;
-    for (const b of beats) {
-      const d = now - b.at;
-      if (d > -b.up && d <= 0) lift = Math.max(lift, b.high * (0.5 + 0.5 * Math.cos((Math.PI * d) / b.up)));
-      else if (d > 0 && d < 380) lift = Math.max(lift, b.high * (0.5 + 0.5 * Math.cos((Math.PI * d) / 380)));
-    }
-    const y = 0.56 - lift + (1 - down) * 0.14;
-    const apart = (1 - down) * 0.14;
-    looks.push(person(now, { left: [0.93 + apart, y], right: [0.88 - apart, y + 0.008], sink: -lift * 0.3, bend: 110 }, chance, noise));
-  }
-  return { format: 1, practice: "abdominal-thrusts", way: "camera", from: "computed", aspect: ASPECT, looks, marks: { reps: beats.map((b) => b.at) } };
-}

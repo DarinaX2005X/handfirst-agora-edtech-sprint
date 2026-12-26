@@ -131,6 +131,7 @@ export class Session implements Practice {
     else if (news.type === "open") this.begin(news.aspect);
     else if (!this.judge || this.state.stage === "finished") return;
     else if (news.type === "end") this.finish();
+    else if (news.type === "silent") this.set({ ...this.state, trouble: ["no-picture"], hint: null });
     else {
       if (news.type === "look") {
         this.now = news.look.t;

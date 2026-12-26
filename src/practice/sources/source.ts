@@ -16,6 +16,8 @@ export type SourceNews =
   | { type: "open"; aspect: number }
   | { type: "look"; look: Look }
   | { type: "moves"; moves: Move[] }
+  /** Nothing has come from the camera for a while, although it is on. */
+  | { type: "silent" }
   | { type: "failed"; failure: FailureCode }
   /** Only a recording ends by itself. */
   | { type: "end" };

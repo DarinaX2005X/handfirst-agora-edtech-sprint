@@ -9,7 +9,7 @@ export const PRACTICES: Partial<Record<PracticeId, PracticeInfo>> = {
   "child-compressions": practice("child-compressions", ["small-cushion", "floor"], { ways: ["camera", "phone"], length: 60000, tried: "close" }),
   "baby-compressions": practice("baby-compressions", ["small-cushion"], { length: 60000, loads: 19, tried: "close" }),
   "defibrillator-round": practice("defibrillator-round", ["cushion", "two-sheets", "floor"], { tried: "close" }),
-  "wound-pressure": practice("wound-pressure", ["towel", "cushion"], { length: 60000, tried: "calculated" }),
+  "wound-pressure": practice("wound-pressure", ["towel", "cushion"], { length: 60000, tried: "close" }),
   "back-blows": practice("back-blows", ["cushion", "chair"], { ways: ["camera", "led"], target: 5, tried: "close" }),
   "abdominal-thrusts": practice("abdominal-thrusts", ["cushion"], { ways: ["led"], target: 5, loads: 0, tried: "nothing" }),
 };

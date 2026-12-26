@@ -54,7 +54,6 @@ const RANGE: Record<FindingId, number> = {
   "straight-arms": 180,
   hands: 2,
   swung: 200,
-  sharp: 200,
   "held-time": 3600,
   lifted: 200,
   "pad-places": 2,

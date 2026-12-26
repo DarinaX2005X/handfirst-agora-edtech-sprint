@@ -2,8 +2,8 @@ import { type Arm, SIDES, type Spot, arm, far, inside, median, palm, sightOf } f
 import type { Finding, HintCode, Look, Point, PracticeEvent, PracticeResult, TroubleCode } from "../types";
 import { type Judge, type JudgeNow, type JudgeSettings, Pace, Steady } from "./judge";
 
-/** Milliseconds the hands must rest before it counts as pressing. */
-const SETTLE = 900;
+/** Milliseconds the hands must rest before it counts as pressing: at first, and when they come back. */
+const SETTLE = { first: 1500, again: 900 };
 /** Hands that move less than this between looks (arm lengths) rest. */
 const CALM = 0.05;
 /** The hands have left the wound when they are this far from it, in arm lengths: about six centimetres. */
@@ -58,9 +58,10 @@ export class PressureJudge implements Judge {
     const together = palms.length === 2 && far(palms[0], palms[1], aspect) < TOGETHER * size;
     const middle = palms.length ? { x: palms.reduce((n, p) => n + p.x, 0) / palms.length, y: palms.reduce((n, p) => n + p.y, 0) / palms.length } : null;
 
+    const settle = this.wound ? SETTLE.again : SETTLE.first;
     if (middle && enough) {
       this.recent.push({ t: look.t, p: middle });
-      while (look.t - this.recent[0].t > SETTLE) this.recent.shift();
+      while (look.t - this.recent[0].t > settle) this.recent.shift();
     }
     if (palms.length === 2 && !together) this.apart += dt;
     if (this.began !== null) {
@@ -70,7 +71,7 @@ export class PressureJudge implements Judge {
 
     if (!this.pressing) {
       const low = arms.length > 0 && arms.every((a) => a.wrist.y > a.shoulder.y + 0.3 * size);
-      const calm = this.recent.length > 8 && look.t - this.recent[0].t > SETTLE * 0.85 && this.recent.every((r) => far(r.p, middle ?? r.p, aspect) < CALM * size);
+      const calm = this.recent.length > 8 && look.t - this.recent[0].t > settle * 0.85 && this.recent.every((r) => far(r.p, middle ?? r.p, aspect) < CALM * size);
       // Back on the wound may be a little beside it, but hands that hover above it do not press.
       const { wound } = this;
       const back = !wound || (middle !== null && Math.abs(middle.y - wound.y) < LEFT * 0.7 * size && far(middle, wound, aspect) < LEFT * 2 * size);

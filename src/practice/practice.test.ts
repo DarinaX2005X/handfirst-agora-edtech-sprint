@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { computedCompressions } from "./computed/compressions";
-import { computedBlows, computedHold, computedRound, computedThrusts } from "./computed/round";
+import { computedBlows, computedHold, computedRound } from "./computed/round";
 import { judgeRecording } from "./judges";
-import type { PracticeResult, Recording } from "./types";
+import { LedJudge } from "./judges/led";
+import type { PracticeEvent, PracticeResult, Recording } from "./types";
 
 const value = (r: PracticeResult, id: string) => r.findings.find((f) => f.id === id)!;
 
@@ -150,18 +151,26 @@ describe("back blows, calculated movements", () => {
   });
 });
 
-describe("abdominal thrusts, calculated movements", () => {
-  it.each([15, 20, 30])("counts five pulls at %i pictures a second", (fps) => {
-    for (let seed = 1; seed < 20; seed++) {
-      const { result } = judgeRecording(computedThrusts({ fps, seed }));
-      expect(result.reps).toHaveLength(5);
-      // With few pictures the speed of one short pull may be missed.
-      expect(value(result, "sharp").verdict).toBe("good");
+describe("a practice that only leads", () => {
+  it("gives five signals, counts nothing and asks the learner", () => {
+    const judge = new LedJudge({ aspect: 1, target: null, length: null }, "abdominal-thrusts");
+    const events: PracticeEvent[] = [];
+    let t = 0;
+    for (; !judge.now.over; t += 50) {
+      judge.look({ t, pose: null, hands: [] });
+      events.push(...judge.takeEvents());
+      expect(t).toBeLessThan(60000);
     }
+    expect(events.flatMap((e) => (e.type === "cue" ? [e.n] : []))).toEqual([1, 2, 3, 4, 5]);
+    expect(events.some((e) => e.type === "rep")).toBe(false);
+    const result = judge.finish();
+    expect(result).toMatchObject({ way: "led", findings: [], reps: [], ask: "pulled-up" });
+    expect(result.lasted).toBeGreaterThan(0);
   });
 
-  it("tells a slow pull from a sharp one", () => {
-    const { result } = judgeRecording(computedThrusts({ pulls: ["sharp", "slow", "sharp", "slow", "sharp"], every: 1700 }));
-    expect(result.reps.map((r) => r.quality)).toEqual(["good", "weak", "good", "weak", "good"]);
+  it("asks nothing of somebody who stopped before the first signal", () => {
+    const judge = new LedJudge({ aspect: 1, target: null, length: null }, "back-blows");
+    judge.look({ t: 1000, pose: null, hands: [] });
+    expect(judge.finish()).toMatchObject({ lasted: 0, ask: null });
   });
 });

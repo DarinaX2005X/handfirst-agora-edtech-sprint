@@ -23,6 +23,7 @@ export const sayVi: Same<typeof say> = {
     chair: "Một cái ghế có lưng dựa",
   },
   trouble: {
+    "no-picture": "Hình từ camera bị đứng. Chờ chút, đang mở lại.",
     nobody: "Chưa thấy bạn đâu. Phải thấy cả mặt, vai và bàn tay trong khung hình.",
     "too-dark": "Chỗ này tối quá. Bật đèn phía trước mặt bạn.",
     "too-far": "Lại gần thêm chút.",
@@ -52,7 +53,6 @@ export const sayVi: Same<typeof say> = {
     "whole-body": "Dùng cả người mà ép, đừng chỉ dùng tay",
     "swing-more": "Vung từ vai xuống",
     "cushion-beside": "Dựng cái gối bên cạnh bạn, đừng để trước mặt",
-    sharper: "Giật mạnh, vào trong và lên trên",
     "press-again": "Đè lại đi",
     "both-hands": "Dùng cả hai tay",
     "keep-holding": "Giữ nguyên",
@@ -89,7 +89,6 @@ export const sayVi: Same<typeof say> = {
     "straight-arms": "Tay thẳng",
     hands: "Số tay trên ngực",
     swung: "Cái vỗ có vung tay",
-    sharp: "Lần giật dứt khoát",
     "held-time": "Tay ở đúng chỗ",
     lifted: "Số lần tay rời ra",
     "pad-places": "Miếng dán đúng chỗ",
