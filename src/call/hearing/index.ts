@@ -132,6 +132,7 @@ class BrowserHearing implements Hearing {
   private pieces: Piece[][] = [];
   private others: string[] = [];
   private local = false;
+  private closed = false;
   /** Turns in a row in which nothing at all arrived although it seemed to listen. */
   private empty = 0;
   private listeners = new Set<(s: HearingState) => void>();
@@ -188,6 +189,7 @@ class BrowserHearing implements Hearing {
   }
 
   listen(): Promise<Turn> {
+    if (this.closed) return Promise.resolve({ stopped: true });
     if (this.done) this.stop();
     if (!this.ears.possible || !this.Make) return Promise.resolve(this.fail(this.ears.why ?? "no-recognition"));
     this.pieces = [];
@@ -202,6 +204,8 @@ class BrowserHearing implements Hearing {
 
   /** A new recogniser for every start: the old one keeps states that nobody can reset. */
   private begin(tries: number) {
+    // Without somebody who waits for the words nothing may listen, whoever calls this and however late.
+    if (!this.done) return;
     const r = new this.Make!();
     this.now = r;
     const mine = () => this.now === r && this.done !== null;
@@ -252,7 +256,9 @@ class BrowserHearing implements Hearing {
     // Nothing starts: no window is open and no sound comes in.
     const dead = this.after(tries === 0 ? 12000 : 5000, async () => {
       if (!mine() || heardAudio) return;
-      if ((await microphone()) === "prompt") return;
+      const answer = await microphone();
+      // Browsers may take their time with this answer. Whoever has switched off meanwhile is not listened to.
+      if (!mine() || heardAudio || answer === "prompt") return;
       this.drop(r);
       if (tries < 2) this.begin(tries + 1);
       else this.end(this.fail("deaf"));
@@ -374,6 +380,7 @@ class BrowserHearing implements Hearing {
   }
 
   close() {
+    this.closed = true;
     this.stop();
     this.listeners.clear();
   }

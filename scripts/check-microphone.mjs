@@ -18,7 +18,7 @@ const failed = [];
 
 /** The recognition of a browser, as it behaves in Chrome: it opens the microphone, and abort closes it. */
 const standIn = () => {
-  const mic = (window.mic = { started: 0, tracks: [], open: new Set(), refuse: null, words: null });
+  const mic = (window.mic = { started: 0, tracks: [], open: new Set(), refuse: null, words: null, deaf: 0 });
   class Recognition extends EventTarget {
     static async available() {
       return "unavailable";
@@ -35,6 +35,8 @@ const standIn = () => {
         }, 30);
         return;
       }
+      // Deaf: it says nothing at all, as Safari does after a recording was played.
+      if (mic.deaf-- > 0) return;
       navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
         this.tracks = stream.getTracks();
         mic.tracks.push(...this.tracks);
@@ -194,6 +196,22 @@ await check("left while the browser still opens the microphone", null, async (pa
   await page.waitForFunction(() => window.mic.started > 0, null, { timeout: 30000 });
   await hangUp(page);
   await page.waitForTimeout(1500);
+});
+await check("switched off while the browser says whether the microphone is allowed", true, async (page) => {
+  await page.evaluate(() => {
+    window.mic.deaf = 1;
+    navigator.permissions.query = async () => {
+      window.mic.asked = true;
+      await new Promise((r) => setTimeout(r, 1500));
+      return { state: "granted" };
+    };
+  });
+  await begin(page, true);
+  // Twelve seconds without a sound, then the page asks, and in this moment somebody switches off.
+  await page.waitForFunction(() => window.mic.asked, null, { timeout: 45000 });
+  await microphone(page).click();
+  await page.waitForTimeout(3500);
+  return (await state(page)).started === 1;
 });
 for (const why of ["not-allowed", "audio-capture", "network", "language-not-supported"])
   await check(`the browser says ${why}`, true, async (page) => {

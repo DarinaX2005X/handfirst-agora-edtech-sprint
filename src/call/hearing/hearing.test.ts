@@ -183,6 +183,25 @@ describe("listening", () => {
     expect(hearing.state).toMatchObject({ stage: "failed", failure });
   });
 
+  it.each(["stop", "close"] as const)("never listens again after %s, also when the browser is slow to answer", async (way) => {
+    // Nothing starts for twelve seconds, then the page asks whether the microphone is allowed at all.
+    let tell: (state: { state: string }) => void = () => undefined;
+    let asked = 0;
+    vi.stubGlobal("navigator", { languages: ["en-US"], permissions: { query: () => (asked++, new Promise((r) => (tell = r))) } });
+    scripts = [() => undefined, (r) => (r.onstart?.(), r.onaudiostart?.())];
+    const h = createHearing({ lang: "en", recogniser: Fake, ears: env(UA.chrome) });
+    const turn = h.listen();
+    await vi.advanceTimersByTimeAsync(12100);
+    expect(asked).toBe(1);
+    h[way]();
+    tell({ state: "granted" });
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(await turn).toEqual({ stopped: true });
+    expect(made).toHaveLength(1);
+    expect(h.state.stage).toBe("off");
+    if (way === "close") expect(await h.listen()).toEqual({ stopped: true });
+    vi.unstubAllGlobals();
+  });
   it("stops without a word", async () => {
     scripts = [(r) => { r.onstart?.(); r.onaudiostart?.(); }];
     const h = createHearing({ lang: "vi", recogniser: Fake, ears: env(UA.chrome) });
