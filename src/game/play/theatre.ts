@@ -279,7 +279,7 @@ export class Theatre {
     for (const l of this.lying) this.wardrobe.lay(l.what, l.at);
     this.wardrobe.end();
 
-    this.traffic.draw(field, (herd) => {
+    this.traffic.draw(field, place.day, (herd) => {
       for (const v of this.visitors) {
         herd.add(this.m.makeRotationFromEuler(this.lean.set(0, v.yaw, v.roll ?? 0, "YXZ")).setPosition(v.x, v.y, v.z), v.color);
         if (v.siren) {
@@ -289,7 +289,7 @@ export class Theatre {
           field.shine(v.x, 1.3, v.z, c, 2.6 * s, 3.4);
           glows.add("halo", v.x, 1.3, v.z, 1.1, c, 1.6 * s);
         }
-        field.shine(v.x + Math.sin(v.yaw) * 0.5, 0.75, v.z + Math.cos(v.yaw) * 0.5, tones.head, 1.4, 1.7, Math.sin(v.yaw), Math.cos(v.yaw), 0.55);
+        if (!place.day) field.shine(v.x + Math.sin(v.yaw) * 0.5, 0.75, v.z + Math.cos(v.yaw) * 0.5, tones.head, 1.4, 1.7, Math.sin(v.yaw), Math.cos(v.yaw), 0.55);
       }
     });
 

@@ -84,7 +84,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
         vec4 fine = texture(spots, p * 0.37);
         vec3 col;
         vec3 awake = vec3(0.0);
-        float puddle = smoothstep(0.52, 0.62, big.g * 0.55 + big.b * 0.45 + (wet - 0.5) * 0.35 + rain * 0.22);
+        float puddle = smoothstep(0.52, 0.62, big.g * 0.55 + big.b * 0.45 + (wet - 0.5) * 0.35 + rain * 0.22) * smoothstep(0.0, 0.12, wet + rain);
         float damp = clamp(wet * 0.75 + rain * 0.5 + puddle, 0.0, 1.0);
         if (vKind == 0 && waves > 0.5) {
           // Small stones, set by hand into waves that run along the street.

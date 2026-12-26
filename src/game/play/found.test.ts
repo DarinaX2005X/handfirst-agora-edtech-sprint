@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import * as THREE from "three";
+import { lisbon } from "../places/lisbon";
 import { saigon } from "../places/saigon";
 import { Accident } from "./accident";
 import { Arrest } from "./arrest";
@@ -85,21 +86,22 @@ function meet(r: Run, player: Player) {
 
 const levels = { easy: (s: Theatre) => new Arrest(s, "easy"), medium: (s: Theatre) => new Choking(s, "medium"), hard: (s: Theatre) => new Accident(s, "hard") };
 
-describe("the emergency finds the player", () => {
-  let stage: Theatre;
-  beforeAll(async () => {
-    await loadPeople();
-    stage = stageOf(saigon);
-  }, 60000);
-  for (const [level, make] of Object.entries(levels))
-    for (const [name, player] of Object.entries(players))
-      it(`${level}: somebody who ${name}`, () => {
-        const { began, seen } = meet(make(stage), player);
-        console.info(`${level.padEnd(7)}${name.padEnd(42)}begins ${began.toFixed(1).padStart(5)}  seen ${seen.toFixed(1).padStart(5)}`);
-        expect(seen, "never seen").toBeGreaterThan(0);
-        expect(seen).toBeLessThan(SOON);
-      }, 30000);
-});
+for (const place of [saigon, lisbon])
+  describe(`the emergency finds the player in ${place.id}`, () => {
+    let stage: Theatre;
+    beforeAll(async () => {
+      await loadPeople();
+      stage = stageOf(place);
+    }, 60000);
+    for (const [level, make] of Object.entries(levels))
+      for (const [name, player] of Object.entries(players))
+        it(`${level}: somebody who ${name}`, () => {
+          const { began, seen } = meet(make(stage), player);
+          console.info(`${place.id.padEnd(8)}${level.padEnd(7)}${name.padEnd(42)}begins ${began.toFixed(1).padStart(5)}  seen ${seen.toFixed(1).padStart(5)}`);
+          expect(seen, "never seen").toBeGreaterThan(0);
+          expect(seen).toBeLessThan(SOON);
+        }, 30000);
+  });
 
 describe("the time of the game is the time of the player", () => {
   let stage: Theatre;

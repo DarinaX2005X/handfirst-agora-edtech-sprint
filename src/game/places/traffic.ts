@@ -67,12 +67,13 @@ export class Traffic {
     }
   }
 
-  draw(field: Field, extra?: (herd: Herd) => void) {
+  /** By day their lamps light nothing. */
+  draw(field: Field, day: boolean, extra?: (herd: Herd) => void) {
     this.herd.begin();
     for (const a of this.rides) {
       this.e.set(0, a.yaw, a.bend * 0.1);
       this.herd.add(this.m.compose(this.p.set(a.x, a.y, a.z), this.q.setFromEuler(this.e), this.one), a.color);
-      if (Math.abs(a.x) < 32) {
+      if (!day && Math.abs(a.x) < 32) {
         const c = Math.sin(a.yaw), d = Math.cos(a.yaw);
         field.shine(a.x + c * 0.5, 0.75, a.z + d * 0.5, this.warm, 1.15, 1.5, c, d, 0.55);
         field.shine(a.x - c * 0.9, 0.6, a.z - d * 0.9, this.red, 0.5, 0.45);

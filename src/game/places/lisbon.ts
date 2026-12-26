@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Lamp } from "../engine/field";
-import { Mason } from "../engine/mason";
+import { Mason, type Finish } from "../engine/mason";
 import { casa, heightOf, jacaranda, lantern, washing, type CasaSpec } from "./casas";
 import { dice } from "./houses";
 import { CAST, RIDERS } from "./lisbon.cast";
@@ -60,6 +60,8 @@ const TONES: Pick<CasaSpec, "tiles" | "paint" | "accent">[] = [
   { paint: "#FBF3E8", accent: "#2A6FA8" },
   { paint: "#EFA07A", accent: "#2C4E6E" },
 ];
+
+const STONE: Finish = { color: "#EFE4D6" };
 
 function room(m: Mason, x: number, w: number, color: string, floor: string, seed: number) {
   const W = w / 2, D = -3.6, H = 3.05;
@@ -371,8 +373,31 @@ export const lisbon: Place = {
 
     // The steps down, with wash across them and the blue of the river at the bottom.
     const back = chunk(12);
-    back.in(STEPS[1], 0, -7.5, -Math.PI / 2, () => casa(back, { width: 15, floors: 2, tiles: "#5C7FD0", paint: "#FBF3E8", accent: "#7A3A2A", seed: 71, ground: "doors" }));
-    back.in(STEPS[0], 0, -7.5, Math.PI / 2, () => casa(back, { width: 15, floors: 3, paint: "#F6D9A6", accent: "#2A6FA8", seed: 90, ground: "doors" }));
+    // They begin behind the shops on the street: a house is deeper than the lane is wide.
+    back.in(STEPS[1] - 0.2, 0, -9.6, -Math.PI / 2, () => casa(back, { width: 11, floors: 2, tiles: "#5C7FD0", paint: "#FBF3E8", accent: "#7A3A2A", seed: 71, ground: "doors" }));
+    back.in(STEPS[0] + 0.2, 0, -9.6, Math.PI / 2, () => casa(back, { width: 11, floors: 3, paint: "#F6D9A6", accent: "#2A6FA8", seed: 90, ground: "doors" }));
+    // The two corners in front of them: glazed tiles up to the shoulder, a strip of stone, and a lantern.
+    for (const [x, a, tiles] of [[STEPS[0], Math.PI / 2, "#2F6FC0"], [STEPS[1], -Math.PI / 2, "#2E9A86"]] as const)
+      back.in(x + (a > 0 ? 0.02 : -0.02), 0, -2.05, a, () => {
+        back.use({ color: tiles, surface: "azulejo", seed: 0.55, gloss: 0.4, foot: 0.2 });
+        back.quad([-1.95, 0, 0.02], [1.95, 0, 0.02], [1.95, 1.5, 0.02], [-1.95, 1.5, 0.02]);
+        back.use({ color: "#EFE4D6" });
+        back.box(0, 1.5, 0.03, 3.94, 0.09, 0.07);
+        for (const e of [-1, 1]) back.box(e * 1.94, 0, 0.03, 0.14, 3.6, 0.07);
+        lantern(back, 0.4, 3.1);
+      });
+    // Below the street the houses stand on walls of rough stone, down to a terrace over the river.
+    back.use({ color: "#CDBFAE", surface: "plaster", seed: 0.6, foot: 0.3 });
+    for (const [x, e] of [[STEPS[0], 1], [STEPS[1], -1]] as const) {
+      const [p, q] = e > 0 ? [-0.6, -16] : [-16, -0.6];
+      back.quad([x + e * 0.2, -7, q], [x + e * 0.2, -7, p], [x + e * 0.2, 0.04, p], [x + e * 0.2, 0.04, q], [0.6, 0.8, 1, 1]);
+    }
+    back.use({ color: "#E3D6C5", surface: "tiles", seed: 0.2 });
+    back.quad([4, -4.42, -9.6], [19, -4.42, -9.6], [19, -4.42, -21], [4, -4.42, -21]);
+    back.use(STONE);
+    back.box(11.7, -3.5, -20.8, 15, 0.12, 0.3);
+    for (let i = 0; i < 38; i++) back.lathe(4.4 + i * 0.395, -4.42, -20.8, [[0.07, 0], [0.09, 0.25], [0.045, 0.5], [0.09, 0.75], [0.07, 0.92]], 7);
+    back.in(12.6, -4.42, -19.4, 0, () => jacaranda(back, 9, 5.6, 2));
     back.use({ color: "#D9CDBE", surface: "tiles", seed: 0.8 });
     for (let i = 0; i < 26; i++) back.box((STEPS[0] + STEPS[1]) / 2, -0.17 * (i + 1) - 2, -0.6 - 0.36 * (i + 0.5), STEPS[1] - STEPS[0], 2.17, 0.37);
     back.use({ color: "#24324A" });
