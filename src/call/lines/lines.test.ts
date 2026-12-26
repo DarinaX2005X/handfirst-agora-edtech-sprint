@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SOURCES } from "@/data/sources";
+import { MARKS, words } from "@/lessons/texts";
 import { DISPATCHER, LINES, PEOPLE, type Line } from ".";
 
 /**
