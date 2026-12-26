@@ -23,7 +23,7 @@ export interface Review {
   better: string;
   /** The words of the learner that helped least, with the reason. Only for choices. */
   weakest: { said: string; why: string } | null;
-  /** Milliseconds until the dispatcher knew where to send the ambulance. Null: never. */
+  /** Milliseconds until the dispatcher had the right address. Null: never. */
   placeAfter: number | null;
   /** Hung up although the dispatcher had asked to stay. */
   hungUpEarly: boolean;
@@ -111,8 +111,12 @@ const STATE: { awake: Record<string, Text | undefined>; breath: Record<string, T
   },
 };
 
-function costOf({ astray, place, lang }: ReviewInput): string | null {
+function costOf({ astray: told, place: at, lang }: ReviewInput): string | null {
   const vi = lang === "vi";
+  // In the middle of a sentence "Alley 118" and "Số 68" begin with a small letter.
+  const within = (says: string) => says.replace(/^(?:Alley|Class|The|Number|Hẻm|Lớp|Số|Đường|Quán|Trường|Ngã)(?= )/u, (w) => w.toLowerCase());
+  const astray = told && within(told);
+  const place = at && { ...at, says: within(at.says) };
   if (astray && place?.right) return vi ? `Xe chạy tới ${astray} trước, rồi mới quay qua chỗ bạn.` : `The ambulance went to ${astray} first, and only then to you.`;
   const wrong = place?.right === false ? place.says : astray;
   return wrong ? (vi ? `Xe chạy tới ${wrong}, và đội cấp cứu phải đi kiếm bạn.` : `The ambulance went to ${wrong}, and the crew had to search for you.`) : null;

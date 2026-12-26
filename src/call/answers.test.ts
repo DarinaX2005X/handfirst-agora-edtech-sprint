@@ -204,8 +204,13 @@ describe.each(LANGS)("a whole call with the buttons alone (%s)", (lang) => {
     const once = await through(lang, id, (topic, n) => (topic === "street" && n === 1) || topic === "confirm");
     expect(once.seen.join("\n")).toMatch(lang === "en" ? /does not find you/ : /không thấy bạn/);
     expect(once.review.place?.right, once.seen.join("\n")).toBe(true);
+    // Nobody knew where to go before the right address was told.
+    const wrongUntil = once.call.state.log.find((e) => e.by === "dispatcher" && /does not find you|không thấy bạn/.test(e.utterance.text))!.at;
+    expect(once.review.placeAfter).toBeGreaterThan(wrongUntil);
+    expect(once.review.cost).not.toMatch(/ (?:Alley|Class|Hẻm|Số|Lớp|Đường) /);
     expect(once.review.cost).toMatch(lang === "en" ? /^The ambulance went to .* first, and only then to you\.$/ : /^Xe chạy tới .* trước, rồi mới quay qua chỗ bạn\.$/);
     const always = await through(lang, id, (topic) => topic === "street" || topic === "confirm");
+    expect(always.review.placeAfter).toBeNull();
     expect(always.review.cost, always.seen.join("\n")).toMatch(lang === "en" ? /had to search for you\.$/ : /phải đi kiếm bạn\.$/);
   });
   it.each(ALL.filter((s) => s.changes.length).map((s) => s.id))("%s: what is told wrong can still be told right", async (id) => {

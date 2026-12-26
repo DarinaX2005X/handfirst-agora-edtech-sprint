@@ -248,7 +248,9 @@ class OneCall implements Call {
     const known = { ...m.known };
     const answer = hear(m, { ...u, said: text });
     const at = this.at();
-    if (this.placeAt === null && m.known.place?.value.enough) this.placeAt = at;
+    // A wrong address is none: only from the right one on somebody knows where to go.
+    if (!m.known.place?.value.enough || this.placeRight() === false) this.placeAt = null;
+    else this.placeAt ??= at;
     if (!m.placeSure) this.sureAt = null;
     else this.sureAt ??= at;
     for (const f of answer.fresh) {
@@ -313,6 +315,7 @@ class OneCall implements Call {
     if (this.state.stage !== "talking" || this.mind.over || this.astray !== null) return;
     this.astray = prettyPlace(this.mind.known.place?.value.says ?? "", this.lang);
     this.turnsAfterAll = this.turnsSince = 0;
+    this.placeAt = null;
     this.speak(lost(this.mind));
   }
 
