@@ -788,7 +788,7 @@ export class Accident extends Run {
     this.replyOffers(add);
     if (free) {
       if (!this.safe) add("look", W.look, () => this.lookAround(() => this.speak("me", A.meTraffic, 3.4, "me")));
-      add("go", A.goRider, () => this.approach(), this.spot(0, 0.4, 0));
+      add("go", A.goRider, () => this.approach(), this.before());
       if (!this.sellerAsked && !this.atSeller) add("go-seller", A.goSeller, () => this.goToSeller(), [SELLER.x, 1.05, SELLER.z]);
       if (this.atSeller && !this.sellerAsked) add("ask-seller", A.askSeller, () => {
         this.sellerAsked = true;

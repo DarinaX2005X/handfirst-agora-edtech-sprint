@@ -225,7 +225,7 @@ export class Arrest extends Run {
     if (free) {
       if (this.safe && this.passer?.open) add("stop-it", W.stopIt, () => this.halt(), [Math.min(this.passer.x, 14), 1.35, 4.12], true);
       if (!this.safe) add("look", W.look, () => this.lookAround(() => this.speak("me", this.passer?.open ? W.meMotorbike : W.meGrill, 3, "me")), undefined, step === "look");
-      add("go", W.go, () => this.approach(), this.spot(0, 0.34, 0), step === "go");
+      add("go", W.go, () => this.approach(), this.before(), step === "go");
     }
     this.replyOffers(add);
     this.bodyOffers(add, step);

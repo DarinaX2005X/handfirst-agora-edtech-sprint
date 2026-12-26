@@ -200,6 +200,13 @@ export abstract class Run {
     const c = Math.cos(this.frame.yaw), s = Math.sin(this.frame.yaw);
     return [this.frame.x + c * x + s * z, this.frame.z - s * x + c * z];
   }
+  /** On the ground between him and the player: what stands there covers neither his face nor his hands. */
+  protected before(): [number, number, number] {
+    const { x, z } = this.frame, me = this.stage.me.root;
+    const d = Math.max(1, Math.hypot(me.x - x, me.z - z)), by = Math.min(0.95, d * 0.4);
+    return [x + ((me.x - x) / d) * by, 0.05, z + ((me.z - z) / d) * by];
+  }
+
   protected spot(x: number, y: number, z: number): [number, number, number] {
     const [wx, wz] = this.at(x, z);
     return [wx, y, wz];

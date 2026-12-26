@@ -12,6 +12,8 @@ import { C, W } from "./words";
 
 /** Where he stands when he cannot stay on his stool, and which way he looks. */
 const STAND = { x: 1.05, z: 2.75, yaw: -0.6 };
+/** Where his friend stands when she has got up. */
+const BESIDE: [number, number] = [0.1, 3.35];
 /** Seconds a cough still gets some air past, and the time after which his friend begins to scream. */
 const COUGHS = 9;
 const SCREAM = 21;
@@ -96,7 +98,9 @@ export class Choking extends Run {
       this.summon([STAND.x - 0.3, 1.25, STAND.z], 1.9);
       this.stage.eyes.zoom = 0.72;
     });
-    this.later(5.4, () => (this.stage.eyes.zoom = 1));
+    this.later(5.4, () => (this.stage.eyes.zoom = this.noticed ? 1 : 0.86));
+    // She gets up beside him, so that one sees who is speaking.
+    this.friend.order({ until: () => this.clock > 0.9 }, { go: BESIDE, speed: 1.2 }, { face: () => [him.root.x, him.root.z] }, { move: hold("standOther", 0.4), for: 900 });
     this.later(1.8, () => this.speak("friend", C.friendWonders, 3));
     this.later(COUGHS, () => this.stuck());
     this.later(SCREAM, () => this.body.awake && this.body.plug > 0 && this.alarm());
@@ -130,7 +134,7 @@ export class Choking extends Run {
     this.him.mouth = 0.55;
     if (this.mode !== "hit") this.him.play(hold("clutching", 0.8), 0.35);
     this.friend.fear = 0.5;
-    this.friend.order({ until: () => this.clock > COUGHS + 1.4 }, { go: [0.1, 3.35], speed: 1.2 }, { face: () => [this.him.root.x, this.him.root.z] }, { move: hold("stepping", 0.7), for: 900 });
+    this.friend.order({ until: () => this.clock > COUGHS + 1.4 }, { go: BESIDE, speed: 1.2 }, { face: () => [this.him.root.x, this.him.root.z] }, { move: hold("stepping", 0.7), for: 900 });
     this.touch();
   }
 
@@ -414,6 +418,7 @@ export class Choking extends Run {
       const dx = this.him.root.x - me.x, dz = this.him.root.z - me.z;
       if ((dx * e.ahead.x + dz * e.ahead.z) / Math.max(0.01, Math.hypot(dx, dz)) > 0.86) {
         this.noticed = true;
+        e.zoom = 1;
         this.touch();
       }
     }
@@ -431,6 +436,7 @@ export class Choking extends Run {
     if (this.mode !== "free" && this.mode !== "going") return;
     const [x, z] = [STAND.x + 0.72, STAND.z + 0.42];
     this.mode = "going";
+    this.stage.eyes.zoom = 1;
     this.stage.eyes.attend([this.him.root.x, 1.35, this.him.root.z], 2, 0.7);
     this.stage.me.order({ go: [x, z], speed: WALK }, { run: () => {
       this.mode = "free";
@@ -455,7 +461,7 @@ export class Choking extends Run {
     const { list, add } = this.sheet();
     if (!this.noticed) {
       // Nobody has understood it yet. That one can go to him is no secret, what is wrong with him one has to see.
-      if (this.standing && (this.mode === "free" || this.mode === "going")) add("go", C.go, () => this.select("eater"), [this.him.root.x, 1.05, this.him.root.z]);
+      if (this.standing && (this.mode === "free" || this.mode === "going")) add("go", C.go, () => this.select("eater"), [this.him.root.x, 0.22, this.him.root.z]);
       return list;
     }
     if (this.phase === "before") return [];
@@ -472,7 +478,7 @@ export class Choking extends Run {
       // Everything one can do with him stands beside him, in one list.
       const c = this.stage.eyes;
       const side = this.stage.wide ? ([r.x - Math.cos(c.yaw) * 0.62, 1.32, r.z + Math.sin(c.yaw) * 0.62] as const) : ([r.x, 0.8, r.z] as const);
-      if (free && !this.beside && b.plug > 0) add("go", C.go, () => this.goTo(), [r.x, 1.35, r.z], step === "go");
+      if (free && !this.beside && b.plug > 0) add("go", C.go, () => this.goTo(), [r.x, 0.22, r.z], step === "go");
       if (free && this.beside && b.plug > 0) {
         if (!this.asksDone) add("ask", C.ask, () => this.ask(), side, step === "ask", "him");
         add("cough", C.cough, () => {
