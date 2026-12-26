@@ -116,12 +116,12 @@ export class Drill {
   private get next() {
     return this.people[(this.k + 1) % this.many];
   }
-  /** With three people the one who calls also takes over next; with more the hands stay free for that. */
+  /** With two or three people the one who calls also takes over next; with more the hands stay free for that. */
   private get caller() {
-    return this.people[this.many > 3 ? 3 : 1];
+    return this.people[this.many > 3 ? 2 : 1];
   }
   private get fetcher() {
-    return this.people[this.many > 2 ? 2 : 1];
+    return this.people[Math.min(3, this.many - 1)];
   }
   private get called() {
     return this.question >= QUESTIONS;
@@ -163,8 +163,9 @@ export class Drill {
     } else if (cue === "shock" && this.fetch === "looking" && at - this.lookedAt >= LOOKS) {
       this.fetch = "done";
       this.shockAt = at;
-      // Everybody has let go now anyway, so this is the moment at which a change costs nothing.
-      if (this.free(this.next) && at - this.turns.at(-1)!.from > this.turn / 3) this.changed(at);
+      // Everybody has let go now anyway, so this is the moment at which a change costs nothing. Whoever
+      // has a finger on the button cannot kneel ready at the same time.
+      if (this.next !== this.fetcher && this.free(this.next) && at - this.turns.at(-1)!.from > this.turn / 3) this.changed(at);
       else this.due = null;
     }
   }
@@ -260,7 +261,7 @@ export class Drill {
     const began = this.began ?? 0;
     const ended = this.ended ?? this.now;
     const pushes = [...this.pushes].filter((p) => p.at >= began && p.at <= ended + 500).sort((a, b) => a.at - b.at);
-    const turns: Turn[] = this.turns.map((t, i) => (i ? { ...t, from: boundary(pushes, t.from) } : { ...t }));
+    const turns: Turn[] = this.turns.map((t, i) => (i ? { ...t, from: boundary(pushes, t.from, this.turns[i + 1]?.from ?? Number.POSITIVE_INFINITY) } : { ...t }));
     const by = (at: number) => turns.findLast((t) => at >= t.from - 1)?.by ?? turns[0].by;
 
     const gaps: Gap[] = [];
@@ -315,15 +316,16 @@ export interface Outcome {
  * The first push of the next person. The cue on the screen and the counting are both a little late, so the
  * place is looked for in the list: where the side changes, or else at the longest gap near the cue.
  */
-function boundary(pushes: Push[], cue: number): number {
+function boundary(pushes: Push[], cue: number, until: number): number {
   let best = cue;
   let long = -1;
   for (let i = 1; i < pushes.length; i++) {
     const a = pushes[i - 1];
     const b = pushes[i];
-    if (b.at < cue - WINDOW.before || a.at > cue + WINDOW.after) continue;
+    // The change after this one is not looked for here.
+    if (b.at < cue - WINDOW.before || a.at > cue + WINDOW.after || b.at >= until) continue;
     const other = !!a.side && !!b.side && a.side !== b.side;
-    const weight = b.at - a.at + (other ? 1e6 : 0);
+    const weight = other ? 1e6 - Math.abs(b.at - cue) : b.at - a.at;
     if (weight > long) {
       long = weight;
       best = b.at;

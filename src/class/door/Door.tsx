@@ -14,6 +14,8 @@ import { Bar } from "../parts/Bar";
 import { Refused } from "../parts/Refused";
 import { type Named, Room } from "../parts/Room";
 import type { Door as DoorView, MyView, Refusal } from "../types";
+import { Family, familySeats, FamilyWall } from "../together/Family";
+import { useTeamWords } from "../together/words";
 import { useClassWords } from "../words";
 import styles from "./Door.module.css";
 import { IsItYou } from "./IsItYou";
@@ -80,7 +82,7 @@ async function find(code: string | undefined): Promise<Is> {
 }
 
 const seatsOf = (x: Is): Named[] =>
-  x?.at === "in" ? crowd(x.me.people, x.me.practised, x.me.me) : x?.at === "door" ? crowd(x.door.people, x.door.practised, null) : WAITING;
+  x?.at === "in" && x.me.kind === "family" ? familySeats(x.me, Date.now()) : x?.at === "in" ? crowd(x.me.people, x.me.practised, x.me.me) : x?.at === "door" ? crowd(x.door.people, x.door.practised, null) : WAITING;
 
 /**
  * The page behind the link of a class. Whoever comes for the first time sees who invites them and joins;
@@ -88,6 +90,7 @@ const seatsOf = (x: Is): Named[] =>
  */
 export function Door({ code }: { code?: string }) {
   const t = useClassWords();
+  const family = useTeamWords().family;
   const days = useDays();
   const lang = useLang();
   const [is, setIs] = useState<Is>(null);
@@ -109,6 +112,18 @@ export function Door({ code }: { code?: string }) {
     if (is?.at === "in") hideKey(is.me);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each place that is opened
   }, [is?.at]);
+  const inside = (x: Extract<Is, { at: "in" }>) => ({
+    view: x.me,
+    token: x.token,
+    onChange: (me: MyView) => {
+      refresh(x.token, me);
+      setIs({ ...x, me });
+    },
+    onLeave: () => {
+      belongNoMore(x.me.place);
+      show({ at: "left" });
+    },
+  });
   const day = is?.at === "door" ? is.door.day : null;
   const far = day ? daysTo(day, now) : 0;
   return (
@@ -116,19 +131,19 @@ export function Door({ code }: { code?: string }) {
       <Opening />
       <Bar />
       <main>
-        <Room label={t.lead.room} first={first} seats={seatsOf(is)}>
+        <Room label={is?.at === "in" && is.me.kind === "family" ? family.room : t.lead.room} first={first} seats={seatsOf(is)}>
           {is?.at === "door" && (
             <div className={styles.door}>
               <div className={styles.asks}>
                 <h1>{is.door.name}</h1>
-                <p>{far >= 0 ? t.door.asks(is.door.lead) : t.door.asksAfter(is.door.lead)}</p>
+                <p>{is.door.kind === "family" ? t.door.family : far >= 0 ? t.door.asks(is.door.lead) : t.door.asksAfter(is.door.lead)}</p>
                 {day && <p>{far >= 0 ? t.lead.on(days.long(day), far) : t.lead.was(days.long(day), -far)}</p>}
                 <p>{t.door.inside(is.door.people)}</p>
               </div>
               <JoinForm door={is.door} code={is.code} onIn={(me, token) => show({ at: "in", me, token })} />
             </div>
           )}
-          {is?.at === "in" && <MineWall view={is.me} />}
+          {is?.at === "in" && (is.me.kind === "family" ? <FamilyWall view={is.me} /> : <MineWall view={is.me} />)}
           {is?.at === "asked" && (
             <IsItYou
               view={is.me}
@@ -152,20 +167,7 @@ export function Door({ code }: { code?: string }) {
             </div>
           )}
         </Room>
-        {is?.at === "in" && (
-          <Mine
-            view={is.me}
-            token={is.token}
-            onChange={(me) => {
-              refresh(is.token, me);
-              setIs({ ...is, me });
-            }}
-            onLeave={() => {
-              belongNoMore(is.me.place);
-              show({ at: "left" });
-            }}
-          />
-        )}
+        {is?.at === "in" && (is.me.kind === "family" ? <Family {...inside(is)} /> : <Mine {...inside(is)} />)}
       </main>
       <Footer />
     </>

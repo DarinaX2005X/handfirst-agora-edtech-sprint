@@ -5,6 +5,18 @@ type Page = { title: string; line?: string };
 
 /** Titles and descriptions of the pages, for the tab and for link previews. */
 const PAGES = {
+  together: {
+    en: { title: "Practise together", line: "Two to six people and one laptop go through one emergency: one pushes, one calls, one fetches the defibrillator, and then you change over." },
+    vi: { title: "Tập chung", line: "Hai tới sáu người và một máy tính cùng xử trí một ca cấp cứu: một người ép tim, một người gọi cấp cứu, một người đi lấy máy sốc tim, rồi đổi phiên." },
+  },
+  group: {
+    en: { title: "Your group", line: "You are invited to practise first aid together, five minutes at a time. It needs no account." },
+    vi: { title: "Nhóm của bạn", line: "Bạn được rủ tập sơ cứu chung, mỗi lần năm phút. Không cần tài khoản." },
+  },
+  round: {
+    en: { title: "One emergency together", line: "Two to six people around one laptop: one pushes, one calls, one fetches the defibrillator, and then you change over." },
+    vi: { title: "Cùng xử trí một ca cấp cứu", line: "Hai tới sáu người quanh một máy tính: một người ép tim, một người gọi cấp cứu, một người đi lấy máy sốc tim, rồi đổi phiên." },
+  },
   sell: {
     en: { title: "For trainers", line: "Your learners practise first aid at home before the class, and they can go on for twelve months after it. You see who has shown you a practice, and where the class should begin." },
     vi: { title: "Cho giảng viên", line: "Học viên của bạn tập sơ cứu ở nhà trước buổi học, và có thể tập tiếp mười hai tháng sau đó. Bạn thấy ai đã cho coi lần tập, và buổi học nên bắt đầu từ đâu." },
@@ -24,10 +36,10 @@ const PAGES = {
   },
 } satisfies Record<string, Record<Lang, Page>>;
 
-const ADDRESS: Record<keyof typeof PAGES, string> = { sell: "/trainers", make: "/trainers/new", lead: "/trainers/class", enter: "/class", door: "/class/me" };
+const ADDRESS: Record<keyof typeof PAGES, string> = { together: "/together", group: "/together", round: "/together/round", sell: "/trainers", make: "/trainers/new", lead: "/trainers/class", enter: "/class", door: "/class/me" };
 
 /** These addresses hold a key or lead to people, so no search engine and no other page may learn them. */
-const SECRET: (keyof typeof PAGES)[] = ["lead", "door"];
+const SECRET: (keyof typeof PAGES)[] = ["lead", "door", "group"];
 
 export function metaOf(page: keyof typeof PAGES) {
   const { en, vi }: Record<Lang, Page> = PAGES[page];

@@ -47,9 +47,9 @@ describe("four people", () => {
       expect(now.buttons.length).toBeLessThanOrEqual(2);
     }
     const at = (s: number) => seen.findLast((n) => n.clock <= s * 1000)!;
-    expect(at(2)).toMatchObject({ phase: "first", jobs: { Lan: "push", Hà: "fetch", Nam: "call" } });
-    expect(at(25)).toMatchObject({ phase: "run", jobs: { Lan: "push", Minh: "next", Nam: "door" }, question: null });
-    expect(at(45)).toMatchObject({ pusher: "Minh", fetch: "laying", buttons: [{ by: "Hà", cue: "on" }] });
+    expect(at(2)).toMatchObject({ phase: "first", jobs: { Lan: "push", Hà: "call", Nam: "fetch" } });
+    expect(at(25)).toMatchObject({ phase: "run", jobs: { Lan: "push", Minh: "next", Hà: "door" }, question: null });
+    expect(at(45)).toMatchObject({ pusher: "Minh", fetch: "laying", buttons: [{ by: "Nam", cue: "on" }] });
     expect(at(59)).toMatchObject({ phase: "away" });
     expect(at(80)).toMatchObject({ phase: "run", pusher: "Hà", fetch: "done", buttons: [] });
     expect(seen.at(-1)!.phase).toBe("over");
@@ -79,7 +79,7 @@ describe("four people", () => {
     const { seen } = run();
     // The pads are on at 57, so the press at 58 comes too early: three seconds have to pass.
     expect(seen.findLast((n) => n.clock <= 59_000)!).toMatchObject({ phase: "away", buttons: [] });
-    expect(seen.findLast((n) => n.clock <= 61_000)!.buttons).toEqual([{ by: "Hà", cue: "shock" }]);
+    expect(seen.findLast((n) => n.clock <= 61_000)!.buttons).toEqual([{ by: "Nam", cue: "shock" }]);
   });
 });
 
@@ -105,6 +105,29 @@ describe("a change without a gap", () => {
     }
     expect(drill.look().pusher).toBe("B");
   });
+});
+
+it("keeps short turns apart, also when changes follow each other closely", () => {
+  const drill = new Drill(["A", "B", "C", "D"], { turn: 17_000 });
+  play(
+    drill,
+    [
+      [2.4, 17.5, 109, "left"],
+      [21.7, 33.2, 97, "right"],
+      [40.1, 57.4, 112, "left"],
+      [58.4, 76.4, 106, "right"],
+    ],
+    [[0, "begin"], [4, "said"], [7, "said"], [10, "said"], [13, "said"], [22.5, "back"], [30, "on"], [36.6, "shock"]],
+    78,
+  );
+  const o = drill.outcome();
+  expect(o.gaps.map((g) => [g.why, g.from, g.by])).toEqual([
+    ["first", undefined, "A"],
+    ["change", "A", "B"],
+    ["shock", "B", "C"],
+    ["change", "C", "D"],
+  ]);
+  expect(o.each.every((e) => e.pushes > 15 && e.rate)).toBe(true);
 });
 
 describe("two people", () => {
