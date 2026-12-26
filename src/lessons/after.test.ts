@@ -4,7 +4,7 @@ import { computedCompressions, type Stretch } from "@/practice/computed/compress
 import { computedBlows, computedHold, computedRound } from "@/practice/computed/round";
 import { judgeRecording } from "@/practice/judges";
 import { LONGEST_PAUSE } from "@/practice/judges/rhythm";
-import type { Finding, FindingId, NotMeasured, PracticeId, PracticeResult, ReadingId } from "@/practice/types";
+import type { Finding, FindingId, NotMeasured, PracticeId, PracticeResult, ReadingId, Recording } from "@/practice/types";
 import { EVERY, after, answered, live, notMeasured, tell } from "./after";
 import { MARKS, texts, words } from "./texts";
 
@@ -130,14 +130,65 @@ describe("what a practice says afterwards", () => {
     expect(say(computedRound()).first.mood).toBe("good");
   });
 
-  it.each([0, 1, 3, 10])("says nothing twice when somebody ends after %i pushes", (reps) => {
-    const recording = computedCompressions(reps ? [{ reps, rate: 110 }] : [{ rest: 4000 }]);
-    for (const practice of ["compressions", "child-compressions", "baby-compressions", "defibrillator-round"] as const)
-      for (const lang of ["en", "vi"] as const) {
-        const { result } = judgeRecording({ ...recording, practice });
-        const all = after(result).all.map((t) => t.text[lang]);
-        expect(new Set(all).size, `${practice}: ${all.join(" | ")}`).toBe(all.length);
+  describe("a result never contradicts itself", () => {
+    /** The first seconds of a run, as when somebody ends it early. */
+    const until = (recording: Recording, seconds: number): Recording => ({ ...recording, looks: recording.looks!.filter((l) => l.t - recording.looks![0].t <= seconds * 1000) });
+    const pushes = (...stretches: Stretch[]) => computedCompressions(stretches);
+    const RUNS: [string, Recording, number | null][] = [
+      ...[0, 1, 3, 10].flatMap((reps) =>
+        (["compressions", "child-compressions", "baby-compressions", "defibrillator-round"] as const).map((practice): [string, Recording, null] => [`${practice}, ended after ${reps}`, { ...pushes(...(reps ? [{ reps, rate: 110 }] : [{ rest: 4000 }])), practice }, null]),
+      ),
+      ["compressions, all good", pushes({ reps: 60, rate: 110 }), null],
+      ["compressions, too slow", pushes({ reps: 60, rate: 80 }), null],
+      ["compressions, one part too fast", pushes({ reps: 30, rate: 110 }, { reps: 14, rate: 150 }), null],
+      ["compressions, one rest", pushes({ reps: 30, rate: 110 }, { rest: 5000 }, { reps: 30, rate: 110 }), null],
+      ...[1, 6].map((s): [string, Recording, null] => [`blows, ended after ${s} s`, until(computedBlows(), s), null]),
+      ["blows, all good", computedBlows(), null],
+      ["blows, one pat", computedBlows({ blows: ["swing", "swing", "pat", "swing", "swing"] }), null],
+      ...[2, 9, 22, 27].map((s): [string, Recording, null] => [`defibrillator, ended after ${s} s`, until(computedRound(), s), null]),
+      ["defibrillator, all good", computedRound(), null],
+      ["defibrillator, a hand on the chest", computedRound({ touch: true }), null],
+      ...[3, 30].map((s): [string, Recording, number] => [`wound, ended after ${s} s`, until(computedHold(), s), 60000]),
+      ["wound, all good", computedHold(), 60000],
+      ["wound, one look", computedHold({ seconds: 70, lifts: [[20, 1.2]] }), 60000],
+    ];
+    /** Two findings about one and the same thing. */
+    const SPEED: FindingId[] = ["rate", "in-rhythm"];
+
+    it.each(RUNS)("%s", (name, recording, length) => {
+      const { result } = judgeRecording(recording, { length });
+      const { first, all } = after(result);
+      const loud = JSON.stringify(all.map((t) => [t.mood, t.id, t.text.en]));
+      for (const lang of ["en", "vi"] as const) expect(new Set(all.map((t) => t.text[lang])).size, loud).toBe(all.length);
+      expect(new Set(all.map((t) => t.id)).size, loud).toBe(all.length);
+      expect(new Set(all.filter((t) => SPEED.includes(t.id)).map((t) => t.mood)).size, loud).toBeLessThanOrEqual(1);
+      if (/ended/.test(name)) {
+        expect(first.mood, first.text.en).not.toBe("good");
+        // What was not reached is not corrected either: at most what was begun and is not enough.
+        expect(all.filter((t) => t.mood === "change").every((t) => ["count", "held-time"].includes(t.id)), loud).toBe(true);
       }
+      if (/all good/.test(name)) expect(first).toMatchObject({ id: null, mood: "good" });
+      else expect(first.id === null && first.mood === "good", first.text.en).toBe(false);
+      for (const { en } of [first.text, ...all.map((t) => t.text)]) expect(en).not.toMatch(/(?<![\d.])1 (seconds|pushes|blows|times)/);
+    });
+
+    it("does not praise five blows when one was a pat, and names that one", () => {
+      const four: PracticeResult = {
+        practice: "back-blows", way: "camera", lasted: 6000, notMeasured: [], reps: [], pauses: [], seen: 1, next: null, ask: null,
+        findings: [{ id: "count", verdict: "good", value: 5, unit: "times", goal: { min: 5, max: 5 } }, { id: "swung", verdict: "good", value: 4, unit: "times", goal: { min: 4 } }],
+      };
+      const { first } = after(four);
+      expect(first).toMatchObject({ id: "swung", mood: "change" });
+      expect(first.text.en).toMatch(/^4 blows had a real swing, and one was only a pat/);
+      expect(after({ ...four, findings: [four.findings[0], { ...four.findings[1], value: 5 }] }).first).toMatchObject({ id: null, mood: "good" });
+    });
+
+    it("calls the seconds a sum when the hands have left the wound", () => {
+      const { result } = judgeRecording(computedHold({ seconds: 70, lifts: [[20, 1.2]] }), { length: 60000 });
+      const { all } = after(result);
+      expect(all.find((t) => t.id === "held-time")!.text.en).toMatch(/^In all/);
+      expect(all.map((t) => t.text.en).join(" ")).not.toMatch(/stayed|would have/);
+    });
   });
 
   it("knows one second", () => {

@@ -1,5 +1,6 @@
 import type { SourceId } from "@/data/sources";
 import type { AnswerCode, Finding, FindingId, NotMeasured, PracticeId, PracticeResult, QuestionCode, Reading, ReadingId, Way } from "@/practice/types";
+import { agree } from "@/words/count";
 import { said, text } from "./say";
 import type { Said, Text } from "./types";
 
@@ -30,6 +31,7 @@ const COUNT: Record<"push" | "blow", Lines> = {
   blow: {
     good: text("{n} blows, each one by itself.", "Đủ {n} cái vỗ, cái nào ra cái đó."),
     low: text("{n} of {goal} blows were counted. Take the hand all the way back before the next one.", "Đếm được {n} trên {goal} cái vỗ. Vung tay ra hết rồi mới vỗ cái kế."),
+    one: text("Only one of {goal} blows was counted. Take the hand all the way back before the next one.", "Chỉ đếm được một trên {goal} cái vỗ. Vung tay ra hết rồi mới vỗ cái kế."),
     unsure: text("No blow was counted. Sit so that the whole arm can be seen, and hit the cushion.", "Chưa đếm được cái vỗ nào. Ngồi sao cho thấy cả cánh tay rồi vỗ vào cái gối."),
   },
 };
@@ -75,14 +77,15 @@ const LINES: Record<Exclude<FindingId, "count" | "hands" | "sharp">, Lines> = {
   },
   lifted: {
     good: text("Your hands did not leave the place once.", "Tay bạn không rời chỗ đó lần nào."),
-    high: said("Your hands left the place {n} times. A real wound would have begun to bleed again each time.", "Tay bạn rời chỗ đó {n} lần. Vết thương thật thì mỗi lần như vậy là máu chảy lại.", "skds-parents", "icrc-first-aid"),
-    one: said("Your hands left the place once. A real wound would have begun to bleed again in that moment.", "Tay bạn rời chỗ đó một lần. Vết thương thật thì ngay lúc đó là máu chảy lại.", "skds-parents", "icrc-first-aid"),
+    high: said("Your hands left the place {n} times. A real wound may begin to bleed again each time.", "Tay bạn rời chỗ đó {n} lần. Vết thương thật thì mỗi lần như vậy máu có thể chảy lại.", "skds-parents", "icrc-first-aid"),
+    one: said("Your hands left the place once. A real wound may begin to bleed again in such a moment.", "Tay bạn rời chỗ đó một lần. Vết thương thật thì ngay lúc đó máu có thể chảy lại.", "skds-parents", "icrc-first-aid"),
     unsure: text("It could not be seen whether your hands left the place.", "Chưa thấy rõ tay bạn có rời chỗ đó hay không."),
   },
 
   "pad-places": {
     good: said("Both pads are where they belong: below the right collarbone and on the left side below the armpit.", "Hai miếng dán nằm đúng chỗ: dưới xương đòn phải và bên sườn trái, dưới nách.", "rcuk-bls"),
     low: said("{n} of 2 pads were put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán {n} trên 2 miếng. Một miếng dưới xương đòn phải, miếng kia bên sườn trái, dưới nách.", "rcuk-bls"),
+    one: said("Only one of the two pads was put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán một trong hai miếng. Một miếng dưới xương đòn phải, miếng kia bên sườn trái, dưới nách.", "rcuk-bls"),
     unsure: said("You put both pads down, but the camera did not see exactly where. Check it yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng, nhưng camera chưa thấy rõ dán ở đâu. Tự kiểm lại: dưới xương đòn phải, và bên sườn trái, dưới nách.", "rcuk-bls"),
   },
   "time-to-shock": {
@@ -118,7 +121,7 @@ const fill = (line: Line, finding: Pick<Finding, "value" | "goal" | "unit">): Li
   const n = value === null ? "" : finding.unit === "share" ? `${Math.round(value * 100)}` : finding.unit === "seconds" && value < 30 ? `${Math.round(value * 10) / 10}` : `${Math.round(value)}`;
   const goal = `${finding.goal?.min ?? finding.goal?.max ?? ""}`;
   const put = (s: string, point: string) => s.replace("{n}", n.replace(".", point)).replace("{goal}", goal);
-  return { ...line, en: put(line.en, ".").replace(/(?<![\d.])1 seconds/, "1 second"), vi: put(line.vi, ",") };
+  return { ...line, en: agree(put(line.en, ".")), vi: put(line.vi, ",") };
 };
 
 /** One finding of a practice as a sentence. */
@@ -137,7 +140,7 @@ export function tell(finding: Finding, practice: PracticeId, way: Way = "camera"
   }
   if (verdict === "good") return { id, mood, text: value === 0 && lines.none && id === "longest-pause" ? lines.none : fill(lines.good, finding) };
   if (value === null || value === 0) return { id, mood, text: lines.none ?? (value === 0 ? fill(lines.low ?? lines.high ?? lines.unsure, finding) : lines.unsure) };
-  if (value === 1 && lines.one) return { id, mood, text: lines.one };
+  if (value === 1 && lines.one) return { id, mood, text: fill(lines.one, finding) };
   const above = finding.goal?.max !== undefined && value > finding.goal.max;
   return { id, mood, text: fill((above ? lines.high : lines.low) ?? lines.low ?? lines.high ?? lines.unsure, finding) };
 }
@@ -221,24 +224,96 @@ const UNEVEN = {
   fast: text("Only {n} percent of the pushes had the right speed, and most of the others were too fast. Count aloud and stay with the count.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là nhanh quá. Đếm to và ép theo nhịp đếm."),
 };
 
-export function after(result: PracticeResult): After {
+/** Fewer pushes than this say nothing about the speed. */
+const FEW = 10;
+/** One round of pushes. Whoever ends before it has not done the whole. */
+const ROUND = 30;
+/** When somebody has ended early: that is neither praised nor corrected, it is only said. */
+const ENDED = {
+  few: text("You ended after {n} pushes. That is too early to say how it went.", "Bạn ngưng sau {n} lần ép. Vậy là sớm quá, chưa nói được bạn làm tốt hay chưa."),
+  middle: text("You ended after {n} pushes, before the first round of thirty was full. What was right until then stands below.", "Bạn ngưng sau {n} lần ép, chưa đủ vòng ba mươi lần đầu tiên. Những gì đúng cho tới lúc đó nằm ở dưới."),
+  round: said("This round ended before the shock. A whole one goes on: both pads, hands away, shock, and push again at once.", "Vòng này ngưng trước khi sốc. Trọn một vòng là: dán đủ hai miếng, tránh ra, sốc, rồi ép lại liền.", "rcuk-bls"),
+};
+/** All blows are there, and not every one had a swing. */
+const NOT_ALL: Lines = {
+  good: said("{n} blows had a real swing, the others were only pats. Take the whole arm back each time.", "{n} cái có vung tay thật, mấy cái còn lại chỉ là vỗ nhẹ. Cái nào cũng phải vung cả cánh tay ra sau.", "brc-choking"),
+  one: said("{n} blows had a real swing, and one was only a pat. Take the whole arm back each time.", "{n} cái có vung tay thật, còn một cái chỉ là vỗ nhẹ. Cái nào cũng phải vung cả cánh tay ra sau.", "brc-choking"),
+  unsure: text("The swing could not be seen.", "Chưa thấy rõ bạn vung tay thế nào."),
+};
+/** With a gap in between the seconds are a sum, and nobody may read them as one long hold. */
+const IN_ALL = text("In all your hands were on the place for {n} seconds.", "Cộng lại thì tay bạn ở đúng chỗ được {n} giây.");
+
+/**
+ * The sentences about one run. The same thing is never praised and corrected at once, and what was never
+ * reached is neither: it is left out, or it is said once that the run ended before it.
+ */
+function sentences(result: PracticeResult): Told[] {
+  const { practice } = result;
+  const of = (id: FindingId) => result.findings.find((f) => f.id === id);
+  const value = (id: FindingId) => of(id)?.value ?? 0;
+  const bad = (id: FindingId) => of(id)?.verdict === "not-yet";
   const off = { slow: result.reps.filter((r) => r.quality === "too-slow").length, fast: result.reps.filter((r) => r.quality === "too-fast").length };
-  const all = result.findings
-    .map((f) =>
-      f.id === "in-rhythm" && f.verdict === "not-yet" && off.slow !== off.fast
-        ? { id: f.id, mood: "change" as const, text: fill(off.slow > off.fast ? UNEVEN.slow : UNEVEN.fast, f) }
-        : tell(f, result.practice, result.way),
-    )
-    // Without a shock three findings have the same to say. Once is enough.
-    .filter((t, i, list) => list.findIndex((o) => o.text.en === t.text.en) === i);
+  const pushes = PUSHES.includes(practice);
+  const few = pushes && of("count") !== undefined && value("count") < FEW;
+  const noShock = practice === "defibrillator-round" && of("time-to-shock")?.value == null;
+
+  const one = (f: Finding): Told | null => {
+    const same = tell(f, practice, result.way);
+    switch (f.id) {
+      case "count":
+        return pushes && value("count") > 0 && value("count") < FEW ? { id: f.id, mood: "unknown", text: fill(ENDED.few, f) } : same;
+      case "rate":
+        return few || (f.verdict === "good" && bad("in-rhythm")) ? null : same;
+      case "in-rhythm":
+        // A wrong speed is named once, with its number.
+        if (few || bad("rate")) return null;
+        return bad(f.id) && off.slow !== off.fast ? { id: f.id, mood: "change", text: fill(off.slow > off.fast ? UNEVEN.slow : UNEVEN.fast, f) } : same;
+      case "longest-pause":
+      case "straight-arms":
+        return few ? null : same;
+      case "hands":
+        return few || (practice === "wound-pressure" && f.value === null && of("held-time")?.verdict === "unsure") ? null : same;
+      case "swung": {
+        const blows = value("count");
+        // Nothing was counted, or every one that was counted had its swing: then the number is what is missing.
+        if (!blows || (bad(f.id) && f.value === blows)) return null;
+        const pats = blows - (f.value ?? 0);
+        return f.verdict === "good" && pats > 0 ? { id: f.id, mood: "change", text: fill(pats === 1 ? NOT_ALL.one! : NOT_ALL.good, f) } : same;
+      }
+      case "held-time":
+        return f.verdict === "good" && bad("lifted") ? { ...same, text: fill(IN_ALL, f) } : same;
+      case "lifted":
+        return f.verdict === "unsure" || (f.verdict === "good" && bad("held-time")) ? null : same;
+      case "pad-places":
+        return noShock && !f.value ? null : same;
+      case "time-to-shock":
+        return noShock ? { id: f.id, mood: "unknown", text: ENDED.round } : same;
+      case "hands-off":
+      case "restart":
+        return noShock ? null : same;
+      default:
+        return same;
+    }
+  };
+  return result.findings.flatMap((f) => one(f) ?? []);
+}
+
+export function after(result: PracticeResult): After {
+  const all = sentences(result);
   const looked = order(result).flatMap((id) => all.find((t) => t.id === id) ?? []);
   const change = looked.find((t) => t.mood === "change");
-  // Praise for the whole only when everything was seen. Otherwise praise what was seen.
+  const count = result.findings.find((f) => f.id === "count");
+  const pushes = PUSHES.includes(result.practice) && count?.value ? count.value : null;
+  const round = all.find((t) => t.id === "time-to-shock" && t.mood === "unknown");
+  const ended =
+    round ??
+    (pushes !== null && pushes < ROUND ? { id: "count" as const, mood: "unknown" as const, text: pushes < FEW ? fill(ENDED.few, count!) : fill(ENDED.middle, count!) } : undefined);
+  // Praise for the whole only when everything was seen and good. Otherwise praise what was seen.
   const praise = looked.length > 0 && looked.every((t) => t.mood === "good") ? { id: null, mood: "good" as const, text: WELL[result.practice] } : looked.find((t) => t.mood === "good");
   const known = praise !== undefined;
   const seen = Math.round(result.seen * 100);
   return {
-    first: change ?? praise ?? { id: null, mood: "unknown", text: result.way === "led" ? LED : result.way === "phone" ? NOTHING_FELT : NOTHING_SEEN },
+    first: change ?? (pushes === null && !known ? undefined : ended) ?? praise ?? { id: null, mood: "unknown", text: result.way === "led" ? LED : result.way === "phone" ? NOTHING_FELT : NOTHING_SEEN },
     all,
     guess:
       (known || change) && result.seen < 0.7
@@ -298,4 +373,4 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
 
 /** For the tests: every sentence of this file. */
-export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, THUMBS, LED, ANSWERS, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
+export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, ENDED, NOT_ALL, IN_ALL, THUMBS, LED, ANSWERS, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
