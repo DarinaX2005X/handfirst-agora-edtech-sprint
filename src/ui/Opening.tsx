@@ -6,7 +6,7 @@ import { useWords } from "@/words";
 import styles from "./Opening.module.css";
 
 /** How long the way from this screen into the page takes; the same as in the styles. */
-const FALL = 1150;
+const FALL = 960;
 /** Somebody who already wants to go somewhere does not wait for that: it fades within this time. */
 const QUICK = 160;
 
@@ -44,7 +44,7 @@ export function Opening({ home }: { home?: boolean }) {
       // Somebody who arrives in the middle of the page does not see the first picture.
       setPlain(!home || scrollY > 40);
       setStage("falling");
-    }, 180);
+    }, 90);
     return () => clearTimeout(fall);
   }, [progress.open, home, loading]);
   useEffect(() => {

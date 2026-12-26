@@ -77,6 +77,15 @@
   gap: clamp(9px, 1.5svh, 14px);
 }
 
+.choices[data-short] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choices[data-short] button {
+  height: 100%;
+  padding-inline: 18px;
+}
+
 .choices button {
   position: relative;
   width: 100%;
@@ -374,6 +383,13 @@
   font-size: clamp(1.1875rem, 2.7svh, 1.4375rem);
   font-weight: 650;
   line-height: 1.3;
+}
+
+/* What a wrong address has cost stands right under the time it took. */
+.after span {
+  display: block;
+  margin-top: 6px;
+  font-weight: 500;
 }
 
 .after[data-good] {

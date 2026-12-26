@@ -2,28 +2,12 @@
 
 import Link from "next/link";
 import { type ComponentProps, useSyncExternalStore } from "react";
+import { onStanding, stands } from "@/lib/stands";
 import { at } from "./address";
 import { useLang } from "./index";
 
-/** Opens when the page itself is ready: `src/stage/arrival.ts` tells it. */
-const page = { ready: false, told: new Set<() => void>() };
-export function pageIsReady() {
-  if (page.ready) return;
-  page.ready = true;
-  for (const t of page.told) t();
-}
-const listen = (told: () => void) => {
-  page.told.add(told);
-  return () => void page.told.delete(told);
-};
-
 /** True once the page stands. For what belongs far below and may come after the first look. */
-export const useStanding = () =>
-  useSyncExternalStore(
-    listen,
-    () => page.ready,
-    () => false,
-  );
+export const useStanding = () => useSyncExternalStore(onStanding, stands, () => false);
 
 /**
  * A link inside the site that stays in the language of the page. Written like a Link: <Way href="/call">.

@@ -37,6 +37,8 @@ type Props = {
 
 const never = () => () => undefined;
 const FIRST: FactId[] = ["place", "happened"];
+/** Asked for one of these, the answers are a street, a number, a landmark or an age: four short ones, two by two. */
+const SHORT: readonly string[] = ["street", "number", "near", "age"];
 const USUAL: FactId[] = ["place", "happened", "awake", "breathing", "age", "phone"];
 
 /** Browser and server know different things about microphones, so a call begins to exist in the browser. */
@@ -120,7 +122,7 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
         {stage === "talking" && (
           <>
             <p className={styles.turn}>{t.say}</p>
-            <ul className={styles.choices}>
+            <ul className={styles.choices} data-short={(call.asks && SHORT.includes(call.asks)) || undefined}>
               {call.choices.map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => talk.choose(c.id)}>
@@ -254,6 +256,7 @@ function Told({ review, full, again, other }: { review: Review; full?: boolean; 
     <div className={styles.told}>
       <p className={styles.after} data-good={helped(review) || undefined}>
         {review.placeAfter === null ? t.noPlace : agree(t.placeAfter.replace("{n}", `${Math.max(1, Math.round(review.placeAfter / 1000))}`))}
+        {review.cost && <span>{review.cost}</span>}
       </p>
       {wrong.length > 0 && (
         <p>
