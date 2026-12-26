@@ -857,3 +857,103 @@
     font-size: 34px;
   }
 }
+
+/* A phone on its side: everything stands next to each other instead of on top of each other. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .entrance {
+    padding-bottom: 14px;
+  }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 10px 26px;
+    width: 100%;
+    padding: 18px 22px 20px;
+  }
+
+  .card h1 {
+    font-size: 34px;
+  }
+
+  .card p {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .levels {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-content: center;
+  }
+
+  .slab {
+    min-height: 38px;
+    padding: 0 12px 2px;
+    font-size: 15.5px;
+  }
+
+  .anchor:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+
+  .guide,
+  .mine {
+    font-size: 16.5px;
+    padding: 7px 16px 8px;
+  }
+
+  .question {
+    gap: 8px;
+    padding: 12px 18px 15px;
+  }
+
+  .question h2 {
+    font-size: 24px;
+  }
+
+  .bottom {
+    bottom: 12px;
+    gap: 8px;
+  }
+
+  .phone {
+    bottom: 10px;
+    padding: 12px 14px;
+    border-radius: 22px;
+  }
+
+  .phone > p {
+    font-size: 15px;
+  }
+
+  .digits {
+    min-height: 40px;
+    margin: 0 0 6px;
+    font-size: 34px;
+    line-height: 40px;
+  }
+
+  .pad {
+    gap: 6px;
+  }
+
+  .pad button {
+    min-height: 40px;
+  }
+
+  .says {
+    min-height: 60px;
+    padding: 9px 12px 10px;
+  }
+
+  .answers {
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  .answers button {
+    min-height: 40px;
+  }
+}
