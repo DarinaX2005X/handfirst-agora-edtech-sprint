@@ -312,7 +312,7 @@ export abstract class Run {
     s.eyes.reach = push ? 0.62 : 0.06;
     // The chest gives way under the hands, and the head goes down a little with every push.
     // Whoever has been relieved sits back on the heels, and sees the other one at work instead of his hair.
-    const relieved = !!this.pusher?.on && (this.mode === "kneel" || this.mode === "phone");
+    const relieved = (!!this.pusher?.on || this.phase === "crew") && (this.mode === "kneel" || this.mode === "phone");
     if (relieved && !this.satBack) s.eyes.face(this.frame.yaw, -0.46, 1.1);
     this.satBack = relieved;
     if (this.mode !== "hit") s.eyes.seat(push ? this.spot(-0.02, 0.98 - this.deep * 0.022, -0.21) : relieved ? this.spot(0.12, 1.16, -0.74) : null);
@@ -875,6 +875,8 @@ export abstract class Run {
     this.act("recovery-position");
     const well = this.body.heart === "beats";
     this.stage.me.play(hold("padding", 0.9), 0.5);
+    // Bent over him one looks straight down.
+    this.stage.eyes.face(this.frame.yaw - 0.1, -1.3, 3);
     this.him.play(hold("side"), 1.8);
     this.onSide = true;
     this.busy(W.turning, 3, () => {

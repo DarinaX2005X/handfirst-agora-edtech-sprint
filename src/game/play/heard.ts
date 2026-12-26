@@ -15,6 +15,8 @@ export const loadDispatcher = (lang: Lang) => loadPack("game-dispatcher", lang);
 let street: StreetSound | null = null;
 let context: AudioContext | null = null;
 let quiet = false;
+/** Until when somebody in the street speaks. */
+let speaking = 0;
 
 /** Builds the sound behind the loading screen, where the pause that a browser needs for it hurts nobody. It stays silent. */
 export function prepareSounds() {
@@ -49,12 +51,16 @@ export function giveVoices(run: Run) {
   const { stage } = run;
   run.voice = (who, text, tone) => {
     const at = placeOf(stage, who);
-    const said = at && crowd().say(who, text, run.lang, at, tone === "shout" ? 1.5 : who === "me" ? 0.8 : 1);
+    const said = at && crowd().say(who, text, run.lang, at, tone === "shout" ? 1.6 : who === "me" ? 0.9 : 1.15);
+    if (said) speaking = Math.max(speaking, performance.now() + said.ms);
     return said ? said.ms / 1000 : null;
   };
   run.knock = (good) => quiet || knock(good);
   run.noise = (what) => quiet || street?.play(what);
-  run.silence = () => crowd().hush();
+  run.silence = () => {
+    speaking = 0;
+    crowd().hush();
+  };
 }
 
 /** Where the player stands and looks, and what is to be heard there. Call it with every picture of a run. */
@@ -66,7 +72,7 @@ export function listen(stage: Theatre, dt: number) {
   const long = Math.hypot(ahead.x, ahead.z) || 1;
   const drain = air.uniforms.drain.value as number;
   street.update(
-    { ears, right: { x: -ahead.z / long, z: ahead.x / long }, rain: air.uniforms.rain.value, narrow: Math.max(drain, stage.feel.narrow * 0.6), rides: traffic.rides, siren: visitors.find((v) => v.siren) ?? null, grill: place.sizzles, tram: stage.tram, birds: place.day },
+    { ears, right: { x: -ahead.z / long, z: ahead.x / long }, rain: air.uniforms.rain.value, narrow: Math.max(drain, stage.feel.narrow * 0.6), rides: traffic.rides, siren: visitors.find((v) => v.siren) ?? null, grill: place.sizzles, tram: stage.tram, birds: place.day, speech: voice().busy || speaking > performance.now() },
     dt,
   );
 }
@@ -78,6 +84,7 @@ function placeOf(stage: Theatre, who: string) {
   if (who === "me") return () => stage.me.root;
   const a = stage.actors.get(who);
   if (a) return () => a.root;
-  if (who === "machine" && stage.aed) return stage.aed;
+  // The crew has a machine of its own, beside the one who kneels at the head.
+  if (who === "machine") return stage.aed ?? stage.actors.get("crew")!.root;
   return null;
 }

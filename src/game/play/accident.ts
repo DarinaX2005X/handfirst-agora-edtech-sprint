@@ -656,6 +656,8 @@ export class Accident extends Run {
   private turnHer() {
     this.forHer("recovery-position", A.lookedHer);
     this.stage.me.play(hold("padding", 0.9), 0.5);
+    // Bent over her one looks straight down.
+    this.stage.eyes.face(FAINTS.yaw - 0.1, -1.3, 3);
     this.onHerSide();
     this.near(A.turningHer, 3, () => undefined);
   }
@@ -916,7 +918,7 @@ export class Accident extends Run {
         { en: `One person. He has a deep cut on his left thigh, for ${since}. Nobody else has been hurt.`, vi: `Một người. Anh này bị cắt sâu ở đùi trái, ${vi}. Không còn ai khác bị thương.` },
       ],
     };
-    const [h, m] = time.split(":").map(Number), earlier = `${h}:${String((m + 40) % 60).padStart(2, "0")}`;
+    const [h, m] = time.split(":").map(Number), earlier = `${String(h).padStart(2, "0")}:${String((m + 40) % 60).padStart(2, "0")}`;
     const band = (at: string): Text => ({ en: `Pressure with both hands, then the tourniquet, on since ${at}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${at}.` });
     const cloth: Text = { en: `Pressure with both hands, then a loose cloth, on since ${time}.`, vi: `Đè bằng hai tay, sau đó quấn khăn lỏng lúc ${time}.` };
     const press = (s: number): Text => ({ en: `Pressure on the wound since ${this.minutes(s)} after the accident.`, vi: `Bắt đầu đè vết thương lúc ${this.minutes(s)} sau tai nạn.` });

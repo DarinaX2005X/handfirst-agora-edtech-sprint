@@ -307,8 +307,9 @@ export class Theatre {
           const beat = (this.time * 2.6) % 1;
           const c = beat < 0.5 ? tones.red : tones.blue;
           const s = Math.abs(Math.sin(this.time * 2.6 * Math.PI * 2));
-          field.shine(v.x, 1.3, v.z, c, 2.6 * s, 3.4);
-          glows.add("halo", v.x, 1.3, v.z, 1.1, c, 1.6 * s);
+          // In the sun one sees the lamp turn, but it does not colour the street.
+          field.shine(v.x, 1.3, v.z, c, (place.day ? 0.45 : 2.6) * s, place.day ? 1.6 : 3.4);
+          glows.add("halo", v.x, 1.3, v.z, 1.1, c, (place.day ? 0.9 : 1.6) * s);
         }
         if (!place.day) field.shine(v.x + Math.sin(v.yaw) * 0.5, 0.75, v.z + Math.cos(v.yaw) * 0.5, tones.head, 1.4, 1.7, Math.sin(v.yaw), Math.cos(v.yaw), 0.55);
       }

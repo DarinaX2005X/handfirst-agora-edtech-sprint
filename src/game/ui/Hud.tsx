@@ -129,9 +129,9 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
         </>
       ) : (
         <>
-          <p className={styles.says} data-far={!heard || undefined} aria-live="polite">
-            {phone.stage === "ringing" ? "…" : heard ? phone.line && text(phone.line) : text(UI.listening)}
-          </p>
+          <div className={styles.says} data-far={!heard || undefined} aria-live="polite">
+            {phone.stage === "ringing" ? "…" : !heard ? text(UI.listening) : phone.says.length ? <Said phone={phone} /> : phone.line && text(phone.line)}
+          </div>
           {heard && phone.stage === "talk" && (
             <>
               <Answers phone={phone} />
@@ -145,6 +145,23 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
         {phone.held && <button type="button" onClick={() => run.putPhoneAway()}>{text(UI.putAway)}</button>}
       </div>
     </section>
+  );
+}
+
+/** What the dispatcher says, with the sentence in front that is being spoken. A long instruction scrolls along with his voice. */
+function Said({ phone }: { phone: PhoneView }) {
+  const now = useRef<HTMLSpanElement>(null);
+  const { says, saying } = phone;
+  useEffect(() => {
+    const el = now.current, box = el?.parentElement?.parentElement;
+    if (el && box) box.scrollTo({ top: el.offsetTop - 12, behavior: "smooth" });
+  }, [saying, says.length]);
+  return (
+    <p>
+      {says.map((s, i) => (
+        <span key={i} ref={i === saying ? now : undefined} data-now={i === saying || saying < 0 || undefined}>{s} </span>
+      ))}
+    </p>
   );
 }
 
@@ -222,8 +239,8 @@ function Line({ phone }: { phone: PhoneView }) {
   if (!phone.line) return null;
   return (
     <div className={styles.afar}>
-      <p key={phone.line.en} className={styles.fromFar} aria-live="polite">
-        {phone.speaker ? text(phone.line) : text(UI.listening)}
+      <p key={`${phone.line.en} ${phone.saying}`} className={styles.fromFar} aria-live="polite">
+        {!phone.speaker ? text(UI.listening) : (phone.says[phone.saying] ?? phone.says.at(-1) ?? text(phone.line))}
       </p>
       {phone.speaker && phone.stage === "talk" && <Answers phone={phone} />}
       {phone.speaker && phone.ear.on && <p className={styles.heard}>{phone.ear.words || text(phone.ear.open ? UI.speakNow : UI.waitTurn)}</p>}

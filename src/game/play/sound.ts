@@ -40,6 +40,8 @@ export type Moment = {
   tram: { x: number; z: number; speed: number; bells: number } | null;
   /** Birds high over the roofs, as on a summer morning. */
   birds: boolean;
+  /** Somebody speaks: then the street steps back, and comes again when they have finished. */
+  speech: boolean;
 };
 
 const VOICES = 4;
@@ -154,7 +156,7 @@ export class StreetSound {
   update(m: Moment, dt: number) {
     const now = this.context.currentTime;
     const to = (p: AudioParam, v: number, soft = 0.08) => p.setTargetAtTime(v, now, soft);
-    to(this.volume.gain, 0.8, 0.5);
+    to(this.volume.gain, m.speech ? 0.3 : 0.8, m.speech ? 0.09 : 0.6);
     to(this.wall.frequency, 16000 * Math.pow(0.028, Math.min(1, m.narrow)), 0.12);
     to(this.rain.gain, m.rain * 0.05, 0.4);
     to(this.drops.gain, m.rain * 0.03, 0.4);

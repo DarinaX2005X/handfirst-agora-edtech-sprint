@@ -84,6 +84,9 @@ export type PhoneView = {
   asks: string | null;
   answers: { label: Text; run: () => void }[];
   line: Text | null;
+  /** The same sentence by sentence, and which of them is being spoken. */
+  says: string[];
+  saying: number;
   seconds: number;
   eta: number | null;
   /** The phone is in the hand, not on the ground. */
