@@ -140,6 +140,10 @@ for (const right of [true, false]) {
     await phone.getByRole("dialog").getByRole("link", { name: "Emergency call" }).click();
     await phone.waitForURL(/\/call/);
     expect(true, "and it does so in one press");
+    for (const path of ["/", "/lessons/bleeding", "/together", "/trainers", "/licences"]) {
+      await open(phone, path);
+      expect((await phone.getByRole("button", { name: "Menu" }).count()) === 1, `the menu stands on ${path} as well`);
+    }
     await phone.goto(link);
     await phone.waitForTimeout(600);
     expect(/This device already knew all of it/i.test(await phone.locator("main").innerText()), "opened twice, nothing is doubled");

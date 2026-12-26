@@ -272,6 +272,13 @@
   }
 }
 
+/* On a phone the menu stands there instead: which lesson this is stands right below in large letters. */
+@media (max-width: 600px) {
+  .at p {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .top {
     height: 52px;

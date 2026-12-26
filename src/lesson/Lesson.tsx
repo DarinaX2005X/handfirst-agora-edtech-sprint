@@ -12,6 +12,7 @@ import { stillWanted, useStage } from "@/stage/useStage";
 import { Action } from "@/ui/Action";
 import { LangSwitch } from "@/ui/LangSwitch";
 import { Mark } from "@/ui/Mark";
+import { Menu } from "@/ui/Menu";
 import { Opening } from "@/ui/Opening";
 import { SourceLine } from "@/ui/SourceLine";
 import { useText, useWords } from "@/words";
@@ -134,6 +135,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         <div className={styles.at}>
           <LangSwitch />
           <p>{say(lesson.title)}</p>
+          <Menu />
         </div>
       </header>
       <main className={styles.lesson} data-step={step ? step.picture : "practice"}>
