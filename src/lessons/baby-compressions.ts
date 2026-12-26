@@ -151,11 +151,11 @@ export const babyCompressions: Lesson = {
       title: text("Deep enough, fast enough", "Đủ sâu, đủ nhanh"),
       line: said(
         "A third of the chest is about four centimetres. Push 100 to 120 times a minute and let the chest come up each time. Hold the speed for ten seconds.",
-        "Một phần ba bề dày ngực bé là khoảng bốn xăng-ti-mét. Ép 100 tới 120 lần mỗi phút, mỗi lần đều để ngực nở lên hết. Giữ tốc độ đó mười giây.",
+        "Một phần ba bề dày ngực bé là khoảng 4 cm. Ép 100 tới 120 lần mỗi phút, mỗi lần đều để ngực nở lên hết. Giữ tốc độ đó mười giây.",
         "rcuk-children",
         "sja-baby-cpr",
       ),
-      say: text("Four centimetres deep. Almost two pushes a second.", "Sâu bốn xăng-ti-mét. Gần hai lần mỗi giây."),
+      say: text("Four centimetres deep. Almost two pushes a second.", "Sâu 4 cm. Gần hai lần mỗi giây."),
       picture: "baby-speed",
       task: { kind: "pace", seconds: 10, done: said("Right. After 30 pushes come two small breaths.", "Đúng rồi. Ép đủ 30 cái thì thổi nhẹ hai hơi.", "rcuk-children", "sja-baby-cpr") },
     },
@@ -199,7 +199,7 @@ export const babyCompressions: Lesson = {
   ],
   others: [
     { who: text("A big baby close to one year", "Em bé lớn, gần một tuổi"), text: said("If your hands do not reach around, use the heel of one hand.", "Nếu tay ôm không hết ngực thì dùng gót một bàn tay.", "korea-children", "hsf-2025") },
-    { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("One hand or two, about five centimetres deep.", "Ép bằng một hoặc hai tay, sâu khoảng năm xăng-ti-mét.", "rcuk-children", "sja-child-cpr") },
+    { who: text("A child over one year", "Trẻ trên một tuổi"), text: said("One hand or two, about five centimetres deep.", "Ép bằng một hoặc hai tay, sâu khoảng 5 cm.", "rcuk-children", "sja-child-cpr") },
     { who: text("If you are alone without a phone", "Nếu bạn chỉ có một mình, không có điện thoại"), text: said("Five breaths and one minute of compressions first. Then carry the baby with you to a phone.", "Thổi năm hơi và ép tim một phút trước. Rồi bế bé theo đi tìm điện thoại.", "sja-baby-cpr") },
     { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. But for a baby the breaths count most, so add them as soon as somebody can give them.", "Cứ ép liên tục. Nhưng với em bé, thổi ngạt là quan trọng nhất, nên hễ có ai thổi ngạt được thì thổi thêm ngay.", "rcuk-children", "korea-children") },
   ],

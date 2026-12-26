@@ -25,13 +25,13 @@ export const CHILDREN: Check[] = [
     topic: "child-compressions",
     story: text(
       "The girl is six and thin. You push, and her aunt cries that you will break her bones. Her chest goes down barely a centimetre.",
-      "Bé gái sáu tuổi, ốm nhom. Bạn đang ép thì dì bé khóc, nói ép vậy gãy xương nó bây giờ. Ngực bé lún chưa tới một xăng-ti-mét.",
+      "Bé gái sáu tuổi, ốm nhom. Bạn đang ép thì dì bé khóc, nói ép vậy gãy xương nó bây giờ. Ngực bé lún chưa tới 1 cm.",
     ),
     question: text("How do you go on?", "Bạn làm tiếp thế nào?"),
     answers: [
       { text: text("More gently, she is right", "Nhẹ tay lại, dì nói đúng"), right: false, say: said("The chest has to go down by a third. Many children get no help because people are afraid to harm them.", "Ngực phải lún một phần ba. Nhiều trẻ không được cứu chỉ vì người lớn sợ làm bé đau.", "rcuk-questions", "rcuk-children") },
-      { text: text("Deeper, a third of her chest", "Sâu hơn, một phần ba bề dày ngực"), right: true, say: said("Yes. About five centimetres, and all the way up again.", "Đúng. Khoảng năm xăng-ti-mét, rồi để ngực nở lên hết.", "rcuk-children", "sja-child-cpr") },
-      { text: text("With all my strength", "Dùng hết sức"), right: false, say: said("Not deeper than six centimetres, at any age.", "Tuổi nào cũng không sâu quá sáu xăng-ti-mét.", "rcuk-children") },
+      { text: text("Deeper, a third of her chest", "Sâu hơn, một phần ba bề dày ngực"), right: true, say: said("Yes. About five centimetres, and all the way up again.", "Đúng. Khoảng 5 cm, rồi để ngực nở lên hết.", "rcuk-children", "sja-child-cpr") },
+      { text: text("With all my strength", "Dùng hết sức"), right: false, say: said("Not deeper than six centimetres, at any age.", "Tuổi nào cũng không sâu quá 6 cm.", "rcuk-children") },
     ],
     then: { story: text("A neighbour leads the aunt aside.", "Cô hàng xóm dìu dì bé ra ngoài."), do: child(30, "Push for thirty seconds.", "Ép tim ba mươi giây.") },
   },

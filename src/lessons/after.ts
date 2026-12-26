@@ -233,10 +233,10 @@ export function after(result: PracticeResult): After {
 export function notMeasured(id: NotMeasured, practice: PracticeId): Said | Text {
   if (id === "depth")
     return practice === "baby-compressions"
-      ? said("How deep you pushed is not known. On a baby it is a third of the chest, about four centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với em bé là một phần ba bề dày ngực, khoảng bốn xăng-ti-mét.", "rcuk-children", "sja-baby-cpr")
+      ? said("How deep you pushed is not known. On a baby it is a third of the chest, about four centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với em bé là một phần ba bề dày ngực, khoảng 4 cm.", "rcuk-children", "sja-baby-cpr")
       : practice === "child-compressions"
-        ? said("How deep you pushed is not known. On a child it is a third of the chest, about five centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với trẻ em là một phần ba bề dày ngực, khoảng năm xăng-ti-mét.", "rcuk-children", "sja-child-cpr")
-        : said("How deep you pushed is not known. On an adult it has to be five to six centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với người lớn phải sâu năm tới sáu xăng-ti-mét.", "rcuk-bls");
+        ? said("How deep you pushed is not known. On a child it is a third of the chest, about five centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với trẻ em là một phần ba bề dày ngực, khoảng 5 cm.", "rcuk-children", "sja-child-cpr")
+        : said("How deep you pushed is not known. On an adult it has to be five to six centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với người lớn phải sâu 5 tới 6 cm.", "rcuk-bls");
   if (id === "breaths" && practice === "child-compressions") return BREATHS.child;
   if (id === "breaths" && practice === "baby-compressions") return BREATHS.baby;
   return BLIND[id];

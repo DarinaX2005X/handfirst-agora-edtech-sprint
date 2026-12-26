@@ -728,7 +728,7 @@ const BY_VI: Record<string, string> = {
   "Vietnam National Children's Hospital": "Bệnh viện Nhi Trung ương",
   "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
   "World Health Organization": "Tổ chức Y tế Thế giới",
-  "UK Government, getting help abroad": "Chính phủ Anh, chỉ dẫn cho người ở nước ngoài",
+  "UK Government, getting help abroad": "Chính phủ Anh (chỉ dẫn khi ở nước ngoài)",
 };
 /** Who has published a source, in the language of the page. */
 export const publisher = (id: SourceId, lang: "en" | "vi"): string => (lang === "vi" ? (BY_VI[SOURCES[id].by] ?? SOURCES[id].by) : SOURCES[id].by);

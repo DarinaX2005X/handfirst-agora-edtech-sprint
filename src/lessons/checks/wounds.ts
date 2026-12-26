@@ -45,7 +45,7 @@ export const WOUNDS: Check[] = [
     ),
     question: text("What helps now?", "Giờ làm cách nào?"),
     answers: [
-      { text: text("A band above the wound, turned until the bleeding stops", "Cột dải vải phía trên vết thương, xoắn tới khi ngưng chảy"), right: true, say: said("Yes. Five to seven centimetres above it, not on the joint, and write down the time.", "Đúng. Cách vết thương năm tới bảy xăng-ti-mét, không cột ngay khớp, và ghi lại giờ.", "rcuk-first-aid", "sja-life-bleeding") },
+      { text: text("A band above the wound, turned until the bleeding stops", "Cột dải vải phía trên vết thương, xoắn tới khi ngưng chảy"), right: true, say: said("Yes. Five to seven centimetres above it, not on the joint, and write down the time.", "Đúng. Cách vết thương 5 tới 7 cm, không cột ngay khớp, và ghi lại giờ.", "rcuk-first-aid", "sja-life-bleeding") },
       { text: text("A third and a fourth towel", "Đắp thêm khăn thứ ba, thứ tư"), right: false, say: said("Your pressure does not hold this one. On an arm a tourniquet comes now.", "Đè không cầm nổi vết này. Ở cánh tay thì tới lúc dùng ga rô.", "rcuk-first-aid", "who-first-aid") },
       { text: text("Tobacco on the wound", "Đắp thuốc lá lên vết thương"), right: false, say: said("No. That brings dirt into the wound and stops nothing.", "Không. Vậy chỉ làm nhiễm trùng vết thương.", "skds-wounds") },
     ],

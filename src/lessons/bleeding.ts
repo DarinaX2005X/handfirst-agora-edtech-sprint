@@ -176,7 +176,7 @@ export const bleeding: Lesson = {
       say: text("Band above the wound, turn until it stops, never loosen.", "Cột dải vải phía trên vết thương, xoắn tới khi ngưng chảy, đừng nới."),
       why: said(
         "Above means between the wound and the body: five to seven centimetres from the wound and never on a joint. It hurts, and it has to. Without a real tourniquet you can use a scarf and a pen, and the operator tells you how. Until the band is tight, somebody keeps pressing.",
-        "Phía trên tức là giữa vết thương và thân người: cách vết thương năm tới bảy xăng-ti-mét, không cột ngay khớp. Sẽ rất đau, nhưng phải vậy. Không có ga rô chuyên dụng thì khăn choàng với cây viết cũng được, điều phối viên sẽ chỉ bạn cách làm. Chưa siết xong thì vẫn phải có người đè.",
+        "Phía trên tức là giữa vết thương và thân người: cách vết thương 5 tới 7 cm, không cột ngay khớp. Sẽ rất đau, nhưng phải vậy. Không có ga rô chuyên dụng thì khăn choàng với cây viết cũng được, điều phối viên sẽ chỉ bạn cách làm. Chưa siết xong thì vẫn phải có người đè.",
         "rcuk-first-aid",
         "sja-life-bleeding",
         "sja-bleeding",

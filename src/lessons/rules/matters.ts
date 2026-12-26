@@ -27,7 +27,7 @@ export const RATES = {
   /** Compressions and a defibrillator by bystanders multiply the chance by two to four. */
   bystanders: { from: 2, to: 4, why: said("Compressions and a defibrillator in the hands of bystanders raise the chance to survive two to four times.", "Người xung quanh ép tim và dùng máy sốc tim giúp cơ hội sống tăng gấp hai tới bốn lần.", "rcuk-bls") },
   perMinute: { min: 100, max: 120, why: said("100 to 120 pushes a minute.", "100 tới 120 lần mỗi phút.", "rcuk-bls") },
-  depth: { min: 5, max: 6, why: said("On an adult at least five centimetres, at most six.", "Với người lớn, ít nhất năm, nhiều nhất sáu xăng-ti-mét.", "rcuk-bls") },
+  depth: { min: 5, max: 6, why: said("On an adult at least five centimetres, at most six.", "Với người lớn, ít nhất 5 cm, nhiều nhất 6 cm.", "rcuk-bls") },
   longestPause: { seconds: 10, why: said("Pushing is never interrupted for more than ten seconds.", "Không bao giờ ngưng ép quá mười giây.", "msd-cpr-doctors") },
   swapAfter: { seconds: 120, why: said("Change over every two minutes at the latest.", "Trễ nhất hai phút là phải đổi người.", "skds-cardiac-arrest", "msd-cpr") },
   roundOfTheMachine: { seconds: 120, why: said("After a shock the machine lets you push for two minutes before it looks again.", "Sau mỗi lần sốc, máy để bạn ép hai phút rồi mới phân tích lại.", "sja-defibrillator") },
@@ -179,7 +179,7 @@ export const MATTERS: Record<EmergencyId, readonly Matter[]> = {
       what: text("The tourniquet when pressure fails", "Ga rô khi đè không cầm"),
       limit: { seconds: 120, basis: "game" },
       met: (log) => (log.bleedsThroughAt === undefined ? null : inTime(first(log, "tourniquet"), log.bleedsThroughAt, 120)),
-      missed: said("The arm went on bleeding under your pressure. That is the moment for a tourniquet, five to seven centimetres above the wound and never on a joint.", "Đè rồi mà cánh tay vẫn tuôn máu. Đó là lúc phải dùng ga rô, cách vết thương năm tới bảy xăng-ti-mét về phía trên, không cột ngay khớp.", "rcuk-first-aid", "sja-life-bleeding"),
+      missed: said("The arm went on bleeding under your pressure. That is the moment for a tourniquet, five to seven centimetres above the wound and never on a joint.", "Đè rồi mà cánh tay vẫn tuôn máu. Đó là lúc phải dùng ga rô, cách vết thương 5 tới 7 cm về phía trên, không cột ngay khớp.", "rcuk-first-aid", "sja-life-bleeding"),
     },
     call(60, said("The ambulance was called late. Press with one person and let another one call.", "Gọi cấp cứu trễ. Một người đè, một người gọi.", "rcuk-first-aid", "sja-bleeding")),
     push((log) => log.arrestAt, 15),

@@ -203,17 +203,17 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "push-baby", acts: ["compress", "resume-compressions"], states: ARREST, who: ["baby"], verdict: "right", skill: "baby-compressions",
-    why: said("Two thumbs on the breastbone: 100 to 120 pushes a minute, a third of the chest deep, about four centimetres. Five small breaths come before the first push.", "Hai ngón cái trên xương ức: mỗi phút 100 tới 120 lần, sâu một phần ba bề dày ngực, khoảng bốn xăng-ti-mét. Trước lần ép đầu tiên thì thổi nhẹ năm hơi.", "rcuk-children", "sja-baby-cpr"),
+    why: said("Two thumbs on the breastbone: 100 to 120 pushes a minute, a third of the chest deep, about four centimetres. Five small breaths come before the first push.", "Hai ngón cái trên xương ức: mỗi phút 100 tới 120 lần, sâu một phần ba bề dày ngực, khoảng 4 cm. Trước lần ép đầu tiên thì thổi nhẹ năm hơi.", "rcuk-children", "sja-baby-cpr"),
     within: { seconds: 60, basis: "game" },
   },
   {
     key: "push-child", acts: ["compress", "resume-compressions"], states: ARREST, who: ["child"], verdict: "right", skill: "child-compressions",
-    why: said("One hand or two: 100 to 120 pushes a minute, a third of the chest deep, about five centimetres. Five breaths come before the first push.", "Một hoặc hai tay: mỗi phút 100 tới 120 lần, sâu một phần ba bề dày ngực, khoảng năm xăng-ti-mét. Trước lần ép đầu tiên thì thổi năm hơi.", "rcuk-children", "sja-child-cpr"),
+    why: said("One hand or two: 100 to 120 pushes a minute, a third of the chest deep, about five centimetres. Five breaths come before the first push.", "Một hoặc hai tay: mỗi phút 100 tới 120 lần, sâu một phần ba bề dày ngực, khoảng 5 cm. Trước lần ép đầu tiên thì thổi năm hơi.", "rcuk-children", "sja-child-cpr"),
     within: { seconds: 60, basis: "game" },
   },
   {
     key: "push", acts: ["compress", "resume-compressions"], states: ARREST, verdict: "right", skill: "compressions",
-    why: said("Your hands do the work of the heart: 100 to 120 pushes a minute, 5 to 6 centimetres deep.", "Tay bạn đang làm thay cho tim: mỗi phút 100 tới 120 lần, sâu 5 tới 6 xăng-ti-mét.", "rcuk-bls"),
+    why: said("Your hands do the work of the heart: 100 to 120 pushes a minute, 5 to 6 centimetres deep.", "Tay bạn đang làm thay cho tim: mỗi phút 100 tới 120 lần, sâu 5 tới 6 cm.", "rcuk-bls"),
     within: { seconds: 60, basis: "game" },
   },
   {
@@ -456,7 +456,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "tourniquet", acts: ["tourniquet"], states: ["awake-bleeding-through", "awake-pale-confused", ...ARREST], emergency: ["bleeding"], verdict: "right", skill: "wound-pressure",
-    why: said("Pressure does not hold it, so now the band: five to seven centimetres above the wound and never on a joint, tight until it stops, and write down the time.", "Đè không cầm được thì tới lúc dùng ga rô: cột cách vết thương năm tới bảy xăng-ti-mét về phía trên, không cột ngay khớp, siết tới khi ngưng chảy, rồi ghi giờ.", "rcuk-first-aid", "sja-life-bleeding"),
+    why: said("Pressure does not hold it, so now the band: five to seven centimetres above the wound and never on a joint, tight until it stops, and write down the time.", "Đè không cầm được thì tới lúc dùng ga rô: cột cách vết thương 5 tới 7 cm về phía trên, không cột ngay khớp, siết tới khi ngưng chảy, rồi ghi giờ.", "rcuk-first-aid", "sja-life-bleeding"),
     within: { seconds: 120, basis: "game" },
   },
   { key: "tourniquet-early", acts: ["tourniquet"], states: ["awake-bleeding", "bleeding-held"], verdict: "too-early", skill: "wound-pressure", why: ADVICE["tie-it-off-at-once"].why },

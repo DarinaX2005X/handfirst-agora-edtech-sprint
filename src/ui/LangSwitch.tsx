@@ -10,7 +10,8 @@ const NAMES = { en: "English", vi: "Tiếng Việt" };
 
 /**
  * Changes the language of the page without loading it. Only the address and the words change, so a lesson in
- * the middle, a running call and all figures stay as they are. Without scripts it is an ordinary link.
+ * the middle, a practice and all figures stay as they are. A call to the ambulance begins again, because its
+ * operator speaks one language. Without scripts this is an ordinary link.
  */
 export function LangSwitch() {
   const lang = useLang();
