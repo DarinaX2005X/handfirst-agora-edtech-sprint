@@ -282,6 +282,17 @@
     background: var(--wall);
   }
 
+  /* Here one works with a button below the picture, and it has to be seen without scrolling. */
+  .lesson[data-step$="speed"] .room {
+    height: 30svh;
+    min-height: 230px;
+  }
+
+  .lesson[data-step$="breaths"] .room {
+    height: 34svh;
+    min-height: 260px;
+  }
+
   .lesson[data-step="inside"] {
     background: var(--wall-dark);
   }

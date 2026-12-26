@@ -146,6 +146,7 @@ export const en = {
     noPlace: "The ambulance never learned where to go. Say the place first.",
     placeAfter: "After {n} seconds the ambulance knew where to go.",
     missing: "It never learned:",
+    wrong: "This was not what you could see:",
     asked: "It had to ask for:",
     weakest: "This helped least:",
     better: "One good way to say it all",
@@ -221,6 +222,7 @@ export const en = {
     scene: "The same floor as at the top of the page. The man is gone, and a cushion lies in his place.",
   },
   more: {
+    down: "Read on",
     title: "Good to know",
     others: "On somebody else",
     advice: "Wrong advice that people may shout",

@@ -169,7 +169,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         ) : (
           // The page goes on below the practice, and nothing else says so.
           <Action tone="floor" onClick={() => document.getElementById("more-title")?.scrollIntoView({ behavior: stillWanted() ? "auto" : "smooth" })}>
-            {words.more.stop}
+            {words.more.down}
           </Action>
         )}
       </nav>

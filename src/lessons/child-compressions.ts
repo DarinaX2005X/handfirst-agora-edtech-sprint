@@ -106,8 +106,8 @@ export const childCompressions: Lesson = {
         "sja-child-cpr",
       ),
       must: said(
-        "If the chest does not rise, tilt the head a little more and look into the mouth. Take out only what you can see. After five tries begin to push, even if no air went in.",
-        "Nếu ngực không nhô lên, ngửa đầu thêm chút nữa và nhìn vào miệng. Chỉ lấy ra thứ bạn thấy rõ. Thử đủ năm lần thì bắt đầu ép tim, dù hơi không vào được.",
+        "If the chest does not rise, tilt the head a little more and look into the mouth. Take out only what you can see. After five tries push, even if no air went in.",
+        "Ngực không nhô lên thì ngửa đầu thêm chút nữa và nhìn vào miệng, chỉ lấy ra thứ thấy rõ. Đủ năm lần thì ép tim, dù hơi không vào.",
         "rcuk-children",
         "sja-child-cpr",
       ),

@@ -152,6 +152,7 @@ export const vi: Words = {
     noPlace: "Tổng đài không hề biết phải cho xe tới đâu. Lần sau nói địa chỉ trước tiên.",
     placeAfter: "Sau {n} giây thì tổng đài biết phải cho xe tới đâu.",
     missing: "Tổng đài vẫn chưa biết:",
+    wrong: "Phần này bạn nói không đúng với những gì thấy được:",
     asked: "Tổng đài phải hỏi bạn:",
     weakest: "Câu này ít giúp ích nhất:",
     better: "Một cách nói đủ hết mọi điều",
@@ -227,6 +228,7 @@ export const vi: Words = {
     scene: "Vẫn là sàn nhà ở đầu trang. Người đàn ông không còn đó nữa, chỗ của anh giờ là một cái gối.",
   },
   more: {
+    down: "Đọc tiếp",
     title: "Nên biết thêm",
     others: "Với người khác thì sao",
     advice: "Lời khuyên sai mà người xung quanh hay kêu",
