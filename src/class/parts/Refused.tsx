@@ -13,7 +13,7 @@ export function Refused({ why, again }: { why: Refusal; again?: () => void }) {
   const t = useClassWords();
   const lang = useLang();
   const { title, line } = t.refused[why];
-  const mayHelp = again && (why === "busy" || why === "offline" || why === "often");
+  const mayHelp = again && (why === "busy" || why === "offline" || why === "often" || why === "spent");
   return (
     <div className={styles.refused} role="alert">
       <h1>{title}</h1>

@@ -13,6 +13,7 @@ import { belongNoMore, type Joined, mine, newKey } from "../mine";
 import { Bar } from "../parts/Bar";
 import { Refused } from "../parts/Refused";
 import { type Named, Room } from "../parts/Room";
+import { Waking } from "../parts/Waking";
 import type { Door as DoorView, MyView, Refusal, Ticket } from "../types";
 import { Family, familySeats, FamilyWall } from "../together/Family";
 import { useTeamWords } from "../together/words";
@@ -154,6 +155,7 @@ export function Door({ code }: { code?: string }) {
   return (
     <>
       <Opening />
+      <Waking />
       <Bar />
       <main>
         <Room label={is?.at === "in" && is.me.kind === "family" ? family.room : t.lead.room} first={first} seats={seatsOf(is)}>

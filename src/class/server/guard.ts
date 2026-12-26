@@ -3,9 +3,9 @@ import { isIPv6 } from "node:net";
 import type { Refusal } from "../types";
 import { CODE, type Input } from "./groups";
 import { Refused } from "./refused";
-import { Nowhere, theStore } from "./store";
+import { Nowhere, Spent, theStore } from "./store";
 
-const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, often: 429, busy: 503, nowhere: 503, keyless: 404, homeless: 404, late: 404, offline: 503 };
+const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, often: 429, busy: 503, nowhere: 503, keyless: 404, homeless: 404, late: 404, spent: 503, offline: 503 };
 /** The longest request that has a meaning here. */
 const LARGEST = 12_000;
 
@@ -214,6 +214,7 @@ export async function answer(work: () => Promise<unknown>): Promise<Response> {
     let why: Refusal = "busy";
     if (e instanceof Refused) why = e.why;
     else if (e instanceof Nowhere) why = "nowhere";
+    else if (e instanceof Spent) why = "spent";
     if (!(e instanceof Refused)) console.error("[class]", e instanceof Error ? e.message : e);
     return Response.json({ why }, { status: STATUS[why], headers: HEADERS });
   }

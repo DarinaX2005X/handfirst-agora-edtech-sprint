@@ -1,14 +1,11 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeadView, MyView } from "../types";
-import { fileStore } from "./file";
 import * as g from "./groups";
 import { Refused } from "./refused";
 import { setStore } from "./store";
+import { memory } from "./trial";
 
-let folder = "";
+let db: ReturnType<typeof memory>;
 const key = (n: number) => String(n).padStart(22, "k");
 const day = (from = 1) => new Date(Date.now() + from * 86_400_000).toISOString().slice(0, 10);
 const why = async (work: Promise<unknown>) => {
@@ -20,20 +17,20 @@ const why = async (work: Promise<unknown>) => {
   }
   return "taken";
 };
-const files = async (first = "") => (await readdir(folder)).filter((f) => f !== "s-seal.json" && f.startsWith(first));
-const until = async (code: string) => (JSON.parse(await readFile(path.join(folder, `c-${code}.json`), "utf8")) as { until: number }).until;
+const files = async (first = "") => (await db.kept(first)).map((r) => r.key);
+const until = async (code: string) => (await db.kept(`c:${code}`))[0].until;
 const aClass = async (more = {}) => (await g.make(g.wanted({ kind: "class", key: key(1), name: "Tuesday", lead: "Hạnh", day: day(), skills: ["compressions"], ...more }))) as { view: LeadView; pass: string };
 const comes = (code: string, n: number, name = `P${n}`) => g.join(code, g.comer({ key: key(n), name }));
 const run = (at: number, rate: number) => ({ p: "compressions", at, way: "camera", v: { rate, count: 60 } });
 
 beforeEach(async () => {
-  folder = await mkdtemp(path.join(tmpdir(), "handfirst-devices-"));
-  setStore(fileStore(folder));
+  db = memory();
+  setStore(db.store);
 });
 afterEach(async () => {
   vi.useRealTimers();
   setStore(null);
-  await rm(folder, { recursive: true, force: true });
+  db.close();
 });
 
 describe("a link for one more device", () => {
@@ -112,7 +109,7 @@ describe("the keys of a trainer", () => {
     const { link } = await g.keepLink(pass);
     const tuan = await comes(view.code, 7);
     const { ticket } = await g.newTicket(tuan.pass);
-    const all = (await Promise.all((await files()).map((f) => readFile(path.join(folder, f), "utf8")))).join() + (await files()).join();
+    const all = JSON.stringify(await db.kept());
     for (const secret of [key(1), key(7), pass, link.split(".")[1], ticket]) expect(all).not.toContain(secret);
   });
 });
@@ -130,7 +127,7 @@ describe("a family", () => {
     expect(await why(g.me(stranger.pass))).toBe("nothing");
     expect(await why(comes(old, 3, "Stranger"))).toBe("nothing");
     expect((await g.me(minh.pass)).invitation).toBe(after.invitation);
-    expect(await files("c-")).toHaveLength(1);
+    expect(await files("c:")).toHaveLength(1);
   });
 });
 

@@ -15,7 +15,7 @@ The MIT licence in [LICENSE](LICENSE) covers the code and the texts written for 
 | [React](https://react.dev) | Meta Platforms, Inc. and affiliates | MIT | react, react-dom | Draws what changes on a page. |
 | [three.js](https://threejs.org) | three.js authors | MIT | three | Draws the people, the lessons and the street. |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | Kazuhiko Arase | MIT | qrcode-generator | Makes the codes that open a page on the phone. |
-| [Neon serverless driver](https://github.com/neondatabase/serverless) | Neon Inc. | MIT | @neondatabase/serverless | Connects the server with the database in which classes are kept. |
+| [libSQL client](https://github.com/tursodatabase/libsql-client-ts) | libSQL, Turso | MIT | @libsql/client | Connects the server with the database in which classes are kept. |
 
 The smoothing of edges in the game follows the method FXAA by Timothy Lottes. Speech is recognised by the visitor's own browser.
 
@@ -1321,12 +1321,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Neon serverless driver: MIT License
+### libSQL client: MIT License
 
 ```text
 MIT License
 
-Copyright (c) 2022 - 2025 Neon Inc.
+Copyright (c) 2023 libSQL
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

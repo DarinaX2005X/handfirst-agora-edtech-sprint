@@ -12,6 +12,7 @@ import { WAITING } from "../lead/seats";
 import { doorPath, halves, typed } from "../links";
 import { Bar } from "../parts/Bar";
 import { Room } from "../parts/Room";
+import { Waking } from "../parts/Waking";
 import type { Refusal } from "../types";
 import { useClassWords } from "../words";
 import styles from "./Enter.module.css";
@@ -44,6 +45,7 @@ export function Enter() {
   return (
     <>
       <Opening />
+      <Waking />
       <Bar />
       <main className={styles.enter}>
         <Room label={t.title} first={first} seats={WAITING}>

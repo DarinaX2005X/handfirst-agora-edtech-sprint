@@ -1,14 +1,10 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeadView, MyView, Shown } from "../types";
-import { fileStore } from "./file";
-import { join, lead, leadChange, leadEnd, leave, look, make, me, myChange } from "./trial";
+import { join, lead, leadChange, leadEnd, leave, look, make, me, memory, myChange } from "./trial";
 import { Refused } from "./refused";
 import { setStore } from "./store";
 
-let folder = "";
+let db: ReturnType<typeof memory>;
 const key = (n: number) => String(n).padStart(22, "k");
 const day = (from = 0) => new Date(Date.now() + from * 86_400_000).toISOString().slice(0, 10);
 const aClass = (n = 1) => ({ kind: "class", key: key(n), name: "Kitchen team, Tuesday", lead: "Hạnh", day: day(9), skills: ["compressions"] });
@@ -23,17 +19,17 @@ const why = async (work: Promise<unknown>) => {
   return "taken";
 };
 
-/** What lies in the store, without the seal, which belongs to no class. */
-const files = async () => (await readdir(folder)).filter((f) => f !== "s-seal.json");
+/** What lies in the store. */
+const files = async () => (await db.kept()).map((r) => r.key);
 
 beforeEach(async () => {
-  folder = await mkdtemp(path.join(tmpdir(), "handfirst-"));
-  setStore(fileStore(folder));
+  db = memory();
+  setStore(db.store);
 });
 afterEach(async () => {
   vi.useRealTimers();
   setStore(null);
-  await rm(folder, { recursive: true, force: true });
+  db.close();
 });
 
 describe("a class", () => {
@@ -60,17 +56,15 @@ describe("a class", () => {
   it("keeps no key in the store", async () => {
     const made = (await make(aClass())) as LeadView;
     await join(made.code, { key: key(7), name: "Tuấn" });
-    for (const file of await files()) {
-      const text = await readFile(path.join(folder, file), "utf8");
-      expect(text).not.toContain(key(1));
-      expect(text).not.toContain(key(7));
-    }
+    const all = JSON.stringify(await db.kept());
+    expect(all).toContain("Tu");
+    for (const secret of [key(1), key(7)]) expect(all).not.toContain(secret);
   });
 
   it("makes one class of the same request sent twice, also at the same moment", async () => {
     const both = (await Promise.all([make(aClass()), make(aClass()), make(aClass())])) as LeadView[];
     expect(new Set(both.map((x) => x.code)).size).toBe(1);
-    expect((await files()).filter((f) => f.startsWith("c-"))).toHaveLength(2);
+    expect((await files()).filter((f) => f.startsWith("c:"))).toHaveLength(2);
   });
 
   it("loses nobody when a whole class joins and shows at once, and lets no more in than fit", async () => {
@@ -113,7 +107,7 @@ describe("a class", () => {
     expect(await why(join(code, { key: key(9), name: "Late" }))).toBe("nothing");
     // Whoever was in it stays in it.
     expect((await me(`${place}.${key(7)}`)).me.name).toBe("Tuấn");
-    expect((await files()).filter((f) => f.startsWith("c-"))).toHaveLength(2);
+    expect((await files()).filter((f) => f.startsWith("c:"))).toHaveLength(2);
   });
 
   it("is gone twelve months after its day", async () => {
@@ -125,6 +119,8 @@ describe("a class", () => {
     expect(await why(look(code))).toBe("nothing");
     expect(await why(look(invitation))).toBe("nothing");
     expect(await why(lead(key(1)))).toBe("nothing");
+    // Nobody can open it from that moment on, and the cleaning deletes it with everything in it.
+    await db.store.clean();
     expect(await files()).toEqual([]);
   });
 

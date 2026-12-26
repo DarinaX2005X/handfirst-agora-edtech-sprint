@@ -30,7 +30,7 @@ export function Setup({ people, why, go }: { people: Mate[]; why: FailureCode | 
   useEffect(() => {
     if (!pass || people.length) return;
     let here = true;
-    api.me(pass).then(
+    api.me(pass, true).then(
       (v) => here && setTeam((now) => (now.length ? now : [v.me, ...v.others].slice(0, MOST).map((p) => ({ id: p.id, name: p.name })))),
       () => undefined,
     );

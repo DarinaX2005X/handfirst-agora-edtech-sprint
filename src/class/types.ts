@@ -127,6 +127,8 @@ export type Refusal =
   | "busy"
   /** This copy of the site has no place to keep classes. */
   | "nowhere"
+  /** The place for classes has reached its limit for this month. Nothing is lost. */
+  | "spent"
   /** The trainer's page was opened with its short address, and this device does not know the key. */
   | "keyless"
   /** The same for a learner: the own page was opened on a device that holds no place in the class. */

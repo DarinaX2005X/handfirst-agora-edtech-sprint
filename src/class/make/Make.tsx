@@ -19,6 +19,7 @@ import { Bar } from "../parts/Bar";
 import { Field } from "../parts/Field";
 import { Month } from "../parts/Month";
 import { Room } from "../parts/Room";
+import { Waking } from "../parts/Waking";
 import type { LeadView, Refusal } from "../types";
 import { useClassWords } from "../words";
 import styles from "./Make.module.css";
@@ -72,6 +73,7 @@ export function Make() {
   return (
     <>
       <Opening />
+      <Waking />
       <Bar />
       <main className={styles.make}>
         <form className={styles.form} onSubmit={send} noValidate>

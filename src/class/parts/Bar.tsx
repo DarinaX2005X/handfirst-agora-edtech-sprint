@@ -4,7 +4,8 @@ import Link from "next/link";
 import { type ReactNode, useEffect } from "react";
 import { LangSwitch } from "@/ui/LangSwitch";
 import { Mark } from "@/ui/Mark";
-import { useLang } from "@/words";
+import { useLang, useWords } from "@/words";
+import { Way } from "@/words/way";
 import { at } from "../links";
 import { useClassWords } from "../words";
 import styles from "./Bar.module.css";
@@ -13,6 +14,7 @@ import styles from "./Bar.module.css";
 export function Bar({ children }: { children?: ReactNode }) {
   const t = useClassWords();
   const lang = useLang();
+  const words = useWords();
   // Whoever comes here from the middle of another page begins at the top of this one.
   useEffect(() => {
     // In braces: scrolling gives a promise back, and an effect may not.
@@ -25,6 +27,7 @@ export function Bar({ children }: { children?: ReactNode }) {
         <span aria-hidden="true">Handfirst</span>
       </Link>
       <div>
+        <Way href="/lessons">{words.shelf.header}</Way>
         <LangSwitch />
         {children}
       </div>

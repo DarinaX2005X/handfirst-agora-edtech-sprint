@@ -84,13 +84,13 @@ export const PRODUCT: readonly Work[] = [
     where: "qrcode-generator",
   },
   {
-    name: "Neon serverless driver",
-    by: "Neon Inc.",
-    link: "https://github.com/neondatabase/serverless",
+    name: "libSQL client",
+    by: "libSQL, Turso",
+    link: "https://github.com/tursodatabase/libsql-client-ts",
     licence: "MIT",
-    texts: ["neon.txt"],
+    texts: ["libsql.txt"],
     use: t("Connects the server with the database in which classes are kept.", "Nối máy chủ với cơ sở dữ liệu lưu các lớp học."),
-    where: "@neondatabase/serverless",
+    where: "@libsql/client",
   },
 ];
 

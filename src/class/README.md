@@ -7,7 +7,8 @@ one laptop. This is the only part of the site that needs a server and a place to
 | Part | What it does |
 | --- | --- |
 | `server/` | Makes, keeps and deletes classes. The head of `groups.ts` says who may know and do what |
-| `server/store.ts` | The place where classes are kept: a folder on this computer, or Upstash Redis |
+| `server/store.ts` | The place where classes are kept: one SQLite database, a file on this computer and Turso on the published site |
+| `server/daily.ts` | The cleaning that Vercel calls once a day |
 | `server/guard.ts` | Limits, and what a request may look like |
 | `sell/`, `make/`, `lead/` | The trainer: the page that explains it, making a class, looking after it |
 | `door/` | The learner: joining, the own page, another device, leaving |
@@ -15,121 +16,100 @@ one laptop. This is the only part of the site that needs a server and a place to
 
 ## On this computer
 
-Nothing has to be set. Classes are files in the folder `.data`, which Git ignores. Delete the folder and all
-classes are gone.
+Nothing has to be set. Classes are in the file `.data/classes.db`, which Git ignores and which makes itself.
+Delete it, and all classes are gone.
 
 ## On Vercel
 
-A published site needs a database, because a file written there does not last. The free plan of Upstash
-Redis is enough for a long time. This is done once.
+The published site keeps classes in a database at Turso, on its free plan Starter. As soon as Vercel gives the
+site the address of that database, the site uses it, and it makes its table by itself. The functions run in
+Tokyo (`regions` in `vercel.json`), next to the database and close to the first classes in Vietnam. For another
+part of the world change both: the region in `vercel.json` and the one of the database.
 
-### 1. See where the site runs
+### 1. Let the site know that it runs on Vercel
 
-1. Open the project on vercel.com, then **Settings** and **Functions**.
-2. Look at **Function Regions**. A new project says Washington, D.C. (`iad1`). For people in Vietnam choose
-   Singapore. Remember the region: the database should be in the same one, or each click takes longer.
-
-### 2. Let the site know that it runs on Vercel
-
-1. Open **Environment Variables** in the project.
+1. Open the project on vercel.com, then **Environment Variables**.
 2. The box **Enable access to System Environment Variables** has to be ticked.
 
-Without it the site takes itself for a program on a normal computer. It then looks for a folder that is not
-there, and it cannot tell visitors apart to slow down somebody who guesses codes.
-
-### 3. Make the database
+### 2. Make the database
 
 1. Open **Integrations** in the sidebar of the Vercel dashboard, then **Browse Marketplace**.
-2. Look for **Upstash**, open it and press **Install**.
-3. When it asks about an account, let Vercel make a new one, unless you have an Upstash account already.
-4. Choose **Redis**, the region from step 1 and the plan **Free**.
-5. Give it a name, for example `handfirst-classes`, and press **Create**.
+2. Look for **Turso Cloud**, open it and press **Install**.
+3. Choose the plan **Starter** and the region **Tokyo**, give it a name, and press **Create**.
 
-### 4. Connect it to the site
+### 3. Connect it to the site
 
-1. Open the new database (**Storage** in the sidebar), then **Projects** and **Connect Project**.
-2. Choose this project and the environment **Production**. If you also tick Preview, trials on preview links
-   write into the same database as real classes.
-3. Leave **Connection Name** empty. A name would be put in front of the variables, and the site would not
-   find them.
-4. Press **Connect**.
+1. Open the database (**Storage** in the sidebar), then **Projects** and **Connect Project**.
+2. Choose this project and press **Connect**.
 
-Vercel now writes the variables by itself. The site reads two of them, `KV_REST_API_URL` and
-`KV_REST_API_TOKEN`. Nothing has to be copied. The token opens the whole database: never put it into Git, a
-message or a picture of the screen.
+Vercel now writes `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` by itself. The token opens the database, so it
+never goes into Git, a message or a picture of the screen.
 
-### 5. Give the daily question its secret
+### 4. Give the cleaning its secret
 
-Once a day Vercel makes the site ask the database for one record. Without that, a database that nobody uses
-for a while is deleted (see "What to watch"). A secret keeps everybody else from calling that address.
+A class deletes itself after twelve months. For that Vercel calls a cleaning once a day, and a secret makes
+sure that only Vercel can.
 
 1. Let a password generator make 32 letters and digits, without spaces or other signs.
 2. Open **Environment Variables** in the project and add one with the name `CRON_SECRET` and that password as
-   its value, only for **Production**.
-3. Do not write the password down anywhere else. Nobody has to know it, and a new one can be made at any time.
+   its value, for **Production**.
 
-The time is set in `vercel.json`: some moment between 3 and 4 o'clock UTC. The free plan of Vercel allows one
-run a day.
+### 5. Publish again
 
-### 6. Publish again
+New variables reach the site with the next deployment: **Deployments**, the three dots beside the newest one,
+**Redeploy**.
 
-A site that is already published does not get new variables. Make a new deployment: **Deployments**, the
-three dots beside the newest one, **Redeploy**.
-
-### 7. Try it
+### 6. Make the first class
 
 1. Open `/trainers/new` on the published site and make a class.
 2. Open the link for learners on a phone and join with any name.
-3. The name appears on the trainer's page within ten seconds.
-4. Delete the class at the bottom of the trainer's page.
-5. On the next day open **Observability**, **Schedules** and **Cron Jobs** in the project, then **View Logs**. The
-   run has to show the status 204. Look again now and then: 401 means that the secret is missing or that the
-   site was not published again after step 5, and 503 that the database did not answer.
+3. The name appears on the trainer's page within ten seconds. Now it works.
+4. On the next day open **Observability**, **Schedules** and **Cron Jobs** in the project, then **View Logs**. The
+   cleaning shows the status 204.
 
-## Without a database
+## What is free
 
-Lessons, practices, the call, the game and the emergency around one laptop work as always, because they
-need no server. Only making and opening a class or a family group does not work: the page says "Classes
-cannot be kept here", and the answer has the status 503.
+| | Free | What it means here |
+| --- | --- | --- |
+| Reading | 500 million rows a month | A trainer's page that is open all day reads about 11,000 |
+| Writing | 10 million rows a month | A class of 25 who join and show a practice writes fewer than 200 |
+| Data | 5 GB | A full class takes well under 1 MB |
+| Cleaning | Once a day | It runs between 19 and 20 o'clock UTC, at night in Vietnam |
 
-The log of the function names the reason, in **Logs** of the project:
+When something of it is used up, classes open again with the next month, and everything in them is still there.
 
-| In the log | What to do |
-| --- | --- |
-| `HANDFIRST_STORE is redis, but its address or its token is missing` | Steps 4 and 6. Look whether the variables have a name in front |
-| `A file on the disk does not last on Vercel` | `HANDFIRST_STORE` is set to `file` in the project. Delete it |
-| `ENOENT`, `EROFS` or `mkdir` | Step 2: the box is not ticked |
-| `The store answered 401` | The token was changed at Upstash. Disconnect the database, connect it again, step 6 |
+## When something is missing
 
-## What to watch
+Lessons, practices, the call, the game and the emergency around one laptop always work, because they need no
+server. For classes and family groups **Logs** in the project shows the reason:
 
-- **A database that nobody uses is deleted.** Upstash's terms allow that after one week without a request on
-  the free plan and after three months on a paid one. Its help page says that a free one goes after about 30
-  days, with e-mails after 15 and 22 days, and that a backup stays in the Upstash console. The daily question
-  of step 5 is a request. Read such an e-mail all the same: it means that the question does not arrive.
-- **For classes that people rely on, take a paid plan.** The terms allow access by scripts, but not to "get
-  around our limits", and they do not say whether one question a day counts as that. Upstash itself advises a
-  paid plan for a database that has to stay. Its support can say whether the free one is all right.
-- **The free plan has 500,000 commands a month.** A class of 25 people who all join and show one practice
-  costs about 310. The page of a trainer costs about 450 an hour, but only while somebody looks at it. When
-  the month is used up, classes do not open until the next one. Nothing is charged by itself.
-- **Every class deletes itself** twelve months after its day, a family twelve months after its last practice.
+| On the page | In the log | What to do |
+| --- | --- | --- |
+| Classes cannot be kept here | `TURSO_DATABASE_URL is missing` | Step 3, then step 5 |
+| Classes cannot be kept here | `TURSO_DATABASE_URL is not the address of a database` | Disconnect the database, connect it again, step 5 |
+| That did not go through | `HTTP status 401` | The token was changed at Turso. Disconnect the database, connect it again, step 5 |
+| That did not go through | `mkdir`, `ENOENT` or `EROFS` | Step 1, then step 5 |
+| Classes are closed until next month | `What is free at Turso is used up for this month` | Wait for the next month, or take a paid plan |
 
-These numbers are from the pages of Vercel and Upstash in December 2026. Both change their plans and their
-buttons.
+In the log of the cleaning, 401 means that `CRON_SECRET` is missing or that step 5 has to follow, and 503 that
+the database did not answer. The cleaning also keeps the database awake: Turso puts a free one to rest when
+nobody has used it for 10 days, and it is woken in the dashboard of Turso with **Unarchive**.
+
+## What is kept, and where
+
+The first name or nickname that somebody chooses, the practices they decide to show, and the words of the
+trainer. Never a picture. It lies in Tokyo, in the region of step 2.
 
 ## Settings
 
-On Vercel only `CRON_SECRET` is set by hand. They are also in `.env.example`.
-
 | Name | What it does |
 | --- | --- |
-| `HANDFIRST_STORE` | `file` or `redis`. Without it: `redis` on Vercel, `file` everywhere else |
-| `HANDFIRST_DATA` | The folder for `file`. Without it: `.data` |
-| `CRON_SECRET` | The secret of the daily question (step 5). Without it that question is refused |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | The database. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work as well |
+| `HANDFIRST_DATA` | The folder for the file on this computer. Without it: `.data` |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | The database of the published site. Vercel sets both |
+| `CRON_SECRET` | The secret of the cleaning (step 4) |
 
-## Not tried yet
+## How it is tested
 
-The connection to a real Upstash database, the site on Vercel, and the daily run. The commands were tried against a stand-in
-that runs the same scripts on this computer.
+`npm test` plays classes on the real database engine, in a file and over the network in the way Turso is asked:
+thirty people joining at the same moment, one request sent three times, rounds written down together, an answer
+that got lost, a limit that is used up, and a class whose twelve months are over.

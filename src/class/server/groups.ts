@@ -45,7 +45,7 @@
  *   does   make a class of their own, and try codes, slowly (see guard.ts)
  *
  * Vercel, once a day, with the secret CRON_SECRET (see daily.ts)
- *   does   make the server ask the store for one record that belongs to no class
+ *   does   have everything deleted whose time is over
  *   never  gets an answer with anything in it
  *
  * A computer that others use as well
@@ -61,7 +61,8 @@
  *   t:<print>   a link for one device, for ten minutes
  *   s:seal      with what passes are sealed
  *   r:, b:, o:  counts, stops, and codes that were right, by the fingerprint of an address, for a while
- *   Everything carries its own end, and the store deletes it then.
+ *   Everything carries its own end. From then on nobody can read it, and the next cleaning deletes it: once
+ *   a day, and whenever a class is made on a copy of the server that has not cleaned for an hour.
  *
  * Tests: groups.test.ts, devices.test.ts and guard.test.ts for who may do what, ../leaks.test.ts for what
  * leaves a device, ../mine.test.ts for what stays on it.
@@ -293,6 +294,15 @@ export function wanted(input: Input): { key: string; fresh: Kept } {
   return { key, fresh };
 }
 
+/** When this copy of the server has cleaned last. */
+let cleaned = 0;
+/** What is over goes, also where nobody has set up the daily run. The one who makes a class never waits for a mistake in it. */
+async function cleanUp(store: Store) {
+  if (Date.now() - cleaned < 3_600_000) return;
+  cleaned = Date.now();
+  await store.clean().catch((e: unknown) => console.error("[class] Cleaning failed:", e instanceof Error ? e.message : e));
+}
+
 /**
  * Makes a class or a family. The same request sent twice gives the same one, but only to whoever made it:
  * the kind has to be the same, and this very key has to be inside still.
@@ -311,7 +321,10 @@ export async function make({ key, fresh }: ReturnType<typeof wanted>): Promise<I
   });
   if (found) return answer(found.group, found.version);
   const group: Kept = { ...fresh, ...(await newDoor(store, fresh.kind, place, fresh.doors)) };
-  if (await store.put(g(place), 0, JSON.stringify(group), group.ends)) return answer(group, 1);
+  if (await store.put(g(place), 0, JSON.stringify(group), group.ends)) {
+    await cleanUp(store);
+    return answer(group, 1);
+  }
   // The same request was here a moment ago.
   await closeDoor(store, group);
   const other = await read(place);
@@ -420,7 +433,8 @@ async function exchange(place: string, kind: Kind, renew: number | null, work: (
   let unused = fresh;
   try {
     const { group, out, version } = await change(place, (group) => work(group, fresh));
-    if (fresh) unused = out;
+    // When the store has written it, but told us so too late, the new pair is already the one in use.
+    if (fresh) unused = out.invitation === fresh.invitation ? null : out;
     return [group, version];
   } catch (e) {
     // The store may have written it and only answered too late. Then the new way in is in use and has to stay.

@@ -14,6 +14,7 @@ import { amendTaught, mine, newKey, teach, teachNoMore, useMine } from "../mine"
 import { Bar } from "../parts/Bar";
 import { Refused } from "../parts/Refused";
 import { Room } from "../parts/Room";
+import { Waking } from "../parts/Waking";
 import type { LeadChange, LeadView, Refusal, Ticket } from "../types";
 import { useClassWords } from "../words";
 import { Begin } from "./Begin";
@@ -224,6 +225,7 @@ export function Lead() {
   return (
     <>
       <Opening />
+      <Waking />
       <Bar>
         <Link href={at(lang, "/trainers#classes")}>{words.bar.classes}</Link>
       </Bar>

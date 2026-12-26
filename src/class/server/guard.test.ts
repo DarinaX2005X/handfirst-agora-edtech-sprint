@@ -1,16 +1,12 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeadView } from "../types";
-import { fileStore } from "./file";
 import { address, body, forgetCounts, guessing, limitJoining, limitKey, limitMaking, rightCode, secret } from "./guard";
 import * as g from "./groups";
 import { Refused } from "./refused";
 import { setStore, type Store } from "./store";
-import { join, lead, leadChange, look, make } from "./trial";
+import { join, lead, leadChange, look, make, memory } from "./trial";
 
-let folder = "";
+let db: ReturnType<typeof memory>;
 const ask = (headers: Record<string, string> = {}, init: RequestInit = {}) => new Request("http://localhost:3500/api/class/X", { headers, ...init });
 const why = async (work: () => unknown) => {
   try {
@@ -27,15 +23,14 @@ const LETTERS = "BCDFGHJKMN";
 const wrong = (n: number) => String(n).padStart(8, "0").replace(/\d/g, (d) => LETTERS[Number(d)]);
 
 beforeEach(async () => {
-  folder = await mkdtemp(path.join(tmpdir(), "handfirst-guard-"));
-  setStore(fileStore(folder));
-  (globalThis as unknown as { handfirstFiles: { counts: Map<string, unknown> } }).handfirstFiles.counts.clear();
+  db = memory();
+  setStore(db.store);
   forgetCounts();
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
   setStore(null);
-  await rm(folder, { recursive: true, force: true });
+  db.close();
 });
 
 describe("whose request it is", () => {
@@ -85,7 +80,6 @@ describe("guessing", () => {
 
   it("stops one address after forty wrong codes, also when the next one would be right", async () => {
     vi.stubEnv("VERCEL", "1");
-    vi.stubEnv("HANDFIRST_STORE", "file");
     const { code, invitation } = await aClass();
     const he = ask({ "x-real-ip": "203.0.113.5" });
     const told = [];
@@ -150,12 +144,12 @@ describe("what a flood costs", () => {
   function counting(store: Store) {
     const asked = { n: 0 };
     const one = <A extends unknown[], R>(f: (...a: A) => R) => (...a: A) => (asked.n++, f(...a));
-    return { asked, store: { get: one(store.get), put: one(store.put), drop: one(store.drop), count: one(store.count) } satisfies Store };
+    return { asked, store: { get: one(store.get), put: one(store.put), drop: one(store.drop), count: one(store.count), clean: one(store.clean) } satisfies Store };
   }
 
   it("asks the store nothing for invented passes and links, and little for wrong codes", async () => {
     vi.stubEnv("VERCEL", "1");
-    const { asked, store } = counting(fileStore(folder));
+    const { asked, store } = counting(db.store);
     setStore(store);
     const { view } = await g.make(g.wanted({ kind: "class", key: "k".repeat(22), name: "Tuesday", lead: "Hạnh", day, skills: ["compressions"] }));
     const he = ask({ "x-real-ip": "203.0.113.77" });

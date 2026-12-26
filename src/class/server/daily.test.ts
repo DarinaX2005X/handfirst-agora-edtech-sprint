@@ -5,13 +5,13 @@ import { setStore, type Store } from "./store";
 
 const SECRET = "a-secret-of-Vercel-0123456789";
 const ask = (authorization?: string) => daily(new Request("http://x/api/class/daily", { headers: authorization ? { authorization } : {} }));
-/** Counts what is asked of the store. Everything but reading would be a mistake. */
-function counting(get: Store["get"] = async () => null) {
-  const asked: string[] = [];
+/** Counts the cleanings. Anything else would be a mistake. */
+function counting(clean: Store["clean"] = async () => undefined) {
+  const asked = { n: 0 };
   const never = async (): Promise<never> => {
-    throw new Error("only reading is allowed");
+    throw new Error("only cleaning is allowed");
   };
-  setStore({ get: (key) => (asked.push(key), get(key)), put: never, drop: never, count: never });
+  setStore({ get: never, put: never, drop: never, count: never, clean: () => (asked.n++, clean()) });
   return asked;
 }
 
@@ -33,21 +33,21 @@ it("refuses everybody who does not bring the secret, and asks the store nothing"
     vi.stubEnv("CRON_SECRET", none);
     for (const given of ["Bearer ", "Bearer undefined", "Bearer short"]) expect((await ask(given)).status).toBe(401);
   }
-  expect(asked).toEqual([]);
+  expect(asked.n).toBe(0);
 });
 
-it("asks the store one thing and tells nothing", async () => {
+it("cleans once and tells nothing", async () => {
   vi.stubEnv("CRON_SECRET", SECRET);
-  const asked = counting(async () => ({ version: 1, data: "the seal" }));
+  const asked = counting();
   const answer = await ask(`Bearer ${SECRET}`);
   expect([answer.status, await answer.text()]).toEqual([204, ""]);
-  expect(asked).toEqual(["s:seal"]);
+  expect(asked.n).toBe(1);
 });
 
 it("does nothing where no store is set up", async () => {
   vi.stubEnv("CRON_SECRET", SECRET);
   vi.stubEnv("VERCEL", "1");
-  for (const name of ["HANDFIRST_STORE", "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) vi.stubEnv(name, undefined);
+  for (const name of ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"]) vi.stubEnv(name, undefined);
   const network = vi.spyOn(globalThis, "fetch");
   const answer = await ask(`Bearer ${SECRET}`);
   expect([answer.status, await answer.text()]).toEqual([204, ""]);
@@ -58,7 +58,7 @@ it("shows in the log of the runs when the store does not answer", async () => {
   vi.stubEnv("CRON_SECRET", SECRET);
   const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
   counting(async () => {
-    throw new Error("The store answered 401: Unauthorized");
+    throw new Error("password authentication failed");
   });
   const answer = await ask(`Bearer ${SECRET}`);
   expect([answer.status, await answer.text()]).toEqual([503, ""]);

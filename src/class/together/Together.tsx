@@ -17,6 +17,7 @@ import { Groups } from "../Groups";
 import { homeOf } from "../links";
 import { newKey } from "../mine";
 import { Field } from "../parts/Field";
+import { Waking } from "../parts/Waking";
 import type { MyView, Refusal } from "../types";
 import { useClassWords } from "../words";
 import type { Job } from "./drill";
@@ -33,6 +34,7 @@ export function Together() {
   return (
     <>
       <Opening />
+      <Waking />
       <Header />
       <main>
         <section className={styles.first}>

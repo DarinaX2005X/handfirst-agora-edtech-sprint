@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { createElement, type FunctionComponent, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
@@ -13,11 +10,10 @@ import { nameless, standings } from "./insight";
 import { Speeds } from "./lead/Begin";
 import { Wall } from "./lead/Wall";
 import { doorPath, familyPath, homeOf, keptPath, leadPath, linkIn, oncePath } from "./links";
-import { fileStore } from "./server/file";
 import * as g from "./server/groups";
 import { answer } from "./server/guard";
 import { setStore } from "./server/store";
-import { join, lead, leadPass, make, me, myChange, myPass } from "./server/trial";
+import { join, lead, leadPass, make, me, memory, myChange, myPass } from "./server/trial";
 import type { LeadView, MyView, Person } from "./types";
 
 /**
@@ -35,15 +31,15 @@ const clean = (what: string, text: string) => {
   for (const key of KEYS) expect(text.includes(key), `a key in: ${what}`).toBe(false);
 };
 
-let folder = "";
+let db: ReturnType<typeof memory>;
 let trainer: LeadView;
 let learner: MyView;
 let family: MyView;
 const day = new Date(Date.now() - 50 * 86_400_000).toISOString().slice(0, 10);
 
 beforeAll(async () => {
-  folder = await mkdtemp(path.join(tmpdir(), "handfirst-leaks-"));
-  setStore(fileStore(folder));
+  db = memory();
+  setStore(db.store);
   const made = (await make({ kind: "class", key: TRAINER, name: "Tuesday", lead: "Hạnh", day, skills: ["compressions"] })) as LeadView;
   const { view } = await join(made.invitation, { key: LEARNER, name: "Tuấn" });
   learner = await myChange(`${view.place}.${LEARNER}`, { show: [{ p: "compressions", at: Date.now() - 1000, way: "camera", v: { rate: 92 } }] });
@@ -52,7 +48,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   setStore(null);
-  await rm(folder, { recursive: true, force: true });
+  db.close();
 });
 
 it("holds for everything the server answers", async () => {
@@ -109,10 +105,11 @@ it("holds for what the server writes into its log", async () => {
     put: async () => false,
     drop: async () => undefined,
     count: async () => 1,
+    clean: async () => undefined,
   });
   const said1 = await (await answer(() => lead(TRAINER))).text();
   const said2 = await (await answer(() => me(`${learner.place}.${LEARNER}`))).text();
-  setStore(fileStore(folder));
+  setStore(db.store);
   log.mockRestore();
   expect(said).toHaveLength(2);
   clean("log", said.join("\n"));

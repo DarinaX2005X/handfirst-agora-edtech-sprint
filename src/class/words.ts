@@ -28,6 +28,7 @@ const en = {
     often: { title: "Too many tries for now", line: "Wait ten minutes and try again, or open the link you were sent. Nothing has been lost." },
     busy: { title: "That did not go through", line: "The site could not reach the place where classes are kept. Nothing has been lost. Try it again in a moment." },
     nowhere: { title: "Classes cannot be kept here", line: "This copy of the site has no place for them. The lessons and the practices work as always." },
+    spent: { title: "Classes are closed until next month", line: "The place where they are kept has reached its limit for this month. Nothing is lost, and everything opens again as before. The lessons and the practices work as always." },
     homeless: { title: "Your place is not on this device", line: "This page finds it only on a device that is inside already. Open the link your trainer sent you, or type the code from the board." },
     keyless: { title: "This device does not know the class", line: "Open the link that you have kept, or let this device in with a square from one that is still inside." },
     late: { title: "This link has been used up", line: "It lets one device in, once, and only within ten minutes. Make a new one on the device that is inside already." },
@@ -64,7 +65,7 @@ const en = {
     legend: {
       good: (n: number) => `${n} had nothing to change last time`,
       yet: (n: number) => (n === 1 ? "1 does not get everything right yet" : `${n} do not get everything right yet`),
-      plain: (n: number) => `${n} practised something that cannot be measured`,
+      plain: (n: number) => `${n} practised with the signal`,
       resting: (n: number) => (n === 1 ? "1 has not practised for more than five weeks" : `${n} have not practised for more than five weeks`),
       away: (n: number) => (n === 1 ? "1 has not practised yet" : `${n} have not practised yet`),
     },
@@ -222,6 +223,12 @@ const en = {
     },
   },
 
+  waking: {
+    class: "Opening the class.",
+    group: "Opening the group.",
+    line: "This takes a moment.",
+  },
+
   device: {
     title: "Go on with another device",
     line: {
@@ -327,6 +334,7 @@ const vi: Words = {
     often: { title: "Bạn thử nhiều lần quá rồi", line: "Chờ mười phút rồi thử lại, hoặc mở đường dẫn người ta đã gửi cho bạn. Không có gì bị mất." },
     busy: { title: "Chưa gửi được", line: "Trang chưa liên lạc được với nơi lưu lớp học. Không có gì bị mất. Lát nữa bạn thử lại." },
     nowhere: { title: "Ở đây chưa lưu được lớp học", line: "Bản này của trang không có chỗ để lưu lớp. Bài học và phần tập vẫn dùng bình thường." },
+    spent: { title: "Các lớp tạm đóng tới tháng sau", line: "Nơi lưu lớp đã tới giới hạn của tháng này. Không có gì bị mất, sang tháng mọi thứ mở lại như cũ. Bài học và phần tập vẫn dùng bình thường." },
     homeless: { title: "Chỗ của bạn không có trên máy này", line: "Trang này chỉ tìm được chỗ của bạn trên máy đã vào lớp rồi. Bạn mở đường dẫn giảng viên đã gửi, hoặc gõ mã trên bảng nhé." },
     keyless: { title: "Máy này chưa mở được lớp đó", line: "Hãy mở đường dẫn bạn đã cất, hoặc quét mã QR hiện trên một máy vẫn còn mở được lớp." },
     late: { title: "Đường dẫn này hết dùng được rồi", line: "Nó chỉ cho đúng một máy vào, một lần, và chỉ trong mười phút. Hãy tạo cái mới trên máy đã vào lớp." },
@@ -362,7 +370,7 @@ const vi: Words = {
     legend: {
       good: (n: number) => `${n} người lần gần nhất làm đúng hết`,
       yet: (n: number) => `${n} người còn chỗ chưa đúng`,
-      plain: (n: number) => `${n} người tập phần không đo được`,
+      plain: (n: number) => `${n} người tập theo tín hiệu báo`,
       resting: (n: number) => `${n} người đã hơn năm tuần chưa tập`,
       away: (n: number) => `${n} người chưa tập lần nào`,
     },
@@ -518,6 +526,12 @@ const vi: Words = {
       leave: "Bạn rời nhóm lúc nào cũng được, và khi đó mọi thứ của bạn sẽ bị xóa.",
       child: "Với trẻ em thì ba mẹ quyết định.",
     },
+  },
+
+  waking: {
+    class: "Đang mở lớp.",
+    group: "Đang mở nhóm.",
+    line: "Chờ một chút nhé.",
   },
 
   device: {

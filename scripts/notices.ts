@@ -24,7 +24,7 @@ const TITLES: Record<string, string> = {
   "react.txt": "React: MIT License",
   "three.txt": "three.js: MIT License",
   "qrcode-generator.txt": "qrcode-generator: MIT License",
-  "neon.txt": "Neon serverless driver: MIT License",
+  "libsql.txt": "libSQL client: MIT License",
   "cc-by-3.0.txt": "Creative Commons Attribution 3.0 Unported",
 };
 const row = (...cells: string[]) => `| ${cells.join(" | ")} |`;
