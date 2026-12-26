@@ -372,7 +372,9 @@ def rank(key):
     """The dispatcher and the man in the street first, then the lessons, then everybody else."""
     if key.startswith(("call/", "game/call/", "game/street/", "shout/")):
         return 0
-    return 1 if key.startswith(("lesson/", "practice/")) else 2
+    if key.startswith("practice/"):
+        return 0.5
+    return 1 if key.startswith("lesson/") else 2
 
 
 def gentle():

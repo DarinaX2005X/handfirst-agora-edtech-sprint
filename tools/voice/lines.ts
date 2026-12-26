@@ -56,7 +56,15 @@ for (const lesson of [cardiacArrest, defibrillator, childCompressions, babyCompr
 /* What the learner hears while both hands are at work. */
 for (const [id, en] of Object.entries(practice.hint)) {
   const vi = (sayVi.hint as Record<string, string>)[id];
-  if (vi) both(`practice/${id}`, { en: `${en}.`, vi: `${vi}.` }, "teacher", "firm");
+  if (!vi) continue;
+  // The screen shows them with and without a full stop.
+  both(`practice/${id}`, { en: `${en}.`, vi: `${vi}.` }, "teacher", "firm");
+  for (const [lang, text] of [["en", en], ["vi", vi]] as const) out.push({ key: `practice/${id}/short`, lang, text: `${text}.`, shown: text, who: "teacher", mood: "firm" });
+}
+/* What is wrong, for somebody who cannot look: the phone lies under the cushion or stands two metres away. */
+for (const [id, en] of Object.entries(practice.trouble)) {
+  const vi = (sayVi.trouble as Record<string, string>)[id];
+  if (vi) both(`practice/trouble/${id}`, { en, vi }, "teacher", "firm");
 }
 
 /* What people in the street shout, what the player answers, and who comes to help. */
