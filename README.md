@@ -10,7 +10,7 @@ First aid you learn with your own hands. A website for people who have never tak
 
 </div>
 
-You understand a skill in about five minutes. Then you kneel down, push on a cushion, and the camera of your laptop counts your pushes and tells you what to change. Later you use what you have learned on a street in Ho Chi Minh City, where somebody goes down in front of you.
+You understand a skill in about five minutes. Then you kneel down, push on a cushion, and the camera of your laptop counts your pushes and tells you what to change. Later you use what you have learned on a street in Ho Chi Minh City or Lisbon, where somebody goes down in front of you.
 
 Everything runs in the browser, in English and Vietnamese, with no account and nothing to install.
 
@@ -31,7 +31,7 @@ Everything runs in the browser, in English and Vietnamese, with no account and n
 | **Nine lessons** | Chest compressions for an adult, a child and a baby, the defibrillator, heavy bleeding, back blows, abdominal thrusts, a choking baby, turning somebody onto the side. Each has its own room and at least one task that only this skill needs. |
 | **Practice at home** | Seven skills on a cushion, a towel or a chair. The camera, or a phone under the cushion, counts and corrects while you push. |
 | **The emergency call** | You talk to a dispatcher in your own words, by voice or by typing. Seven emergencies, and one that you make up. Nothing is ever dialled. |
-| **The game** | A 3D street with people who help, panic and give bad advice. Three levels, and a look back at every decision with its time. |
+| **The game** | A 3D street in Ho Chi Minh City or Lisbon, with people who help, panic and give bad advice. The dispatcher asks where you are, and the answer hangs on a wall around you. Three levels, and a look back at every decision with its time. |
 | **My lessons** | What you have done, where you stopped and which skill is fading. The site asks again after 3, 10, 30 and 90 days. |
 | **Together** | Two to six people train one rescue around one laptop. |
 | **For trainers** | A class with a link and a code. The trainer sees who has practised, what most people still do wrong, and when it is time for the next course. |
