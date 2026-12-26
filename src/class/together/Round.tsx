@@ -11,6 +11,7 @@ import { Opening } from "@/ui/Opening";
 import { useWords } from "@/words";
 import { useSay } from "@/words/say";
 import { Bar } from "../parts/Bar";
+import { called } from "./called";
 import { type Cue, Drill, type Now, type Outcome } from "./drill";
 import { cameraFeed, EXAMPLE_TURN, exampleFeed, type Feed, noFeed } from "./feed";
 import { orderNow } from "./orders";
@@ -50,7 +51,11 @@ export function Round() {
   const [stage, setStage] = useState<Stage>({ at: "setup" });
   const [people, setPeople] = useState<Mate[]>([]);
   const example = stage.at !== "setup" && (stage.at === "over" ? stage.example : stage.feed.kind === "example");
-  const shown = useMemo<Mate[]>(() => (example ? MADE_UP.map((name, i) => ({ id: `example ${i}`, name })) : people), [example, people]);
+  const shown = useMemo<Mate[]>(() => {
+    const team = example ? MADE_UP.map((name, i) => ({ id: `example ${i}`, name })) : people;
+    const names = called(team.map((p) => p.name));
+    return team.map((p, i) => ({ id: p.id, name: names[i] }));
+  }, [example, people]);
   const [cards] = useState(() => new Map<string, Card>());
   const boxed = useRef({ w: 0, h: 0 });
 

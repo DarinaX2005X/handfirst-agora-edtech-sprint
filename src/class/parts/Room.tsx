@@ -27,6 +27,8 @@ type Props = {
 };
 
 const PEOPLE_AT_LEAST = 0.42;
+/** So many fit into one row. */
+const FEW = 6;
 
 /** The room of a class with its wall, its people and a name card before each cushion. */
 export function Room({ label, first, seats, children, onPick, low }: Props) {
@@ -45,7 +47,8 @@ export function Room({ label, first, seats, children, onPick, low }: Props) {
     const words = wall.current ? wall.current.offsetTop + wall.current.offsetHeight : 0;
     // The heads of the last row may reach up beside the words, never over them. On a narrow screen there is
     // nothing beside the words, so the people begin below them, however long they are.
-    const top = w < 760 ? words + 8 : Math.min(words + 8, h * (1 - PEOPLE_AT_LEAST));
+    // Neither do a few people need more height than there is.
+    const top = w < 760 || now.current.length <= FEW ? words + 8 : Math.min(words + 8, h * (1 - PEOPLE_AT_LEAST));
     const edge = w < 760 ? 0.02 : 0.05;
     s.frame(w, h, { x: w * edge, y: top, w: w * (1 - 2 * edge), h: h - top - (w < 760 ? 30 : 44) });
     setCards(s.cards());

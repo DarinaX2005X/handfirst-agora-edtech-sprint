@@ -79,13 +79,17 @@
 }
 
 .who strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  overflow-wrap: anywhere;
   font-weight: 700;
   font-size: 1.5rem;
   line-height: 1.2;
 }
 
 .who em {
-  margin-left: 6px;
   font-style: normal;
   font-weight: 500;
   font-size: 1.0625rem;
@@ -112,7 +116,6 @@
 
 .who strong button {
   min-height: 44px;
-  margin-left: 14px;
   font-weight: 550;
   font-size: 1.0625rem;
   text-decoration: underline;
@@ -164,6 +167,7 @@
 
 .rounds li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 118px;
 }
 
@@ -184,6 +188,14 @@
 .rounds li span {
   margin-top: 6px;
   font-weight: 650;
+}
+
+.rounds small b {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rounds small {

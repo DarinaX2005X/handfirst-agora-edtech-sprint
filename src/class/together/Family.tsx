@@ -95,7 +95,11 @@ export function Family({ view, pass, onChange, onLeave, onForget }: Props) {
   };
   const rounds = [...view.rounds].sort((a, b) => a.at - b.at).slice(-12);
   const most = Math.max(10, ...rounds.map((r) => r.still));
-  const nameOf = (id: string) => people.find((p) => p.id === id)?.name;
+  /** Who was there, each in a line of their own. Of many only the first ones, and how many more. */
+  const who = (ids: string[]) => {
+    const names = ids.flatMap((id) => people.find((p) => p.id === id)?.name ?? []);
+    return names.length > 4 ? [...names.slice(0, 3), `+ ${names.length - 3}`] : names;
+  };
   return (
     <>
       <section className={styles.who} aria-labelledby="who">
@@ -158,7 +162,11 @@ export function Family({ view, pass, onChange, onLeave, onForget }: Props) {
                 <i style={{ height: `${Math.max(4, (r.still / most) * 180)}px` }} />
                 <strong>{r.still < 10 ? decimal(r.still) : Math.round(r.still)}</strong>
                 <span>{days.near(r.at)}</span>
-                <small>{r.who.flatMap((id) => nameOf(id) ?? []).join(", ")}</small>
+                <small>
+                  {who(r.who).map((name, i) => (
+                    <b key={i}>{name}</b>
+                  ))}
+                </small>
               </li>
             ))}
           </ol>

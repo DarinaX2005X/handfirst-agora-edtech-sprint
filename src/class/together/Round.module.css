@@ -48,6 +48,7 @@
 .order h1 {
   font-size: clamp(3rem, 7.4vw, 7.5rem);
   line-height: 0.9;
+  overflow-wrap: anywhere;
   animation: say 0.32s var(--spring);
 }
 
@@ -136,6 +137,7 @@
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The name and the task of each person, at their feet. The place is written by the picture. */
@@ -159,6 +161,9 @@
   font-size: clamp(1.25rem, 1.9vw, 1.875rem);
   line-height: 1.05;
   white-space: nowrap;
+  max-width: 8.6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* A long task takes two lines instead of the place of the next person. */
