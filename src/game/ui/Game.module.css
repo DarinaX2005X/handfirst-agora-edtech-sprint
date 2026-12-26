@@ -213,6 +213,10 @@
   color: #0c655d;
 }
 
+.voice[data-covered] {
+  visibility: hidden;
+}
+
 .voice[data-away]::after {
   display: none;
 }
@@ -265,6 +269,7 @@
   left: 50%;
   top: 18px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 12px;
   width: min(600px, calc(100vw - 2 * var(--edge) - 260px));
@@ -790,7 +795,7 @@
   }
 
   .head {
-    top: 72px;
+    top: 88px;
     width: calc(100vw - 2 * var(--edge));
   }
 

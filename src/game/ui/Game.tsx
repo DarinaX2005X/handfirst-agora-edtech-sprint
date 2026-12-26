@@ -352,16 +352,23 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
     puts.push({ el, x, y, w: ew, h: eh, slabs });
   }
   puts.sort((a, b) => Number(b.slabs) - Number(a.slabs) || a.y - b.y);
-  for (let i = 0; i < puts.length; i++)
-    for (let n = 0; n < 4; n++)
+  for (let i = 0; i < puts.length; i++) {
+    let free = false;
+    for (let n = 0; n < 8 && !free; n++) {
+      free = true;
       for (let j = 0; j < i; j++) {
         const a = puts[i], b = puts[j];
         const ox = (a.w + b.w) / 2 + 10 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + 10 - Math.abs(a.y - b.y);
         if (ox <= 0 || oy <= 0) continue;
+        free = false;
         const side = a.x + (a.x < b.x ? -ox : ox);
         const room = side > a.w / 2 + 8 && side < w - a.w / 2 - 8;
         if (oy < ox || !room) a.y += a.y < b.y && a.y - oy > a.h / 2 + 76 ? -oy : oy;
         else a.x = side;
       }
+    }
+    // Where there is no room left a voice is not heard; what one can do is always there.
+    puts[i].el.toggleAttribute("data-covered", (!free || puts[i].y > h - puts[i].h / 2 - 70) && !puts[i].slabs);
+  }
   for (const p of puts) p.el.style.transform = `translate(${(p.x - p.w / 2).toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px)`;
 }

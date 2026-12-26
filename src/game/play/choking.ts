@@ -407,7 +407,7 @@ export class Choking extends Run {
     this.stage.eyes.attend([this.him.root.x, 1.35, this.him.root.z], 2, 0.7);
     this.stage.me.order({ go: [x, z], speed: 2.3 }, { run: () => {
       this.mode = "free";
-      this.stage.eyes.attend([this.him.root.x, 1.35, this.him.root.z], 0.8, 0.8);
+      this.stage.eyes.attend([this.him.root.x, 1.35, this.him.root.z], 1.5, 1);
       this.touch();
     } });
     this.touch();
@@ -439,7 +439,7 @@ export class Choking extends Run {
       const r = this.him.root;
       // Everything one can do with him stands beside him, in one list.
       const c = this.stage.eyes;
-      const side = [r.x - Math.cos(c.yaw) * 0.62, 1.32, r.z + Math.sin(c.yaw) * 0.62] as const;
+      const side = this.stage.wide ? ([r.x - Math.cos(c.yaw) * 0.62, 1.32, r.z + Math.sin(c.yaw) * 0.62] as const) : ([r.x, 0.8, r.z] as const);
       if (free && !this.beside && b.plug > 0) add("go", C.go, () => this.goTo(), [r.x, 1.35, r.z], step === "go");
       if (free && this.beside && b.plug > 0) {
         if (!this.asksDone) add("ask", C.ask, () => this.ask(), side, step === "ask", "him");
