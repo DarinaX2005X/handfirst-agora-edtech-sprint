@@ -327,10 +327,10 @@ export function after(result: PracticeResult): After {
 export function notMeasured(id: NotMeasured, practice: PracticeId): Said | Text {
   if (id === "depth")
     return practice === "baby-compressions"
-      ? said("Watch how deep you push. On a baby it is a third of the chest, about four centimetres.", "Để ý xem bạn ép sâu bao nhiêu. Với em bé là một phần ba bề dày ngực, khoảng 4 cm.", "rcuk-children", "sja-baby-cpr")
+      ? said("On a baby you push a third of the chest deep, about four centimetres.", "Với em bé thì ép sâu một phần ba bề dày ngực, khoảng 4 cm.", "rcuk-children", "sja-baby-cpr")
       : practice === "child-compressions"
-        ? said("Watch how deep you push. On a child it is a third of the chest, about five centimetres.", "Để ý xem bạn ép sâu bao nhiêu. Với trẻ em là một phần ba bề dày ngực, khoảng 5 cm.", "rcuk-children", "sja-child-cpr")
-        : said("Watch how deep you push. On an adult it has to be five to six centimetres.", "Để ý xem bạn ép sâu bao nhiêu. Với người lớn phải sâu 5 tới 6 cm.", "rcuk-bls");
+        ? said("On a child you push a third of the chest deep, about five centimetres.", "Với trẻ em thì ép sâu một phần ba bề dày ngực, khoảng 5 cm.", "rcuk-children", "sja-child-cpr")
+        : said("On an adult you push five to six centimetres deep.", "Với người lớn thì ép sâu 5 tới 6 cm.", "rcuk-bls");
   if (id === "breaths" && practice === "child-compressions") return BREATHS.child;
   if (id === "breaths" && practice === "baby-compressions") return BREATHS.baby;
   if (id === "hand-part" && practice === "baby-compressions") return THUMBS;
@@ -343,17 +343,17 @@ const BREATHS = {
   baby: said("Here you pushed without breaths. A real baby gets five small breaths before the first push, and then two after every thirty pushes.", "Ở đây bạn chỉ ép, không thổi ngạt. Với em bé thật thì thổi nhẹ năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-baby-cpr"),
 };
 
-const THUMBS = said("Watch that both thumbs push, side by side.", "Để ý ép bằng cả hai ngón cái, đặt sát nhau.", "rcuk-children");
+const THUMBS = said("Push with both thumbs, side by side.", "Ép bằng cả hai ngón cái, đặt sát nhau.", "rcuk-children");
 
 const BLIND: Record<Exclude<NotMeasured, "depth">, Said | Text> = {
   force: text("A person gives way less easily than a cushion, so it takes more strength there.", "Người thật không lún dễ như cái gối, nên phải dùng sức nhiều hơn."),
-  release: said("Watch that the cushion comes all the way up after each push. On a person it is the chest.", "Để ý cho cái gối phồng lên lại hết sau mỗi lần ép. Trên người thật thì đó là ngực.", "rcuk-bls"),
+  release: said("After each push let the cushion come all the way up. On a person it is the chest.", "Sau mỗi lần ép, để cái gối phồng lên lại hết. Trên người thật thì đó là ngực.", "rcuk-bls"),
   "place-on-chest": said("On a person your hands go on the lower half of the breastbone.", "Trên người thật, tay bạn đặt ở nửa dưới xương ức.", "rcuk-bls"),
   breaths: said("Here you pushed without breaths. If you have learned them: two after every thirty pushes.", "Ở đây bạn chỉ ép, không thổi ngạt. Nếu bạn đã học: cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-bls"),
   "place-on-back": said("On a person you hit between the shoulder blades.", "Trên người thật, bạn vỗ vào giữa hai bả vai.", "rcuk-first-aid", "sja-choking"),
   "place-on-belly": said("On a person your fist goes between the belly button and the breastbone. On a pregnant woman, or somebody you cannot reach around, it goes on the middle of the breastbone.", "Trên người thật, nắm tay đặt ở giữa rốn và xương ức. Với phụ nữ mang thai, hoặc người to quá ôm không hết, thì ở giữa xương ức.", "sja-choking", "medline-choking", "korea-bls"),
   arms: said("Keep your arms straight, with the shoulders above the hands.", "Giữ hai tay thẳng, vai ngay phía trên bàn tay.", "rcuk-bls"),
-  "hand-part": said("Watch that the heel of your hand hits first.", "Để ý cho gót bàn tay chạm trước.", "sja-choking"),
+  "hand-part": said("Hit with the heel of your hand.", "Vỗ bằng gót bàn tay.", "sja-choking"),
   bleeding: said("If a real wound goes on bleeding in spite of your pressure on an arm or a leg, a tourniquet comes next.", "Gặp vết thương thật, nếu tay hoặc chân vẫn tuôn máu dù bạn đã đè, bước kế tiếp là ga rô.", "rcuk-first-aid"),
   "real-person": text("A real person feels different from a cushion. In a course you can try it on a doll with a trainer.", "Người thật khác với cái gối. Ở lớp học, bạn được tập trên hình nộm có người hướng dẫn."),
 };
