@@ -390,7 +390,8 @@ def report(made, lines):
 
 def rank(key):
     """The dispatcher and the man in the street first, then the lessons, then everybody else."""
-    if key.startswith(("call/", "game/call/", "game/street/", "shout/")):
+    # Without the warning a page does not offer to read its step aloud.
+    if key.startswith(("call/", "game/call/", "game/street/", "shout/")) or key.endswith("/must"):
         return 0
     if key.startswith("practice/"):
         return 0.5
