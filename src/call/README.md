@@ -102,14 +102,35 @@ nothing without the question.
 The Vietnamese rules are written in real Vietnamese. `vi.words.ts` lets them meet words without tone marks, with
 wrong ones and in chat shorthand.
 
-`understand/sentences/` holds sentences of frightened people, written by somebody who has not seen the rules. A
-third of them (`held-*.jsonl`) stays unread by whoever works on the rules: `scripts/call/score.ts en held` prints
-only numbers. `score.ts en build` shows every mistake of the others.
+People seldom name an illness: "his words come out as mush", "cục thịt nó chặn ngang họng". `cues.ts` puts such
+pictures together from groups of words when the rules proper have found nothing.
+
+`understand/sentences/` holds 1,482 sentences of frightened people, most of them written by somebody who has not seen the rules.
+220 of them (`held-*.jsonl`) stay unread by whoever works on the rules: `scripts/call/score.ts en held` prints
+only numbers. `score.ts en build` shows every mistake of the others, `choices.ts en` what is understood of every
+sentence on the buttons, and `check:microphone` proves in a browser that the ear is open only when it may be.
 
 A language model may take the place of the rules: `model.understand` in `understand/index.ts` has the same
 output, a time limit and a check of every value. It is switched off.
 
 ## Voices
 
-`parts[].voice` is the name of a recording, `src/voice` plays it. A line without a recording takes the same time
-in silence, so a screen works before the voices are there.
+`src/voice` plays recordings from `public/voice`. A line without one takes the same time in silence, so a screen
+works before the voices are there. A recording knows its words: when a sentence is changed, the old recording is
+silent instead of saying something else than the screen.
+
+```ts
+import { crowd, voice } from "@/voice";
+
+voice().play([{ text: step.say.en, voice: `lesson/${lesson.id}/${step.id}/say` }], "en"); // one mouth: teacher, dispatcher
+
+const people = crowd();                                  // many mouths, each at its place
+await people.ready(texts, "vi");                         // behind the loading screen, before any click
+people.unlock();                                         // from the first click
+people.hear(camera.position, ahead);                     // with every frame
+const said = people.say("cook", W.cookRuns, "vi", () => cook.root); // null: show the words as before
+```
+
+`tools/voice/lines.ts` collects every spoken line of the site, `voices.json` says who speaks how, and `speak.py`
+makes the files on an ordinary laptop, turns each one back into words and speaks again what cannot be understood.
+`made.json` keeps what was measured. All voices are synthetic; none belongs to a living person.

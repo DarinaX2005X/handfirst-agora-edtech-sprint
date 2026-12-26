@@ -15,6 +15,7 @@
     "test": "vitest run",
     "check:camera": "node scripts/check-camera.mjs",
     "check:microphone": "node scripts/check-microphone.mjs",
+    "check:voices": "node scripts/check-voices.mjs",
     "check:film": "node scripts/check-film.mjs",
     "figures": "tsx scripts/figures/build.ts",
     "check": "npm run typecheck && npm run lint && npm run test"

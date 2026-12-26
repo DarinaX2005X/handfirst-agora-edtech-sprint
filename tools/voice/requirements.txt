@@ -1,0 +1,7 @@
+faster-whisper==1.2.1
+kokoro-onnx==0.6.1
+librosa>=0.11
+numpy>=2
+onnxruntime>=1.20
+soundfile
+vieneu==3.9.1

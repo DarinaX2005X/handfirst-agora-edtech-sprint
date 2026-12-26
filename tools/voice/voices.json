@@ -1,0 +1,49 @@
+{
+  "moods": {
+    "calm": {},
+    "firm": { "speed": 1.03 },
+    "warm": { "speed": 0.98 },
+    "urgent": { "speed": 1.12, "pitch": 0.6, "loud": 1 },
+    "worried": { "speed": 1.07, "pitch": 0.7 },
+    "afraid": { "speed": 1.14, "pitch": 1.6, "loud": 1 },
+    "unsure": { "speed": 0.97, "pitch": 0.4, "loud": -1 },
+    "weak": { "speed": 0.88, "pitch": -0.4, "loud": -4 },
+    "relieved": { "speed": 1.0, "pitch": 0.5 }
+  },
+  "en": {
+    "dispatcher": { "engine": "kokoro", "voice": "am_michael", "phone": true },
+    "teacher": { "engine": "kokoro", "voice": "af_heart" },
+    "me": { "engine": "kokoro", "voice": "af_bella" },
+    "doctor": { "engine": "kokoro", "voice": "bm_george" },
+    "nurse": { "engine": "kokoro", "voice": "bf_emma" },
+    "crew": { "engine": "kokoro", "voice": "am_fenrir" },
+    "machine": { "engine": "kokoro", "voice": "bf_isabella", "speed": 0.95 },
+    "relative": { "engine": "vieneu", "ref": "relative-afraid-en-11" },
+    "man": { "engine": "vieneu", "ref": "man-urgent-en-11" },
+    "woman": { "engine": "vieneu", "ref": "woman-worried-en-11" },
+    "young-man": { "engine": "vieneu", "ref": "young-man-urgent-en-11", "moods": { "weak": { "ref": "ill-man-weak-en-11", "pitch": 2, "loud": -2 } } },
+    "young-woman": { "engine": "vieneu", "ref": "young-woman-afraid-en-11", "moods": { "warm": { "engine": "kokoro", "voice": "af_aoede" } } },
+    "old-woman": { "engine": "vieneu", "ref": "old-woman-worried-en-11" },
+    "ill-man": { "engine": "vieneu", "ref": "ill-man-weak-en-11", "loud": -2 },
+    "ill-woman": { "engine": "vieneu", "ref": "ill-woman-weak-en-11", "loud": -2 },
+    "eater": { "engine": "vieneu", "ref": "eater-relieved-en-11", "moods": { "warm": { "engine": "kokoro", "voice": "am_puck" } } }
+  },
+  "vi": {
+    "dispatcher": { "engine": "vieneu", "voice": "Minh Triết", "phone": true },
+    "teacher": { "engine": "vieneu", "voice": "Kim Thanh" },
+    "me": { "engine": "vieneu", "voice": "Thùy Dung" },
+    "doctor": { "engine": "vieneu", "voice": "Đức Trí" },
+    "nurse": { "engine": "vieneu", "voice": "Mỹ Duyên" },
+    "crew": { "engine": "vieneu", "voice": "Thái Sơn", "speed": 1.05 },
+    "machine": { "engine": "vieneu", "voice": "Mai Anh", "speed": 0.96 },
+    "relative": { "engine": "vieneu", "ref": "relative-afraid-en-11" },
+    "man": { "engine": "vieneu", "ref": "man-urgent-en-11" },
+    "woman": { "engine": "vieneu", "ref": "woman-worried-en-11" },
+    "young-man": { "engine": "vieneu", "ref": "young-man-urgent-en-11", "moods": { "weak": { "ref": "ill-man-weak-en-11", "pitch": 2, "loud": -2 } } },
+    "young-woman": { "engine": "vieneu", "ref": "young-woman-afraid-en-11", "moods": { "warm": { "voice": "Thục Đoan" } } },
+    "old-woman": { "engine": "vieneu", "ref": "old-woman-worried-en-11" },
+    "ill-man": { "engine": "vieneu", "ref": "ill-man-weak-en-11", "loud": -2 },
+    "ill-woman": { "engine": "vieneu", "ref": "ill-woman-weak-en-11", "loud": -2 },
+    "eater": { "engine": "vieneu", "ref": "eater-relieved-en-11", "moods": { "warm": { "voice": "Adam" } } }
+  }
+}
