@@ -73,7 +73,8 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
   useEffect(() => {
     if (before.current === stage) return;
     before.current = stage;
-    if (stage === "ended" && call.review) mark({ topic: "call", how: "call", good: helped(call.review) });
+    // Without the place no ambulance could come, so whoever hung up before that has not made the call.
+    if (stage === "ended" && call.review && call.review.placeAfter !== null) mark({ topic: "call", how: "call", good: helped(call.review) });
     you.current?.focus({ preventScroll: true });
     // On a small screen the phone stands above the answers: the first sentence has to be seen.
     if (stage === "talking" && matchMedia("(max-width: 860px)").matches)
