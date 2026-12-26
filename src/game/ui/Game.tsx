@@ -7,7 +7,7 @@ import { kept } from "@/stage/keep";
 import { Action } from "@/ui/Action";
 import { Mark } from "@/ui/Mark";
 import { Opening } from "@/ui/Opening";
-import { useText } from "@/words";
+import { useLang, useText } from "@/words";
 import { BONE } from "../people/rig";
 import { saigon } from "../places/saigon";
 import { CAST } from "../places/saigon.cast";
@@ -36,6 +36,7 @@ function open(stage: Theatre, level: Level): Run {
 
 export function Game() {
   const text = useText();
+  const lang = useLang();
   const frame = useRef<HTMLDivElement>(null);
   const hung = useRef<Hung>(new Map());
   const [stage, setStage] = useState<Theatre | null>(null);
@@ -61,6 +62,8 @@ export function Game() {
     };
   }, []);
 
+  useEffect(() => () => live.current?.close(), []);
+
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) Object.assign(window, { run });
   }, [run]);
@@ -76,6 +79,8 @@ export function Game() {
     const style = canvas.style.cssText;
     box.append(canvas);
     let quality = 1, late = 0, drawn = 0, last = performance.now(), request = 0, asked = true;
+    // Whatever else kept the machine busy may be over: after some quiet seconds the picture grows again.
+    let calm = 0, grown = -1e9, patience = 7000;
     let w = 0, h = 0;
     const size = () => {
       asked = false;
@@ -104,9 +109,17 @@ export function Game() {
       else stage.idle(dt);
       hang(stage, hung.current, w, h);
       if (++drawn > 30) late = gap > 21 && gap < 200 ? late + 1 : Math.max(0, late - 0.34);
+      calm = gap > 21 ? 0 : calm + gap;
       if (late > 16 && quality > 0.4) {
         quality *= 0.8;
-        late = drawn = 0;
+        late = drawn = calm = 0;
+        asked = true;
+        // It was made larger a moment ago and did not hold: the next try comes later.
+        if (now - grown < 6000) patience *= 2;
+      } else if (quality < 1 && calm > patience) {
+        quality = Math.min(1, quality * 1.25);
+        late = drawn = calm = 0;
+        grown = now;
         asked = true;
       }
     };
@@ -126,14 +139,17 @@ export function Game() {
       seen.current = null;
       setBack(null);
       setLevel(at);
+      live.current?.close();
       const next = open(stage, at);
+      next.lang = lang;
       live.current = next;
       setRun(next);
       frame.current?.focus();
     },
-    [stage],
+    [stage, lang],
   );
   const leave = () => {
+    live.current?.close();
     seen.current = null;
     live.current = null;
     setBack(null);
@@ -204,7 +220,8 @@ export function Game() {
       run.stage.eyes.spin = on("ArrowRight") - on("ArrowLeft");
     };
     const press = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Whoever writes a sentence does not walk.
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
       if (e.code === "Space") {
         if (run.pushes) {
           e.preventDefault();

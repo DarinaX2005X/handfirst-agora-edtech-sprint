@@ -1,4 +1,5 @@
 import type { ActId, EmergencyId, Verdict } from "@/lessons/rules";
+import type { HearingFailure } from "@/call";
 import type { LessonId, Said, Text } from "@/lessons/types";
 
 export type Level = "easy" | "medium" | "hard";
@@ -19,7 +20,10 @@ export type Option = {
 export type Bubble = { id: number; who: string; name: Text | null; text: Text; until: number; tone: "talk" | "shout" | "phone" | "me" | "machine" };
 
 /** A question one has to answer by looking. */
-export type Question = { title: Text; line?: Text; answers: { label: Text; run: () => void }[]; since: number; seconds: number };
+export type Question = { title: Text; line?: Text; answers: { label: Text; run: () => void }[]; since: number; seconds: number; tall?: boolean };
+
+/** What somebody who was there can tell the crew: what they saw, what they only guess, and what has been done. */
+export type Report = { first: Text; guess: Text; done: Text };
 
 export type Entry = {
   act: ActId;
@@ -78,4 +82,6 @@ export type PhoneView = {
   eta: number | null;
   /** The phone is in the hand, not on the ground. */
   held: boolean;
+  /** Speaking aloud: whether it is on, whether the microphone is open, and the words so far. */
+  ear: { on: boolean; open: boolean; words: string; notice: string; failure: HearingFailure | null };
 };

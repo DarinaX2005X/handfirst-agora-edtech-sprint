@@ -384,6 +384,20 @@
   gap: 12px;
 }
 
+/* Whole sentences to choose from stand below each other. */
+.question[data-tall] div {
+  display: grid;
+  justify-items: stretch;
+  gap: 10px;
+}
+
+.question[data-tall] .slab {
+  padding: 8px 16px 11px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+}
+
 /* ------------------------------------------------------------ the rhythm */
 
 .rhythm {
@@ -523,18 +537,59 @@
   opacity: 0.8;
 }
 
-.fromFar {
+.afar {
   position: absolute;
   right: var(--edge);
   bottom: 26px;
-  max-width: min(320px, 44vw);
+  display: grid;
+  gap: 9px;
+  width: min(320px, 44vw);
+  pointer-events: none;
+}
+
+.afar .answers {
+  margin: 0;
+  opacity: 0.86;
+  pointer-events: auto;
+}
+
+.afar .answers:hover {
+  opacity: 1;
+}
+
+.heard {
+  padding: 9px 14px 10px;
+  border-radius: 14px;
+  background: var(--leaf);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.fromFar {
   padding: 10px 16px 11px;
   border-radius: 14px 14px 4px 14px;
   background: rgb(13 20 48 / 84%);
   font-size: 17px;
   font-weight: 550;
   line-height: 1.28;
-  animation: fade 6s forwards;
+  animation: rest 9s forwards;
+}
+
+@keyframes rest {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  6%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.6;
+  }
 }
 
 @keyframes fade {
@@ -583,7 +638,7 @@
   position: absolute;
   right: var(--edge);
   bottom: 24px;
-  width: 300px;
+  width: 330px;
   padding: 18px;
   border-radius: 28px;
   background: var(--deeper);
@@ -677,6 +732,73 @@
   font-size: 16px;
   line-height: 1.2;
   text-align: left;
+}
+
+/* The own words, typed or spoken. */
+.own {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.own input {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 13px;
+  background: #223064;
+  color: #fff6f0;
+  font: inherit;
+  font-size: 16px;
+}
+
+.own input::placeholder {
+  color: #aeb9ea;
+}
+
+.own input:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 0;
+}
+
+.own button,
+.ear button {
+  min-height: 46px;
+  padding: 0 16px 2px;
+  border-radius: 13px;
+  background: #15907f;
+  box-shadow: 0 4px 0 #0a4c45;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.own p {
+  grid-column: 1 / -1;
+  color: #ffd9a0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ear {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px 14px 13px;
+  border-radius: 14px;
+  background: #223064;
+  font-size: 15.5px;
+  line-height: 1.32;
+}
+
+.ear[data-open] {
+  background: var(--leaf);
+  color: var(--ink);
+}
+
+.ear button {
+  color: #fff6f0;
 }
 
 .answers button:active {
@@ -821,6 +943,18 @@
 
   .pad button {
     min-height: 44px;
+  }
+
+  .afar {
+    top: 92px;
+    right: 12px;
+    bottom: auto;
+    width: min(250px, 62vw);
+  }
+
+  .afar .fromFar,
+  .afar .answers button {
+    font-size: 15px;
   }
 
   .beat {

@@ -5,6 +5,7 @@ import { collapse, HITS } from "../people/falls";
 import { between, hold, through } from "../people/moves";
 import { BONE, stance, type Stance } from "../people/rig";
 import { Run } from "./run";
+import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
 import type { Account, Level, Option, Text, View } from "./types";
 import { C, W } from "./words";
@@ -272,6 +273,7 @@ export class Choking extends Run {
   /** It flies out. Air. */
   private out() {
     this.clearedAt = this.clock;
+    this.call?.happens(CHANGES.out);
     const him = this.him;
     const m = this.stage.crowd.matrix(him.row, BONE.head, new THREE.Matrix4());
     const v = new THREE.Vector3(0, 1.5, 0.12).applyMatrix4(m);
@@ -315,6 +317,7 @@ export class Choking extends Run {
     const him = this.him;
     if (this.mode === "hit") this.letGo();
     this.shockAt = this.now - 0.9;
+    this.call?.happens(CHANGES.faints);
     him.order();
     const f = [Math.sin(STAND.yaw), Math.cos(STAND.yaw)];
     this.frame = { x: STAND.x - f[0] * 1.08, z: STAND.z - f[1] * 1.08, yaw: STAND.yaw - Math.PI / 2 };
@@ -513,6 +516,15 @@ export class Choking extends Run {
   /** Out before anybody could have come: then nobody had to be called. */
   protected counts(matter: string) {
     return !(matter === "call-soon" && this.clearedAt >= 0 && this.clearedAt < 90);
+  }
+
+  protected report() {
+    const { en, vi } = this.ago, n = this.given.length, p = this.pushed;
+    return {
+      first: { en: `A man, about thirty. He choked on meat ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, bị nghẹn thịt ${vi}, sau đó bất tỉnh.` },
+      guess: { en: "Perhaps he has asthma, I do not know.", vi: "Chắc ảnh bị suyễn, em không rõ." },
+      done: n ? { en: `${n} blows and pulls. ${p.en}`, vi: `Vỗ lưng và ép bụng ${n} lần. ${p.vi}` } : p,
+    };
   }
 
   account(): Account {

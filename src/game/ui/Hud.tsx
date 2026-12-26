@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { FAILURE_WORDS } from "@/call";
 import { useText } from "@/words";
+import type { Call } from "../play/call";
 import type { Run } from "../play/run";
 import type { Option, PhoneView, Text, View } from "../play/types";
 import { A, C, W } from "../play/words";
@@ -130,12 +132,11 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
           <p className={styles.says} data-far={!heard || undefined} aria-live="polite">
             {phone.stage === "ringing" ? "…" : heard ? phone.line && text(phone.line) : text(UI.listening)}
           </p>
-          {heard && phone.answers.length > 0 && (
-            <div className={styles.answers}>
-              {phone.answers.map((a) => (
-                <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
-              ))}
-            </div>
+          {heard && phone.stage === "talk" && (
+            <>
+              <Answers phone={phone} />
+              <Own phone={phone} call={call} />
+            </>
           )}
         </>
       )}
@@ -147,14 +148,70 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
   );
 }
 
-/** With both hands on the chest the call is only a voice from the ground. */
+function Answers({ phone }: { phone: PhoneView }) {
+  const text = useText();
+  return phone.answers.length ? (
+    <div className={styles.answers}>
+      {phone.answers.map((a) => (
+        <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
+      ))}
+    </div>
+  ) : null;
+}
+
+/** The own words, typed or spoken. The browser's note about the microphone comes before the microphone. */
+function Own({ phone, call }: { phone: PhoneView; call: Call }) {
+  const text = useText();
+  const [words, setWords] = useState("");
+  const [asked, setAsked] = useState(false);
+  const { ear } = phone;
+  const speak = () => {
+    setAsked(false);
+    call.listen(true);
+  };
+  if (ear.on)
+    return (
+      <div className={styles.ear} data-open={ear.open || undefined}>
+        <p aria-live="polite">{ear.words || text(ear.open ? UI.speakNow : UI.waitTurn)}</p>
+        <button type="button" onClick={() => call.listen(false)}>{text(UI.stopSpeaking)}</button>
+      </div>
+    );
+  if (asked)
+    return (
+      <div className={styles.ear}>
+        <p>{ear.notice}</p>
+        <button type="button" onClick={speak}>{text(UI.speak)}</button>
+      </div>
+    );
+  return (
+    <form
+      className={styles.own}
+      onSubmit={(e) => {
+        e.preventDefault();
+        call.tell(words);
+        setWords("");
+      }}
+    >
+      <input value={words} onChange={(e) => setWords(e.target.value)} placeholder={text(UI.ownWords)} aria-label={text(UI.ownWords)} maxLength={200} autoComplete="off" enterKeyHint="send" />
+      {words.trim() ? <button type="submit">{text(UI.say)}</button> : <button type="button" onClick={() => setAsked(true)}>{text(UI.speak)}</button>}
+      {ear.failure && <p>{text(FAILURE_WORDS[ear.failure])}</p>}
+    </form>
+  );
+}
+
+/** With both hands on the chest the call is a voice from the ground. On speaker one can still answer it. */
 function Line({ phone }: { phone: PhoneView }) {
   const text = useText();
-  return phone.line ? (
-    <p key={phone.line.en} className={styles.fromFar} aria-live="polite">
-      {phone.speaker ? text(phone.line) : text(UI.listening)}
-    </p>
-  ) : null;
+  if (!phone.line) return null;
+  return (
+    <div className={styles.afar}>
+      <p key={phone.line.en} className={styles.fromFar} aria-live="polite">
+        {phone.speaker ? text(phone.line) : text(UI.listening)}
+      </p>
+      {phone.speaker && phone.stage === "talk" && <Answers phone={phone} />}
+      {phone.speaker && phone.ear.on && <p className={styles.heard}>{phone.ear.words || text(phone.ear.open ? UI.speakNow : UI.waitTurn)}</p>}
+    </div>
+  );
 }
 
 /** Buttons in the order in which the number keys choose them. */
@@ -192,7 +249,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
       <div className={styles.head}>
         {view.guide && <p key={view.guide.en} className={styles.guide} aria-live="polite">{text(view.guide)}</p>}
         {view.question && (
-          <section className={styles.question}>
+          <section className={styles.question} data-tall={view.question.tall || undefined}>
             <h2>{text(view.question.title)}</h2>
             {view.question.line && <p>{text(view.question.line)}</p>}
             <div>

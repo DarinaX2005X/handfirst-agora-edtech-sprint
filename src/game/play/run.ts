@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { judge, MATTERS, type Facts, type Log, type Shout, type StateId } from "@/lessons/rules";
+import { HANDOVER, judge, MATTERS, type HandoverFact, type Facts, type Log, type Shout, type StateId } from "@/lessons/rules";
 import { feel } from "../engine/picture";
 import type { Actor } from "../people/actor";
 import { gasp } from "../people/falls";
@@ -10,8 +10,9 @@ import { Hands, RATE } from "../sim/hands";
 import { Call } from "./call";
 import type { Theatre } from "./theatre";
 import type { Said } from "@/lessons/types";
-import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Text, View } from "./types";
-import { fill, NAMES, W, WHY } from "./words";
+import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Report, Text, View } from "./types";
+import { CHANGES } from "./situations";
+import { CALL, fill, NAMES, W, WHY } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const dist = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
@@ -244,6 +245,14 @@ export abstract class Run {
     return null;
   }
 
+  /** The language one speaks on the phone. */
+  lang: "en" | "vi" = "en";
+
+  /** The run is left: nothing of it may go on. */
+  close() {
+    this.call?.close();
+  }
+
   /** Every run is filmed, to be looked at again from outside. */
   protected remember(dt: number) {
     if (this.stood < 0 || this.over) return;
@@ -335,8 +344,8 @@ export abstract class Run {
     this.log.push({ act, at: this.clock, verdict: j?.verdict ?? "useless", why: j?.why ?? null, skill: j?.skill ?? "compressions", by });
   }
   /** Something that was left undone and has had its price. */
-  protected missed(act: ActId, why: Said) {
-    this.log.push({ act, at: this.clock, verdict: "missed", why, skill: "compressions" });
+  protected missed(act: ActId, why: Said, label?: Text) {
+    this.log.push({ act, at: this.clock, verdict: "missed", why, skill: "compressions", label });
   }
   protected did(...acts: ActId[]) {
     return this.log.some((e) => acts.includes(e.act));
@@ -801,12 +810,11 @@ export abstract class Run {
     }
     this.call = new Call({
       number: this.number,
-      asked: () => this.asked,
-      looked: () => this.seen,
-      pushing: () => this.mode === "push" || !!this.pusher?.on,
+      emergency: this.emergency,
+      lang: this.lang,
       say: (text) => this.speak("phone", text, 0, "phone"),
       log: (what) => this.act(what === "called" ? "call-ambulance" : "speaker-on"),
-      dispatched: () => this.dispatch(),
+      dispatched: (right) => this.addressed(right),
       changed: () => this.touch(),
     });
     this.touch();
@@ -832,6 +840,23 @@ export abstract class Run {
     if (this.call?.stage === "dial") this.call = null;
     this.touch();
   }
+
+  /** An address was given on the phone. A wrong one sends the crew somewhere else, until it is put right. */
+  private addressed(right: boolean) {
+    if (right) {
+      this.dispatch();
+      return;
+    }
+    if (this.astray) return;
+    this.astray = true;
+    this.later(75, () => {
+      if (this.crewAt !== null || this.over) return;
+      this.log.push({ act: "call-ambulance", at: this.clock, verdict: "missed", why: WHY.address, skill: "compressions", label: W.wrongNumber });
+      this.speak("phone", CALL.lost, 5, "phone");
+      this.dispatch();
+    });
+  }
+  private astray = false;
 
   protected dispatch() {
     if (this.crewAt !== null) return;
@@ -924,6 +949,7 @@ export abstract class Run {
         s.aed = { x: mx, z: mz, yaw: this.frame.yaw + 0.4 };
         this.aed = "here";
         this.machineAt = this.clock;
+        this.call?.happens(CHANGES.machine);
         this.speak("driver", W.machineHere, 2.4, "shout");
       },
     }, { go: this.at(1.9, -1.0), speed: 1.2 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold("standOther", 0.3), for: 900 });
@@ -1036,6 +1062,7 @@ export abstract class Run {
 
   /** The heart has found its beat: he breathes, he moves, and nobody has to push any more. */
   protected lives() {
+    this.call?.happens(CHANGES.breathes);
     if (this.phase !== "down" || this.body.heart !== "beats") return;
     this.stirs = 1;
     this.seen = null;
@@ -1076,6 +1103,7 @@ export abstract class Run {
     if (a.x - goal > 0.08) return;
     this.crewStage = 2;
     this.phase = "crew";
+    this.call?.end();
     const beside = this.pusher?.on ? 0.62 : 0;
     for (const [m, x, z] of [[one, -0.8, 0.98], [two, beside + 0.05, 0.98]] as const) {
       Object.assign(m.root, { y: 0, z: 4.35 });
@@ -1083,8 +1111,7 @@ export abstract class Run {
       m.play(hold("stand"), 0.5);
       m.order({ go: this.at(x, z), speed: 2.4 }, { run: () => this.crewKneels(m === one, beside) });
     }
-    this.act("hand-over");
-    this.speak("crew", W.crewHere, 4);
+    this.speak("crew", this.greeting, 4);
     const p = this.pusher;
     if (p && !p.on) {
       this.pusher = null;
@@ -1095,6 +1122,11 @@ export abstract class Run {
     this.touch();
   }
 
+  /** What the crew calls when it arrives. */
+  protected get greeting(): Text {
+    return this.body.heart === "beats" ? W.crewCome : W.crewHere;
+  }
+
   protected crewKneels(first: boolean, beside: number) {
     const a = this.stage.actors.get(first ? "crew" : "crew2")!;
     const [x, z] = this.at(first ? -0.42 : beside, 0);
@@ -1103,8 +1135,7 @@ export abstract class Run {
     this.crewStage = 3;
     if (this.body.heart === "beats") {
       // He breathes: they look after him, and nobody pushes any more.
-      this.speak("crew", W.crewAsk, 4);
-      this.later(6, () => this.outcome());
+      this.handOver();
       return;
     }
     this.later(1.5, () => !this.bared && this.bare());
@@ -1139,9 +1170,66 @@ export abstract class Run {
     const p: Pusher = { id: "crew2", rate: 112, depth: 1, up: 1, clock: 0, ready: true, on: true, beat: 0, done: 0 };
     this.pusher = p;
     this.stage.actors.get("crew2")!.enter({ x: this.frame.x, z: this.frame.z, yaw: this.frame.yaw + Math.PI }, between("pressing", () => p.clock), 0.5);
-    this.speak("crew", W.crewAsk, 5);
-    this.later(6, () => this.outcome());
+    this.handOver();
     this.touch();
+  }
+
+  /** The crew asks, and the player tells: what was seen and what was done. The hands may go on meanwhile. */
+  protected handOver() {
+    const { first, guess, done } = this.report();
+    this.speak("crew", W.crewAsk, 4);
+    const fact = (id: HandoverFact["id"]) => HANDOVER.find((f) => f.id === id)!;
+    const ask = (title: Text, right: Text, wrong: Text[], id: HandoverFact["id"], next: () => void) => {
+      const since = this.now;
+      let closed = false;
+      const close = (said: Text | null) => {
+        if (closed || this.over) return;
+        closed = true;
+        this.question = null;
+        const well = said === right;
+        this.log.push({ act: "hand-over", at: this.clock, verdict: well ? "right" : said ? "useless" : "missed", why: fact(well || id === "done" ? id : "found").why, skill: "compressions", label: well ? (id === "done" ? W.toldDone : W.toldFirst) : said ? W.toldVague : W.toldNothing });
+        if (said) this.speak("me", said, 4.6, "me");
+        if (!well) {
+          this.later(said ? 2.4 : 0.2, () => this.speak("crew", W.crewPrecise, 3));
+          this.later(said ? 5 : 2.8, () => this.speak("me", right, 5, "me"));
+        }
+        this.later(well ? 3.4 : 8.4, next);
+        this.touch();
+      };
+      const answers = [right, ...wrong].map((label) => ({ label, run: () => close(label) }));
+      // The right one stands at another place every time.
+      answers.push(...answers.splice(0, Math.floor(Math.random() * answers.length)));
+      this.question = { title, since, seconds: 14, tall: true, answers };
+      this.later(14, () => close(null));
+      this.touch();
+    };
+    this.later(1.6, () =>
+      ask(W.qFirst, first, [guess, W.tellFright], "what", () => {
+        this.speak("crew", W.crewDone, 3);
+        this.later(1.2, () => ask(W.qDone, done, [W.tellAll, W.tellFast], "done", () => this.outcome()));
+      }),
+    );
+  }
+
+  /** What the player can tell about this run. */
+  protected abstract report(): Report;
+
+  protected get ago(): Text {
+    const n = Math.max(1, Math.round(this.clock / 60));
+    return { en: n === 1 ? "one minute ago" : `${n} minutes ago`, vi: `cách đây ${n} phút` };
+  }
+
+  /** What was done at the chest, in words. */
+  protected get pushed(): Text {
+    const { pushes } = this.hands;
+    if (!pushes.length) return W.toldWatched;
+    const s = Math.max(10, Math.round((pushes[0].at - this.fallAt) / 10) * 10);
+    const n = this.shocks;
+    const [en, vi] = s < 60 ? [`${s} seconds`, `${s} giây`] : [`${Math.round(s / 60)} minute${s < 90 ? "" : "s"}`, `${Math.round(s / 60)} phút`];
+    return {
+      en: `We began to push after ${en}. ${n ? `The machine has shocked ${n === 1 ? "once" : `${n} times`}.` : "We had no defibrillator."}`,
+      vi: `Sau ${vi} là bắt đầu ép tim. ${n ? `Máy đã sốc ${n} lần.` : "Không có máy sốc tim."}`,
+    };
   }
 
   protected outcome() {

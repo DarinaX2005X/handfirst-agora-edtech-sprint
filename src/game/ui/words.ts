@@ -34,6 +34,12 @@ export const UI = {
   speakerOn: t("Speaker on", "Bật loa"),
   speakerIsOn: t("On speaker", "Đang bật loa"),
   listening: t("The operator waits", "Tổng đài đang chờ"),
+  ownWords: t("In your own words", "Nói bằng lời của bạn"),
+  say: t("Say", "Gửi"),
+  speak: t("Speak", "Nói"),
+  speakNow: t("Speak now", "Bạn nói đi"),
+  waitTurn: t("The microphone opens when the dispatcher has finished", "Tổng đài nói xong thì micro sẽ mở"),
+  stopSpeaking: t("Microphone off", "Tắt micro"),
   you: t("You", "Bạn"),
 
   seconds: t("s", "giây"),

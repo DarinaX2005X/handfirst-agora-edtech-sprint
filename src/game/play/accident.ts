@@ -5,6 +5,7 @@ import { between, hold, through } from "../people/moves";
 import { ends } from "../people/poses";
 import { BONE, stance, type Stance } from "../people/rig";
 import { Run, type Add } from "./run";
+import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
 import type { Account, Level, Option, Text, View } from "./types";
 import { A, fill, W, WHY } from "./words";
@@ -266,7 +267,7 @@ export class Accident extends Run {
   private nearly(x: number) {
     if (this.nearlyAt >= 0) return;
     this.nearlyAt = this.clock;
-    this.missed("check-safety", WHY.traffic);
+    this.missed("check-safety", WHY.traffic, A.askTraffic);
     this.speak("cook", A.screech, 1.6, "shout");
     this.stage.eyes.shake(1);
     this.stage.feel.rush = 0.7;
@@ -487,6 +488,7 @@ export class Accident extends Run {
     if (was && !b.awake) this.faint();
     if (b.awake && b.blood < 0.74 && this.talked === 0) {
       this.talked = 1;
+      this.call?.happens(CHANGES.pale);
       this.speak("rogue", A.riderCold, 3);
     }
     if (this.late && this.nearlyAt < 0) {
@@ -638,6 +640,25 @@ export class Accident extends Run {
       this.touch();
     });
     this.touch();
+  }
+
+  protected get greeting() {
+    return this.body.awake && !this.body.tourniquet && this.mode === "hit" ? A.crewKeep : super.greeting;
+  }
+
+  protected report() {
+    const { en, vi } = this.ago, b = this.body;
+    const pressed = this.firstPress >= 0, p = this.hands.pushes.length ? this.pushed : null;
+    const done: Text = b.tourniquet
+      ? { en: `Pressure with both hands, then the tourniquet, on since ${CLOCK}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${CLOCK}.` }
+      : pressed
+        ? { en: `Pressure on the wound since ${this.minutes(this.firstPress)} after the accident.`, vi: `Đè vết thương từ ${this.minutes(this.firstPress)} sau tai nạn.` }
+        : { en: "Nobody has pressed on the wound yet.", vi: "Chưa ai đè vết thương." };
+    return {
+      first: { en: `Two people. He has a deep cut on his left forearm, for ${en.replace(" ago", "")}. She has hurt her ankle and is awake.`, vi: `Hai người. Anh này bị cắt sâu ở cẳng tay trái, ${vi}. Cô kia đau mắt cá, còn tỉnh.` },
+      guess: { en: "He surely rode too fast.", vi: "Chắc tại chạy nhanh quá." },
+      done: p ? { en: `${done.en} ${p.en}`, vi: `${done.vi} ${p.vi}` } : done,
+    };
   }
 
   account(): Account {

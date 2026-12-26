@@ -103,7 +103,8 @@ export class Arrest extends Run {
   private nearly() {
     const { x } = this.frame;
     this.danger = false;
-    this.missed("check-safety", WHY.motorbike);
+    if (this.safe) this.missed("check-safety", WHY.seen, W.stopFirst);
+    else this.missed("check-safety", WHY.motorbike);
     this.speak("rogue", W.riderHorn, 2.2, "shout");
     this.stage.eyes.shake(1);
     this.stage.eyes.attend([x - 0.5, 0.9, 4.2], 0.9, 1);
@@ -230,6 +231,15 @@ export class Arrest extends Run {
     this.speak("me", W.meStop, 2.4, "me");
     this.later(1.6, () => this.speak("rogue", W.riderSorry, 4));
     this.touch();
+  }
+
+  protected report() {
+    const { en, vi } = this.ago;
+    return {
+      first: { en: `A man, about sixty. He collapsed ${en} and did not breathe normally.`, vi: `Bác trai khoảng sáu mươi tuổi, ngã quỵ ${vi}, thở không bình thường.` },
+      guess: { en: "Perhaps the heat, or something he ate.", vi: "Chắc do trời nóng, hay ăn trúng gì đó." },
+      done: this.pushed,
+    };
   }
 
   account(): Account {
