@@ -79,7 +79,8 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
       const p: Part = { i, j: s.j, kind: s.kind, named: false, number: false };
       const loose = LOOSE.test(` ${line.words(i, s.j)} `);
       LOOSE.lastIndex = 0;
-      if (num(p.j) && (s.kind === "unit" || s.kind === "number" || !after(line, p.j, "\\d+ (?:người|tuổi|đứa|cái|lần|phút|năm|tháng|anh|chị)"))) {
+      // "Đường Hai Bà Trưng" has a number in its name, not a house number.
+      if (num(p.j) && !known.has(p.j) && (s.kind === "unit" || s.kind === "number" || !after(line, p.j, "\\d+ (?:người|tuổi|đứa|cái|lần|phút|năm|tháng|anh|chị)"))) {
         p.j = count(p.j);
         p.number = true;
         if (s.kind === "area" || s.kind === "road" || s.kind === "cross" || (s.kind === "unit" && after(line, i, "tầng|lầu|phòng|toà|tòa|block|lô|căn|tổ|khu"))) p.named = true;
@@ -134,7 +135,7 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
       continue;
     }
     // "27 Hàng Bún", "65 nguyen trai thanh xuan", "88 Võ Văn Kiệt": a number and a name.
-    if (num(i) && !after(line, i, "\\d+ (?:tuổi|người|đứa|tháng|giờ|phút|giây|lần|chục|năm|ngày|cái|chiếc|xe|anh|chị|em|mẹ|bà|ông|con|cô|nạn|tiếng|mét|m|kg|độ|viên|đồng|hơi|hôm|bác|chú|bạn|vợ|bé|bên|đằng|nẻo|vỉ|chai|phần|mẹ con|vợ chồng)")) {
+    if (num(i) && (known.has(i + 1) || !after(line, i, "\\d+ (?:tuổi|người|đứa|tháng|giờ|phút|giây|lần|chục|năm|ngày|cái|chiếc|xe|anh|chị|em|mẹ|bà|ông|con|cô|nạn|tiếng|mét|m|kg|độ|viên|đồng|hơi|hôm|bác|chú|bạn|vợ|bé|bên|đằng|nẻo|vỉ|chai|phần|mẹ con|vợ chồng)"))) {
       const j = count(i);
       let k = known.get(j) ?? j;
       while (k < n && k - j < 5 && (name(k) || covered.has(k)) && !(starts.has(k) && k > j + 1)) {

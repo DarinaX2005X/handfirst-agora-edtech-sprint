@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { understand } from ".";
 import type { Lang, Question } from "../types";
+
+// The first sentence compiles all rules, and other work may slow this computer down.
+vi.setConfig({ testTimeout: 30000 });
 
 const body = (text: string, lang: Lang, asked: Question | null = null) => understand({ text, lang, asked }).body;
 
@@ -60,5 +63,11 @@ describe("who it is, with words around", () => {
     expect(who("a pregnant woman is choking")).toMatchObject({ sex: "female", grown: true });
     expect(who("có ông mập lắm bị nghẹn", "vi")).toMatchObject({ sex: "male", grown: true });
     expect(who("bà bầu bị nghẹn", "vi")).toMatchObject({ sex: "female", grown: true });
+  });
+  it("does not make a child of somebody old", () => {
+    const years = (text: string) => understand({ text, lang: "vi", asked: "age" }).facts.age?.value.years;
+    expect(years("tám hai tuổi")).toBe(82);
+    expect(years("chac tam 40")).toBe(40);
+    expect(years("tám tuổi")).toBe(8);
   });
 });

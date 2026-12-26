@@ -83,6 +83,8 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
     const p = tags[i - 1];
     tags.push(used(i) ? "stop" : tag(t[i], p === "cap" || p === "name" || p === "num" || p === "generic"));
   }
+  // "Station Road", "Church Street": the landmark is only the name of the street.
+  for (let i = 0; i + 1 < n; i++) if (tags[i] === "land" && tags[i + 1] === "street" && !/^(hotel|hostel|restaurant|cafe|mall)$/.test(t[i].t)) tags[i] = "name";
   const chunks: Chunk[] = [];
   const nameish = (k: number) => tags[k] === "cap" || tags[k] === "name";
 
@@ -192,7 +194,9 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
     const parts = tags.slice(i, j);
     const names = t.slice(i, j).filter((k, x) => parts[x] === "name" || parts[x] === "cap").length;
     const solid = parts.some((g) => g === "street" || g === "land" || g === "area" || g === "num" || g === "cap");
-    if (body || !(solid || names >= 2)) continue;
+    // "He is on the chair fixing the light" tells what he does. "We are at Bun Cha Ta" tells where.
+    const ours = /(?:^| )(?:we|i|address|place|to|were)(?: |$)/.test(line.words(f.i, f.j));
+    if (body || !(solid || (ours && names >= 2))) continue;
     const inside = good.filter((c) => c.i >= i && c.j <= j);
     // The careful way has found more than this, or something somewhere else.
     if (good.length && !inside.length) continue;

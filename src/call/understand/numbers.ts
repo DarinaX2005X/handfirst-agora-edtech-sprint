@@ -137,6 +137,18 @@ export function numbersVi(list: Tok[], asked: FactId | null): Tok[] {
       j++;
       sure = true;
     }
+    // "Chắc tầm 40" without marks is "chac tam 40": about, not eight.
+    if (w === "tam" && /^\d+$/.test(list[j]?.t ?? "")) {
+      out.push(list[i++]);
+      continue;
+    }
+    // "Tám hai tuổi" is 82, "hai ba tuổi" is two or three.
+    const unit = VI[list[j]?.t ?? ""];
+    if (!sure && v >= 2 && unit !== undefined && unit !== v + 1 && ["tuổi", "tuoi"].includes(list[j + 1]?.t ?? "")) {
+      v = v * 10 + unit;
+      j++;
+      sure = true;
+    }
     if (!sure) {
       const next = list[j]?.t;
       // "Ba tôi 62 tuổi": in the south "ba" is the father. It is a three only when something is counted.

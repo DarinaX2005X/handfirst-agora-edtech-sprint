@@ -34,6 +34,8 @@ function subject(line: Line, i: number): "self" | "other" | null {
 type Rule<V> = [string, V, "weak"?];
 
 const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
+  ["(?:nói|nói chuyện) (?:sảng|nhảm|lung tung|lộn xộn)|gà gật|lờ đờ|lơ mơ|lừ đừ|ngơ ngác|mê sảng|không biết (?:{adv} )*(?:mình là ai|đang ở đâu|hôm nay|ngày mấy)|nửa tỉnh nửa mê|gọi (?:{adv} |thì |mới )*mở mắt ~4 nhắm", "dazed"],
+  ["nằm (?:{adv} )*(?:trơ trơ|trơ ra|đơ ra|như khúc gỗ)|(?:kêu|gọi) (?:{adv} |muốn )*khản cổ", "no"],
   ["bất tỉnh|bất động|hôn mê|mê man|mất ý thức|mất tri giác|mất nhận thức|không có ý thức|lả đi|lịm đi|lịm luôn|lịm rồi|xỉu|ngất", "no"],
   ["{not} (?:{adv} |có |biết |hề )*(?:tỉnh|dậy|cử động|động đậy|nhúc nhích|phản ứng|phản xạ|trả lời|thưa|đáp|lên tiếng|ý thức|nhận ra ai|nhận ra tôi|nhận ra em|nghe gọi|nghe thấy gì|mở mắt)", "no"],
   ["(?:gọi|kêu|lay|hỏi|đánh thức|vỗ|tát|réo|la) ~7 (?:không|chẳng|chả|chưa) (?:{adv} |ai |thấy |có |chịu )*(?:dậy|tỉnh|thưa|trả lời|nói|đáp|nghe|phản ứng|ừ|nhúc nhích|biết|hay|mở|cử động|gì)", "no"],
@@ -54,6 +56,8 @@ const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
 ];
 
 const BREATHING: Rule<FactValues["breathing"]>[] = [
+  ["(?:tay|má|gương|tai) ~5 (?:không|chẳng|chưa) (?:{adv} )*(?:thấy|nghe|có) (?:{adv} )*hơi(?! (?:lạ|mệt|khó))", "none"],
+  ["(?:hít|lấy hơi|lấy|thở) (?:{adv} |vào |vô |được )*không (?:{adv} )*(?:nổi|được|vào|vô|kịp)|(?:cố|ráng|gắng) (?:{adv} |lấy |lắm |mới )*(?:được )?(?:tí |chút |miếng )?hơi|ngồi dậy mới thở", "hard"],
   ["{not} (?:{adv} |hề |thấy |có |nghe |nghe thấy |thấy có |{kin} |{kin} ấy )*(?:thở|hơi thở|hơi)(?! (?:{adv} )*(?:được|nổi|ra|nói|đều|bình thường|đâu được|kịp))", "none"],
   ["(?:ngưng|ngừng|tắt|hết|đứt|dừng|nín|mất) (?:hẳn |{adv} )*(?:thở|hơi thở)", "none"],
   ["thở (?:{adv} )*(?:không còn|đã ngưng|ngưng|ngừng|tắt|dừng|hết rồi)|(?:hơi thở|thở) (?:{adv} )*(?:không có|chẳng có)", "none"],
@@ -124,6 +128,10 @@ const PROBLEM: Rule<ProblemId>[] = [
 ];
 
 const DANGER: Rule<DangerId>[] = [
+  ["(?:xe|xe khác|xe cộ|ô tô|xe tải) (?:{adv} |cứ |vẫn |khác )*(?:phóng|chạy|vút) (?:{adv} )*(?:vù vù|ào ào|vèo vèo|qua|sát|ầm ầm)", "traffic"],
+  ["điện (?:{adv} )*(?:chưa (?:{adv} |có )*(?:cúp|cắt|ngắt|tắt)|vẫn còn|còn chạy)|(?:chưa|không) (?:{adv} |ai |có )*(?:cúp|cắt|ngắt|tắt) (?:{adv} )*(?:điện|cầu dao)", "electricity"],
+  ["(?:khí than|khói than|mùi (?:gas|ga|xăng|khí)|khí gas) (?:{adv} |còn )*(?:nồng nặc|nồng|nhiều|đầy)", "gas"],
+  ["(?:đá|đất|gạch|cây) (?:{adv} |cứ )*(?:lăn|sạt|lở|đổ|rớt|rơi) (?:{adv} |từ |trên |núi )*(?:xuống|vào|trúng)(?: (?:đường|tụi|người|nhà|đây))? ?(?:{adv} |hoài|liên tục)", "falling"],
   ["(?:xe|xe cộ|ô tô|xe tải|xe máy|xe hơi|container) (?:{adv} |cả |máy |tải |lớn |khách |cộ |to |người )*(?:chạy|phóng|lướt|vụt|qua lại|lao|né|băng băng|ào ào|ầm ầm|vun vút|vèo vèo|đông|nườm nượp|tránh)", "traffic"],
   ["giữa (?:lòng |mặt )?(?:đường|lộ|cao tốc|quốc lộ|ngã tư|xa lộ)|(?:nằm )?dưới lòng đường", "traffic"],
   ["(?:nhà|bếp|phòng|chợ|quán|chung cư|xưởng|dãy|kho|rèm|xe|bình|lửa|đang|bị|còn|phát) (?:{adv} |bên cạnh |tầng \\d+ )*cháy(?! (?:máu|nắng|túi))|cháy (?:{adv} )*(?:nhà|lớn|to|dữ|rừng|xe|bếp|quá trời|lan|phòng|chợ)|hoả hoạn|hỏa hoạn|bốc cháy|^ cháy", "fire"],
@@ -172,7 +180,7 @@ function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, has: (s: string) =
   }
 }
 
-const UNSURE = "{not} (?:{adv} |thể |có |phải )*(?:biết|rõ|chắc|nhớ|xác định|thấy rõ|để ý|coi|kiểm tra|dám chắc|thuộc)(?: được)?(?! (?:gì hết|trời|ai))|chịu(?= $)|(?:em|tôi|con|cháu) không (?:thấy|nhìn) (?:gì|được|rõ)|(?:tối|xa) (?:{adv} )*không (?:{adv} )*(?:thấy|nhìn)";
+const UNSURE = "(?:em|tôi|con|cháu|tui|mình) chịu(?! (?:khó|trách|đau|không nổi))|ai (?:mà )?biết(?: đâu| được)?|sao (?:tôi|em|con|cháu|tui) biết|(?:nhìn|coi|xem|thấy) (?:{adv} )*không (?:{adv} )*(?:ra|rõ)|không (?:{adv} )*(?:nhìn|coi) (?:{adv} )*(?:ra|rõ|được)|người lạ mà|{not} (?:{adv} |thể |có |phải )*(?:biết|rõ|chắc|nhớ|xác định|thấy rõ|để ý|coi|kiểm tra|dám chắc|thuộc)(?: được)?(?! (?:gì hết|trời|ai))|chịu(?= $)|(?:em|tôi|con|cháu) không (?:thấy|nhìn) (?:gì|được|rõ)|(?:tối|xa) (?:{adv} )*không (?:{adv} )*(?:thấy|nhìn)";
 const TURN = "lại|rồi|giờ|nhầm|khoan|à|bây giờ|nhưng|mà";
 
 export function understandVi(said: Said): Understanding {
@@ -261,6 +269,7 @@ export function understandVi(said: Said): Understanding {
   /* Bleeding. */
   const blood = outer(marks(line, BLEEDING)).filter((m) => {
     if (inDoubt(m) || before(line, m.i, "hiến|nhóm|loại|xét nghiệm|mỡ|đường|nhồi|đường trong|truyền|bệnh")) return false;
+    if (inside(line, m.i, m.j, "cầm") && !has("máu|chảy|huyết")) return false;
     if (m.value === "some" && after(line, m.j, "não|cơ tim|lên|đông|nhiễm")) return false;
     return true;
   });
@@ -276,13 +285,15 @@ export function understandVi(said: Said): Understanding {
   /* Answers of one or two words. */
   const short = { i: 0, j: Math.min(n, 3), strong: true };
   if (asked === "awake" && !awakeNow && !out.unknown.includes("awake")) {
-    if (no) awakeNow = { value: "no", ...short };
+    if (no || has("(?:hình như|chắc|có lẽ) (?:là )?không")) awakeNow = { value: "no", ...short };
+    else if (has("mơ màng|mơ mơ|màng màng|lơ mơ")) awakeNow = { value: "dazed", ...short };
+    else if (has("gật đầu|bóp tay|nắm tay|chớp mắt|nhìn theo")) awakeNow = { value: "yes", ...short };
     else if (has("hơi hơi|một chút|chút chút|lúc có lúc không|chập chờn")) awakeNow = { value: "dazed", ...short };
     else if (yes || has("^ (?:dạ|ừ|vâng)$")) awakeNow = { value: "yes", ...short };
   }
   if (asked === "breathing" && !breathNow && !out.unknown.includes("breathing")) {
-    if (no) breathNow = { value: "none", ...short };
-    else if (has("yếu|nhẹ|chậm|lúc có lúc không|thỉnh thoảng|lâu lâu|ngắt quãng|đứt quãng|lạ|kỳ")) breathNow = { value: "odd", i: 0, j: n, strong: true };
+    if (no || has("(?:ngưng|ngừng|hết|tắt) (?:{adv} )*(?:rồi|luôn)")) breathNow = { value: "none", ...short };
+    else if (has("chút hơi|ngáp|yếu|nhẹ|chậm|lúc có lúc không|thỉnh thoảng|lâu lâu|ngắt quãng|đứt quãng|lạ|kỳ")) breathNow = { value: "odd", i: 0, j: n, strong: true };
     else if (has("bình thường|đều|ổn")) breathNow = { value: "normal", i: 0, j: n, strong: true };
     else if (has("gấp|nhanh|mạnh|khó")) breathNow = { value: "hard", i: 0, j: n, strong: true };
     else if (yes || has("^ (?:dạ|ừ|vâng)$")) breathNow = { value: "yes", ...short };
@@ -349,7 +360,7 @@ export function understandVi(said: Said): Understanding {
     if (m.value === "falling" && !has("tường|gạch|ngói|kính|sắt|mái|tôn|trần|cây|cột|giàn|nhà|đá|biển|cần cẩu|thanh|sạt")) return false;
     if (m.value === "gas" && has("ngộ độc|ngạt") && !inside(line, m.i, m.j, "mùi|rò|xì|nồng nặc|nồng|nặc")) return false;
     if (m.value === "traffic" && after(line, m.i, "xe (?:cứu thương|cấp cứu|115)")) return false;
-    if (m.value === "fire" && before(line, m.i, "nóng như|như")) return false;
+    if (m.value === "fire" && (before(line, m.i, "nóng như|như") || has("(?:cháy|chày|chạy) máu"))) return false;
     if (m.value === "violence" && after(line, m.i, "đánh") && has("đánh răng|đánh thức|đánh máy")) return false;
     return !inDoubt(m);
   });
@@ -363,7 +374,11 @@ export function understandVi(said: Said): Understanding {
   const live = dangers.filter((m) => m.i > lastSafe && !caused.includes(m) && !(off.length && m.value === "electricity"));
   if (live.length) out.facts.danger = { value: [...new Set(live.map((m) => m.value))], quote: quote(live[0]) };
   else if (safe.length) out.facts.danger = { value: [], quote: quote(safe[safe.length - 1]) };
-  else if (asked === "danger" && !no && has("đường|lộ|xe")) out.facts.danger = { value: ["traffic"], quote: line.quote(0, Math.min(n, 5)) };
+  else if (asked === "danger" && !no) {
+    const words: [string, DangerId][] = [["lửa|khói|cháy", "fire"], ["gas|ga|xăng", "gas"], ["điện", "electricity"], ["nước|lũ", "water"], ["dao|súng|đánh nhau", "violence"], ["đường|lộ|xe", "traffic"]];
+    const word = words.find(([s]) => has(s));
+    if (word) out.facts.danger = { value: [word[1]], quote: line.quote(0, Math.min(n, 5)) };
+  }
   else if (asked === "danger" && no) out.facts.danger = { value: [], quote: line.quote(0, Math.min(n, 3)) };
 
   /* Phone, place, age, people. */

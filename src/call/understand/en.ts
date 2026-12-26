@@ -151,6 +151,9 @@ function stranger(line: Line, i: number): boolean {
 type Rule<V> = [string, V, "weak"?];
 
 const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
+  ["(?:all |completely |really |totally |getting |gets |got |sounds |seems |is |she s |he s )+(?:muddled|confused)|does not know (?:what (?:day|year|month) (?:it is|is it)|who (?:he|she|i) (?:is|am)|where (?:he|she) is|{poss} (?:own )?name)|(?:thinks|believes) (?:that )?(?:i am|it is|we are) (?:her|his|my|the|a|19|nineteen|in)|talks? to people who are not", "dazed"],
+  ["(?:{he}) (?:is |s |{adv} )*(?:sitting up|coughing and crying|crying|sobbing|swearing|moaning about|complaining|asking (?:what|where|why|for|me|who)|wide awake|red like a lobster and screaming|and screaming)|(?:is|and|now) (?:{adv} )*(?:crying|screaming|swearing)|(?:has |have |s )?come to(?= (?:{he})| now| again|$)", "yes", "weak"],
+  ["can not get (?:a |any |one )?(?:word|sound|answer|reaction|response) out of (?:him|her|them)", "no"],
   ["unconscious|unresponsive", "no"],
   ["not (?:{adv} )*(?:conscious|awake|responsive|responding|respond|react|reacting|answering|answer|waking|moving(?! (?:his|her|the|my|one))|move(?! (?:his|her|the|my|one)))", "no"],
   ["(?:no|not any|without|zero) (?:response|reaction|reactions|answer|sign of life|signs of life|consciousness)", "no"],
@@ -181,6 +184,9 @@ const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
 ];
 
 const BREATHING: Rule<FactValues["breathing"]>[] = [
+  ["mirror ~4 (?:not|no) ~3 (?:fog|steam|mist)(?: up)?|(?:chest|belly|tummy) (?:is |s |{adv} )*(?:dead still|completely still|not (?:rising|going up)|flat and still)", "none"],
+  ["(?:can not|not able to|could not) (?:{adv} )*(?:take|get|catch|draw) (?:{adv} |any |enough |in |{poss} )*(?:air|breath|oxygen)|(?:fighting|struggling|gulping|sucking|gasping|begging) for (?:every |each |any )?(?:breath|air)", "hard"],
+  ["breathing (?:{adv} )*(?:same as (?:always|usual|before)|as (?:always|usual)|like (?:always|normal))|in and out (?:nice|steady|slow and steady|regular|evenly)", "normal"],
   ["(?:not|no|never|without|stopped|stop|stops|quit|ceased) (?:{adv} |any |a |more |his |her )*(?:{breath})", "none"],
   ["(?:{breath}) (?:has |have |is |s )?(?:just )?(?:stopped|stop|gone|over|zero)", "none"],
   ["(?:no|not any) (?:air|oxygen)(?: is)?(?: coming| going| comes| at all)?(?: out| from)?", "none"],
@@ -300,6 +306,12 @@ const PROBLEM: Rule<ProblemId>[] = [
 ];
 
 const DANGER: Rule<DangerId>[] = [
+  ["(?:cars|trucks|traffic|lorries|bikes|motorbikes|buses|vehicles|they) (?:{be} |{adv} |other |keep )*(?:racing|whizzing|flying|zooming|shooting|swerving|tearing) (?:past|by|around|towards)", "traffic"],
+  ["(?:stinks|stink|reeks|reek|smells|smell) (?:strongly |badly |really )?of (?:gas|petrol|fumes)|(?:carbon monoxide|gas|co) (?:alarm|detector) (?:is |{adv} )*(?:beeping|going off|ringing|on|screaming)", "gas"],
+  ["(?:water|waters|flood|river|tide|sea) (?:{be} |{adv} |already )*(?:halfway|half way|up to|risin|rising|at the|over the|in the house|coming in|knee deep|waist deep)", "water"],
+  ["(?:rocks|stones|bricks|tiles|mud|boulders|branches) (?:{be} |{adv} |keep |keeps )*(?:rolling|coming|tumbling|sliding|raining|dropping) (?:down|onto|on)|(?:scaffolding|wall|ceiling|roof|tree|crane|sign|pole|ladder) (?:{be} |{adv} )*(?:wobbling|swaying|cracking|leaning|creaking|loose)", "falling"],
+  ["(?:waving|swinging|holding) (?:it|a knife|the knife|a gun|the gun|a machete) (?:around|about|at)|(?:he|she|they) (?:says |say |said )?(?:he|she|they|he will|they will|is going to|will) (?:will |going to )?(?:kill|hurt|stab|shoot) (?:us|me|you|everybody)|trying to (?:get|break) in|has (?:a |the )?(?:knife|gun) at", "violence"],
+  ["(?:wire|cable|cord) (?:is |s |{adv} )*still in (?:his|her|the) hands?|can not let go of (?:the |it)|(?:wire|cable|plug|socket|machine) ~8 can not let go", "electricity"],
   ["(?:cars|trucks|traffic|lorries|bikes|motorbikes|buses|vehicles) (?:{be} |{adv} |other |go |keep )*(?:driving|passing|coming|going|go|pass|speeding|moving|drive|come|rushing|everywhere|flying)", "traffic"],
   ["(?:in the )?middle of (?:the |a )?(?:road|street|highway|motorway|junction)|on a busy road|busy (?:road|street)", "traffic"],
   ["(?<!fire )(?:smoke|flames|flame)", "fire"],
@@ -364,7 +376,7 @@ function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, line: Line): boole
 }
 
 const UNSURE =
-  w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue|(?:have not|did not) (?:{adv} )*(?:looked|look|checked|check|counted|count|asked|ask)");
+  w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue|dunno|i am new here|(?:he|she) is a stranger|never (?:seen|met) (?:him|her)(?: before)?|(?:have not|did not) (?:{adv} )*(?:looked|look|checked|check|counted|count|asked|ask)");
 
 export function understandEn(said: Said): Understanding {
   const asked = isCheck(said.asked) ? null : (said.asked ?? null);
@@ -794,7 +806,7 @@ const ACTS: [ActId, string][] = [
   ["cannot", "i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|look|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|get|hold|roll|find)?(?: it| this| that| him| her)?|(?:he|she) is too (?:big|heavy|fat)|i do not want to"],
   ["tired", "(?:i am|i m|getting|so|very|too|dead|really|my arms are|arms are) (?:{adv} |getting |dead )*(?:tired|exhausted|worn out)|(?:my )?arms (?:are |hurt|hurts|ache|{adv} )+(?:dead|tired|too much|so much|burning|heavy|hurting)?|exhausted|no (?:more )?(?:strength|power)|i (?:can not|need to) (?:rest|stop)|out of breath"],
   ["afraid", "(?:too|so|very|really) (?:scared|afraid|frightened|nervous)|what if i (?:break|hurt|kill|harm|do)|(?:afraid|scared|frightened|worried|fear) (?:to|of|that|i|about|it)|i am (?:{adv} )*(?:afraid|scared|frightened)|i (?:might|will|do not want to) (?:break|hurt|harm|kill)"],
-  ["alone", "(?:i am|we are|am|living|live|i m) (?:{adv} |here |all )*(?:alone|by myself|on my own)|nobody (?:else )?(?:is )?(?:here|with me|around)|no one (?:else )?(?:is )?(?:here|with me|around)|there is (?:nobody|no one)|(?:alone with|only me here|just me here)"],
+  ["alone", "(?:i am|we are|am|living|live|i m) (?:{adv} |here |all |at home |in here )*(?:alone|by myself|on my own)|nobody (?:else )?(?:is )?(?:here|with me|around)|no one (?:else )?(?:is )?(?:here|with me|around)|there is (?:nobody|no one)|(?:alone with|only me here|just me here)"],
   ["helper-here", "(?:he|she|they|who|and) (?:will|can|is going to|wants to|want to) help(?: me| us)?$|(?:husband|wife|neighbour|neighbor|friend|brother|sister|son|daughter|colleague|somebody|someone|man|woman) (?:s |is |has |now |just )*(?:here|with me)(?: now| and| he| she| to| who| too)|(?:somebody|someone|a man|a woman|neighbour|neighbor|friend|brother|sister|people|ladies|men|they|she|he|we|son|husband|wife|\\w+) (?:is |are |has |have |can |will |got |now |here |came |come |just |to |and |{adv} )*(?:helping|help) (?:me|him|her|us|already|now|with)(?! please)|got people helping|(?:neighbour|friend|someone|somebody|brother|sister) (?:has |is |just )*(?:come|came|arrived|here)|(?:swapped|taking turns|take turns|took over|takes over|taken over)"],
   ["doctor-here", "(?:there is |here is |we have |i found |a |the |found |got )+(?:doctor|nurse|medic|paramedic|medical student|midwife)(?: is)?(?: here| with| came| has| just| who| arrived| next| on)?|(?:he|she|i) (?:is|am) a (?:doctor|nurse|medic)|(?:doctor|nurse) (?:is |has )?(?:here|come|arrived)"],
   ["aed-here", "(?:brought|brings|bringing|found|got|fetched|has|have|with|here is) (?:me |us |a |an |the |it |one |to )*defibrillator|defibrillator (?:is |has |s |just |now |{adv} )*(?:here|arrived|come|there|open|on|ready)|(?:have|got|brought|brings|bring|found|with|has|open|opened) (?:me |us |a |an |the |it )*defibrillator"],

@@ -227,15 +227,34 @@ def wrong(want, got, lang, marks=True):
     return d[-1] / max(1, len(a))
 
 
-def pitch(x):
-    import librosa
+def top(row, i):
+    while i + 1 < len(row) and row[i + 1] > row[i]:
+        i += 1
+    return i
 
-    f, _, _ = librosa.pyin(np.asarray(x), fmin=65, fmax=520, sr=16000, frame_length=1024, hop_length=320)
-    f = f[~np.isnan(f)]
-    if len(f) < 5:
+
+def pitch(x):
+    """The middle height of the voice in Hz, and how far it goes up and down, in semitones."""
+    w, hop = 1024, 320
+    x = np.asarray(x, dtype=np.float64)
+    if len(x) < w * 4:
         return 0, 0
-    s = 12 * np.log2(f / np.median(f))
-    return round(float(np.median(f))), round(float(np.percentile(s, 90) - np.percentile(s, 10)), 1)
+    f = np.lib.stride_tricks.sliding_window_view(x, w)[::hop] * np.hanning(w)
+    loud = np.sqrt((f**2).mean(1))
+    f = f[loud > loud.max() * 0.08]
+    # How much each piece is like itself a little later, corrected for the window.
+    ac = np.fft.irfft(np.abs(np.fft.rfft(f, 2 * w)) ** 2)[:, :w]
+    wc = np.fft.irfft(np.abs(np.fft.rfft(np.hanning(w), 2 * w)) ** 2)[:w]
+    a, b = 16000 // 500, 16000 // 65
+    r = (ac / ac[:, :1])[:, a:b] / (wc / wc[0])[a:b]
+    best = r.max(1)
+    # The first peak that is nearly as high as the highest, or it would fall by an octave.
+    at = np.array([a + top(row, np.flatnonzero(row >= 0.9 * m)[0]) for row, m in zip(r, best)])
+    hz = 16000 / at[best > 0.55]
+    if len(hz) < 5:
+        return 0, 0
+    s = 12 * np.log2(hz / np.median(hz))
+    return round(float(np.median(hz))), round(float(np.percentile(s, 90) - np.percentile(s, 10)), 1)
 
 
 # ---------------------------------------------------------------- The work
