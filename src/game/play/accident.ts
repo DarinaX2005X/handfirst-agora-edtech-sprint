@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SHOUTS, type Facts, type StateId } from "@/lessons/rules";
-import type { Actor } from "../people/actor";
+import type { Actor, Task } from "../people/actor";
 import { between, hold, through } from "../people/moves";
 import { ends } from "../people/poses";
 import { BONE, stance, type Stance } from "../people/rig";
@@ -17,6 +17,8 @@ const WOUND = { x: -0.04, z: -0.52 };
 const SELLER = { x: -1.05, z: 3.75, yaw: 0.9 };
 /** Where she lies when the pain has been too much. */
 const FAINTS = { x: -1.32, z: 3.72, yaw: 0 };
+/** Where her hat ends up: on its rim beside the table. Its own place is that of a head 1.6 metres high. */
+const HAT = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.12, 0.7, 0.05)).multiply(new THREE.Matrix4().makeTranslation(0, -1.6, 0)).premultiply(new THREE.Matrix4().makeTranslation(-2.5, 0.02, 4.15));
 /** Seconds after which somebody else sees it, and after which it has been overlooked. */
 const SEEN = 22;
 const OVERLOOKED = 55;
@@ -214,6 +216,7 @@ export class Accident extends Run {
       a.cheer = 0;
       a.gaze = { x: 0.4, y: 0.6, z: 3.6 };
     }
+    this.later(19, () => this.closeIn());
     const plan: [string, string, number][] = [["tobacco-on-wound", "cook", 24], ["take-my-motorbike", "driver", 40], ["let-me-see", "eater", 56], ["loosen-tourniquet", "filmer", 90]];
     for (const [id, who, at] of plan) {
       const shout = SHOUTS.find((q) => q.id === id);
@@ -422,7 +425,7 @@ export class Accident extends Run {
     this.errands.set("kit", id);
     this.selected = null;
     this.speak(id, A.yesKit, 2.2);
-    a.order({ go: [-5.6, 0.95], speed: 3 }, { face: () => [-5.6, -2.2] }, { run: () => this.speak("pharmacist", A.pharmacyYes, 3.6, "shout") }, { move: hold("asking", 0.8), for: 2.2 }, { go: this.at(-0.95, -0.85), speed: 3 }, {
+    const lays: Task[] = [{
       run: () => {
         const [x, z] = this.at(-0.62, -0.78);
         this.bag = s.loose.bag = { x, z, yaw: 0.5 };
@@ -432,10 +435,36 @@ export class Accident extends Run {
         this.fetched = true;
         this.speak(id, A.kitHere, 2.6, "shout");
       },
-    }, { go: [this.frame.x - 1.2, 2.2], speed: 1.2 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold("standOther", 0.3), for: 900 });
+    }, { go: [this.frame.x - 1.2, 2.2], speed: 1.2 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold("standOther", 0.3), for: 900 }];
+    a.order({ go: [-5.6, 0.95], speed: 3 }, { face: () => [-5.6, -2.2] }, { run: () => this.speak("pharmacist", A.pharmacyYes, 3.6, "shout") }, { move: hold("asking", 0.8), for: 2.2 }, { go: [this.frame.x - 2.6, 2.2], speed: 3 }, {
+      run: () => {
+        if (!this.crowded) {
+          a.order({ go: this.at(-0.95, -0.85), speed: 3 }, ...lays);
+          return;
+        }
+        // Whoever stands around to look stands in the way of what is needed.
+        this.speak(id, A.letThrough, 2.6, "shout");
+        a.order({ move: hold("shouting", 0.7), for: 3.2 }, { go: this.at(-0.95, -0.85), speed: 0.9 }, ...lays);
+      },
+    });
     this.touch();
   }
   private fetched = false;
+
+  /** They mean no harm. They only want to see, and come closer and closer. */
+  private crowded = false;
+  private closeIn() {
+    if (this.errands.has("space") || this.phase !== "down") return;
+    this.crowded = true;
+    const s = this.stage;
+    const near: [string, number, number, "filming" | "leaning" | "afraid" | "standOther"][] = [["filmer", -0.12, 0.92, "filming"], ["eater", -1.05, -0.62, "leaning"], ["friend", -1.35, -0.1, "afraid"], ["cook", 0.95, 0.78, "leaning"]];
+    for (const [id, x, z, pose] of near) {
+      if ([...this.errands.values()].includes(id) || this.presser?.id === id || this.her.helper === id) continue;
+      s.actors.get(id)!.order({ go: this.at(x, z), speed: 0.9 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold(pose, 0.6), for: 900 });
+    }
+    this.speak("filmer", A.letSee, 2.6);
+    this.touch();
+  }
 
   private seatPresser(id: string) {
     const a = this.stage.actors.get(id)!;
@@ -502,8 +531,8 @@ export class Accident extends Run {
   private coveredAt = -1;
 
   protected get facts(): Partial<Facts> {
-    // He was thrown from a motorbike; she only jumped aside.
-    return { fell: this.about === null };
+    // He was thrown from a motorbike; she only jumped aside. And her time is not his.
+    return this.about ? { fell: false, seconds: this.clock - this.silentAt } : { fell: true };
   }
 
   /** Something that is done for her, judged by what is known about her. */
@@ -518,6 +547,7 @@ export class Accident extends Run {
   /** Pain can be too much. It makes no noise at all: her voice is simply missing. */
   private fallSilent() {
     this.silentAt = this.clock;
+    this.hat(true);
     const a = this.seller;
     this.bubbles = this.bubbles.filter((b) => b.who !== "seller");
     a.order();
@@ -534,6 +564,14 @@ export class Accident extends Run {
       this.send(helper ?? "cook");
     });
     this.touch();
+  }
+
+  /** Her hat rolls away when she falls, and one sees her face. */
+  private hat(off: boolean) {
+    const { dropped, lying } = this.stage;
+    dropped[off ? "add" : "delete"]("seller palmHat");
+    lying.length = 0;
+    if (off) lying.push({ what: "palmHat", at: HAT });
   }
 
   private get nobodyWithHer() {
@@ -575,9 +613,13 @@ export class Accident extends Run {
 
   private askHer() {
     this.forHer("shake-and-shout", A.shakeSaid);
+    this.stage.eyes.face(FAINTS.yaw - 0.36, -1.12, 0.9);
     this.stage.me.play(hold("shaking", 2.4), 0.35);
     this.speak("me", A.meHer, 2.4, "me");
-    this.near(W.shaking, 2.4, () => (this.her.asked = true));
+    this.near(W.shaking, 2.4, () => {
+      this.her.asked = true;
+      this.stage.eyes.face(FAINTS.yaw - 0.15, -0.96, 0.9);
+    });
   }
 
   private lookAtHer() {
@@ -711,8 +753,9 @@ export class Accident extends Run {
     this.stage.dropped[fallen ? "add" : "delete"]("seller baskets");
     loose.basketsAt = fallen ? this.baskets : [];
     loose.bag = past(this.kitAt) ? this.bag : null;
-    loose.cover = past(this.coveredAt) ? this.jacket : null;
     this.trace(vital, past(this.firstPress), past(this.bindAt));
+    if (!past(this.coveredAt)) loose.cover = null;
+    this.hat(past(this.silentAt));
     if (at < this.fallAt) loose.pool = null;
   }
 
@@ -807,6 +850,11 @@ export class Accident extends Run {
     this.speak("me", A.meTalk, 2.8, "me");
     this.stage.eyes.attend(this.spot(-0.44, 0.2, 0), 2.4, 0.8);
     this.later(2.4, () => this.body.awake && this.speak("rogue", this.body.blood < 0.74 ? A.riderCold : A.riderThanks, 2.6));
+  }
+
+  protected errand(id: string, what: "call" | "aed" | "meet" | "space") {
+    super.errand(id, what);
+    if (what === "space") this.crowded = false;
   }
 
   protected personOffers(add: Add, step: string) {

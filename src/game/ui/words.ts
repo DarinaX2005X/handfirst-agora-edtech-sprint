@@ -46,6 +46,8 @@ export const UI = {
   stopSpeaking: t("Microphone off", "Tắt micro"),
   you: t("You", "Bạn"),
 
+  knewAfter: t("After {n} seconds of talking the ambulance knew where to go.", "Nói {n} giây thì xe cấp cứu biết phải tới đâu."),
+  oneWay: t("One good way to say it all:", "Nói gọn một hơi thì vầy:"),
   seconds: t("s", "giây"),
   most: t("What would have helped most", "Điều giúp được nhiều nhất"),
   nothing: t("Nothing important was missing", "Không thiếu điều gì quan trọng"),

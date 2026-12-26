@@ -183,7 +183,9 @@ export class Actor {
       else if ("move" in t) this.play(t.move, t.fade);
       else if ("run" in t) t.run();
     }
-    const t = this.task!;
+    // What has just been run may have given new orders: they begin with the next picture.
+    const t = this.task;
+    if (!t) return;
     this.spent += dt;
     let done = false;
     if ("go" in t) done = !this.walking;

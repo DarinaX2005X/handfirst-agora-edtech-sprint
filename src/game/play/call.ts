@@ -15,6 +15,9 @@ export type CallWorld = {
   changed(): void;
 };
 
+/** After how many seconds the ambulance knew where to go, and one good way to say it all. */
+export type Told = { after: number | null; better: string };
+
 const RINGS = 2.2;
 const both = (s: string): Text => ({ en: s, vi: s });
 
@@ -130,12 +133,22 @@ export class Call {
     }
   }
 
+  /** How well it was told, once the call is over. Null when nobody ever answered it. */
+  told: Told | null = null;
+
   /** The call is over for good: the ear is closed, and nothing opens it again. */
   end() {
     if (this.stage === "ended") return;
     this.listen(false);
+    const spoke = this.stage === "talk";
     this.stage = "ended";
     for (const f of this.off.splice(0)) f();
+    if (spoke) {
+      // The first time the dispatcher asks to stay on the line. Nobody is there to hear it any more.
+      if (this.talk.hangUp() === "stay") this.talk.hangUp();
+      const r = this.talk.call.state.review;
+      if (r) this.told = { after: r.placeAfter === null ? null : Math.round(r.placeAfter / 1000), better: r.better };
+    }
     this.talk.close();
     this.world.changed();
   }

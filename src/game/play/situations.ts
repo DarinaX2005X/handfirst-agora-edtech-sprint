@@ -32,6 +32,7 @@ export const CALLS: Record<EmergencyId, Situation> = {
   "cardiac-arrest": {
     ...street,
     id: "game-arrest",
+    better: t("I am at {place}. A man of about sixty has collapsed. He does not answer and only gasps now and then.", "Tôi ở {place}. Có chú khoảng sáu mươi tuổi ngã quỵ, gọi không trả lời, lâu lâu mới ngáp một cái."),
     who: t("a man", "một chú"),
     he: "chú ấy",
     truth: { place: PLACE, happened: ["collapse"], awake: "no", breathing: "odd", people: 1, age: adult(60), bleeding: "none", danger: [] },
@@ -54,6 +55,7 @@ export const CALLS: Record<EmergencyId, Situation> = {
   choking: {
     ...table,
     id: "game-choking",
+    better: t("I am at {place}. A man of about thirty is choking on food. He is awake, but he cannot speak, cough or breathe.", "Tôi ở {place}. Có anh khoảng ba mươi tuổi mắc nghẹn đồ ăn. Còn tỉnh nhưng không nói, không ho, không thở được."),
     form: "m",
     who: t("a man", "một anh"),
     he: "anh ấy",
@@ -82,6 +84,7 @@ export const CALLS: Record<EmergencyId, Situation> = {
   bleeding: {
     ...crash,
     id: "game-crash",
+    better: t("I am at {place}. A motorbike has crashed, two people are hurt. One is awake and bleeds heavily from the forearm. Motorbikes are still driving past us.", "Tôi ở {place}. Xe máy bị tai nạn, hai người bị thương. Một người còn tỉnh, cẳng tay chảy máu nhiều. Xe vẫn chạy sát bên."),
     who: t("a rider", "một anh chạy xe"),
     he: "anh ấy",
     truth: { place: PLACE, happened: ["traffic", "bleeding"], awake: "yes", breathing: "yes", people: 2, age: adult(30), bleeding: "heavy", danger: ["traffic"] },

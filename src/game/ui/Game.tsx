@@ -21,7 +21,7 @@ import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
 import { End } from "./End";
 import styles from "./Game.module.css";
-import { Hud, inOrder, type Hung } from "./Hud";
+import { HEAD, Hud, inOrder, type Hung } from "./Hud";
 import { UI } from "./words";
 
 /** The most pixels one picture may have; fewer when the device cannot keep up. */
@@ -98,6 +98,7 @@ export function Game() {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(most / (w * h)));
       stage.picture.size(w * ratio, h * ratio);
       stage.wide = w / h > 1.1;
+      stage.fingers = matchMedia("(pointer: coarse)").matches;
       canvas.style.cssText = `position:absolute;left:0;top:0;max-width:none;width:${(studio.size.w * w) / stage.picture.width}px;height:${(studio.size.h * h) / stage.picture.height}px`;
     };
     const shape = new ResizeObserver(() => (asked = true));
@@ -385,6 +386,10 @@ const puts: Put[] = [];
 /** Carries words and buttons to where they belong in the picture, and keeps them from lying on one another. */
 function hang(stage: Theatre, hung: Hung, w: number, h: number) {
   puts.length = 0;
+  // A question or a guiding word at the upper edge needs its room as well.
+  const head = document.getElementById(HEAD);
+  const roof = head?.childElementCount ? head.offsetTop + head.offsetHeight + 12 : 0;
+  const left = head ? head.offsetLeft - head.offsetWidth / 2 : 0;
   for (const [el, t] of hung) {
     let at = t.at;
     if (t.who) {
@@ -414,7 +419,8 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
     el.toggleAttribute("data-away", !inside);
     const slabs = !t.who;
     x = Math.min(w - ew / 2 - 14, Math.max(ew / 2 + 14, x));
-    y = Math.min(h - eh / 2 - (slabs ? 96 : 150), Math.max(eh / 2 + (slabs ? 84 : 76), y));
+    const low = roof && x + ew / 2 > left && x - ew / 2 < left + head!.offsetWidth ? Math.max(76, roof) : slabs ? 84 : 76;
+    y = Math.min(h - eh / 2 - (slabs ? 96 : 150), Math.max(eh / 2 + low, y));
     puts.push({ el, x, y, w: ew, h: eh, slabs });
   }
   puts.sort((a, b) => Number(b.slabs) - Number(a.slabs) || a.y - b.y);
@@ -429,7 +435,7 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
         free = false;
         const side = a.x + (a.x < b.x ? -ox : ox);
         const room = side > a.w / 2 + 8 && side < w - a.w / 2 - 8;
-        if (oy < ox || !room) a.y += a.y < b.y && a.y - oy > a.h / 2 + 76 ? -oy : oy;
+        if (oy < ox || !room) a.y += a.y < b.y && a.y - oy > a.h / 2 + Math.max(76, roof) ? -oy : oy;
         else a.x = side;
       }
     }

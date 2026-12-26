@@ -230,6 +230,9 @@ function Line({ phone }: { phone: PhoneView }) {
   );
 }
 
+/** What stands at the upper edge. The words in the picture keep out of its way. */
+export const HEAD = "game-head";
+
 /** Buttons in the order in which the number keys choose them. */
 export function inOrder(options: Option[]) {
   const groups: Option[][] = [];
@@ -264,7 +267,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
           {text(view.since)}
         </p>
       )}
-      <div className={styles.head}>
+      <div id={HEAD} className={styles.head}>
         {view.guide && <p key={view.guide.en} className={styles.guide} aria-live="polite">{text(view.guide)}</p>}
         {view.question && (
           <section className={styles.question} data-tall={view.question.tall || undefined}>

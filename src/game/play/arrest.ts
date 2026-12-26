@@ -266,7 +266,7 @@ export class Arrest extends Run {
   }
 
   protected guide(): Text | null {
-    if (this.phase === "before") return W.gWait;
+    if (this.phase === "before") return (this.stage.fingers ? W.gWaitTouch : W.gWait);
     if (this.phase !== "down" || this.now - this.fallAt < 3 || this.question || this.mode === "busy") return null;
     switch (this.step()) {
       case "look": return W.gLook;
@@ -282,7 +282,7 @@ export class Arrest extends Run {
       case "swap": return W.gSwap;
       case "machine": return W.gMachine;
       case "clear": return W.gClear;
-      default: return this.mode !== "push" ? W.gKeep : this.hands.pushes.length < 10 ? W.gRhythm : null;
+      default: return this.mode !== "push" ? W.gKeep : this.hands.pushes.length < 10 ? (this.stage.fingers ? W.gRhythmTouch : W.gRhythm) : null;
     }
   }
 }

@@ -92,6 +92,8 @@ export const W = {
 
   /* the guide on the easy level */
   gWait: t("You are on the way home. Drag to look around, click where you want to go.", "Bạn đang trên đường về. Kéo để nhìn quanh, bấm vào chỗ muốn tới."),
+  gWaitTouch: t("You are on the way home. Drag to look around, tap where you want to go.", "Bạn đang trên đường về. Kéo để nhìn quanh, chạm vào chỗ muốn tới."),
+  gRhythmTouch: t("Tap anywhere with the beat, almost twice a second.", "Chạm vào màn hình theo nhịp, gần hai lần mỗi giây."),
   gLook: t("Look for danger first, then go to him.", "Nhìn quanh coi có nguy hiểm không, rồi tới gần."),
   gGo: t("Go to him.", "Tới chỗ chú ấy."),
   gShake: t("Does he answer? Shake his shoulders and ask loudly.", "Chú ấy có trả lời không? Lay vai và hỏi thật to."),
@@ -247,6 +249,8 @@ export const A = {
   riderThanks: t("I hear you...", "Tui nghe..."),
   yesTraffic: t("I park across the road. Nobody gets past me!", "Để tui đứng chặn. Không ai qua được!"),
   yesKit: t("The pharmacy! I am running!", "Nhà thuốc! Tui chạy liền!"),
+  letThrough: t("Let me through! Let me through!", "Cho tui qua! Tránh ra cho tui qua!"),
+  letSee: t("Move a bit, I cannot see anything.", "Xích qua chút, tui không thấy gì hết."),
   kitHere: t("Gauze, and a real tourniquet!", "Gạc đây, có ga rô thiệt luôn!"),
   pharmacyYes: t("Take the whole bag! The tourniquet is in the side pocket.", "Lấy nguyên cái túi đi! Ga rô ở ngăn bên hông."),
   yesPress: t("My hands are on yours. Now?", "Tay tui trên tay em rồi. Giờ hả?"),

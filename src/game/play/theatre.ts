@@ -85,6 +85,8 @@ export class Theatre {
   rainGoal = 0;
   /** Whoever no longer carries what they came with. */
   readonly dropped = new Set<string>();
+  /** Hats and bags that lie about on their own. */
+  readonly lying: { what: Worn; at: THREE.Matrix4 }[] = [];
   phoneAt: THREE.Matrix4 | null = null;
   /** The motorbike of the ambulance, and that of the driver when he is on the way. */
   readonly visitors: { x: number; z: number; y: number; yaw: number; roll?: number; color: string; siren: boolean }[] = [];
@@ -181,6 +183,7 @@ export class Theatre {
     this.crumb = null;
     this.loose.reset();
     this.dropped.clear();
+    this.lying.length = 0;
     this.rainGoal = 0;
     this.traffic.halt = null;
     this.visitors.length = 0;
@@ -259,6 +262,7 @@ export class Theatre {
     for (const part of this.cast) for (const w of part.worn ?? []) if (this.wears(part.id, w.what)) this.wardrobe.wear(crowd, this.actors.get(part.id)!, w.what, w.color);
     if (this.phoneInHand) this.wardrobe.wear(crowd, this.me, "phone");
     if (this.phoneAt) this.wardrobe.lay("phone", this.phoneAt);
+    for (const l of this.lying) this.wardrobe.lay(l.what, l.at);
     this.wardrobe.end();
 
     this.traffic.draw(field, (herd) => {
@@ -327,6 +331,8 @@ export class Theatre {
   }
 
   phoneInHand = false;
+  /** Whether the player touches the picture instead of using a mouse and keys. */
+  fingers = false;
   /** Things that are only held while somebody does what they are for. */
   private wears(id: string, what: Worn) {
     if (this.dropped.has(`${id} ${what}`)) return false;

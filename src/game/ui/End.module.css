@@ -337,8 +337,12 @@
 }
 
 @media (max-width: 760px) {
+  /* The film stands above, its words and its line of time right below it, and then the rest. */
   .end {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
     padding: 46svh 0 0;
     overflow-y: auto;
     pointer-events: auto;
@@ -346,7 +350,17 @@
   }
 
   .end > section {
+    flex: none;
+    align-self: stretch;
     margin: 0 10px 10px;
+  }
+
+  .way {
+    order: -1;
+  }
+
+  .gap {
+    font-size: 0;
   }
 
   .caption {

@@ -919,7 +919,7 @@ export abstract class Run {
 
   protected dispatch() {
     if (this.crewAt !== null) return;
-    const way = this.level === "easy" ? 150 : this.level === "medium" ? 165 : 160;
+    const way = this.level === "easy" ? 150 : this.level === "medium" ? 150 : 115;
     this.crewAt = this.now + way - (this.errands.has("meet") ? 15 : 0);
   }
 
@@ -976,7 +976,7 @@ export abstract class Run {
       this.act("clear-space");
       this.speak(id, W.yesSpace, 3, "shout");
       a.order({ go: this.at(0.4, 1.75), speed: 1.8 }, { face: () => [this.frame.x - 3, this.frame.z + 0.2] }, { move: hold("keepingAway", 0.5), for: 900 });
-      for (const other of ["cook", "eater", "filmer", "granny"]) {
+      for (const other of ["cook", "eater", "filmer", "granny", "friend", "mechanic"]) {
         const o = s.actors.get(other)!;
         if (other === id || this.pusher?.id === other || [...this.errands.values()].includes(other)) continue;
         const dx = o.root.x - this.frame.x, dz = o.root.z - this.frame.z;
@@ -1175,7 +1175,7 @@ export abstract class Run {
     }
     this.speak("crew", this.greeting, 4);
     // Everybody has waited for them, so the eyes go there for a moment, whatever the hands do.
-    s.eyes.attend([this.frame.x + 0.6, 1.2, 4.6], this.mode === "push" ? 1.6 : 3, 0.85);
+    s.eyes.attend([this.frame.x + 0.6, 1.2, 4.6], this.mode === "push" ? 1.4 : 3, 0.85);
     const p = this.pusher;
     if (p && !p.on) {
       this.pusher = null;
@@ -1243,7 +1243,9 @@ export abstract class Run {
     const { first, guess, done } = this.report();
     this.speak("crew", W.crewAsk, 4);
     const [cx, cz] = this.at(-0.42, 0.45);
-    this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
+    // With the hands on the chest their faces are too near to be looked at.
+    if (this.mode === "push") this.stage.eyes.lift(2.4);
+    else this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
     const fact = (id: HandoverFact["id"]) => HANDOVER.find((f) => f.id === id)!;
     const ask = (title: Text, right: Text, wrong: Text[], id: HandoverFact["id"], next: () => void) => {
       const since = this.now;

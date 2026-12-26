@@ -12,6 +12,7 @@ import { DONE } from "./acts";
 import styles from "./End.module.css";
 import { UI } from "./words";
 
+const fillText = (sentence: string, n: string) => sentence.replace("{n}", n);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const VERDICT = { "too-late": UI.late, "too-early": UI.early, useless: UI.useless, harmful: UI.harmful, missed: UI.missed } as const;
 
@@ -95,6 +96,8 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   };
 
   const c = now < 0 ? null : entries[now];
+  // At the moment of the own call one hears how it can be said.
+  const told = c?.act === "call-ambulance" && c.verdict !== "missed" ? (run.call?.told ?? null) : null;
   const m = sum.most;
   const lesson = m ? lessonAt(m.skill) : null;
   return (
@@ -138,7 +141,14 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
             {text(c ? (c.label ?? DONE[c.act]!) : sum.opening)}
             {c && c.verdict !== "right" && <i>{text(VERDICT[c.verdict])}</i>}
           </h2>
-          {c?.why && <p>{text(c.why)}</p>}
+          {told ? (
+            <p>
+              {told.after !== null && `${fillText(text(UI.knewAfter), String(told.after))} `}
+              {text(UI.oneWay)} <q>{told.better}</q>
+            </p>
+          ) : (
+            c?.why && <p>{text(c.why)}</p>
+          )}
         </div>
         <div className={styles.line}>
           <button

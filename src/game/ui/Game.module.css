@@ -1004,16 +1004,23 @@
     top: 122px;
   }
 
+  /* Above the buttons, over the own forearms: the guide and the rhythm keep the upper half. */
   .afar {
-    top: 122px;
+    left: 12px;
     right: 12px;
-    bottom: auto;
-    width: min(250px, 62vw);
+    bottom: 112px;
+    width: auto;
+    gap: 7px;
   }
 
   .afar .fromFar,
   .afar .answers button {
+    max-width: none;
     font-size: 15px;
+  }
+
+  .afar .answers {
+    gap: 7px;
   }
 
   .beat {
