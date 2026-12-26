@@ -2,7 +2,6 @@
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Lesson } from "@/lessons/types";
-import { finished, keep } from "@/lib/runs";
 import { chime, wakeSound } from "@/lib/sound";
 import { loadExample } from "@/practice";
 import { PRACTICES } from "@/practice/info";
@@ -172,13 +171,6 @@ type Frame = {
 function Running({ practice, state, picture, back, again, stop, example, aspect, cover, live }: Frame) {
   const words = useWords();
   const t = words.practice;
-  const kept = useRef<unknown>(null);
-  useEffect(() => {
-    if (example || !state.result || kept.current === state.result) return;
-    kept.current = state.result;
-    // A practice that ends with a question is kept with the answer to it.
-    if (finished(state.result)) keep(state.result);
-  }, [state.result, example]);
 
   if (state.stage === "finished" && state.result)
     return <Result result={state.result} example={example} again={again ?? (() => void practice.again())} back={back} />;

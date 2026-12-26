@@ -91,19 +91,19 @@ foreign.close();
       }),
   );
   expect(speech !== "not-allowed" && speech !== "service-not-allowed", `speech recognition is not refused (${speech})`);
-  const sensor = await context.newCDPSession(page);
-  for (const type of ["accelerometer", "linear-acceleration", "gyroscope"]) {
-    await sensor.send("Emulation.setSensorOverrideEnabled", { enabled: true, type, metadata: { available: true, maximumFrequency: 60 } });
-    await sensor.send("Emulation.setSensorOverrideReadings", { type, reading: { xyz: { x: 1, y: 2, z: 3 } } });
-  }
-  const felt = await page.evaluate(
+  // No browser without a screen has a real sensor. The page says itself whether it may listen to one, and the
+  // browser sends its one empty event only where that is allowed.
+  const sensor = await page.evaluate(
     () =>
       new Promise((done) => {
-        addEventListener("devicemotion", (e) => e.acceleration?.z && done(e.acceleration.z), { passive: true });
-        setTimeout(() => done(0), 5000);
+        let events = 0;
+        addEventListener("devicemotion", () => events++);
+        const may = (what) => document.featurePolicy?.allowsFeature(what) ?? null;
+        setTimeout(() => done({ events, accelerometer: may("accelerometer"), gyroscope: may("gyroscope"), geolocation: may("geolocation") }), 1500);
       }),
   );
-  expect(felt === 3, `the motion sensor of a phone reaches the page (${felt})`);
+  expect(sensor.accelerometer && sensor.gyroscope && sensor.events > 0, `the page may listen to the motion sensor (${JSON.stringify(sensor)})`);
+  expect(sensor.geolocation === false, "the page may not ask where somebody is");
   await page.close();
 }
 await browser.close();

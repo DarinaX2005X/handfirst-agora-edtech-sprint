@@ -41,7 +41,7 @@ export function runs(): Run[] {
 }
 
 /** `good` is given where only the learner can say how it went. */
-export function keep(result: PracticeResult, good?: boolean): void {
+export function keep(result: PracticeResult, good?: boolean): Run {
   const run: Run = {
     practice: result.practice,
     at: Date.now(),
@@ -55,4 +55,11 @@ export function keep(result: PracticeResult, good?: boolean): void {
   } catch {
     // A private window may refuse to keep anything; the practice itself does not need it.
   }
+  return run;
+}
+
+/** Deletes every practice from this device, the ones of older versions included. */
+export function forgetRuns(): void {
+  for (const key of [KEY, "handfirst.runs", "handfirst.runs.1"]) localStorage.removeItem(key);
+  dispatchEvent(new Event("handfirst-runs"));
 }

@@ -61,6 +61,8 @@ export function build(name: string, make: (step: (part: number) => void) => Prom
 
 export function onArrival(listener: Listener) {
   listeners.add(listener);
+  // A page without anything to prepare opens at once. All sections have announced themselves by now.
+  if (!running && !waiting.length && !progress.open) progress = { part: 1, name: null, open: true };
   listener(progress);
   return () => {
     listeners.delete(listener);

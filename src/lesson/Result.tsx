@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Offer } from "@/class/Offer";
 import { after, answered } from "@/lessons/after";
 import { finished, keep, type Run, runs } from "@/lib/runs";
@@ -28,14 +28,18 @@ export function Result({ result, example, again, back }: Props) {
   const r = t.result;
   const told = after(result, example);
   const [before, setBefore] = useState<Run | null>(null);
+  /** The run as it was kept. A practice the site only leads is kept once the question is answered. */
+  const [run, setRun] = useState<Run | null>(null);
+  const seen = useRef<PracticeResult | null>(null);
   useEffect(() => {
-    if (example) return;
-    // This run is the newest one when it was kept, so the one before it is the last time.
-    const show = setTimeout(() => {
-      const all = runs().filter((x) => x.practice === result.practice);
-      setBefore((finished(result) ? all.at(-2) : all.at(-1)) ?? null);
+    if (example || seen.current === result) return;
+    seen.current = result;
+    const last = runs().filter((x) => x.practice === result.practice).at(-1) ?? null;
+    const own = result.way !== "led" && finished(result) ? keep(result) : null;
+    setTimeout(() => {
+      setBefore(last);
+      setRun(own);
     }, 0);
-    return () => clearTimeout(show);
   }, [example, result]);
   const group = (mood: "good" | "change" | "unknown") =>
     told.all.filter((x) => x.mood === mood && x.id !== told.first.id).map((x) => text(x.text));
@@ -67,8 +71,8 @@ export function Result({ result, example, again, back }: Props) {
           ))}
         </dl>
       </header>
-      {!example && <Offer result={result} />}
-      {result.ask && !example && <Ask result={result} />}
+      {!example && <Offer result={result} run={run} />}
+      {result.ask && !example && <Ask result={result} kept={setRun} />}
       {result.reps.length > 5 && <Beats reps={result.reps} label={words.board.beats} />}
       <div className={styles.columns}>
         {change.length > 0 && <Sentences title={r.change} look={styles.change} items={change} />}
@@ -94,7 +98,7 @@ export function Result({ result, example, again, back }: Props) {
 }
 
 /** What nothing here can see: the learner says it, and gets the one sentence that helps. */
-function Ask({ result }: { result: PracticeResult }) {
+function Ask({ result, kept }: { result: PracticeResult; kept: (run: Run) => void }) {
   const text = useText();
   const say = useSay();
   const [answer, setAnswer] = useState<AnswerCode | null>(null);
@@ -113,7 +117,7 @@ function Ask({ result }: { result: PracticeResult }) {
               tone="floor"
               onClick={() => {
                 setAnswer(a);
-                if (result.way === "led" && finished(result)) keep(result, a === "yes");
+                if (result.way === "led" && finished(result)) kept(keep(result, a === "yes"));
               }}
             >
               {say.answer[a]}

@@ -1,5 +1,5 @@
 import type { Topic } from "@/lessons/checks/types";
-import { runs } from "./runs";
+import { forgetRuns, runs } from "./runs";
 
 /** Something the learner has really done: a lesson to its end, a practice, a call or a short check. It stays in this browser. */
 export interface Mark {
@@ -40,10 +40,10 @@ export function marks(): Mark[] {
   return [...kept(), ...runs().map((r): Mark => ({ topic: r.practice, at: r.at, how: "practice", good: r.good }))].sort((a, b) => a.at - b.at);
 }
 
+/** Deletes everything the site knows of the learner on this device: lessons, checks, calls and practices. */
 export function forget(): void {
   localStorage.removeItem(KEY);
-  localStorage.removeItem("handfirst.runs.2");
-  dispatchEvent(new Event("handfirst-runs"));
+  forgetRuns();
 }
 
 export interface Fresh {
