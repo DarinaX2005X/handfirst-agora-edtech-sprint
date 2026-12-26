@@ -57,8 +57,8 @@ export const recoveryPosition: Lesson = {
       name: text("Near arm", "Tay phía bạn"),
       title: text("The near arm goes out", "Đưa tay phía bạn ngang ra"),
       line: said(
-        "Kneel beside him and straighten his legs. Take his glasses off. Lay the arm next to you out at a right angle, the elbow bent and the palm up.",
-        "Quỳ kế bên và duỗi thẳng hai chân anh ấy. Gỡ mắt kính ra. Đặt cánh tay phía bạn vuông góc với người, gập khuỷu tay, lòng bàn tay ngửa lên.",
+        "First make him ready to roll: his glasses come off, his legs lie stretched out. You kneel at his side. The arm on your side goes out from the shoulder, bent as if he were waving, the palm to the ceiling.",
+        "Chuẩn bị cho dễ lật: gỡ mắt kính, để hai chân anh ấy duỗi ra. Bạn quỳ bên cạnh. Cánh tay phía bạn thì đưa ngang vai, gập lại như đang giơ tay chào, lòng bàn tay hướng lên trần.",
         "sja-recovery",
       ),
       say: text("The arm next to you out to the side, palm up.", "Tay anh ấy ở phía bạn: đưa ngang ra, lòng bàn tay ngửa."),
@@ -71,8 +71,8 @@ export const recoveryPosition: Lesson = {
       name: text("Far hand", "Tay bên kia"),
       title: text("The hand to the cheek", "Áp bàn tay lên má"),
       line: said(
-        "Bring the other arm across his chest. Lay the back of his hand against the cheek next to you and hold it there.",
-        "Kéo tay bên kia vắt qua ngực. Áp mu bàn tay đó vào má anh ấy, bên má gần bạn, rồi giữ yên.",
+        "Now bring his far arm over to your side. The back of that hand comes to rest on the cheek that faces you, and your hand stays on it.",
+        "Giờ kéo tay bên kia của anh ấy qua ngực về phía bạn. Để mu bàn tay đó nằm trên má anh ấy, bên má hướng về bạn, và tay bạn giữ luôn ở đó.",
         "sja-recovery",
       ),
       say: text("The back of his hand to the near cheek. Hold it.", "Áp mu bàn tay đó vào má anh ấy, bên má gần bạn. Giữ yên."),
@@ -85,8 +85,8 @@ export const recoveryPosition: Lesson = {
       name: text("Far knee", "Co đầu gối"),
       title: text("The far knee goes up", "Co đầu gối bên kia lên"),
       line: said(
-        "With your free hand pull the far knee up until the foot stands flat on the ground. This leg will help you to turn him.",
-        "Tay còn lại kéo đầu gối bên kia lên tới khi bàn chân đặt bằng xuống sàn. Cái chân này là đòn bẩy của bạn.",
+        "Your other hand reaches over to the far leg and draws the knee up, until the sole of the foot is on the floor. The leg is your lever: it will do most of the turning.",
+        "Tay còn lại với qua chân bên kia, co đầu gối lên cho bàn chân đạp xuống sàn. Cái chân đó là đòn bẩy, lát nữa nó giúp bạn lật.",
         "sja-recovery",
       ),
       say: text("Pull the far knee up, foot flat on the ground.", "Co đầu gối bên kia lên, bàn chân đặt bằng xuống sàn."),

@@ -8,7 +8,7 @@ import http from "node:http";
 import { chromium } from "playwright-core";
 
 const base = process.argv[2] ?? "http://localhost:3100";
-const PAGES = ["/", "/vi", "/call", "/vi/call", "/game", "/progress", "/lessons/cardiac-arrest", "/lessons/defibrillator", "/vi/lessons/bleeding", "/lessons/onto-the-side", "/practice-lab", "/trainers", "/together", "/nothing"];
+const PAGES = ["/", "/vi", "/call", "/vi/call", "/game", "/progress", "/lessons/cardiac-arrest", "/lessons/defibrillator", "/vi/lessons/bleeding", "/lessons/onto-the-side", "/practice-lab", "/trainers", "/together", "/vi/licences", "/nothing"];
 const WANTED = {
   "content-security-policy": ["frame-ancestors 'none'", "object-src 'none'", "default-src 'self'"],
   "permissions-policy": ["camera=(self)", "microphone=(self)", "geolocation=()"],

@@ -416,15 +416,25 @@ function Speed({ task, done }: Of<"pace">) {
   );
 }
 
+/** So long somebody sees what a wrong answer looks like, in milliseconds. */
+const LOOK = 2000;
+
 function Choose({ task, done }: Of<"choose">) {
   const say = useText();
   const t = useWords().lesson;
   const room = useRoom();
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
+  const right = useRef<number | null>(null);
+  const back = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(back.current), []);
   const pick = (i: number) => {
     const next = new Set(picked).add(i);
     setPicked(next);
     room?.picked?.(i);
+    // Whoever looks at a wrong answer after the right one does not leave with the wrong picture.
+    clearTimeout(back.current);
+    if (task.options[i].right) right.current = i;
+    else if (right.current !== null) back.current = setTimeout(() => room?.picked?.(right.current!), LOOK);
     if (task.options.every((o, k) => !o.right || next.has(k))) done();
   };
   const rights = task.options.filter((o) => o.right).length;

@@ -98,8 +98,8 @@ export const cardiacArrest: Lesson = {
         sources: ["sja-cpr", "msd-cpr"],
       },
       must: {
-        en: "If there is any doubt, start compressions.",
-        vi: "Hễ còn nghi ngờ thì ép tim ngay.",
+        en: "If you cannot tell, do not wait: start compressions.",
+        vi: "Nhìn không ra thì đừng chờ: ép tim ngay.",
         sources: ["rcuk-bls", "erc-everyone"],
       },
       say: { en: "Tilt the head. Look at the chest, ten seconds at most.", vi: "Ngửa đầu, nâng cằm. Nhìn ngực, tối đa mười giây." },

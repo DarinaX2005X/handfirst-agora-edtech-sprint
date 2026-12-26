@@ -88,7 +88,7 @@ describe("what must not be missed", () => {
     ["bleeding", "band", /5 to 7 cm from the wound, on the side towards the body, not on the elbow/],
     ["bleeding", "band", /somebody keeps pressing/],
     ["child-compressions", "answer", /Look around/],
-    ["child-compressions", "breath", /not sure/],
+    ["child-compressions", "breath", /do not wait/],
     ["child-compressions", "five-breaths", /does not rise/],
     ["baby-compressions", "answer", /Look around/],
     ["baby-compressions", "head", /something firm/],
@@ -97,7 +97,7 @@ describe("what must not be missed", () => {
     ["choking-baby", "face-down", /throat/],
     ["choking-baby", "pushes", /Never press on the belly/],
     ["back-blows", "next", /goes limp/],
-    ["cardiac-arrest", "breath", /any doubt/],
+    ["cardiac-arrest", "breath", /cannot tell/],
     ["cardiac-arrest", "depth", /Only for an adult/],
     ["defibrillator", "pads", /backing/],
   ])("stands in the open: %s, %s", (slug, id, words) => expect(open(slug, id)).toMatch(words));

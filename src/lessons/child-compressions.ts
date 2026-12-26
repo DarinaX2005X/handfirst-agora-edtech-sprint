@@ -66,7 +66,7 @@ export const childCompressions: Lesson = {
         "rcuk-children",
         "sja-child-cpr",
       ),
-      must: said("Do not press into the soft part below the chin. If you are not sure, act as if she did not breathe normally.", "Đừng ấn vào phần mềm dưới cằm. Nếu không chắc thì cứ coi như bé thở không bình thường.", "rcuk-children"),
+      must: said("Do not press into the soft part below the chin. If you cannot tell whether she breathes, do not wait: go on with the breaths.", "Đừng ấn vào phần mềm dưới cằm. Nhìn không ra bé còn thở hay không thì đừng chờ, thổi ngạt luôn.", "rcuk-children"),
       say: text("Tilt the head. Ear to the mouth, eyes on the chest.", "Ngửa nhẹ đầu. Tai kề miệng, mắt nhìn ngực, tối đa mười giây."),
       picture: "child-breath",
       task: {

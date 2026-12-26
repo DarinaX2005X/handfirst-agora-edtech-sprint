@@ -62,6 +62,9 @@ export function Footer() {
               </li>
             </>
           )}
+          <li>
+            <Way href="/licences">{t.licences}</Way>
+          </li>
         </ul>
       </nav>
       <div>

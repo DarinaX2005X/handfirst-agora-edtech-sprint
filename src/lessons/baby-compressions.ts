@@ -79,7 +79,7 @@ export const babyCompressions: Lesson = {
       name: text("Breath", "Nhịp thở"),
       title: text("Does it breathe normally?", "Bé thở bình thường không?"),
       line: said("Put your ear above the mouth and look along the chest. Take ten seconds at most.", "Kề tai sát miệng bé, mắt nhìn dọc theo ngực. Tối đa mười giây.", "sja-baby-check", "rcuk-children"),
-      must: said("If you have any doubt, act as if the breathing were not normal.", "Còn nghi ngờ thì cứ coi như bé thở không bình thường.", "rcuk-children"),
+      must: said("If you cannot tell, do not wait. Go on with the breaths.", "Nhìn không ra thì đừng chờ. Thổi ngạt cho bé luôn.", "rcuk-children"),
       say: text("Ear to the mouth, eyes on the chest. Ten seconds.", "Tai kề miệng, mắt nhìn ngực. Tối đa mười giây."),
       picture: "baby-breath",
       task: {

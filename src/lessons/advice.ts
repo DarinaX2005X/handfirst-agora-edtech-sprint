@@ -140,7 +140,7 @@ const list = {
     "relative",
     ["He is dead already. Leave him alone!", "Ảnh đi rồi. Thôi để ảnh yên đi!"],
     ["Not yet. We go on until the ambulance takes over.", "Chưa đâu. Mình ép tới khi xe cấp cứu tới thay."],
-    ["Go on until the crew takes over or tells you to stop. That decision is not yours and not the crowd's.", "Cứ ép tới khi nhân viên y tế vào thay hoặc cho ngưng. Chuyện đó không phải bạn hay đám đông quyết định."],
+    ["Go on until the crew steps in or says that it is enough. That decision is not yours and not the crowd's.", "Cứ ép tới khi nhân viên y tế vào thay hoặc cho ngưng. Chuyện đó không phải bạn hay đám đông quyết định."],
     "rcuk-first-aid",
   ),
   "take-a-rest": say(
@@ -195,7 +195,7 @@ const list = {
     "relative",
     ["Hold him by the feet and shake him!", "Nắm chân dốc ngược lên rồi lắc cho nó rớt ra!"],
     ["No shaking. Face down on my arm, and five blows.", "Đừng lắc. Để bé nằm sấp trên tay con rồi vỗ năm cái."],
-    ["Never hold a child upside down by the feet and never shake it.", "Không dốc ngược trẻ và không lắc trẻ."],
+    ["Never hold a child upside down by the feet and never shake it.", "Nắm chân dốc ngược hay lắc mạnh là hai việc đừng bao giờ làm với trẻ."],
     "skds-parents",
   ),
   "pat-gently": say(
