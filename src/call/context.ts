@@ -20,6 +20,10 @@ export interface Context {
   /** Something was already known about the breathing. */
   breathing: boolean;
   water: boolean;
+  /** The ill person is a baby or a child, or nobody knows. */
+  small: boolean;
+  /** A child is being born, or was born in this call. */
+  birth: boolean;
   /** The ill person is a child of whom a Vietnamese caller says "con" or "bé". */
   child: boolean;
 }
@@ -66,6 +70,23 @@ const STOPPED: Both = {
   en: /\b(?:stopped|stops|quit) breathing|\b(?:not|no longer) breathing (?:now|any ?more|at all)|\b(?:now|suddenly)\b.*\b(?:not) breath|\bbreath\w* (?:has |have |just )*(?:stopped|gone)|\bchest\b.*\b(?:not|no longer|stopped) (?:mov|ris|go)/,
   vi: /(?:ngưng|ngừng|tắt|hết|nín) thở|(?:không|chẳng) (?:còn )?thở (?:nữa|rồi)|(?:ngực|bụng).*(?:không|hết|ngưng) (?:\S+ )?(?:nhúc nhích|phập phồng|cử động|lên xuống)/,
 };
+/** Somebody whose chest is being pushed coughs or moves: then it is time to look, and not to go on. */
+const LIFE: Both = {
+  en: /\b(?:he|she|it|they|baby|dad|mum|mom|father|mother|husband|wife|son|daughter|man|woman|girl|boy)\b(?: [\w']+){0,2} (?:cough\w*|mov(?:ed|es|ing)|moan\w*|groan\w*|swallow\w*|blink\w*|twitch\w*|grabbed|squeezed|made a (?:sound|noise))\b|^ (?:cough\w*|moaning|moving)\b/,
+  vi: /(?:^| )(?:ho|rên|cử động|nhúc nhích|động đậy|cựa quậy|nuốt|chớp mắt|nắm tay)(?: (?:rồi|được|lại|kìa|nè|một|mấy|ra|sặc|sụa|lên))*(?: |$)/,
+};
+const FOAM: Both = { en: /\b(?:foam\w*|froth\w*|bubbles?|bubbling)\b/, vi: /bọt/ };
+/** What runs out of the mouth of somebody who was in the water. */
+const RUNS_OUT: Both = {
+  en: /\b(?:water|food|something|stuff)\b(?: [\w']+){0,3} (?:up|out)\b|\b(?:mouth|throat) (?:is |'s )?full\b/,
+  vi: /(?:nước|đồ ăn|cơm)(?: \S+){0,3} (?:trào|chảy|ộc|ọc|ra)|(?:trào|ộc|ọc)(?: \S+){0,2} (?:nước|ra)|miệng (?:đầy|toàn)/,
+};
+/** Getting the water out first: what many people do with a drowned child, and what only costs time. */
+const DRAINS: Both = {
+  en: /\b(?:press|push|squeez|pump|jump)\w*\b(?: [\w']+){0,3} (?:belly|stomach|tummy|abdomen)\b|\b(?:get|let|shake|drain|squeeze|press|push)\w*\b(?: [\w']+){0,2} water\b(?: [\w']+){0,3} out\b|\bupside down\b|\b(?:by|from) (?:his|her|the|its) (?:feet|legs|ankles)\b|\bover (?:my|his|the) shoulder/,
+  vi: /xốc (?:nước|ngược|cho)|dốc (?:ngược|nước|đầu)|vác (?:\S+ )?(?:lên vai|chạy|ngược)|(?:ép|ấn|đè|nhấn) (?:\S+ ){0,2}bụng|cho (?:\S+ )?nước (?:nó |chảy |trào )?ra|treo ngược/,
+};
+const SNORES: Both = { en: /\bsnor\w+|\bgurgl\w+|\brattl\w+/, vi: /ngáy|khò khè|khọt khẹt/ };
 const BREATHS_DONE: Both = {
   en: /\b(?:done|finished|gave|given|did|completed|blown|blew|made)\b.*\b(?:breaths?|blows? of air|rescue)\b|\b(?:breaths|five) (?:are |is |all )?(?:done|finished|given|in|over)\b/,
   vi: /thổi(?: \S+){0,4} (?:rồi|xong|đủ)|xong (?:năm|5) hơi|(?:năm|5) hơi rồi/,
@@ -76,6 +97,15 @@ const INTO_WATER: Both = {
 };
 const VOMIT: Both = { en: /\b(?:make|let|help|get)\b.*\b(?:throw up|vomit|be sick|puke)|\binduce vomiting|\bfinger (?:down|in) (?:his|her|the) (?:throat|mouth)/, vi: /(?:móc họng|gây (?:ói|nôn)|cho .*(?:ói|nôn)|ép .*(?:ói|nôn))/ };
 const ME: Both = { en: /\b(?:it is|it's|its|i mean|that is|that's) me\b|\bi(?:'m| am) the (?:one|patient|person)\b|\bme myself\b/, vi: /^ (?:dạ )?(?:(?:là|chính) )?(?:tôi|tui|mình) (?:nè|đây|chứ ai)|(?:^| )(?:là|chính|bị là) (?:tôi|tui|mình)(?: (?:bị|nè|đây|mà|đó|luôn))*(?: |$)/ };
+/** A child that cries has air. The caller or the mother may cry as well, that says nothing about the child. */
+const CRIES: Both = {
+  en: /\b(?:he|she|it|baby|child|son|daughter|boy|girl|kid|newborn)\b(?: [\w']+){0,3} (?:cry|cries|crying|cried|screaming|screams)\b|^ (?:crying|cries|a cry|there is a cry)/,
+  vi: /(?:^| )(?:bé|con|cháu|nó|em bé|đứa nhỏ|thằng bé)(?: \S+){0,3} (?:khóc|la|oe)(?= |$)|^ (?:khóc|oe)/,
+};
+const OTHERS_CRY: Both = { en: /\b(?:i|mother|wife|mom|mum|we|everybody|people)\b(?: [\w']+){0,3} (?:cry|crying|cries|screaming)\b/, vi: /(?:^| )(?:tôi|vợ|mẹ|chị|mọi người|bà)(?: \S+){0,2} khóc/ };
+const CORD: Both = { en: /\b(?:cord|placenta|afterbirth)\b/, vi: /dây rốn|(?:^| )rốn(?= |$)|nhau thai|cái nhau/ };
+/** "Should I cut the cord?" is no news about the caller. */
+const ASKS_FOR_ORDERS = /\b(?:should|shall|can|may|must|could|do) i\b/;
 const CHILD_AWAKE = /(?:^| )(?:con|bé|cháu|nó|em bé)(?: (?:vẫn|còn|đang|cứ|thì))* (?:tỉnh|khóc|la|nói|mở mắt|cười)/;
 
 /** Small letters, no signs, and "can't" as "can not", so that every rule needs to know only one way. */
@@ -138,6 +168,12 @@ export function inContext(u: Understanding, c: Context): Understanding {
       delete facts.breathing;
       acts.delete("breathes-again");
       acts.add("breaths-done");
+    } else if (c.pushing && is(LIFE) && !is(NOT) && !facts.breathing) {
+      acts.add("sign-of-life");
+    } else if (c.breathing && !c.pushing && c.awake !== "yes" && is(SNORES) && !is(GAPS)) {
+      // It may be deep sleep or the last breaths. One look decides, not the word.
+      delete facts.breathing;
+      acts.add("breath-changed");
     } else if (c.breathing && !c.pushing && is(CHANGED) && !facts.happened) {
       if (is(GAPS)) facts.breathing = { value: "odd", ...fact() };
       else {
@@ -151,10 +187,32 @@ export function inContext(u: Understanding, c: Context): Understanding {
     acts.add("ask-water");
     if (facts.place && !facts.place.value.enough) delete facts.place;
   }
+  if (c.water && !chokes && !c.birth && is(DRAINS)) {
+    acts.add("ask-drain");
+    acts.delete("vomits");
+    acts.delete("ask-move");
+  } else if (c.pushing && !is(NOT)) {
+    // Froth comes again and again, and nobody stops for it. If it may be both, the mouth is cleared.
+    if (is(RUNS_OUT) && !(is(FOAM) && !/nước|water|food|cơm/.test(t))) acts.add("vomits");
+    else if (is(FOAM) && !acts.has("vomits")) acts.add("foam");
+    if (acts.has("vomits") || acts.has("foam")) {
+      acts.delete("sign-of-life");
+      // Water that runs out of a mouth is no danger for the caller.
+      if (facts.danger?.value.includes("water")) delete facts.danger;
+    }
+  }
   if (is(VOMIT)) {
     acts.add("ask-vomit");
     acts.delete("vomits");
     acts.delete("ask-drink");
+  }
+  if (c.birth && is(CORD)) acts.add("ask-cord");
+  if (self && c.lang === "en" && ASKS_FOR_ORDERS.test(t) && !/\b(?:my|me|myself|i am|i'm|i have|i feel)\b/.test(t)) self = null;
+  if (c.small && (c.pushing || c.awake === "no") && is(CRIES) && !is(NOT) && !is(OTHERS_CRY)) {
+    facts.awake = { value: "yes", ...fact() };
+    if (facts.breathing?.value === "yes" || facts.breathing?.value === "normal") delete facts.breathing;
+    acts.add("woke-up");
+    acts.delete("breathes-again");
   }
   if (is(ME) && (!u.who || !u.who.grown)) self = true;
   if (c.child && c.lang === "vi" && CHILD_AWAKE.test(t) && !is(NOT)) {

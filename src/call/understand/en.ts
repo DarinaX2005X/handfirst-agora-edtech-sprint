@@ -271,7 +271,7 @@ const PROBLEM: Rule<ProblemId>[] = [
   ["(?:allergic|allergy|anaphylactic|anaphylaxis|epipen)", "allergy"],
   ["(?:bee|wasp|hornet) ?(?:sting|stung|stings)|stung by", "allergy"],
   ["(?:drowned|drowning|drowns|drown)", "drowning"],
-  ["(?:from|out of|under|in) (?:the )?(?:river|sea|lake|pool|water|pond|canal) ~4 (?:not|no) (?:{breath})", "drowning"],
+  ["(?:from|out of|under|in) (?:the )?(?:river|sea|lake|pool|water|pond|canal|bath|bathtub) ~4 (?:(?:not|no|stopped) (?:{adv} )*(?:{breath}|moving|responding|reacting|awake|answering)|blue|unconscious|limp|lifeless|floppy)", "drowning"],
   ["(?:take|took|taken|pulled|pull|got|dragged|get|fished|brought) (?:him|her|them|a \\w+|the \\w+|my \\w+) (?:out )?(?:from|out of|out) (?:the )?(?:river|sea|lake|pool|water|pond|canal|swimming pool)", "drowning"],
   ["(?:electric|electrical|electricity) (?:shock|shocked|shocks)|electrocuted|shocked by electricity|electrocution", "electricity"],
   ["(?:got|gets|get|had|has|have|a) (?:a |an )?shock (?:from|and|when|of)", "electricity"],
@@ -490,16 +490,17 @@ export function understandEn(said: Said): Understanding {
   if (asked === "awake" && !awakeNow && !out.unknown.includes("awake")) {
     if (!answersNo && line.has(w("sort of|kind of|half|hardly|barely|partly|not fully"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
     else if (answersNo || line.has(w("nothing|not at all|not really"))) awakeNow = { value: line.has(w("not really")) ? "dazed" : "no", i: 0, j: Math.min(n, 3), strong: true };
-    else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|still) /)) awakeNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
+    else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|still)(?! not) /)) awakeNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
     else if (line.has(w("sometimes|a little|a bit|half|sort of|kind of|hardly|barely|partly|not fully"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
   }
   if (asked === "breathing" && !out.unknown.includes("breathing")) {
-    if (!breathNow) {
+    // "No, he does not answer": that is about the waking, and the breath stays open.
+    if (!breathNow && !(awakeNow?.value === "no" && !line.has(w("nothing|stopped|not at all")))) {
       if (answersNo || line.has(w("nothing|not at all|not any ?more|(?:he|she|it) (?:has |just )*stopped|^ stopped"))) breathNow = { value: "none", i: 0, j: Math.min(n, 3), strong: true };
       else if (line.has(w("(?:great|much|a lot of|with) effort|with difficulty|(?:very |too |so )fast|fast and|laboured|labored|struggling|heavily|hard"))) breathNow = { value: "hard", i: 0, j: n, strong: true };
       else if (line.has(w("sometimes|now and then|from time to time|very slowly|very slow|slowly|strange|weird|barely|hardly|a little|shallow|weak|weakly|noisy|faint|irregular|not normal|not normally|rattling|every ~3 (?:seconds|secs|minutes?)"))) breathNow = { value: "odd", i: 0, j: n, strong: true };
       else if (line.has(w("normal|normally|fine|regular|regularly|okay|evenly|even|calmly|calm|steady|steadily|quietly|well"))) breathNow = { value: "normal", i: 0, j: n, strong: true };
-      else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|he does|she does) /)) breathNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
+      else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|he does|she does)(?! not) /)) breathNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
       else if (line.has(w("(?:very )?(?:fast|heavy|hard|heavily|quickly|badly|difficult)|(?:with |has )?(?:{adv} |great |a lot of )*(?:difficulty|difficulties|effort|trouble)"))) breathNow = { value: "hard", i: 0, j: n, strong: true };
     }
   }

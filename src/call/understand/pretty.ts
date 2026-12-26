@@ -12,5 +12,7 @@ export function prettyPlace(says: string, lang: Lang): string {
   if (words.filter((w) => /^\p{Lu}/u.test(w)).length >= 2) return says.slice(0, 1).toUpperCase() + says.slice(1);
   const small = lang === "vi" ? SMALL_VI : SMALL_EN;
   const up = (w: string) => w.slice(0, 1).toUpperCase() + w.slice(1);
-  return up(words.map((w) => (small.has(w.toLowerCase()) ? w : up(w))).join(" "));
+  // "Kiệt" is an alley with a number, and the second half of a famous general.
+  const name = (w: string, i: number) => lang === "vi" && w.toLowerCase() === "kiệt" && i > 0 && !/^\d/.test(words[i + 1] ?? "") && !small.has(words[i - 1].toLowerCase());
+  return up(words.map((w, i) => (small.has(w.toLowerCase()) && !name(w, i) ? w : up(w))).join(" "));
 }

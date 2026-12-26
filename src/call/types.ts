@@ -113,8 +113,15 @@ export type ActId =
   /** What only the dispatcher can hear, see context.ts: "his breathing changed", "the breaths are done". */
   | "breath-changed"
   | "breaths-done"
+  /** "She coughed", "he moved his hand", while somebody pushes on the chest. */
+  | "sign-of-life"
+  /** Froth in front of the mouth, which is not vomit. */
+  | "foam"
   /** "I can swim, should I go in?", "should I make him throw up?" */
   | "ask-water"
+  | "ask-cord"
+  /** "I press on his belly to get the water out", "xốc nước". */
+  | "ask-drain"
   | "ask-vomit"
   /** "I do not want to live." */
   | "despair"

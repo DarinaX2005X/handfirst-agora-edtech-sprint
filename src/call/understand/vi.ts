@@ -293,7 +293,8 @@ export function understandVi(said: Said): Understanding {
     else if (has("hơi hơi|một chút|chút chút|lúc có lúc không|chập chờn")) awakeNow = { value: "dazed", ...short };
     else if (yes || has("^ (?:dạ|ừ|vâng)$")) awakeNow = { value: "yes", ...short };
   }
-  if (asked === "breathing" && !breathNow && !out.unknown.includes("breathing")) {
+  // "Không trả lời" is about the waking, and the breath stays open.
+  if (asked === "breathing" && !breathNow && awakeNow?.value !== "no" && !out.unknown.includes("breathing")) {
     if (no || has("(?:ngưng|ngừng|hết|tắt) (?:{adv} )*(?:rồi|luôn)")) breathNow = { value: "none", ...short };
     else if (has("chút hơi|ngáp|yếu|nhẹ|chậm|lúc có lúc không|thỉnh thoảng|lâu lâu|ngắt quãng|đứt quãng|lạ|kỳ")) breathNow = { value: "odd", i: 0, j: n, strong: true };
     else if (has("bình thường|đều|ổn")) breathNow = { value: "normal", i: 0, j: n, strong: true };

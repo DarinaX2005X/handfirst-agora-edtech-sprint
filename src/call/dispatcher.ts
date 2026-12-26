@@ -63,6 +63,8 @@ export interface Mind {
   /** What was dangerous and is over: it may still be named as the reason of a cough. */
   settled: Set<DangerId>;
   callerPregnant: boolean;
+  /** The ill person is the child that was born in this call. */
+  newborn: boolean;
   /** Head, neck or back are hurt: nobody shakes this person. */
   spine: boolean;
   /** The baby that was just born has cried. */
@@ -81,7 +83,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), spine: false, callerPregnant: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), spine: false, callerPregnant: false, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -253,6 +255,25 @@ function becomeBaby(m: Mind, u: Understanding) {
   m.grown = false;
   m.self = false;
   m.body = { pregnant: null, large: null, wheelchair: null, cough: null };
+  m.newborn = true;
+  // Nobody runs for a defibrillator now: a newborn needs air.
+  m.aed = "none";
+}
+/** The newborn cries: the pushing ends, and from now on it is about both of them again. */
+function becomeMother(m: Mind, u: Understanding) {
+  const known = <V,>(value: V): Known<never> => ({ value, quote: "", turn: m.turn, how: "at-once", changed: true }) as unknown as Known<never>;
+  delete m.known.age;
+  m.givenUp.add("age");
+  m.known.awake = known("yes");
+  m.known.breathing = known("yes");
+  m.known.happened = known(["birth"]);
+  m.known.happened!.quote = u.said ?? "";
+  m.who = m.lang === "vi" ? "sản phụ" : "the mother";
+  m.form = "f";
+  m.grown = true;
+  m.body.pregnant = true;
+  m.cries = true;
+  m.newborn = false;
 }
 
 /** More cloth, and a tourniquet only where one is known to work: from two years on. */
@@ -465,6 +486,8 @@ export function hear(m: Mind, u: Understanding): Answer {
     awake: m.known.awake?.value ?? null,
     breathing: !!m.known.breathing,
     water: m.danger.has("water") || !!m.said["safe.water"] || problemsBefore.includes("drowning") || !!u.facts.danger?.value.includes("water") || !!u.facts.happened?.value.includes("drowning"),
+    small: kindOf(m) !== "adult",
+    birth: m.plan === "birth" || m.newborn || problemsBefore.includes("birth"),
     child: /^(?:con|bé|cháu|em bé|thằng|đứa)/iu.test(m.who ?? ""),
   });
   if (SPINE[m.lang].test(clean(u.said ?? ""))) m.spine = true;
@@ -491,6 +514,10 @@ export function hear(m: Mind, u: Understanding): Answer {
     u = { ...u, facts: age?.value.group === "baby" ? facts : u.facts, who: mother };
     m.body.pregnant = true;
   }
+  if (m.newborn && has("woke-up")) {
+    becomeMother(m, u);
+    u = { ...u, facts: {}, who: null, acts: u.acts.filter((a) => a !== "woke-up") };
+  }
   // The answer to "does it breathe or cry?" is about the child, not about her.
   const born = m.plan === "birth" && (m.events.includes("baby-out") || has("baby-out"));
   const quiet = born && quietBaby(m, u);
@@ -498,6 +525,15 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (born && (quiet || m.lastSaid.includes("birth.breath"))) {
     const { breathing: _b, awake: _a, ...facts } = u.facts;
     u = { ...u, facts, acts: u.acts.filter((a) => a !== "stopped-breathing") };
+  }
+
+  // "Stop and look: does she breathe evenly?" Whatever is not a clear yes means that the pushing goes on at once.
+  if (m.lastSaid.includes("heart.stop") && !["yes", "normal"].includes(u.facts.breathing?.value ?? "") && u.facts.awake?.value !== "yes" && !["woke-up", "sign-of-life", "crew-here", "repeat"].some((a) => has(a as ActId))) {
+    m.known.awake ??= { value: "no", quote: "", turn: m.turn, how: "at-once", changed: false };
+    m.known.breathing = { value: "none", quote: m.known.breathing?.quote ?? "", turn: m.turn, how: m.known.breathing?.how ?? "asked", changed: true };
+    const { breathing: _b, ...facts } = u.facts;
+    u = { ...u, facts, unknown: u.unknown.filter((f) => f !== "breathing") };
+    m.events = m.events.filter((e) => e !== "breathes-again" && e !== "woke-up");
   }
 
   /* Who it is, and what about this person forbids the usual instructions. */
@@ -655,7 +691,10 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (has("doctor-here")) put("people.doctor");
   // Whoever says that keeps somebody on the line, before any question.
   if (m.self && has("despair")) put("self.stay");
+  // Right for everybody who does not breathe. Whoever is awake or breathes does not belong on the back.
+  if (has("ask-drain") && m.known.awake?.value !== "yes" && !["yes", "normal", "hard"].includes(m.known.breathing?.value ?? "")) put("water.out");
   if (has("ask-vomit")) put("poison.1");
+  if (has("ask-cord") && m.events.includes("baby-out")) put("birth.3");
   if (has("ask-drink")) put(mayDrink(m, plan));
   if (has("ask-drive")) put(m.self ? "self.drive" : "may.drive");
   else if (has("ask-move")) put(mayMove(m, plan));
@@ -709,6 +748,12 @@ export function hear(m: Mind, u: Understanding): Answer {
     put(kindOf(m) === "baby" ? "side.awake.baby" : "side.awake");
     return next(m, say, fresh, conflict);
   }
+  if (has("sign-of-life") && m.plan === "heart") {
+    m.asking = "breathing";
+    m.asked.breathing = 1;
+    put("heart.stop");
+    return out();
+  }
   if ((has("breathes-again") || (before.breathing === "none" && ["yes", "normal"].includes(m.known.breathing?.value ?? ""))) && m.known.breathing?.value !== "normal") {
     m.asking = "breathing";
     m.asked.breathing = 1;
@@ -741,6 +786,8 @@ export function hear(m: Mind, u: Understanding): Answer {
   const pushing = m.plan === "heart";
   if (has("tired") || has("cannot")) put(pushing ? (has("cannot") && !has("tired") ? "heart.cannot" : m.helper ? "heart.swap" : "heart.tired") : "calm.hands");
   if (has("afraid")) put(!pushing ? "calm.hands" : kindOf(m) === "baby" || kindOf(m) === "child" ? "heart.ribs.child" : "heart.ribs");
+  if (pushing && has("vomits")) put("heart.vomit");
+  if (pushing && has("foam")) put("heart.foam");
   if (pushing && has("breaths-done")) put("heart.breaths.done");
   if (pushing && has("aed-here")) {
     put("aed.on");

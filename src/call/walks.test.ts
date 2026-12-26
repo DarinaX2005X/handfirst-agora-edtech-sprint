@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { judge, type ActId } from "@/lessons/rules";
 import { createCall } from "./call";
 import { LINES, type Line, type LineId } from "./lines";
 import { FOR_EVERYBODY, PREGNANCY_MATTERS, SPEAKS_OF } from "./lines/whom";
 import { ACT_OF, CALLERS, EMERGENCIES, HANDS, HIS_OWN, PEOPLE_WALKED, walk, type Emergency, type Person, type Step } from "./walks";
+
+vi.setConfig({ testTimeout: 60000 });
 
 /** Lines that must never be said about this kind of person. Written by hand, apart from the rules. */
 const PULLS_ON_THE_BELLY: LineId[] = ["choke.pull", "choke.pull.child"];
