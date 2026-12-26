@@ -15,13 +15,13 @@ type V = [number, number, number];
 type Picture = "baby-choking-found" | "baby-choking-call" | "baby-face-down" | "baby-blows" | "baby-turn" | "baby-pushes" | "baby-limp" | "baby-down" | "baby-choking-round";
 
 const VIEWS: Record<Picture, View> = {
-  "baby-choking-found": { from: [-0.35, 1.15, 2.3], at: [0.02, 0.84, 0], fov: 25 },
+  "baby-choking-found": { from: [-0.35, 1.38, 2.2], at: [0.04, 0.82, 0.02], fov: 25 },
   "baby-choking-call": { from: [-0.4, 1.45, 3.6], at: [0.28, 0.98, -0.1], fov: 30 },
-  "baby-face-down": { from: [-1.15, 1.3, 2.35], at: [0.02, 0.76, 0.14], fov: 27 },
-  "baby-blows": { from: [-0.95, 1.55, 1.7], at: [0.02, 0.8, 0.2], fov: 26 },
-  "baby-turn": { from: [-1.1, 1.4, 2.2], at: [0.02, 0.76, 0.16], fov: 27 },
+  "baby-face-down": { from: [-1.75, 1.85, 1.76], at: [0.03, 0.74, 0.19], fov: 27 },
+  "baby-blows": { from: [-1.69, 1.79, 1.2], at: [0.04, 0.83, 0.21], fov: 26 },
+  "baby-turn": { from: [-1.7, 1.9, 1.54], at: [0.04, 0.72, 0.19], fov: 27 },
   "baby-pushes": { from: [-0.7, 1.65, 1.5], at: [0.02, 0.74, 0.24], fov: 25 },
-  "baby-limp": { from: [-1.1, 1.4, 2.35], at: [0.05, 0.74, 0.14], fov: 28 },
+  "baby-limp": { from: [-1.38, 2.35, 1.54], at: [0.04, 0.7, 0.23], fov: 28 },
   /** After the right answer: on the floor, with two thumbs on the chest. */
   "baby-down": { from: [-1.25, 1.0, 1.75], at: [0.0, 0.34, 0.2], fov: 27 },
   "baby-choking-round": { from: [-1.15, 1.45, 2.6], at: [0.04, 0.78, 0.12], fov: 28 },

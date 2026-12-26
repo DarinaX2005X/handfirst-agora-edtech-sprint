@@ -9,7 +9,7 @@ export type Back = { at: V; into: V; along: V; hold: { at: V } };
 export function backOf(person: Person, pose: Pose): Back {
   const s = solve(person, pose);
   return {
-    at: pointOn(person, s, "chest", [0, 1.275, -0.117]),
+    at: pointOn(person, s, "chest", [0, 1.26, -0.118]),
     into: wayOn(s, "chest", [0, 0, 1]),
     along: wayOn(s, "chest", [0, 1, 0]),
     hold: { at: pointOn(person, s, "chest", [-0.04, 1.27, 0.135]) },

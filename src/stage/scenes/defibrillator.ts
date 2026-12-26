@@ -18,7 +18,7 @@ const VIEWS: Record<Picture, View> = {
   "aed-pads": { from: [0.42, 1.62, 0.92], at: [0.06, 0.15, 0.03], fov: 27 },
   "aed-clear": { from: [-0.2, 1.6, 2.85], at: [0.04, 0.5, -0.1], fov: 33 },
   "aed-after-shock": { from: [-0.3, 1.45, 2.3], at: [0.12, 0.47, -0.1], fov: 31 },
-  "aed-no-shock": { from: [-0.1, 0.82, 1.62], at: [0.48, 0.24, 0.1], fov: 27 },
+  "aed-no-shock": { from: [-0.27, 1.05, 1.85], at: [0.42, 0.22, 0.1], fov: 28 },
   "aed-round": { from: [0.05, 2.1, 2.7], at: [0.14, 0.4, 0.0], fov: 33 },
 };
 

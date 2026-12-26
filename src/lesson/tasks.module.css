@@ -10,7 +10,7 @@
 }
 
 .said {
-  scroll-margin-bottom: 104px;
+  scroll-margin-block: 20px;
   --tone: var(--leaf);
   padding: clamp(14px, 2.4svh, 24px) 24px clamp(16px, 2.7svh, 26px);
   border-radius: 20px;
@@ -254,14 +254,23 @@
   .inside {
     inset: auto 0 100%;
     width: 100%;
-    height: max(40svh, 290px);
+    height: var(--picture);
     margin-bottom: -26px;
   }
 
   /* The round corners of the page of words lie over the picture. */
   .inside {
     margin-bottom: 0;
-    height: calc(max(40svh, 290px) - 26px);
+    height: calc(var(--picture) - 26px);
+  }
+}
+
+/* Where only the words scroll, the place to touch lies on the picture and not on the words. */
+@media (max-width: 860px) and (min-height: 600px) {
+  .touch,
+  .inside {
+    inset: 0 0 auto;
+    margin-bottom: 0;
   }
 }
 

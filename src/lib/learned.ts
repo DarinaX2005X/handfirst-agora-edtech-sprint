@@ -1,5 +1,6 @@
 import type { Topic } from "@/lessons/checks/types";
 import { forgetRuns, runs } from "./runs";
+import { forgetSteps } from "./steps";
 
 /** Something the learner has really done: a lesson to its end, a practice, a call or a short check. It stays in this browser. */
 export interface Mark {
@@ -43,6 +44,7 @@ export function marks(): Mark[] {
 /** Deletes everything the site knows of the learner on this device: lessons, checks, calls and practices. */
 export function forget(): void {
   localStorage.removeItem(KEY);
+  forgetSteps();
   forgetRuns();
 }
 

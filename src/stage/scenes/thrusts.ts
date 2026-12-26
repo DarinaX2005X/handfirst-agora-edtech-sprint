@@ -13,11 +13,14 @@ import { Actor, type LessonScene, Room, type View } from "./room";
 type V = readonly [number, number, number];
 type Picture = "thrust-who" | "thrust-behind" | "thrust-fist" | "thrust-pull" | "thrust-turns" | "thrust-limp" | "thrust-after";
 
-const VIEWS: Record<Picture, View> = {
+const VIEWS: Record<Picture | "thrust-blows" | "thrust-phone", View> = {
   "thrust-who": { from: [0.15, 1.4, 3.3], at: [0, 1.03, 0], fov: 28 },
-  "thrust-behind": { from: [-1.0, 1.4, 3.3], at: [0.1, 0.95, 0], fov: 30 },
+  "thrust-behind": { from: [-2.35, 1.3, 1.85], at: [0.02, 0.95, 0.04], fov: 31 },
   "thrust-fist": { from: [-1.85, 1.3, 0.75], at: [-0.1, 1.1, 0], fov: 25 },
-  "thrust-pull": { from: [-1.25, 1.35, 3.0], at: [0.06, 1.0, 0], fov: 30 },
+  "thrust-pull": { from: [-2.4, 1.33, 1.65], at: [0.01, 1.04, 0], fov: 28 },
+  /** The two halves of the taking turns, and the table with the phone. */
+  "thrust-blows": { from: [-0.85, 2.05, 2.9], at: [0.02, 0.95, 0], fov: 30 },
+  "thrust-phone": { from: [-1.0, 1.5, 3.4], at: [-0.38, 0.92, -0.1], fov: 31 },
   "thrust-turns": { from: [-0.9, 1.4, 3.6], at: [0.12, 0.92, -0.05], fov: 31 },
   "thrust-limp": { from: [-1.0, 1.35, 3.5], at: [0.1, 0.72, 0], fov: 31 },
   "thrust-after": { from: [-0.55, 1.25, 3.1], at: [0.05, 0.66, 0], fov: 29 },
@@ -361,11 +364,13 @@ export class ThrustRoom extends Room implements LessonScene {
       if (i === 0) this.lan.to(h.ask);
       if (i === 1 || i === 4) {
         this.busy = "blows";
+        this.turnTo("thrust-blows");
         this.man.to(o.bent, o.bent2);
         this.lan.to(h.raised, h.landed);
       }
       if (i === 2) {
         this.busy = "pulls";
+        this.turnTo("thrust-pull");
         this.man.to(o.held, o.held2);
         this.lan.to(h.pull, h.pulled);
       }
@@ -374,6 +379,7 @@ export class ThrustRoom extends Room implements LessonScene {
         this.man.to(o.throat, o.throat2);
         // The phone lies on the table, on speaker, and both her hands are with him again.
         this.called = true;
+        this.turnTo("thrust-phone");
         this.lan.to(h.pull);
       }
     }
@@ -447,7 +453,7 @@ export class ThrustRoom extends Room implements LessonScene {
     this.seat.position.set(0, 0.06, 0.02);
     this.lower(dt);
     this.mobile.visible = this.called || (m === "thrust-limp" && this.fell);
-    if (this.called) this.mobile.position.set(-1.14, 0.738, -0.4);
+    if (this.called) this.mobile.position.set(-1.09, 0.7385, -0.4);
     else this.mobile.position.set(-0.1, 0.006, 0.55);
     this.tables.visible = m !== "thrust-fist";
 

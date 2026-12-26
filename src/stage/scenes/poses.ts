@@ -147,6 +147,7 @@ const BESIDE = {
  * Beside and a little behind somebody. One hand holds the chest, the heel of the other one is raised, 0, or lands
  * between the shoulder blades, 1. `target` is that place, `into` leads into the back and `along` up to the neck.
  */
+const SLANT = { cos: Math.cos(1), sin: Math.sin(1) };
 export function striking(
   land: number,
   target: readonly [number, number, number],
@@ -162,7 +163,10 @@ export function striking(
   const lift = [0.24, 0.44, 0.05];
   const x = stands ? stands[0] : target[0] + mix("hips", 0);
   const z = stands ? stands[2] : mix("hips", 2);
-  const wrist = (i: 0 | 1 | 2) => target[i] - into[i] * 0.02 - along[i] * 0.028 + (i === 2 ? 0.014 : 0) + lift[i] * u;
+  // The hand lies slantwise over the back. Along the spine its fingers would reach the neck.
+  const over = [along[1] * into[2] - along[2] * into[1], along[2] * into[0] - along[0] * into[2], along[0] * into[1] - along[1] * into[0]];
+  const f = [0, 1, 2].map((i) => along[i] * SLANT.cos - over[i] * SLANT.sin);
+  const wrist = (i: 0 | 1 | 2) => target[i] - into[i] * 0.02 - f[i] * 0.028 + lift[i] * u;
   return {
     hips: [x + u * 0.02, stands ? stands[1] : mix("hips", 1), z],
     turn: [mix("turn", 0) + u * 0.3, mix("turn", 1) - u * 0.08, 0],
@@ -173,7 +177,7 @@ export function striking(
     shoulders: [0.05 + u * 0.35, 0.05],
     handL: {
       at: [wrist(0), wrist(1), wrist(2)],
-      fingers: [along[0] * land - 0.25 * u, along[1] * land + 1 * u, along[2]],
+      fingers: [f[0] * land - 0.25 * u, f[1] * land + 1 * u, f[2]],
       palm: [into[0] * land - 1 * u, into[1] * land - 0.2 * u, into[2]],
       elbow: [0.9, -0.15 + u * 0.2, 0.7],
       bend: [0.1, 0.06, 0.06, 0.08, 0.1],
@@ -181,10 +185,11 @@ export function striking(
     },
     handR: {
       at: hold.palm ? hold.at : [hold.at[0] + mix("hold", 0), hold.at[1] + mix("hold", 1), hold.at[2] + mix("hold", 2)],
-      fingers: hold.palm ? [-0.75, 0.05, 0.6] : [mix("fingers", 0), mix("fingers", 1), mix("fingers", 2)],
-      palm: hold.palm ?? [mix("palm", 0), mix("palm", 1), mix("palm", 2)],
+      // Around the ribs to the side of the reader: along the breastbone nobody would see that a hand holds her there.
+      fingers: hold.palm ? [-0.75, 0.05, 0.6] : [along[0] * 0.25, along[1] * 0.25 + 0.12, 1],
+      palm: hold.palm ?? [-into[0], -into[1], -into[2] - 0.25],
       elbow: [0.2, -1, -0.5],
-      bend: [0.1, 0.12, 0.14, 0.16, 0.2],
+      bend: hold.palm ? [0.1, 0.12, 0.14, 0.16, 0.2] : [0.1, 0.24, 0.26, 0.28, 0.32],
       spread: 0.4,
     },
     ...stand(x + 0.03, z, 0.13),
@@ -201,8 +206,9 @@ export function heldAround(jolt: number): Pose {
     neck: [0, 0.02 - jolt * 0.1, 0],
     head: [0, 0.02 - jolt * 0.12, 0],
     shoulders: [0.25, 0.25],
-    handL: { at: [-0.34 - jolt * 0.03, 1.12 + jolt * 0.05, 0.36], fingers: [-0.75, 0.25, 0.3], palm: [-0.1, -1, -0.1], elbow: [0.4, -0.4, 1], bend: EASY, spread: 0.9 },
-    handR: { at: [-0.34 - jolt * 0.03, 1.12 + jolt * 0.05, -0.36], fingers: [-0.75, 0.25, -0.3], palm: [-0.1, -1, 0.1], elbow: [0.4, -0.4, -1], bend: EASY, spread: 0.9 },
+    // His arms are up and out of the way, so that one sees the hands around his belly.
+    handL: { at: [-0.4 - jolt * 0.03, 1.38 + jolt * 0.04, 0.3], fingers: [-0.8, 0.35, 0.2], palm: [-0.1, -1, -0.1], elbow: [0.3, -0.1, 1], bend: EASY, spread: 0.9 },
+    handR: { at: [-0.4 - jolt * 0.03, 1.38 + jolt * 0.04, -0.3], fingers: [-0.8, 0.35, -0.2], palm: [-0.1, -1, 0.1], elbow: [0.3, -0.1, -1], bend: EASY, spread: 0.9 },
     ...stand(-0.02, 0, 0.11),
   };
 }

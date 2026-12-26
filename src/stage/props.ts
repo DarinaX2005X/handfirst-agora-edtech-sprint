@@ -46,8 +46,8 @@ export function cushion(light: Light, width = 0.44, height = 0.15, face = "#FFB1
 }
 
 /** A bath towel rolled up, with its edge showing at the ends. */
-export function rolledTowel(light: Light, length = 0.32, radius = 0.062) {
-  const cloth = thingFor("#BDF3E1", "#4FA894", light);
+export function rolledTowel(light: Light, length = 0.32, radius = 0.062, face = "#BDF3E1", shade = "#4FA894", hem = "#FFF3E6", hemShade = "#8CCDBB") {
+  const cloth = thingFor(face, shade, light);
   const group = new THREE.Group();
   const turns: THREE.Vector2[] = [];
   for (let i = 0; i <= 90; i++) {
@@ -57,7 +57,7 @@ export function rolledTowel(light: Light, length = 0.32, radius = 0.062) {
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length - radius * 0.5, 6, 32).rotateZ(Math.PI / 2), cloth);
   body.scale.set(1, 0.94, 1);
   group.add(body);
-  const edge = thingFor("#FFF3E6", "#8CCDBB", light);
+  const edge = thingFor(hem, hemShade, light);
   for (const s of [-1, 1]) {
     const curve = new THREE.CatmullRomCurve3(turns.map((t) => new THREE.Vector3(s * (length / 2 + radius * 0.62), t.y, t.x)));
     group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.0045, 6), edge));

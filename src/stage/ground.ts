@@ -110,7 +110,9 @@ export function ground(lamp: Lamp, pulse: Pulse, fade = 0, colors = LACQUER) {
       dark: { value: new THREE.Color(colors.dark) },
     },
   });
-  return new THREE.Mesh(new THREE.PlaneGeometry(14, 9).rotateX(-Math.PI / 2).translate(0, 0, 2.9), material);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 9).rotateX(-Math.PI / 2).translate(0, 0, 2.9), material);
+  floor.userData.ground = true;
+  return floor;
 }
 
 /** The wall belongs to the page behind the canvas; only its painted foot and the shadows are drawn here. */

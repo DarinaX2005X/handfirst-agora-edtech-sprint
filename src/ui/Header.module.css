@@ -29,6 +29,7 @@
 
 .nav a {
   position: relative;
+  white-space: nowrap;
   text-decoration: none;
   font-weight: 500;
   padding: 8px 0;
@@ -61,7 +62,22 @@
   min-width: 5.8rem;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1140px) {
+  .header {
+    gap: 18px;
+  }
+
+  .nav {
+    gap: clamp(12px, 1.6vw, 18px);
+    font-size: 1.0625rem;
+  }
+
+  .end {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 940px) {
   .nav {
     display: none;
   }

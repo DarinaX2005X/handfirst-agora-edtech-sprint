@@ -98,6 +98,8 @@ export abstract class Room implements Shot {
   private readonly view: View;
   private fromView: View;
   private glide = 1;
+  /** The camera of another picture, while this one shows what belongs to that. */
+  private angle: string | null = null;
 
   constructor(
     protected readonly views: Record<string, View>,
@@ -130,16 +132,25 @@ export abstract class Room implements Shot {
   show(picture: string, atOnce = false) {
     if (!(picture in this.views) || (picture === this.picture && !atOnce)) return;
     this.picture = picture;
+    this.angle = null;
     this.fromView = structuredClone(this.view);
     this.glide = atOnce ? 1 : 0;
     this.clock = 0;
     this.set(picture, atOnce);
   }
 
+  /** Within one picture: goes to where the present step can be seen, or back to the whole of it. */
+  protected turnTo(view: string | null) {
+    if (view === this.angle) return;
+    this.angle = view;
+    this.fromView = structuredClone(this.view);
+    this.glide = 0;
+  }
+
   protected look(dt: number) {
     this.glide = Math.min(1, this.glide + dt / 1.1);
     const g = this.glide < 0.5 ? 4 * this.glide ** 3 : 1 - (-2 * this.glide + 2) ** 3 / 2;
-    const to = this.views[this.picture];
+    const to = this.views[this.angle ?? this.picture];
     for (let i = 0; i < 3; i++) {
       this.view.from[i] = this.fromView.from[i] + (to.from[i] - this.fromView.from[i]) * g;
       this.view.at[i] = this.fromView.at[i] + (to.at[i] - this.fromView.at[i]) * g;

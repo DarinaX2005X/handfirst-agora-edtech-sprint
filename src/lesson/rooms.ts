@@ -16,6 +16,19 @@ export const CAST: Partial<Record<LessonId, FigureName[]>> = {
   "recovery-position": ["lan", "minh"],
 };
 
+/** What stands beside the practice at the end: the hold that is practised, and never whatever step came before. */
+export const HOLD: Partial<Record<LessonId, string>> = {
+  compressions: "speed",
+  "defibrillator-round": "aed-clear",
+  "child-compressions": "child-speed",
+  "baby-compressions": "baby-home",
+  "wound-pressure": "wound-press",
+  "back-blows": "choking-blows",
+  "abdominal-thrusts": "thrust-pull",
+  "baby-choking": "baby-blows",
+  "recovery-position": "side-watch",
+};
+
 /** The picture in which a lesson takes place. Each one is loaded only with its own lesson. */
 export const ROOMS: Partial<Record<LessonId, () => Promise<LessonScene>>> = {
   compressions: async () => new (await import("@/stage/scenes/lesson")).LessonRoom(),

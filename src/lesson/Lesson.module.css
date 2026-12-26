@@ -36,9 +36,15 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: max(520px, calc(100svh - 60px - 84px));
+  min-height: max(420px, calc(100svh - 60px - 84px));
   background: var(--wall);
   overflow: clip;
+}
+
+/* A step is exactly as high as the window. When an answer makes the words longer, they scroll, and the picture stays whole. */
+.lesson:not([data-step="practice"]) {
+  height: max(420px, calc(100svh - 60px - 84px));
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .room {
@@ -59,8 +65,12 @@
 .part {
   --big: clamp(1.1875rem, 2.85svh, 1.5625rem);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
   width: var(--panel);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c98f8c transparent;
   padding: clamp(24px, 4.6svh, 44px) clamp(24px, 3vw, 52px) 18px var(--edge);
   border-radius: 0 30px 30px 0;
   background: var(--paper);
@@ -266,7 +276,10 @@
     flex-shrink: 0;
   }
 
-  .lesson {
+  .lesson,
+  .lesson:not([data-step="practice"]) {
+    --picture: max(40svh, 290px);
+    height: auto;
     min-height: calc(100svh - 52px - 76px);
     grid-template-rows: auto 1fr;
     background: var(--floor);
@@ -277,20 +290,17 @@
     inset: auto;
     z-index: 0;
     width: 100%;
-    height: 40svh;
-    min-height: 290px;
+    height: var(--picture);
     background: var(--wall);
   }
 
   /* Here one works with a button below the picture, and it has to be seen without scrolling. */
-  .lesson[data-step$="speed"] .room {
-    height: 30svh;
-    min-height: 230px;
+  .lesson[data-step$="speed"][data-step] {
+    --picture: max(30svh, 230px);
   }
 
-  .lesson[data-step$="breaths"] .room {
-    height: 34svh;
-    min-height: 260px;
+  .lesson[data-step$="breaths"][data-step] {
+    --picture: max(34svh, 260px);
   }
 
   .lesson[data-step="inside"] {
@@ -314,6 +324,7 @@
     margin-top: -26px;
     padding: 24px var(--edge) 18px;
     border-radius: 26px 26px 0 0;
+    overflow: visible;
   }
 
   .part h1 {
@@ -356,5 +367,18 @@
 @media (max-width: 480px) {
   .home span {
     display: none;
+  }
+}
+
+/* A phone held upright: the picture stays above, and only the words below it scroll. */
+@media (max-width: 860px) and (min-height: 600px) {
+  .lesson:not([data-step="practice"]) {
+    height: calc(100svh - 52px - 76px);
+    grid-template-rows: var(--picture) minmax(0, 1fr);
+  }
+
+  .part {
+    position: static;
+    overflow: hidden auto;
   }
 }

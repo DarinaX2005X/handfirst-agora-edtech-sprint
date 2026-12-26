@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { bone } from "../bones";
 import type { Person } from "../figure";
 import { type Light, type Palette, thingFor } from "../material";
@@ -17,9 +16,10 @@ type Picture = "choking-found" | "choking-cough" | "choking-lean" | "choking-pla
 const VIEWS: Record<Picture, View> = {
   "choking-found": { from: [-0.35, 1.45, 3.5], at: [0.2, 0.98, 0.1], fov: 30 },
   "choking-cough": { from: [0.12, 1.5, 2.1], at: [0, 1.31, 0], fov: 25 },
-  "choking-lean": { from: [-0.9, 1.4, 3.3], at: [0.05, 0.9, -0.05], fov: 30 },
+  // Low and near: only from here one sees both hands, the one under the chest as well.
+  "choking-lean": { from: [-0.45, 0.78, 2.15], at: [-0.14, 1.06, -0.05], fov: 37 },
   "choking-place": { from: [0.85, 2.15, 1.55], at: [-0.04, 1.06, -0.02], fov: 26 },
-  "choking-blows": { from: [-0.95, 1.45, 3.3], at: [0.08, 0.95, -0.05], fov: 31 },
+  "choking-blows": { from: [-0.87, 2.08, 2.9], at: [0.1, 0.94, -0.02], fov: 30 },
   "choking-next": { from: [-0.5, 1.5, 3.7], at: [0.12, 0.92, -0.15], fov: 32 },
 };
 
@@ -132,10 +132,36 @@ const leaning = (jolt: number): Pose => ({
 const bent = (person: Person, lean: number, jolt: number): Pose => {
   const at = (throat: V): Pose => {
     const p = choking(jolt, throat);
-    return { ...p, turn: [-Q, 0.06 + lean * 0.62 + jolt * 0.04, 0], spine: [0, 0.05 + lean * 0.2 + jolt * 0.05, 0], chest: [0, 0.04 + lean * 0.15 + jolt * 0.05, 0] };
+    // Bent forward, both hands rest on the table. They hold the body, and they uncover the hand on the chest.
+    const rests = lean > 0.8 ? { handL: { at: [-0.7, 0.755, 0.2], fingers: [-0.95, -0.15, 0.1], palm: [0, -1, 0], elbow: [0.4, 0.1, 1], bend: [0.1, 0.06, 0.05, 0.08, 0.12], spread: 0.8 } as HandPose, handR: { at: [-0.72, 0.755, -0.24], fingers: [-0.95, -0.15, -0.1], palm: [0, -1, 0], elbow: [0.4, 0.1, -1], bend: [0.1, 0.06, 0.05, 0.08, 0.12], spread: 0.8 } as HandPose } : {};
+    return { ...p, ...rests, turn: [-Q, 0.06 + lean * 0.62 + jolt * 0.04, 0], spine: [0, 0.05 + lean * 0.2 + jolt * 0.05, 0], chest: [0, 0.04 + lean * 0.15 + jolt * 0.05, 0] };
   };
   return at(pointOn(person, solve(person, at([-0.4, 1.25, 0.1])), "neck", [0.125, 1.365, 0.1]));
 };
+
+/** An apron that lies around the body: narrow on the chest, wide from the waist on, with a few folds and a band around the neck. */
+function cloth() {
+  const wide = 26;
+  const high = 40;
+  const g = new THREE.PlaneGeometry(2, 1, wide, high);
+  const p = g.attributes.position;
+  const smooth = (a: number, b: number, v: number) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i);
+    const y = 0.62 + (p.getY(i) + 0.5) * 0.72;
+    // Above the chest nothing is left of it but the band.
+    const half = 0.165 - 0.075 * smooth(1.0, 1.1, y);
+    const x = u * half;
+    const below = 1 - smooth(0.72, 1.0, y);
+    const fold = below * (0.007 * Math.sin(u * 9 + 0.6) + 0.004 * Math.sin(u * 17));
+    p.setXYZ(i, x, y, 0.152 - 2.9 * x * x - 0.012 * smooth(1.15, 1.34, y) + fold);
+  }
+  g.computeVertexNormals();
+  return g;
+}
 
 /** The soup shop: a round table, a bowl with chopsticks, low stools. */
 export function shop(light: Light) {
@@ -219,9 +245,10 @@ export class ChokingRoom extends Room implements LessonScene {
       this.join("nam", BLUE),
     ]);
     // The apron of the cook.
-    const apron = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.52, 0.018, 4, 0.008), thingFor("#15907F", "#0C655D", this.lamp.light));
+    const apron = new THREE.Mesh(cloth(), thingFor("#FFB13D", "#C9562C", this.lamp.light));
+    (apron.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
     const spine = nam.rest[bone("spine")];
-    apron.position.set(0, 0.95 - spine.y, 0.142 - spine.z);
+    apron.position.set(0, -spine.y, -spine.z);
     nam.bones[bone("spine")].add(apron);
     apron.layers.enable(1);
 

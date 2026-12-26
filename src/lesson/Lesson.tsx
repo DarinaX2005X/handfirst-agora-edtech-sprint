@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lessons/types";
 import type { LessonScene } from "@/stage/scenes/room";
 import { mark } from "@/lib/learned";
+import { leave, stayAt, stays } from "@/lib/steps";
 import { early } from "@/stage/early";
 import { kept, warmUp } from "@/stage/keep";
 import { insideScene, insideStates, watchScene, watchStates } from "@/stage/ready";
@@ -20,7 +21,7 @@ import { Aloud } from "./Aloud";
 import { More } from "./More";
 import { AtHome, Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
-import { CAST, ROOMS } from "./rooms";
+import { CAST, HOLD, ROOMS } from "./rooms";
 import { Task } from "./tasks";
 
 /** One lesson: its steps in one continuous scene, and the practice at the end of them. */
@@ -33,6 +34,8 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   const title = useRef<HTMLHeadingElement>(null);
   const [room, setRoom] = useState<LessonScene | null>(null);
   const [at, setAt] = useState(0);
+  /** The same, for the picture that becomes ready later than the words. */
+  const here = useRef(0);
   /** The board of the practice lies over the room. */
   const [covered, setCovered] = useState(false);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
@@ -40,6 +43,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   /** After the steps comes the practice, or what one can do at home where nothing can check it. */
   const last = lesson.steps.length;
   const step = at < lesson.steps.length ? lesson.steps[at] : null;
+  const pictureAt = (i: number) => lesson.steps[i]?.picture ?? HOLD[lesson.id]!;
 
   useStage(
     "lesson",
@@ -65,25 +69,41 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         states: scene.states(),
       };
     },
-    setRoom,
+    (scene) => {
+      setRoom(scene);
+      const picture = pictureAt(here.current);
+      if (here.current && picture !== "inside") scene.show(picture, true);
+    },
   );
 
-  // From a short check one comes straight to the practice at the end.
+  // From a short check one comes straight to the practice at the end, and whoever stopped in the middle goes on there.
   useEffect(() => {
-    if (location.hash === "#hands") setTimeout(() => setAt(last), 0);
-  }, [last]);
+    const stay = stays()[lesson.id];
+    const there = location.hash === "#hands" ? last : lesson.steps.findIndex((s) => s.id === stay?.step);
+    if (there < 0) return;
+    here.current = there;
+    setTimeout(() => {
+      setAt(there);
+      if (stay) setDone(new Set(stay.done.filter((id) => lesson.steps.some((s) => s.id === id))));
+    }, 0);
+  }, [last, lesson]);
   const learned = done.size >= lesson.steps.length;
   useEffect(() => {
-    if (learned) mark({ topic: lesson.id, how: "lesson", good: true });
+    if (!learned) return;
+    mark({ topic: lesson.id, how: "lesson", good: true });
+    leave(lesson.id);
   }, [learned, lesson.id]);
+  useEffect(() => {
+    if (step && !learned) stayAt(lesson.id, step.id, [...done], at === 0);
+  }, [step, learned, lesson.id, done, at]);
 
   const id = step?.id ?? "practice";
   const finish = useCallback(() => setDone((all) => (all.has(id) ? all : new Set(all).add(id))), [id]);
   const go = (to: number) => {
     const next = Math.min(last, Math.max(0, to));
     setAt(next);
-    const picture = lesson.steps[next]?.picture;
-    if (picture && picture !== "inside") room?.show(picture);
+    here.current = next;
+    if (pictureAt(next) !== "inside") room?.show(pictureAt(next));
     window.scrollTo({ top: 0, behavior: "instant" });
     // The keyboard and the reader go along to the new step.
     requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));

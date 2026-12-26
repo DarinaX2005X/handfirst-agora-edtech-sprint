@@ -5,13 +5,13 @@ import type { Person } from "../figure";
 import { type Light, type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
 import type { HandPose, Pose } from "../pose";
-import { dialled, phone } from "../props";
+import { dialled, phone, rolledTowel } from "../props";
 import { Spring, stroke } from "../spring";
 import { dialling, lying, pressing, pressingWithOne } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
 type Kind = "child" | "baby";
-type Part = "found" | "call" | "head" | "breath" | "breaths" | "hands" | "depth" | "thumbs" | "speed" | "round";
+type Part = "found" | "call" | "head" | "breath" | "breaths" | "hands" | "depth" | "thumbs" | "speed" | "round" | "home";
 
 const Q = Math.PI / 2;
 const EASY: HandPose["bend"] = [0.3, 0.3, 0.36, 0.42, 0.48];
@@ -31,22 +31,25 @@ const VIEWS: Record<Kind, Partial<Record<Part, View>>> = {
   child: {
     found: { from: [-1.0, 1.05, 2.5], at: [0.02, 0.43, -0.1], fov: 28 },
     call: { from: [-1.0, 1.05, 2.6], at: [0.0, 0.56, -0.15], fov: 29 },
-    breath: { from: [-0.62, 0.68, 1.35], at: [-0.12, 0.24, -0.08], fov: 26 },
-    breaths: { from: [-0.75, 0.72, 1.6], at: [-0.12, 0.27, -0.1], fov: 27 },
+    // From the side of the feet: her face, his face and the chest are in one picture.
+    breath: { from: [1.37, 0.61, 1.34], at: [-0.12, 0.33, 0.1], fov: 26 },
+    breaths: { from: [1.75, 0.78, 1.05], at: [-0.06, 0.28, 0.0], fov: 26 },
     hands: { from: [-0.2, 1.25, 1.0], at: [-0.02, 0.16, -0.03], fov: 27 },
-    depth: { from: [-0.45, 0.4, 1.55], at: [0.02, 0.24, -0.05], fov: 23 },
+    depth: { from: [-0.33, 0.74, 1.42], at: [0.03, 0.24, -0.08], fov: 23 },
     speed: { from: [-1.0, 0.95, 2.3], at: [0.02, 0.48, -0.12], fov: 28 },
     round: { from: [-0.9, 1.25, 2.6], at: [0.02, 0.42, -0.12], fov: 29 },
   },
   baby: {
     found: { from: [-0.8, 1.6, 2.45], at: [0.06, 1.0, -0.12], fov: 29 },
     call: { from: [-0.8, 1.55, 2.5], at: [0.04, 1.05, -0.14], fov: 29 },
-    head: { from: [-0.28, 0.98, 1.0], at: [-0.13, 0.75, -0.02], fov: 22 },
-    breath: { from: [-0.35, 1.16, 1.05], at: [-0.04, 0.77, -0.02], fov: 25 },
-    breaths: { from: [-0.6, 1.2, 1.55], at: [-0.06, 0.88, -0.1], fov: 28 },
+    head: { from: [0.55, 1.25, 1.0], at: [-0.08, 0.78, -0.04], fov: 25 },
+    breath: { from: [0.7, 1.21, 1.27], at: [0.02, 0.76, 0.0], fov: 25 },
+    breaths: { from: [1.16, 1.33, 1.15], at: [-0.01, 0.85, -0.02], fov: 27 },
     thumbs: { from: [-0.42, 1.5, 0.6], at: [0.02, 0.75, 0.02], fov: 24 },
-    depth: { from: [-0.5, 1.02, 1.3], at: [0.05, 0.8, 0.02], fov: 22 },
+    depth: { from: [-0.52, 1.5, 0.95], at: [0.06, 0.8, 0.0], fov: 22 },
     speed: { from: [-0.75, 1.35, 1.55], at: [0.1, 0.92, 0], fov: 28 },
+    /** The same hold as one practises it: around a rolled towel. */
+    home: { from: [-0.62, 1.42, 1.1], at: [0.07, 0.84, 0.0], fov: 26 },
     round: { from: [-0.65, 1.5, 1.95], at: [0.02, 0.92, -0.14], fov: 29 },
   },
 };
@@ -129,6 +132,18 @@ const listeningLow: Pose = {
   handL: { at: [-0.054, 0.813, -0.115], fingers: [-0.834, -0.03, 0.551], palm: [0.547, 0.083, 0.833], elbow: [1, 0.1, -0.3], bend: [0, 0.61, 0.68, 0.6, 0.6] },
   handR: { at: [-0.263, 0.852, -0.026], fingers: [0.71, -0.264, 0.653], palm: [-0.314, -0.948, -0.041], elbow: [-1, 0.3, -0.3], bend: [0, 0.4, 0.45, 0.38, 0.38], spread: 0.4 },
   ...upright(-0.149),
+};
+/** The same two hands on forehead and chin, and she stands upright, so that nothing hides the face it is about. */
+const tilting: Pose = {
+  ...listeningLow,
+  hips: [-0.234, 0.877, -0.625],
+  turn: [0.157, 0.547, 0.02],
+  spine: [0, 0.129, 0],
+  chest: [0, 0, 0],
+  neck: [0, -0.105, 0],
+  head: [0, 0.35, -0.042],
+  shoulders: [0.053, 0.013],
+  ...upright(-0.234),
 };
 /** Mouth on mouth, the nose pinched, the chin held. */
 const blowing: Pose = {
@@ -255,6 +270,7 @@ export class SmallRoom extends Room implements LessonScene {
   private small!: Actor;
   private readonly held: THREE.Group;
   private readonly mobile: THREE.Group;
+  private readonly towel: THREE.Group;
   private readonly how: Record<string, [Pose, Pose]>;
   private readonly heads: Pose[];
   private readonly spring = new Spring(900, 46);
@@ -284,12 +300,14 @@ export class SmallRoom extends Room implements LessonScene {
     this.mobile = this.put(phone(light, dialled("115")), kind === "child" ? -0.36 : -0.3, this.up + 0.007, kind === "child" ? 0.36 : 0.2);
     this.mobile.rotation.y = 0.45;
     this.held = phone(light, dialled(" "));
+    this.towel = this.put(rolledTowel(light, 0.3, 0.055, "#FFB13D", "#D9642C", "#FFF3E6", "#D9A9A0"), 0.02, this.up + 0.055, 0);
     const pair = (a: Pose, b: Pose = a, hands = this.up): [Pose, Pose] => [lifted(a, this.up, hands), lifted(b, this.up, hands)];
     const { top } = SIZE[kind];
     this.how = {
       touch: kind === "child" ? pair(touching(0), touching(1)) : pair(tapping(0), tapping(1)),
       dial: pair(dialling(0), dialling(1), 0.425),
       wait: pair(waiting, waiting, 0.425),
+      tilt: [tilting, tilting],
       listen: kind === "baby" ? [listeningLow, listeningLow] : [listening, listening],
       blow: kind === "baby" ? [blowingLow, blowingLow] : [blowing, blowing],
       one: pair(pressingWithOne(0, top, "forehead"), pressingWithOne(1, top, "forehead")),
@@ -336,9 +354,9 @@ export class SmallRoom extends Room implements LessonScene {
     this.breathing = "none";
     this.filled = 9;
     this.deep = 1;
-    if (atOnce) this.atFeet = this.kind === "baby" && (p === "thumbs" || p === "depth" || p === "speed") ? 1 : 0;
+    if (atOnce) this.atFeet = this.kind === "baby" && (p === "thumbs" || p === "depth" || p === "speed" || p === "home") ? 1 : 0;
     this.does(
-      p === "found" ? "touch" : p === "call" ? "dial" : p === "head" || p === "breath" ? "listen" : p === "breaths" ? "blow" : p === "round" ? "wait" : this.kind === "baby" ? "thumbs" : "one",
+      p === "found" ? "touch" : p === "call" ? "dial" : p === "head" ? "tilt" : p === "breath" ? "listen" : p === "breaths" ? "blow" : p === "round" ? "wait" : this.kind === "baby" ? "thumbs" : "one",
       atOnce,
     );
     this.small.to(this.heads[0], undefined, atOnce);
@@ -383,6 +401,8 @@ export class SmallRoom extends Room implements LessonScene {
     if (p !== "round") return;
     const now = ["touch", "dial", "listen", "blow", "press", "blow"][i];
     this.does(now === "press" ? (this.kind === "baby" ? "thumbs" : "one") : now);
+    const view = ({ listen: "breath", blow: "breaths", press: "speed" } as Record<string, string>)[now];
+    this.turnTo(view ? `${this.kind}-${view}` : null);
     this.filled = now === "blow" ? 0 : 9;
     this.tapped = 1;
   }
@@ -457,7 +477,10 @@ export class SmallRoom extends Room implements LessonScene {
     const press = Math.sin(Math.min(1, this.tapped) * Math.PI);
     this.lan.tick(dt, pushes ? this.down : press);
     this.held.visible = this.hand === "dial";
-    this.mobile.visible = p !== "found" && this.hand !== "dial";
+    this.mobile.visible = p !== "found" && p !== "home" && this.hand !== "dial";
+    this.small.person.mesh.visible = p !== "home";
+    this.towel.visible = p === "home";
+    this.towel.scale.y = 1 - this.down * 0.24;
 
     this.small.tick(dt);
     const body = this.small.person;

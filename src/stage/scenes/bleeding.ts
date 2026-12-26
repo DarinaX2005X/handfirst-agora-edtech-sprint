@@ -16,7 +16,8 @@ const VIEWS: Record<Picture, View> = {
   wounds: { from: [0.75, 1.05, 1.7], at: [0.24, 0.26, 0.3], fov: 27 },
   "wound-press": { from: [-0.95, 1.2, 2.6], at: [0.34, 0.46, 0.22], fov: 28 },
   "wound-call": { from: [-0.95, 1.4, 3.3], at: [0.36, 0.72, -0.08], fov: 32 },
-  "wound-glass": { from: [-0.42, 1.15, 1.55], at: [0.34, 0.33, 0.25], fov: 23 },
+  // From across his legs, because only there one sees the glass between her two hands.
+  "wound-glass": { from: [0.38, 0.88, -1.12], at: [0.32, 0.36, 0.25], fov: 28 },
   "wound-soaked": { from: [-0.5, 1.15, 1.75], at: [0.34, 0.38, 0.25], fov: 25 },
   "wound-pale": { from: [-0.45, 1.5, 3.1], at: [-0.12, 0.42, -0.1], fov: 32 },
   "wound-band": { from: [0.02, 1.35, 0.62], at: [-0.1, 0.1, -0.42], fov: 29 },
@@ -438,7 +439,8 @@ export class BleedingRoom extends Room implements LessonScene {
     const glass = m === "wound-glass";
     this.man.person.mesh.visible = !this.lies && !glass;
     this.other.person.mesh.visible = glass;
-    this.counter.visible = !this.lies;
+    // With the glass one looks past where the counter would stand.
+    this.counter.visible = !this.lies && !glass;
     this.pale.person.mesh.visible = this.lies;
     (this.lies ? this.pale : glass ? this.other : this.man).tick(dt);
 
@@ -493,12 +495,33 @@ export class BleedingRoom extends Room implements LessonScene {
     this.pool.position.set(under.x + (this.lies ? 0 : 0.06), 0.003, under.z + (this.lies ? -0.02 : 0.2));
   }
 
+  /** For whoever wants no movement: one moment of it, in which the three wounds can be told apart as well. */
+  private stands(from: THREE.Vector3) {
+    const many = this.flow < 0.05 ? 0 : this.kind === "spurts" ? 15 : this.kind === "pool" ? 5 : 1;
+    for (const [i, d] of this.fly.entries()) {
+      d.alive = i < many;
+      if (!d.alive) continue;
+      const t = this.kind === "spurts" ? 0.03 + i * 0.027 : 0.1 + i * 0.035;
+      if (this.kind === "spurts") {
+        d.at.copy(from);
+        d.way.set(0.34, 1.25, 0.36);
+      } else {
+        d.at.set(from.x + ((i * 7) % 5) * 0.008 - 0.016, from.y - 0.06, from.z + 0.035);
+        d.way.set(0, -0.1, 0);
+      }
+      d.at.addScaledVector(d.way, t).setY(d.at.y - 3.25 * t * t);
+      d.way.y -= 6.5 * t;
+      if (d.at.y < 0.008) d.alive = false;
+    }
+  }
+
   /** The blood that leaves the wound: single drops, a stream, or spurts in time with the heart. */
   private bleed(dt: number, still: boolean) {
     const from = this.wound.getWorldPosition(new THREE.Vector3());
+    if (still && !this.lies) this.stands(from);
     if (!still && !this.lies && this.flow > 0.05) {
       const beat = (this.clock * 1.35) % 1;
-      const rate = this.kind === "drops" ? 1.3 : this.kind === "spurts" ? (beat < 0.3 ? 62 : 0) : 13 * this.flow;
+      const rate = this.kind === "drops" ? 1.3 : this.kind === "spurts" ? (beat < 0.5 ? 44 : 0) : 13 * this.flow;
       this.due += dt * rate;
       while (this.due > 1) {
         this.due--;
@@ -508,7 +531,7 @@ export class BleedingRoom extends Room implements LessonScene {
         const wild = () => Math.random() - 0.5;
         if (this.kind === "spurts") {
           d.at.copy(from);
-          d.way.set(0.34 + wild() * 0.1, 1.15 + (0.3 - beat) * 1.6 + wild() * 0.12, 0.36 + wild() * 0.1);
+          d.way.set(0.34 + wild() * 0.1, 1.15 + (0.3 - beat) * 1.1 + wild() * 0.12, 0.36 + wild() * 0.1);
         } else {
           // It runs around the arm and falls from its lowest edge.
           d.at.set(from.x + wild() * 0.045, from.y - 0.06, from.z + 0.035 + wild() * 0.012);
@@ -519,7 +542,7 @@ export class BleedingRoom extends Room implements LessonScene {
     const m = new THREE.Matrix4();
     const gone = new THREE.Matrix4().makeScale(0, 0, 0);
     for (const [i, d] of this.fly.entries()) {
-      if (d.alive) {
+      if (d.alive && !still) {
         d.way.y -= 6.5 * dt;
         d.at.addScaledVector(d.way, dt);
         if (d.at.y < 0.008) d.alive = false;

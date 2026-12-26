@@ -12,9 +12,9 @@ type Picture = "side-who" | "side-arm" | "side-cheek" | "side-knee" | "side-roll
 const VIEWS: Record<Picture, View> = {
   "side-who": { from: [-0.4, 1.35, 2.75], at: [0.0, 0.2, 0.0], fov: 29 },
   "side-arm": { from: [0.25, 2.2, 2.55], at: [-0.12, 0.26, -0.08], fov: 31 },
-  "side-cheek": { from: [0.35, 1.9, 1.95], at: [-0.12, 0.28, 0.06], fov: 29 },
-  "side-knee": { from: [0.45, 1.9, 2.35], at: [-0.12, 0.3, -0.1], fov: 31 },
-  "side-roll": { from: [0.35, 1.95, 2.35], at: [-0.16, 0.3, -0.05], fov: 31 },
+  "side-cheek": { from: [1.74, 1.34, 0.85], at: [-0.04, 0.24, 0.13], fov: 29 },
+  "side-knee": { from: [1.8, 1.45, 0.85], at: [-0.16, 0.3, -0.12], fov: 31 },
+  "side-roll": { from: [0.07, 1.15, 2.5], at: [-0.12, 0.34, -0.11], fov: 32 },
   "side-head": { from: [-0.4, 0.62, 1.55], at: [0.02, 0.13, 0.32], fov: 23 },
   "side-watch": { from: [0.3, 1.75, 2.5], at: [-0.12, 0.3, 0.0], fov: 31 },
   "side-round": { from: [0.25, 2.35, 2.45], at: [-0.14, 0.24, -0.02], fov: 31 },
@@ -92,30 +92,38 @@ export const HER = {
     handL: grip([0.06, 0.34, -0.18], [-0.4, -0.4, 0.8], [-0.1, -0.9, -0.4], 1),
     handR: { at: [-0.384, 0.235, -0.157], fingers: [0.432, -0.86, 0.272], palm: [-0.396, -0.13, 0.909], elbow: [-1, 0.15, -0.35], bend: [0.4, 0.38, 0.34, 0.42, 0.42] },
   } as Pose,
+  /** One palm on his palm, the other one on top of the far knee. */
   knee: {
-    ...over(-0.107, -0.585, 0.742),
-    hips: [-0.107, 0.47, -0.585],
-    turn: [-0.2, 0.742, 0],
-    spine: [0, 0.3, 0],
-    chest: [0, 0.265, 0],
-    neck: [0, 0.089, 0],
-    head: [0, 0.24, 0.03],
-    handL: grip([0.45, 0.57, -0.08], [-0.2, -0.3, 0.9], [0, -0.95, -0.25], 1),
-    handR: { at: [-0.349, 0.206, -0.181], fingers: [-0.202, 0.024, 0.979], palm: [0.372, -0.87, 0.325], elbow: [-1, 0.15, -0.35], bend: [0, 0.4, 0.42, 0.44, 0.4] },
+    ...over(-0.089, -0.548, 1.12),
+    hips: [-0.089, 0.468, -0.548],
+    turn: [0.127, 1.12, 0],
+    spine: [0.085, 0.099, 0],
+    chest: [0, 0.274, 0],
+    neck: [0.36, 0.021, 0],
+    head: [-0.016, 0.237, 0.03],
+    shoulders: [0.112, 0.026],
+    handL: { at: [0.545, 0.537, 0.099], fingers: [0.498, -0.235, 0.834], palm: [-0.187, -0.969, -0.161], elbow: [1, 0.15, -0.35], bend: [0.2, 0.44, 0.44, 0.46, 0.46] },
+    handR: { at: [-0.339, 0.201, -0.18], fingers: [-0.424, 0.091, 0.901], palm: [0.556, -0.759, 0.339], elbow: [-1, 0.15, -0.35], bend: [0.08, 0.36, 0.42, 0.44, 0.38] },
+    footL: { ...over(-0.089, -0.548, 1.12).footL, at: [0.041, 0.09, -0.888] },
+    footR: { ...over(-0.089, -0.548, 1.12).footR, at: [-0.219, 0.09, -0.888] },
   } as Pose,
   /** She leans back and pulls. */
   roll: { ...over(0.06, -0.86, 0.36), handL: grip([0.5, 0.2, -0.56], [-0.1, -0.4, 0.9], [0, -0.9, -0.4], 1), handR: { at: [-0.17, 0.36, -0.3], fingers: [-0.25, -0.3, 0.92], palm: [-0.1, -0.94, -0.3], elbow: [-1, 0.15, -0.35], bend: [0.2, 0.28, 0.3, 0.32, 0.34], spread: 0.4 } } as Pose,
   /** Fingertips under the chin, the other hand on the forehead. */
+  /** At his head: one hand on the forehead, two fingers under the chin, and nothing crosses his face. */
   chin: {
-    ...over(-0.373, -0.771, 1.093),
-    hips: [-0.373, 0.431, -0.771],
-    turn: [0.47, 1.093, 0],
-    spine: [0, 0.119, 0],
-    chest: [0, 0.174, 0],
-    neck: [0.234, 0.02, 0],
-    head: [0.062, 0.04, 0.03],
-    handL: { at: [-0.182, 0.107, -0.389], fingers: [-0.67, 0.081, 0.738], palm: [0.328, 0.924, 0.196], elbow: [1, 0.2, -0.3], bend: [0, 0, 0.03, 0.9, 0.92] },
-    handR: { at: [-0.48, 0.127, -0.215], fingers: [-0.285, -0.653, 0.702], palm: [0.683, 0.375, 0.627], elbow: [-1, 0.2, -0.3], bend: [0, 0.06, 0.06, 0.19, 0.28] },
+    ...over(-0.606, -0.776, 1.019),
+    hips: [-0.606, 0.438, -0.776],
+    turn: [0.342, 1.019, 0],
+    spine: [-0.119, 0.319, 0],
+    chest: [-0.009, 0.28, 0],
+    neck: [0.285, 0.02, 0],
+    head: [0.038, 0.04, 0.03],
+    shoulders: [0.05, 0.05],
+    handL: { at: [-0.189, 0.11, -0.393], fingers: [-0.629, 0.088, 0.772], palm: [0.433, 0.864, 0.255], elbow: [1, 0.2, -0.3], bend: [-0.2, -0.04, 0.02, 0.92, 0.88] },
+    handR: { at: [-0.479, 0.121, -0.188], fingers: [-0.271, -0.917, 0.293], palm: [0.417, 0.163, 0.894], elbow: [-1, 0.2, -0.3], bend: [0.3, 0.2, 0.08, 0.12, 0.34] },
+    footL: { ...over(-0.606, -0.776, 1.019).footL, at: [-0.476, 0.09, -1.116] },
+    footR: { ...over(-0.606, -0.776, 1.019).footR, at: [-0.736, 0.09, -1.116] },
   } as Pose,
   watch: {
     ...over(-0.2, -1.02, 0.3),
@@ -230,7 +238,7 @@ export class SideRoom extends Room implements LessonScene {
     const body = between(HER.knee, HER.roll, smooth(k));
     const holds: Pose = {
       ...body,
-      handL: { ...HER.knee.handL, at: [knee.x - 0.02, knee.y + 0.05, knee.z - 0.1] },
+      handL: { ...HER.knee.handL, at: [knee.x - 0.034, knee.y + 0.046, knee.z - 0.044] },
       handR: { ...HER.knee.handR, at: at.toArray(), fingers: f.toArray(), palm: p.toArray() },
     };
     return between(holds, HER.roll, smooth(Math.min(1, Math.max(0, (k - 0.72) / 0.28))));
