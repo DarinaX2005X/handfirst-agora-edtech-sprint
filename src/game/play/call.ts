@@ -194,7 +194,7 @@ export class Call {
     const { ear, failure, part, turn } = this.talk.state;
     const now = this.stage === "talk" ? this.talk.call.state.now : null;
     return {
-      says: now ? now.parts.map((p) => p.text) : [], saying: turn === "dispatcher" ? part : -1,
+      says: now ? now.parts.map((p) => ("slot" in p ? `${p.text}.` : p.text)) : [], saying: turn === "dispatcher" ? part : -1,
       stage: this.stage, digits: this.digits, speaker: this.speaker, asks: this.asks, answers: this.answers, line: this.line, seconds: this.time, eta: this.eta, held,
       ear: { on: this.listens, open: ear.stage === "listening", words: ear.words, notice: this.talk.notice, failure },
     };
