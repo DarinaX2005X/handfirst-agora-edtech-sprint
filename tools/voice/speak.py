@@ -33,6 +33,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -77,7 +78,6 @@ class Kokoro:
             np.savez(voices, **{f.stem: np.fromfile(f, dtype=np.float32).reshape(-1, 1, 256) for f in (models / "kokoro" / "voices").glob("*.bin")})
         o = ort.SessionOptions()
         o.intra_op_num_threads = THREADS
-        o.add_session_config_entry("session.intra_op.allow_spinning", "0")
         self.k = K.from_session(ort.InferenceSession(str(models / "kokoro" / "model.onnx"), o, providers=["CPUExecutionProvider"]), str(voices))
 
     def say(self, text, v, seed):
@@ -142,15 +142,22 @@ def save(a, sr, v, pace, file):
     chain.append(PHONE if v.get("phone") else ROOM)
     chain.append(f"loudnorm=I={-17 + v.get('loud', 0)}:TP=-1.5:LRA=11")
     chain.append("alimiter=limit=0.85")
-    raw = trim(a, sr).astype(np.float32).tobytes()
     file.parent.mkdir(parents=True, exist_ok=True)
     out = ["-ar", "16000", "-b:a", "24k"] if v.get("phone") else ["-ar", str(RATE), "-b:a", "40k"]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", ",".join(chain), "-ac", "1", *out, "-map_metadata", "-1", str(file)], input=raw, check=True)
+    with tempfile.TemporaryDirectory() as d:
+        sf.write(f"{d}/raw.wav", trim(a, sr).astype(np.float32), sr, subtype="FLOAT")
+        ffmpeg("-i", f"{d}/raw.wav", "-af", ",".join(chain), "-ac", "1", *out, "-map_metadata", "-1", str(file))
+
+
+def ffmpeg(*what):
+    # Files instead of pipes: two pipes at the same time can wait for each other for ever on Windows.
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=120)
 
 
 def heard_samples(file):
-    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-f", "f32le", "-ar", "16000", "-ac", "1", "-"], capture_output=True, check=True)
-    return np.frombuffer(r.stdout, dtype=np.float32)
+    with tempfile.TemporaryDirectory() as d:
+        ffmpeg("-i", str(file), "-ar", "16000", "-ac", "1", "-c:a", "pcm_f32le", f"{d}/x.wav")
+        return sf.read(f"{d}/x.wav", dtype="float32")[0]
 
 
 # ---------------------------------------------------------------- Measuring
@@ -159,9 +166,10 @@ def heard_samples(file):
 class Ear:
     """A recogniser always works on thirty seconds, full or not. So it hears several recordings at once."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, queue=None):
         from faster_whisper import WhisperModel
 
+        self.queue = queue
         self.m = WhisperModel(str(folder), device="cpu", compute_type="int8", cpu_threads=THREADS)
 
     def words(self, clips, lang, gap=1.0):
@@ -175,6 +183,7 @@ class Ear:
                 x += [clips[j], np.zeros(int(gap * 16000), np.float32)]
                 n += long + gap
                 j += 1
+            rest(self.queue)
             seg, _ = self.m.transcribe(np.concatenate(x), language=lang, beam_size=2, condition_on_previous_text=False, word_timestamps=True)
             for s in seg:
                 for w in s.words or []:
@@ -352,8 +361,18 @@ def gentle():
         import ctypes
 
         ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40)
+        # Windows would also slow the whole program down to save energy. Going last is enough.
+        ctypes.windll.kernel32.SetProcessInformation(ctypes.c_void_p(-1), 4, (ctypes.c_ulong * 3)(1, 1, 0), 12)
     else:
         os.nice(19)
+
+
+def rest(queue):
+    """Somebody measures alone, or a person is working here: wait until that is over. Returns how long it was."""
+    began = time.time()
+    while queue and ((queue / ".quiet").exists() or any(f.name.endswith("-alone") for f in (queue / ".turn.run").glob("*"))):
+        time.sleep(3)
+    return time.time() - began
 
 
 def fine(m):
@@ -375,10 +394,12 @@ def main():
     ap.add_argument("--bad", type=float, help="list what is worse than this")
     ap.add_argument("--held", action="store_true", help="list what is kept back")
     ap.add_argument("--even", action="store_true", help="the other language first")
+    ap.add_argument("--queue", type=Path, help="folder with .turn.run and .quiet: sleep while somebody needs the computer alone")
     ap.add_argument("--write", action="store_true", help="only write the lists again")
     o = ap.parse_args()
-    began = time.time()
     gentle()
+    rest(o.queue)
+    began = time.time()
 
     lines = json.loads(Path(o.lines).read_text("utf8"))
     voices = json.loads((HERE / "voices.json").read_text("utf8"))
@@ -454,6 +475,7 @@ def main():
         for t, x in todo:
             if jobs and time.time() - began > o.minutes * 60 * share:
                 break
+            began += rest(o.queue)
             at = time.time()
             try:
                 a, sr, pace = mouth.say(x["say"], x["voice"], t)
@@ -474,7 +496,8 @@ def main():
     def hear(folder, some):
         if not some:
             return
-        ear = Ear(o.models / folder)
+        rest(o.queue)
+        ear = Ear(o.models / folder, o.queue)
         for k, heard in zip(some, ear.words([k["s"] for k in some], lang)):
             want, seconds = k["x"]["say"], len(k["s"]) / 16000
             # Tone marks are what a recogniser guesses first, so they count half.
