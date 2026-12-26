@@ -311,7 +311,11 @@ export abstract class Run {
     const push = this.mode === "push";
     s.eyes.reach = push ? 0.62 : 0.06;
     // The chest gives way under the hands, and the head goes down a little with every push.
-    if (this.mode !== "hit") s.eyes.seat(push ? this.spot(-0.02, 0.98 - this.deep * 0.022, -0.21) : null);
+    // Whoever has been relieved sits back on the heels, and sees the other one at work instead of his hair.
+    const relieved = !!this.pusher?.on && (this.mode === "kneel" || this.mode === "phone");
+    if (relieved && !this.satBack) s.eyes.face(this.frame.yaw, -0.46, 1.1);
+    this.satBack = relieved;
+    if (this.mode !== "hit") s.eyes.seat(push ? this.spot(-0.02, 0.98 - this.deep * 0.022, -0.21) : relieved ? this.spot(0.12, 1.16, -0.74) : null);
     s.eyes.update(real, s.me, s.crowd, walked, s.wide, this.armsSeen);
     if (this.phase === "before") s.centre.set(s.me.root.x - 2.6, 0.6, 2.6);
     else s.centre.set(this.frame.x, 0.6, this.frame.z);
@@ -1067,6 +1071,8 @@ export abstract class Run {
   protected get whereX() {
     return this.frame.x;
   }
+
+  private satBack = false;
 
   /** Whoever kneels with the phone at the ear gets up with it: the plates hang where the feet have to go. */
   private riseTalking() {

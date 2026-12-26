@@ -260,7 +260,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
   // Just beyond the hands, over the far side of the chest.
   const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
   return (
-    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined} data-phone={!view.phone || pushing ? undefined : view.phone.held ? "held" : "laid"} data-reads={(view.phone?.held && ["street", "number", "near"].includes(view.phone.asks ?? "")) || undefined}>
+    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined} data-phone={!view.phone ? undefined : pushing ? "afar" : view.phone.held ? "held" : "laid"} data-reads={(view.phone?.held && ["street", "number", "near"].includes(view.phone.asks ?? "")) || undefined}>
       {listens && <Microphone call={run.call!} />}
       {view.push && <Rhythm push={view.push} easy={run.level === "easy"} at={over} hung={hung} />}
       {view.strike && <Strike strike={view.strike} hung={hung} />}

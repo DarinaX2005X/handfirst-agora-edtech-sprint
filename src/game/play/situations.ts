@@ -125,7 +125,8 @@ export const CHANGES = {
     truth: { awake: "yes", breathing: "normal" },
     tells: ["thing-out", "breathes-again"],
     say: sees(
-      say("It has come out, he breathes again", "Văng ra rồi, ảnh thở lại được", undefined, "thing-out", "breathes-again"),
+      // He has never stopped breathing for good, so nobody has to stop pushing now.
+      say("It has come out, he breathes again", "Văng ra rồi, ảnh thở lại được", undefined, "thing-out"),
       PASSED_OUT,
       HOLDS_THROAT,
       say("He turns blue and gets no air", "Ảnh tím tái, không hít được hơi nào", undefined, "got-worse"),
