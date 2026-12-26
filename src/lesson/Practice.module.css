@@ -1,7 +1,7 @@
 .choice {
   --big: clamp(1.125rem, 2.6svh, 1.4375rem);
   display: grid;
-  align-content: space-between;
+  align-content: start;
   gap: clamp(8px, 1.6svh, 18px);
   width: var(--panel);
   padding: clamp(20px, 3.6svh, 40px) clamp(24px, 3vw, 52px) 10px var(--edge);
@@ -12,7 +12,6 @@
 
 /* With little to say it stays together below the heading. */
 .choice[data-home] {
-  align-content: start;
   gap: clamp(16px, 2.6svh, 26px);
 }
 
