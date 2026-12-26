@@ -1,4 +1,5 @@
 import { situation, type Choice, type Situation, type SituationChange, type Text, type Truth } from "@/call";
+import type { Place } from "../places/place";
 import type { EmergencyId } from "./types";
 
 const t = (en: string, vi: string): Text => ({ en, vi });
@@ -9,26 +10,26 @@ const say = (worth: Choice["worth"]) => (en: string, vi: string, whyEn: string, 
 });
 const good = say("good"), weak = say("weak"), bad = say("bad");
 
-const PLACE = t("86 Nguyễn Trãi Street, in front of the Cơm tấm Sườn kitchen", "số 86 đường Nguyễn Trãi, trước quán Cơm tấm Sườn");
-
-/** Whether an address leads the crew to this corner: the number, or the kitchen in front of it. */
-export const leadsHere = (words: string) =>
-  /\b86\b|eighty[- ]?six|tam (muoi )?sau|suon|com tam/.test(words.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+/** Whether an address leads the crew to this corner: the number, or what stands in front of it. */
+export const leadsTo = (place: Place, words: string) => place.address.leads.test(words.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
 
 /** In the game things change when they happen, not after so many sentences. This one never comes. */
 const NEVER: SituationChange = { id: "never", after: Infinity, see: t("", ""), truth: {}, tells: [], say: [] };
 
 const street = situation("street")!, table = situation("restaurant")!, crash = situation("crash")!;
 
-const place: Choice[] = [
+const placeOf = (at: Place): Choice[] => [
   good("{place}", "{place}", "The number, the street and a sign that can be seen from the car.", "Số nhà, tên đường và một bảng hiệu nhìn từ trên xe thấy được."),
-  weak("On Nguyễn Trãi Street", "Trên đường Nguyễn Trãi", "It is a long street. Where on it?", "Đường này dài lắm. Khúc nào?"),
+  weak(at.address.near.en, at.address.near.vi, "It is a long street. Where on it?", "Đường này dài lắm. Khúc nào?"),
   bad("I do not know, in the city centre", "Em không biết, ở trung tâm", "Look for a blue plate at a corner or over a door.", "Bạn nhìn bảng tên đường màu xanh ở góc đường, hoặc số nhà trên cửa."),
 ];
 
 const adult = (years: number): Truth["age"] => ({ years, group: "adult" });
 
-export const CALLS: Record<EmergencyId, Situation> = {
+/** The three emergencies as somebody on the phone knows them, at the corner where the run is. */
+export function callsAt(at: Place): Record<EmergencyId, Situation> {
+  const place = placeOf(at), PLACE = at.address.says;
+  return {
   "cardiac-arrest": {
     ...street,
     id: "game-arrest",
@@ -69,7 +70,7 @@ export const CALLS: Record<EmergencyId, Situation> = {
         bad("Something is wrong with him", "Ảnh bị sao đó", "What do you see, and where are you?", "Bạn thấy gì, và đang ở đâu?"),
       ],
       happened: [
-        good("He is choking on a piece of meat", "Anh ấy mắc nghẹn miếng thịt", "One word is enough: choking.", "Chỉ cần nói mắc nghẹn là đủ."),
+        good("He is choking on his food", "Anh ấy mắc nghẹn đồ ăn", "One word is enough: choking.", "Chỉ cần nói mắc nghẹn là đủ."),
         weak("He suddenly got up and went quiet", "Tự nhiên ảnh đứng dậy rồi im re", "Was he eating?", "Lúc đó có đang ăn không?"),
         bad("I think it is his asthma", "Chắc bị suyễn", "Do not guess. Tell what you see.", "Đừng đoán. Kể những gì bạn thấy."),
       ],
@@ -94,7 +95,7 @@ export const CALLS: Record<EmergencyId, Situation> = {
       place,
       first: [
         good("A motorbike has crashed at {place}, two people are hurt, one is bleeding heavily from the arm", "Xe máy bị tai nạn ở {place}, hai người bị thương, một người chảy máu tay nhiều lắm", "Place, what, how many, the worst injury.", "Địa chỉ, chuyện gì, mấy người, vết thương nặng nhất."),
-        weak("There was an accident in Nguyễn Trãi Street", "Có tai nạn trên đường Nguyễn Trãi", "Where on this long street, and how many people?", "Đường dài lắm, khúc nào, mấy người?"),
+        weak(`There was an accident. ${at.address.near.en}`, `Có tai nạn. ${at.address.near.vi}`, "Where on this long street, and how many people?", "Đường dài lắm, khúc nào, mấy người?"),
         bad("A woman is screaming, please come", "Có cô la dữ lắm, tới giùm", "Who is quiet? Tell about him first.", "Còn ai nằm im? Kể người đó trước."),
       ],
       bleeding: [
@@ -105,7 +106,8 @@ export const CALLS: Record<EmergencyId, Situation> = {
       age: [good("About thirty", "Chừng ba mươi", "A guess is enough.", "Áng chừng là đủ."), weak("Young", "Còn trẻ", "A number is better.", "Có con số thì tốt hơn."), bad("No idea", "Không biết", "Guess.", "Cứ đoán.")],
     },
   },
-};
+  };
+}
 
 const change = (id: string, see: Text, truth: Partial<Truth>, tells: SituationChange["tells"], ...choices: Choice[]): SituationChange => ({ id, after: 0, see, truth, tells, say: choices });
 
@@ -122,7 +124,7 @@ export const CHANGES = {
   ),
   out: change(
     "out",
-    t("The piece of meat has come out. He breathes.", "Miếng thịt văng ra rồi. Anh ấy thở."),
+    t("It has come out. He breathes.", "Đồ ăn văng ra rồi. Anh ấy thở."),
     { awake: "yes", breathing: "normal" },
     ["thing-out", "breathes-again"],
     good("It is out, he can breathe again", "Văng ra rồi, ảnh thở lại được", "Now the dispatcher knows that the blows can end.", "Giờ điều phối viên biết là ngưng vỗ được."),

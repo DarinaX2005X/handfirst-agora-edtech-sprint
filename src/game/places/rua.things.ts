@@ -10,12 +10,9 @@ export function cabinet(m: Mason) {
   m.box(0, 0.95, 0.09, 0.46, 0.5, 0.18, 0.02);
   m.use({ color: "#0F8A5F", gloss: 0.4 });
   m.box(0, 1.36, 0.095, 0.47, 0.1, 0.19, 0.01);
-  m.use({ color: "#CFEFE6", gloss: 1 });
-  m.box(0, 0.99, 0.178, 0.38, 0.35, 0.012);
-  m.use({ color: "#FF8A3D", gloss: 0.4 });
-  m.box(0, 1.03, 0.186, 0.24, 0.2, 0.006, 0.002);
-  m.use({ color: "#FFFDF8" });
-  m.box(0, 1.1, 0.191, 0.05, 0.05, 0.004);
+  // It stands open to the street, the machine inside: whoever needs it only takes it.
+  m.use({ color: "#D9EFE8" });
+  m.box(0, 0.98, 0.182, 0.39, 0.37, 0.006);
   m.use({ color: "#0F8A5F" });
   m.box(0.21, 1.12, 0.19, 0.02, 0.1, 0.03, 0.004);
 }

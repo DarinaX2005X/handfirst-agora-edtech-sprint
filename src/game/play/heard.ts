@@ -1,6 +1,8 @@
+import { lineText, LINES as DISPATCHER, type LineId } from "@/call";
 import { SHOUTS } from "@/lessons/rules";
 import { knock, wakeSound } from "@/lib/sound";
 import { crowd } from "@/voice";
+import { LISBON } from "../places/lisbon.words";
 import { StreetSound } from "./sound";
 import type { Run } from "./run";
 import type { Theatre } from "./theatre";
@@ -10,7 +12,11 @@ import { A, C, CALL, W } from "./words";
 type Lang = "en" | "vi";
 
 /** Everything somebody may say in this street. Lines without a recording stay words on the screen. */
-const LINES: Text[] = [W, C, A, CALL].flatMap((group) => Object.values(group) as Text[]).concat(SHOUTS.flatMap((s) => [s.shout, s.reply]));
+const LINES: Text[] = [W, C, A, CALL, LISBON.W, LISBON.A]
+  .flatMap((group) => Object.values(group) as Text[])
+  .concat(SHOUTS.flatMap((s) => [s.shout, s.reply]))
+  // What the dispatcher says about a man, for he is one in every emergency here.
+  .concat((Object.keys(DISPATCHER) as LineId[]).map((id) => ({ en: lineText(id, "en", "m"), vi: lineText(id, "vi", "m") })));
 
 /** Loads the voices behind the loading screen. */
 export const loadVoices = (lang: Lang) => crowd().ready(LINES, lang);

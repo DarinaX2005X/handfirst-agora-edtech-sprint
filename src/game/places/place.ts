@@ -5,6 +5,9 @@ import type { Floor, Paving } from "../engine/ground";
 import type { WorldPaint } from "../engine/world";
 import type { FigureName } from "../people/figures";
 import type { Look } from "../people/look";
+import type { Worn } from "../people/worn";
+import type { Tongue } from "../play/words";
+import type { Text } from "@/lessons/types";
 import type { Part } from "./saigon.cast";
 
 export type Rect = { x0: number; z0: number; x1: number; z1: number };
@@ -25,6 +28,16 @@ export type Place = {
   /** Where smoke rises all the time. */
   smokes: readonly [number, number, number] | null;
   cast: Part[];
+  /** What is said differently here. */
+  tongue: Tongue;
+  /** The address one gives on the phone, and by which words the crew finds this corner. Without tone marks, in small letters. */
+  address: { says: Text; leads: RegExp; near: Text };
+  /** What the clock says when something happens here. */
+  time: string;
+  /** The colour of what one eats here. */
+  bite: string;
+  /** How the fruit seller carries her wares, and what lies on the ground when she drops them. */
+  wares: { worn: Worn; pose: "carrying" | "bearing"; tones: readonly [string, string]; baskets: boolean };
   riders: Rider[];
   /** An old tram that comes by now and then, on the rails at this z. */
   tram: number | null;

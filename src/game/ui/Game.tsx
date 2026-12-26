@@ -10,12 +10,14 @@ import { LangSwitch } from "@/ui/LangSwitch";
 import { useLang, useText } from "@/words";
 import { Way } from "@/words/way";
 import { BONE } from "../people/rig";
+import { lisbon } from "../places/lisbon";
+import type { Place } from "../places/place";
 import { saigon } from "../places/saigon";
 import { LookBack } from "../play/lookback";
 import { Accident } from "../play/accident";
 import { Arrest } from "../play/arrest";
 import { Choking } from "../play/choking";
-import { giveVoices, isMuted, leaveStreet, listen, mute, prepareSounds, wakeSounds } from "../play/heard";
+import { giveVoices, isMuted, leaveStreet, listen, loadVoices, mute, prepareSounds, wakeSounds } from "../play/heard";
 import type { Run } from "../play/run";
 import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
@@ -29,6 +31,9 @@ const BUDGET = 1_400_000;
 const LEVELS = ["easy", "medium", "hard"] as const;
 const nothing = () => () => undefined;
 
+/** The places one can go to. The second one is only for those who know of it, until it is finished. */
+const placesOf = (search: string): Place[] => (new URLSearchParams(search).has("lisbon") ? [saigon, lisbon] : [saigon]);
+
 /** Every level is another emergency. What it is stands nowhere before it happens. */
 function open(stage: Theatre, level: Level): Run {
   if (level === "medium") return new Choking(stage, level);
@@ -38,8 +43,14 @@ function open(stage: Theatre, level: Level): Run {
 export function Game() {
   const text = useText();
   const lang = useLang();
+  const spoken = useRef(lang);
+  useEffect(() => {
+    if (spoken.current !== lang) void loadVoices(lang);
+    spoken.current = lang;
+  }, [lang]);
   const frame = useRef<HTMLDivElement>(null);
   const hung = useRef<Hung>(new Map());
+  const [stages, setStages] = useState<Theatre[]>([]);
   const [stage, setStage] = useState<Theatre | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const live = useRef<Run | null>(null);
@@ -51,13 +62,24 @@ export function Game() {
   useEffect(() => {
     let gone = false;
     build("game", async (step) => {
-      const t = await kept("game saigon", async () => {
-        const made = await Theatre.open(saigon, step);
-        prepareSounds();
-        await made.warm(step);
-        return made;
-      });
-      if (!gone) setStage(t);
+      const places = placesOf(location.search);
+      const made: Theatre[] = [];
+      for (const [i, place] of places.entries()) {
+        const part = (share: number) => step((i + share) / places.length);
+        made.push(
+          await kept(`game ${place.id}`, async () => {
+            const t = await Theatre.open(place, part);
+            prepareSounds();
+            await t.warm(part);
+            return t;
+          }),
+        );
+      }
+      // The voices of this language come along. A slow line may not hold up the street for long.
+      await Promise.race([loadVoices(spoken.current), new Promise((done) => setTimeout(done, 9000))]);
+      if (gone) return;
+      setStages(made);
+      setStage(made[0]);
     });
     return () => {
       gone = true;
@@ -316,6 +338,16 @@ export function Game() {
               <LangSwitch />
             </div>
             <p>{text(UI.line)}</p>
+            {stages.length > 1 && (
+              <div className={styles.places} role="radiogroup" aria-label={text(UI.where)}>
+                {stages.map((t) => (
+                  <button key={t.place.id} type="button" role="radio" aria-checked={t === stage} onClick={() => setStage(t)}>
+                    <b>{text(UI[t.place.id])}</b>
+                    <span>{text(UI[`${t.place.id}Line`])}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <div className={styles.levels} role="radiogroup" aria-label={text(UI.level)}>
               {LEVELS.map((l) => (
                 <button key={l} type="button" role="radio" aria-checked={level === l} onClick={() => setLevel(l)}>

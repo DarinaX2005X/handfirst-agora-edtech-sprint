@@ -24,7 +24,6 @@ const SEEN = 22;
 const OVERLOOKED = 55;
 /** Seconds of pressing after which the cloth is soaked through. */
 const SOAKS = 14;
-const CLOCK = "18:47";
 
 /**
  * Rain, a wet road, a motorbike that skids towards the fruit seller. Two people are on the ground: one
@@ -69,13 +68,13 @@ export class Accident extends Run {
   private readonly arm = new THREE.Matrix4();
   private readonly m = new THREE.Matrix4();
 
-  constructor(stage: Theatre, level: Level, number = "115") {
-    super(stage, level, "rogue", number);
+  constructor(stage: Theatre, level: Level) {
+    super(stage, level, "rogue");
     this.since = A.since;
     this.seller = stage.actors.get("seller")!;
     this.history = W.daughterHistory;
     const s = stage;
-    s.rainGoal = 0.55;
+    s.rainGoal = s.place.day ? 0 : 0.55;
     // The rain drives everybody under the awnings.
     const under: Record<string, [number, number, number]> = { granny: [-2.6, 0.75, 0.3], kid: [-2.0, 0.85, 0.2], eater: [-1.6, 0.7, 0.4], friend: [-0.9, 0.35, 0.6], nurse: [-5.2, 0.9, 0.5], father: [4.5, 0.55, -0.3], daughter: [5.0, 0.7, -0.3] };
     for (const [id, [x, z, yaw]] of Object.entries(under)) {
@@ -85,7 +84,7 @@ export class Accident extends Run {
       a.order({ move: hold(id === "granny" ? "armsCrossed" : id === "daughter" ? "reading" : "standOther", 0.2, Math.random()), for: 900 });
     }
     Object.assign(this.seller.root, { x: -6.4, z: 4.0, yaw: Math.PI / 2 });
-    this.seller.order({ go: [SELLER.x + 0.2, 4.05], speed: 0.95 }, { move: hold("carrying", 0.3), for: 900 });
+    this.seller.order({ go: [SELLER.x + 0.2, 4.05], speed: 0.95 }, { move: hold(stage.place.wares.pose, 0.3), for: 900 });
     this.him.visible = true;
     this.him.play(hold("riding", 0), 0.01);
     this.bike = { x: 34, z: 5.25, y: -0.14, yaw: -Math.PI / 2, roll: 0, color: "#5BA7E8", siren: false };
@@ -96,7 +95,7 @@ export class Accident extends Run {
 
   protected wait(dt: number) {
     const s = this.stage, b = this.bike!;
-    if (this.now > 4) s.rainGoal = 1;
+    if (this.now > 4 && !s.place.day) s.rainGoal = 1;
     const ready = this.seller.root.x > SELLER.x - 0.9;
     if (this.crashAt < 0) {
       // He overtakes the player and comes into sight just before it happens.
@@ -155,10 +154,11 @@ export class Accident extends Run {
   private runInto() {
     this.hitSeller = true;
     const s = this.stage, a = this.seller;
-    s.dropped.add("seller baskets");
-    s.loose.basketsAt = this.baskets;
-    s.loose.spill(SELLER.x + 0.6, 4.0, 0.9, -0.5, "#FFB13D", 17);
-    s.loose.spill(SELLER.x + 0.2, 3.9, -0.4, -1.3, "#D8456B", 9);
+    s.dropped.add(`seller ${this.stage.place.wares.worn}`);
+    const { tones, baskets } = s.place.wares;
+    s.loose.basketsAt = baskets ? this.baskets : [];
+    s.loose.spill(SELLER.x + 0.6, 4.0, 0.9, -0.5, tones[0], 17);
+    s.loose.spill(SELLER.x + 0.2, 3.9, -0.4, -1.3, tones[1], 9);
     a.order();
     a.enter(SELLER, hold("ankle", 0.9), 0.55);
     a.fear = 1;
@@ -750,8 +750,8 @@ export class Accident extends Run {
     this.slide(at - this.crashAt);
     this.stage.visitors.push(this.bike!);
     const fallen = at > this.crashAt + 0.62;
-    this.stage.dropped[fallen ? "add" : "delete"]("seller baskets");
-    loose.basketsAt = fallen ? this.baskets : [];
+    this.stage.dropped[fallen ? "add" : "delete"](`seller ${this.stage.place.wares.worn}`);
+    loose.basketsAt = fallen && this.stage.place.wares.baskets ? this.baskets : [];
     loose.bag = past(this.kitAt) ? this.bag : null;
     this.trace(vital, past(this.firstPress), past(this.bindAt));
     if (!past(this.coveredAt)) loose.cover = null;
@@ -839,7 +839,7 @@ export class Accident extends Run {
       add("time", A.time, () => {
         this.timed = true;
         this.log.push({ act: "dress-wound", at: this.clock, verdict: "right", why: null, skill: "wound-pressure", label: A.time });
-        this.speak("me", fill(A.meTime, { time: CLOCK }), 3.6, "me");
+        this.speak("me", fill(A.meTime, { time: this.stage.place.time }), 3.6, "me");
         this.touch();
       }, at);
   }
@@ -902,7 +902,7 @@ export class Accident extends Run {
     const { en, vi } = this.ago, b = this.body;
     const pressed = this.firstPress >= 0, p = this.hands.pushes.length ? this.pushed : null;
     const done: Text = b.tourniquet
-      ? { en: `Pressure with both hands, then the tourniquet, on since ${CLOCK}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${CLOCK}.` }
+      ? { en: `Pressure with both hands, then the tourniquet, on since ${this.stage.place.time}.`, vi: `Đè bằng hai tay, sau đó cột ga rô lúc ${this.stage.place.time}.` }
       : pressed
         ? { en: `Pressure on the wound since ${this.minutes(this.firstPress)} after the accident.`, vi: `Đè vết thương từ ${this.minutes(this.firstPress)} sau tai nạn.` }
         : { en: "Nobody has pressed on the wound yet.", vi: "Chưa ai đè vết thương." };

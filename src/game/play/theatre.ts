@@ -142,10 +142,10 @@ export class Theatre {
     pad.tube([[0.05, 0.004, 0], [0.12, 0.02, 0.05], [0.2, 0.0, 0.16]], 0.003, 5);
     this.pads = this.paint.herd(this.scene, pad, 4);
 
-    const meat = new Mason(128);
-    meat.use({ color: "#A6452E" });
-    meat.box(0, -0.008, 0, 0.026, 0.016, 0.034, 0.006);
-    this.crumbs = this.paint.herd(this.scene, meat, 1);
+    const bite = new Mason(128);
+    bite.use({ color: place.bite });
+    bite.box(0, -0.008, 0, 0.026, 0.016, 0.034, 0.006);
+    this.crumbs = this.paint.herd(this.scene, bite, 1);
 
     this.loose = new Loose(this.scene, this.paint);
 
@@ -180,6 +180,7 @@ export class Theatre {
     this.aed = null;
     this.padsOn = [];
     this.phoneAt = null;
+    this.aedGone = false;
     this.crumb = null;
     this.loose.reset();
     this.dropped.clear();
@@ -285,6 +286,9 @@ export class Theatre {
       this.machine.add(this.m.makeRotationY(this.aed.yaw).setPosition(this.aed.x, this.aed.y ?? 0, this.aed.z));
       field.shine(this.aed.x, 0.4, this.aed.z, tones.mint, 0.35, 0.5);
     }
+    // As long as nobody has needed it, it hangs upright behind its door.
+    const wall = place.aed;
+    if (wall && !this.aedGone) this.machine.add(this.m.makeRotationX(Math.PI / 2).setPosition(wall.x, wall.y, wall.z));
     for (const m of this.padsOn) this.pads.add(m, "#8A93B4");
     this.machine.end();
     this.pads.end();
@@ -331,6 +335,8 @@ export class Theatre {
   }
 
   phoneInHand = false;
+  /** Somebody has taken the defibrillator out of its cabinet. */
+  aedGone = false;
   /** Whether the player touches the picture instead of using a mouse and keys. */
   fingers = false;
   /** Things that are only held while somebody does what they are for. */

@@ -13,9 +13,13 @@ import type { Said } from "@/lessons/types";
 import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Report, Text, View } from "./types";
 import { CHANGES } from "./situations";
 import type { Noise } from "./sound";
-import { CALL, fill, NAMES, W, WHY } from "./words";
+import { CALL, fill, NAMES, speakAs, W, WHY } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+/** Seconds after which somebody calls without having been asked, and after which a call without an address counts as lost. */
+const UNASKED = 70;
+const LOST = 130;
+
 /** 0 up to `a`, 1 from `b` on, and softly in between. */
 export const ramp = (v: number, a: number, b: number) => smooth((v - a) / (b - a));
 const dist = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
@@ -142,13 +146,17 @@ export abstract class Run {
   protected readonly was = new THREE.Vector2();
   protected readonly target = feel();
 
+  /** Which number brings an ambulance here. */
+  readonly number: string;
+
   constructor(
     readonly stage: Theatre,
     readonly level: Level,
     who: string,
-    readonly number = "115",
     seed = 7,
   ) {
+    speakAs(stage.place.tongue);
+    this.number = stage.place.number;
     this.body = new Body(seed);
     stage.reset();
     stage.film.begin();
@@ -236,6 +244,7 @@ export abstract class Run {
     this.pushing(dt);
     this.helper(dt);
     this.call?.pass(dt, this.phoneNear);
+    this.unasked();
     this.crew(dt);
 
     s.me.update(dt, s.ways, []);
@@ -866,6 +875,7 @@ export abstract class Run {
     this.call = new Call({
       number: this.number,
       emergency: this.emergency,
+      place: this.stage.place,
       lang: this.lang,
       say: (text) => this.speak("phone", text, 0, "phone"),
       log: (what) => this.act(what === "called" ? "call-ambulance" : "speaker-on"),
@@ -923,6 +933,24 @@ export abstract class Run {
     this.crewAt = this.now + way - (this.errands.has("meet") ? 15 : 0);
   }
 
+  /**
+   * Everybody thinks that somebody else has called. In the end one of them does, as it happens in life, only
+   * much later than if he had been asked. So every run finds its end, whatever the player does.
+   */
+  private unasked() {
+    if (this.phase !== "down" || this.crewAt !== null || this.errands.has("call") || this.astray) return;
+    const talks = this.call && this.call.stage !== "ended" && this.call.stage !== "dial";
+    if (this.clock < (talks ? LOST : UNASKED)) return;
+    const id = ["cook", "eater", "mechanic", "granny"].find((x) => this.pusher?.id !== x && ![...this.errands.values()].includes(x) && this.stage.actors.get(x) !== this.him)!;
+    this.errands.set("call", id);
+    if (!talks) this.log.push({ act: "send-someone-to-call", at: this.clock, verdict: "missed", why: WHY.uncalled, skill: "compressions", label: W.nobodyCalled, who: id });
+    this.speak(id, W.callsAtLast, 4.4, "shout");
+    this.stage.holding.add(id);
+    this.stage.actors.get(id)!.order({ move: hold("calling", 0.4), for: 900 });
+    this.later(7, () => this.dispatch());
+    this.touch();
+  }
+
   /* ---------------------------------------------------------------- the errands */
 
   protected errand(id: string, what: "call" | "aed" | "meet" | "space") {
@@ -953,6 +981,11 @@ export abstract class Run {
       });
     } else if (what === "aed") {
       this.act("send-for-aed", undefined, id);
+      const wall = s.place.aed;
+      if (wall) {
+        this.takeFromWall(id, wall.stand);
+        return;
+      }
       if (id === "driver") {
         this.speak(id, W.yesMetro, 3);
         a.order({ go: [8.3, 2.9], speed: 2.8 }, { run: () => this.rideAway(a) });
@@ -987,6 +1020,14 @@ export abstract class Run {
     this.touch();
   }
 
+  /** It hangs in sight. Whoever is asked runs there, opens the door and comes back with it. */
+  private takeFromWall(id: string, stand: readonly [number, number]) {
+    const s = this.stage, a = s.actors.get(id)!;
+    this.speak(id, W.yesMetro, 2.4);
+    a.order({ go: stand, speed: 2.9 }, { face: Math.PI }, { run: () => (s.aedGone = true) }, { move: hold("asking", 0.7), for: 1.6 }, { run: () => this.brings(id) });
+    this.touch();
+  }
+
   /** The driver on his way to the metro and back, for as long as he can be seen. */
   protected away: Theatre["visitors"][number] | null = null;
   protected rideAway(a: Actor) {
@@ -1001,6 +1042,12 @@ export abstract class Run {
     const a = s.actors.get("driver")!;
     Object.assign(a.root, { x: 8.6, z: 4.2, yaw: -Math.PI / 2 });
     a.visible = true;
+    this.brings("driver");
+  }
+
+  /** Somebody comes running with the machine and sets it down beside his head. */
+  private brings(id: string) {
+    const s = this.stage, a = s.actors.get(id)!;
     const [x, z] = this.at(0.55, -1.15);
     a.order({ go: [x + 0.4, z], speed: 3 }, {
       run: () => {
@@ -1009,7 +1056,7 @@ export abstract class Run {
         this.aed = "here";
         this.machineAt = this.clock;
         this.call?.happens(CHANGES.machine);
-        this.speak("driver", W.machineHere, 2.4, "shout");
+        this.speak(id, W.machineHere, 2.4, "shout");
       },
     }, { go: this.at(1.9, -1.0), speed: 1.2 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold("standOther", 0.3), for: 900 });
     this.touch();

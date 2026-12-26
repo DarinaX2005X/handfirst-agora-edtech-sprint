@@ -18,8 +18,8 @@ export class Arrest extends Run {
   private arrived = false;
   private passer: Passer | null = null;
 
-  constructor(stage: Theatre, level: Level, number = "115") {
-    super(stage, level, "father", number);
+  constructor(stage: Theatre, level: Level) {
+    super(stage, level, "father");
     const s = stage;
     this.daughter = this.kin = s.actors.get("daughter")!;
     this.him.figure = s.figures.get("man")!;

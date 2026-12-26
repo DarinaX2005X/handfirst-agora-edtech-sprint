@@ -1,5 +1,6 @@
 import { createTalk, type SituationChange, type Talk } from "@/call";
-import { CALLS, leadsHere } from "./situations";
+import type { Place } from "../places/place";
+import { callsAt, leadsTo } from "./situations";
 import type { EmergencyId, PhoneView, Text } from "./types";
 import { CALL } from "./words";
 
@@ -7,6 +8,7 @@ import { CALL } from "./words";
 export type CallWorld = {
   number: string;
   emergency: EmergencyId;
+  place: Place;
   lang: "en" | "vi";
   say(text: Text): void;
   log(what: "called" | "speaker"): void;
@@ -39,13 +41,13 @@ export class Call {
   private readonly off: (() => void)[] = [];
 
   constructor(private readonly world: CallWorld) {
-    this.talk = createTalk({ lang: world.lang, situation: CALLS[world.emergency] });
+    this.talk = createTalk({ lang: world.lang, situation: callsAt(world.place)[world.emergency] });
     this.off.push(
       this.talk.onState(() => world.changed()),
       this.talk.call.onState(() => world.changed()),
       this.talk.call.onEvent((e) => {
         if (e.type === "dispatcher") this.hears(both(e.utterance.text));
-        if (e.type === "fact" && e.fact === "place") world.dispatched(leadsHere((e.value as { says: string }).says));
+        if (e.type === "fact" && e.fact === "place") world.dispatched(leadsTo(world.place, (e.value as { says: string }).says));
       }),
     );
     if (typeof window !== "undefined") {

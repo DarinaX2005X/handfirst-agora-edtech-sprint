@@ -19,7 +19,7 @@ const SCREAM = 21;
 type Hit = { kind: "blows" | "thrusts"; firm: boolean };
 
 /**
- * A man laughs with a piece of meat in his mouth. It is a quiet emergency: nobody falls, nobody shouts,
+ * A man laughs with his mouth full. It is a quiet emergency: nobody falls, nobody shouts,
  * the others go on eating. One has to see it.
  */
 export class Choking extends Run {
@@ -45,8 +45,8 @@ export class Choking extends Run {
   private bite: { x: number; y: number; z: number; vx: number; vy: number; vz: number } | null = null;
   private noAir = 0;
 
-  constructor(stage: Theatre, level: Level, number = "115") {
-    super(stage, level, "eater", number);
+  constructor(stage: Theatre, level: Level) {
+    super(stage, level, "eater");
     this.noticed = false;
     this.since = C.since;
     this.friend = this.kin = stage.actors.get("friend")!;
@@ -141,6 +141,8 @@ export class Choking extends Run {
   private advise() {
     const plan: [string, string, number][] = [["drink-it-down", "friend", 6], ["swallow-rice", "granny", 26], ["finger-in-mouth", "cook", 40]];
     for (const [id, who, at] of plan) {
+      // The ball of rice is the advice of one country only.
+      if (id === "swallow-rice" && this.stage.place.id !== "saigon") continue;
       const shout = SHOUTS.find((s) => s.id === id);
       if (shout) this.later(at, () => this.body.awake && this.body.plug > 0 && this.offerAdvice(who, shout));
     }
@@ -522,7 +524,7 @@ export class Choking extends Run {
   protected report() {
     const { en, vi } = this.ago, n = this.given.length, p = this.pushed;
     return {
-      first: { en: `A man, about thirty. He choked on meat ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, bị nghẹn thịt ${vi}, sau đó bất tỉnh.` },
+      first: { en: `A man, about thirty. He choked on food ${en} and then lost consciousness.`, vi: `Anh khoảng ba mươi tuổi, bị nghẹn đồ ăn ${vi}, sau đó bất tỉnh.` },
       guess: { en: "Perhaps he has asthma, I do not know.", vi: "Chắc ảnh bị suyễn, em không rõ." },
       done: n ? { en: `${n} blows and pulls. ${p.en}`, vi: `Vỗ lưng và ép bụng ${n} lần. ${p.vi}` } : p,
     };

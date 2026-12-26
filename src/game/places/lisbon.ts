@@ -4,6 +4,7 @@ import { Mason } from "../engine/mason";
 import { casa, heightOf, jacaranda, lantern, washing, type CasaSpec } from "./casas";
 import { dice } from "./houses";
 import { CAST, RIDERS } from "./lisbon.cast";
+import { LISBON } from "./lisbon.words";
 import type { Place, Rect } from "./place";
 import { Signs } from "./signs";
 import { cat, motorbike, plant } from "./things";
@@ -254,11 +255,20 @@ export const lisbon: Place = {
   day: true,
   number: "112",
   cast: CAST,
+  tongue: LISBON,
+  address: {
+    says: LISBON.address,
+    leads: /\b96\b|ninety[- ]?six|chin (muoi )?sau|pastelaria|tiem banh/,
+    near: { en: "In Rua da Graça", vi: "Trên đường Rua da Graça" },
+  },
+  time: "09:24",
+  bite: "#E3A83E",
+  wares: { worn: "fruitCrate", pose: "bearing", tones: ["#FF9A2E", "#FFB347"], baskets: false },
   riders: RIDERS,
   tram: 10.6,
   sizzles: null,
   smokes: null,
-  aed: { x: -3.24, y: 1.02, z: 0.2, stand: [-3.05, 0.95] },
+  aed: { x: -3.24, y: 1.16, z: 0.2, stand: [-3.05, 0.95] },
   mood: {
     keyFrom: [-0.46, 0.8, 0.66],
     key: "#FFF1D2",

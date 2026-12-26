@@ -921,6 +921,43 @@
   gap: 8px;
 }
 
+.places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.places button {
+  display: grid;
+  gap: 5px;
+  padding: 12px 16px 13px;
+  border-radius: 14px;
+  background: #1e2a5c;
+  text-align: left;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.places button b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.places button span {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.places button:hover {
+  background: #28377a;
+}
+
+.places button[aria-checked="true"] {
+  background: var(--leaf);
+  color: var(--ink);
+}
+
 .levels button {
   display: grid;
   grid-template-columns: 86px 1fr;

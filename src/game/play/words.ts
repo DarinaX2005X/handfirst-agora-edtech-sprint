@@ -3,7 +3,7 @@ import type { Said, Text } from "@/lessons/types";
 const t = (en: string, vi: string): Text => ({ en, vi });
 
 /** Everything that is said and written during a run, in both languages. */
-export const W = {
+const W_ = {
   go: t("Go to him", "Tới chỗ chú ấy"),
   look: t("Look for danger", "Nhìn quanh coi có gì nguy hiểm"),
   shake: t("Shake him and ask", "Lay vai và hỏi"),
@@ -125,6 +125,8 @@ export const W = {
   yesSwap: t("I am here. Say when.", "Tui đây. Em nói là tui vào."),
   doctorAsk: t("Is there a doctor or a nurse here?", "Ở đây có ai là bác sĩ hay điều dưỡng không ạ?"),
   wrongNumber: t("The right number for the ambulance", "Đọc đúng số nhà cho xe cấp cứu"),
+  callsAtLast: t("Has anybody called? Nobody? Then I am calling now!", "Có ai gọi cấp cứu chưa? Chưa hả? Vậy để tui gọi!"),
+  nobodyCalled: t("Somebody has to be asked to call", "Phải chỉ đích danh một người gọi"),
   callerLate: t("They cannot find us! What is the number? 86! Eighty-six!", "Họ kiếm không ra! Số mấy? 86! Tám mươi sáu!"),
   correct: t("No! Number 86!", "Không phải! Số 86!"),
   noDoctor: t("No doctor here. But I can help with my hands.", "Không có bác sĩ. Nhưng tui phụ được."),
@@ -165,7 +167,7 @@ export const W = {
 } as const;
 
 /** Somebody chokes at a table. */
-export const C = {
+const C_ = {
   go: t("Go to him", "Tới chỗ anh ấy"),
   ask: t("Ask whether he is choking", "Hỏi có bị nghẹn không"),
   cough: t("Tell him to go on coughing", "Bảo anh ấy ho tiếp"),
@@ -208,7 +210,7 @@ export const C = {
   bandAir: t("Oxygen in his blood, as the game calculates it. The less there is, the greyer the street.", "Oxy trong máu anh ấy, theo tính toán của trò chơi. Càng thiếu thì con phố càng xám."),
   begins: t("He swallows wrong", "Anh ấy bị sặc"),
   cleared: t("He can breathe again", "Anh ấy thở lại được"),
-  clearedLine: t("The piece of meat is out. Your hands did that.", "Miếng thịt văng ra rồi. Chính tay bạn làm được."),
+  clearedLine: t("What was stuck is out. Your hands did that.", "Miếng đồ ăn văng ra rồi. Chính tay bạn làm được."),
   selfCleared: t("He coughed it up himself, and you stayed beside him.", "Anh ấy tự ho ra được, và bạn đứng sát bên."),
   back: t("He breathes again", "Anh ấy thở lại rồi"),
   backLine: t("He had already lost consciousness. The pushes on the chest drove the food out.", "Anh ấy đã bất tỉnh. Nhờ ép tim mà miếng đồ ăn văng ra."),
@@ -216,7 +218,7 @@ export const C = {
 } as const;
 
 /** An accident in the rain, with two people on the ground. */
-export const A = {
+const A_ = {
   goRider: t("Go to the quiet man", "Tới chỗ anh nằm im"),
   goSeller: t("Go to the fruit seller", "Tới chỗ cô bán trái cây"),
   press: t("Press on the wound", "Đè vết thương"),
@@ -317,6 +319,13 @@ export const WHY = {
     ),
     sources: ["sja-cpr", "rcuk-bls"],
   } satisfies Said,
+  uncalled: {
+    ...t(
+      "Everybody thought that somebody else had called. Point at one person and ask him, then it is done within seconds.",
+      "Ai cũng tưởng người khác đã gọi. Chỉ thẳng vào một người và nhờ, vài giây là xong.",
+    ),
+    sources: ["skds-street"],
+  } satisfies Said,
   address: {
     ...t(
       "The caller gave the wrong house number, and the ambulance searched for more than a minute. Listen while somebody else calls.",
@@ -361,7 +370,7 @@ export const CALL = {
 } as const;
 
 /** What one sees of a person, for lack of a name. */
-export const NAMES: Record<string, Text> = {
+const NAMES_: Record<string, Text> = {
   father: t("The man", "Người đàn ông"),
   daughter: t("His daughter", "Con gái chú ấy"),
   cook: t("The cook", "Cô bán cơm tấm"),
@@ -382,6 +391,22 @@ export const NAMES: Record<string, Text> = {
   phone: t("Emergency 115", "Cấp cứu 115"),
   machine: t("Defibrillator", "Máy sốc tim"),
 };
+
+/** Only what is different in a place: its own names, addresses and things. */
+export type Tongue = { W?: Partial<Record<keyof typeof W_, Text>>; C?: Partial<Record<keyof typeof C_, Text>>; A?: Partial<Record<keyof typeof A_, Text>>; NAMES?: Record<string, Text> };
+
+/* What is said in the place where the run is. `speakAs` changes it; everybody who imports these sees the change. */
+export let W: Record<keyof typeof W_, Text> = W_;
+export let C: Record<keyof typeof C_, Text> = C_;
+export let A: Record<keyof typeof A_, Text> = A_;
+export let NAMES = NAMES_;
+
+export function speakAs(t: Tongue) {
+  W = { ...W_, ...t.W };
+  C = { ...C_, ...t.C };
+  A = { ...A_, ...t.A };
+  NAMES = { ...NAMES_, ...t.NAMES };
+}
 
 export const fill = (x: Text, values: Record<string, string>): Text => {
   const put = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
