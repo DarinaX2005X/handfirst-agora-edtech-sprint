@@ -7,7 +7,7 @@ type Page = { title: string; line?: string };
 const PAGES = {
   together: {
     en: { title: "Practise together", line: "Two to six people and one laptop go through one emergency: one pushes, one calls, one fetches the defibrillator, and then you change over." },
-    vi: { title: "Tập chung", line: "Hai tới sáu người và một máy tính cùng xử trí một ca cấp cứu: một người ép tim, một người gọi cấp cứu, một người đi lấy máy sốc tim, rồi đổi phiên." },
+    vi: { title: "Tập chung", line: "Hai tới sáu người và một máy tính cùng làm một tình huống cấp cứu: một người ép tim, một người gọi cấp cứu, một người đi lấy máy sốc tim, rồi đổi phiên." },
   },
   group: {
     en: { title: "Your group", line: "You are invited to practise first aid together, five minutes at a time. It needs no account." },
@@ -15,7 +15,7 @@ const PAGES = {
   },
   round: {
     en: { title: "One emergency together", line: "Two to six people around one laptop: one pushes, one calls, one fetches the defibrillator, and then you change over." },
-    vi: { title: "Cùng xử trí một ca cấp cứu", line: "Hai tới sáu người quanh một máy tính: một người ép tim, một người gọi cấp cứu, một người đi lấy máy sốc tim, rồi đổi phiên." },
+    vi: { title: "Cùng làm một tình huống cấp cứu", line: "Hai tới sáu người quanh một máy tính: một người ép tim, một người gọi cấp cứu, một người đi lấy máy sốc tim, rồi đổi phiên." },
   },
   sell: {
     en: { title: "For trainers", line: "Your learners practise first aid at home before the class, and they can go on for twelve months after it. You see who has shown you a practice, and where the class should begin." },

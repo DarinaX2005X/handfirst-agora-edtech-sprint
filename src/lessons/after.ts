@@ -46,7 +46,7 @@ const LINES: Record<Exclude<FindingId, "count" | "hands" | "sharp">, Lines> = {
   },
   "in-rhythm": {
     good: text("You kept the right speed for {n} percent of the time.", "Bạn giữ đúng tốc độ được {n} phần trăm thời gian."),
-    low: text("Only {n} percent of the pushes had the right speed. Count aloud to thirty and begin again, that keeps you steady.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ. Đếm lớn tiếng tới ba mươi rồi đếm lại, vậy sẽ đều hơn."),
+    low: text("Only {n} percent of the pushes had the right speed. Count aloud to thirty and begin again, that keeps you steady.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ. Đếm to tới ba mươi rồi đếm lại, vậy sẽ đều hơn."),
     unsure: text("It could not be seen how steady you were.", "Chưa thấy rõ bạn ép có đều hay không."),
   },
   "longest-pause": {
@@ -229,8 +229,8 @@ export interface After {
 
 /** The share in the right rhythm says more when it is known in which direction the others went. */
 const UNEVEN = {
-  slow: text("Only {n} percent of the pushes had the right speed, and most of the others were too slow. Count aloud, and speed up when you get tired.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là chậm quá. Đếm lớn tiếng, và lúc thấy mệt thì ráng nhanh lên."),
-  fast: text("Only {n} percent of the pushes had the right speed, and most of the others were too fast. Count aloud and stay with the count.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là nhanh quá. Đếm lớn tiếng và ép theo nhịp đếm."),
+  slow: text("Only {n} percent of the pushes had the right speed, and most of the others were too slow. Count aloud, and speed up when you get tired.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là chậm quá. Đếm to, và lúc thấy mệt thì ráng nhanh lên."),
+  fast: text("Only {n} percent of the pushes had the right speed, and most of the others were too fast. Count aloud and stay with the count.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là nhanh quá. Đếm to và ép theo nhịp đếm."),
 };
 
 export function after(result: PracticeResult, example = false): After {
