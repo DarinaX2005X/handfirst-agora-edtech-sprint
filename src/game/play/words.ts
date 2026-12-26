@@ -127,7 +127,7 @@ const W_ = {
   doctorAsk: t("Is there a doctor or a nurse here?", "Ở đây có ai là bác sĩ hay điều dưỡng không ạ?"),
   wrongNumber: t("The right number for the ambulance", "Đọc đúng số nhà cho xe cấp cứu"),
   wrongDoor: t("The ambulance went to the wrong door: {n} seconds", "Xe cấp cứu tới nhầm chỗ, mất thêm {n} giây"),
-  gPlace: t("Look around: street and number stand over the doors.", "Nhìn quanh đi: tên đường và số nhà ở phía trên cửa."),
+  gPlace: t("Look around: the number stands over the door, the street on a sign.", "Nhìn quanh đi: số nhà ở phía trên cửa, tên đường ở trên bảng."),
   callsAtLast: t("Has anybody called? Nobody? Then I am calling now!", "Có ai gọi cấp cứu chưa? Chưa hả? Vậy để tui gọi!"),
   nobodyCalled: t("Somebody has to be asked to call", "Phải chỉ đích danh một người gọi"),
   callerLate: t("They cannot find us! What is the number? 86! Eighty-six!", "Họ kiếm không ra! Số mấy? 86! Tám mươi sáu!"),
