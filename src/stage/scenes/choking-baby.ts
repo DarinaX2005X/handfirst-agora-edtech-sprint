@@ -7,6 +7,7 @@ import type { HandPose, Pose } from "../pose";
 import { chair, dialled, phone } from "../props";
 import { stroke } from "../spring";
 import { turned } from "./choking";
+import { inHand } from "./held";
 import { BYSTANDERS } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -222,8 +223,11 @@ export class ChokingBabyRoom extends Room implements LessonScene {
   private readonly high: THREE.Group;
   private readonly mobile: THREE.Group;
   /** The phone in her own hand. */
-  private readonly held: THREE.Group;
+  private held!: THREE.Group;
+  /** And the one of the father, once he calls. */
+  private his!: THREE.Group;
   private phoning = false;
+  private fathers = false;
   /** Seconds since it began to turn over in her hands; more than one is over. */
   private turning = 9;
   private readonly waves = new THREE.Group();
@@ -248,7 +252,6 @@ export class ChokingBabyRoom extends Room implements LessonScene {
     this.seat.rotation.y = -Q;
     this.mobile = this.put(phone(light, dialled("115")), 0.45, 0.006, 0.6);
     this.mobile.rotation.y = -0.4;
-    this.held = phone(light, dialled("115"));
     const paper = new THREE.MeshBasicMaterial({ color: "#FFF6F0" });
     for (const r of [0.05, 0.085, 0.12]) this.waves.add(new THREE.Mesh(new THREE.TorusGeometry(r, 0.005, 8, 24, 1.15).rotateZ(-0.575), paper));
     this.scene.add(this.waves);
@@ -257,13 +260,8 @@ export class ChokingBabyRoom extends Room implements LessonScene {
   async load() {
     const [lan, nam, a, b, c] = await Promise.all([this.join("lan", LOOKS.lan), this.join("nam", FATHER), this.join("minh", BABY), this.join("minh", RED), this.join("minh", BLUE)]);
     this.lan = new Actor(lan, HER.carries);
-    // In her right palm, the screen towards her.
-    const along = new THREE.Vector3(-Math.SQRT1_2, -Math.SQRT1_2, 0);
-    const palm = new THREE.Vector3(Math.SQRT1_2, -Math.SQRT1_2, 0);
-    this.held.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), palm, along));
-    this.held.position.copy(along).multiplyScalar(0.1).addScaledVector(palm, 0.026);
-    this.held.traverse((o) => o.layers.enable(1));
-    lan.bones[bone("handR")].add(this.held);
+    this.held = inHand(lan, "handR", this.lamp.light);
+    this.his = inHand(nam, "handR", this.lamp.light);
     this.father = new Actor(nam, this.asks[0]);
     this.babies = [a, b, c].map((p) => {
       p.mesh.scale.setScalar(SCALE);
@@ -285,7 +283,7 @@ export class ChokingBabyRoom extends Room implements LessonScene {
   protected set(picture: string, atOnce: boolean) {
     const m = picture as Picture;
     this.busy = "";
-    this.phoning = false;
+    this.phoning = this.fathers = false;
     this.turning = 9;
     this.since = 9;
     this.kind = 0;
@@ -367,7 +365,10 @@ export class ChokingBabyRoom extends Room implements LessonScene {
   }
 
   picked(i: number) {
-    if (this.picture === "baby-choking-call" && i === 0) this.father.to(...this.calls);
+    if (this.picture === "baby-choking-call" && i === 0) {
+      this.father.to(...this.calls);
+      this.fathers = true;
+    }
     // On her knees nobody can give compressions: the baby goes onto something firm.
     if (this.picture === "baby-limp" && i === 0) this.show("baby-down");
     if (this.picture !== "baby-choking-round") return;
@@ -408,6 +409,7 @@ export class ChokingBabyRoom extends Room implements LessonScene {
     this.lan.person.mesh.visible = !found;
     this.father.person.mesh.visible = m === "baby-choking-call";
     this.held.visible = this.phoning;
+    this.his.visible = this.fathers;
     this.mobile.visible = m === "baby-limp" || m === "baby-down" || (m === "baby-choking-round" && !this.phoning);
     // The chair makes room when she goes down to the floor.
     const back = m === "baby-down" ? -0.85 : -0.1;

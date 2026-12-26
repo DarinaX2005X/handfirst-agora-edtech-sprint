@@ -98,6 +98,48 @@ const bearing: Pose = {
   footR: { at: [0.46, 0.085, -0.18], toe: [-1, 0, -0.3], sole: [0, -1, 0], knee: [-1, 0, -0.4] },
 };
 
+/** He has slid down along her and sits on the ground, leaning against her. */
+const slumped: Pose = {
+  ...limp,
+  hips: [-0.2, 0.13, 0],
+  turn: [-Q, -0.42, 0],
+  spine: [0, 0.06, 0],
+  chest: [0, 0.04, 0],
+  neck: [0, 0.3, 0.1],
+  head: [0.05, 0.3, 0.14],
+  handL: { at: [-0.34, 0.06, 0.3], fingers: [-0.8, -0.3, 0.3], palm: [0, -1, 0], elbow: [0.4, 0, 1], bend: EASY },
+  handR: { at: [-0.34, 0.06, -0.3], fingers: [-0.8, -0.3, -0.3], palm: [0, -1, 0], elbow: [0.4, 0, -1], bend: EASY },
+  footL: { at: [-0.92, 0.09, 0.15], toe: [-0.3, 0.92, 0.25], sole: [-1, -0.2, 0], knee: [0, 1, 0.4] },
+  footR: { at: [-0.9, 0.09, -0.12], toe: [-0.3, 0.92, -0.25], sole: [-1, -0.2, 0], knee: [0, 1, -0.4] },
+};
+/** On the back where he has sat, the head where she kneels. */
+const laid: Pose = turned(lying, Math.PI, 0, 0);
+/** She has gone down with him, her arms still under his. */
+const lowering: Pose = {
+  hips: [0.36, 0.42, 0],
+  turn: [-Q, 0.3, 0],
+  spine: [0, 0.2, 0],
+  chest: [0, 0.14, 0],
+  neck: [0.1, 0.05, 0],
+  head: [0.2, 0.1, 0],
+  shoulders: [0.05, 0.05],
+  handL: { at: [-0.13, 0.4, 0.1], fingers: [-0.1, 0.05, -1], palm: [1, 0, 0], elbow: [0.4, -0.3, 1], bend: [0.3, 0.4, 0.42, 0.44, 0.46] },
+  handR: { at: [-0.13, 0.37, -0.1], fingers: [-0.1, 0, 1], palm: [1, 0, 0], elbow: [0.4, -0.3, -1], bend: [0.3, 0.4, 0.42, 0.44, 0.46] },
+  footL: { at: [0.7, 0.09, 0.15], toe: [0.6, -0.7, 0.05], sole: [0.75, 0.65, 0], knee: [-1, -0.2, 0.2] },
+  footR: { at: [0.7, 0.09, -0.15], toe: [0.6, -0.7, -0.05], sole: [0.75, 0.65, 0], knee: [-1, -0.2, -0.2] },
+};
+/** And his head last, in both hands. */
+const settling: Pose = {
+  ...lowering,
+  hips: [0.72, 0.4, 0],
+  turn: [-Q, 0.75, 0],
+  spine: [0, 0.3, 0],
+  handL: { at: [0.43, 0.13, 0.13], fingers: [-0.7, -0.35, -0.6], palm: [-0.3, 0.6, -0.8], elbow: [0.4, 0.2, 1], bend: [0.2, 0.22, 0.24, 0.26, 0.3], spread: 0.4 },
+  handR: { at: [0.43, 0.13, -0.13], fingers: [-0.7, -0.35, 0.6], palm: [-0.3, 0.6, 0.8], elbow: [0.4, 0.2, -1], bend: [0.2, 0.22, 0.24, 0.26, 0.3], spread: 0.4 },
+  footL: { at: [1.06, 0.09, 0.15], toe: [0.6, -0.7, 0.05], sole: [0.75, 0.65, 0], knee: [-1, -0.2, 0.2] },
+  footR: { at: [1.06, 0.09, -0.15], toe: [0.6, -0.7, -0.05], sole: [0.75, 0.65, 0], knee: [-1, -0.2, -0.2] },
+};
+
 /** Sitting on a chair, breathing hard, one hand on the belly. */
 const sitting = (breath: number): Pose => ({
   hips: [0, 0.53, 0.02],
@@ -143,12 +185,16 @@ export class ThrustRoom extends Room implements LessonScene {
   private readonly mobile: THREE.Group;
   private readonly tables: THREE.Group;
   private at!: V;
-  private help!: Record<"ask" | "side" | "raised" | "landed" | "pull" | "pulled" | "dial" | "press" | "pressed", Pose>;
-  private own!: Record<"throat" | "throat2" | "bent" | "bent2" | "held" | "held2" | "low", Pose>;
+  private help!: Record<"ask" | "side" | "raised" | "landed" | "pull" | "pulled" | "press" | "pressed", Pose>;
+  private own!: Record<"throat" | "throat2" | "bent" | "bent2" | "held" | "held2", Pose>;
   private readonly spot = { a: -0.12, s: 0.06, ta: -0.12, ts: 0.06 };
   private who = 0;
   private since = 9;
   /** What the two do over and over: nothing, blows, pulls or compressions. */
+  /** Seconds since she began to lower him; nine means that nothing of this is going on. */
+  private sinks = 9;
+  /** Alone, she has called and laid the phone on the table. */
+  private called = false;
   private busy: "" | "blows" | "pulls" | "chest" = "";
   private beaten = false;
   private fell = false;
@@ -203,7 +249,7 @@ export class ThrustRoom extends Room implements LessonScene {
       const of = (throat: V): Pose => ({ ...choking(jolt, throat), turn: [-Q, 0.08 + jolt * 0.04, 0], spine: [0, 0.06, 0], chest: [0, 0.05, 0] });
       return of(pointOn(nam, solve(nam, of([-0.3, 1.3, 0.1])), "neck", [0.125, 1.365, 0.1]));
     };
-    this.own = { throat: upright(0), throat2: upright(1), bent: stoop(0), bent2: stoop(1), held, held2: heldAround(1), low: { ...lying } };
+    this.own = { throat: upright(0), throat2: upright(1), bent: stoop(0), bent2: stoop(1), held, held2: heldAround(1) };
     const { at: back, into, along, hold } = backOf(nam, this.own.bent);
     const hit = backOf(nam, this.own.bent2);
     this.help = {
@@ -213,7 +259,6 @@ export class ThrustRoom extends Room implements LessonScene {
       landed: striking(1, hit.at, hit.into, hit.along, hit.hold),
       pull: pulling(0, this.at),
       pulled: pulling(1, this.at),
-      dial: turned(BYSTANDERS.calling(0), -0.5, 0.62, -0.1),
       press: pressing(0),
       pressed: pressing(1),
     };
@@ -247,7 +292,8 @@ export class ThrustRoom extends Room implements LessonScene {
     const o = this.own;
     this.busy = "";
     this.since = 9;
-    this.fell = false;
+    this.fell = this.called = false;
+    this.sinks = 9;
     this.who = 0;
     if (m === "thrust-who") this.man.to(this.standing, this.standing2, atOnce);
     else if (m === "thrust-behind") {
@@ -283,6 +329,8 @@ export class ThrustRoom extends Room implements LessonScene {
       this.show("thrust-limp", true);
       this.picked(0);
       this.tick(0.05);
+      // The end of it as well: he lies, and she presses.
+      for (let i = 0; i < 24; i++) this.tick(0.1);
     };
     return [...all, ...people, down, () => this.show("thrust-who", true)];
   }
@@ -324,14 +372,35 @@ export class ThrustRoom extends Room implements LessonScene {
       if (i === 3) {
         this.busy = "";
         this.man.to(o.throat, o.throat2);
-        this.lan.to(h.dial);
+        // The phone lies on the table, on speaker, and both her hands are with him again.
+        this.called = true;
+        this.lan.to(h.pull);
       }
     }
-    if (this.picture === "thrust-limp" && i === 0) {
-      this.busy = "chest";
+    if (this.picture === "thrust-limp" && i === 0 && !this.fell) {
       this.fell = true;
-      this.man.to(o.low);
-      this.lan.to(h.press, h.pressed);
+      this.sinks = 0;
+    }
+  }
+
+  /** Down along her body, the head last, and only then the hands on the chest. */
+  private lower(dt: number) {
+    if (this.sinks >= 9) return;
+    const before = this.sinks;
+    this.sinks += dt;
+    const at = (t: number) => before <= t && this.sinks > t;
+    if (at(0)) {
+      this.man.to(slumped);
+      this.lan.to(lowering);
+    }
+    if (at(0.75)) {
+      this.man.to(laid);
+      this.lan.to(settling);
+    }
+    if (at(1.55)) {
+      this.busy = "chest";
+      this.lan.to(this.help.press, this.help.pressed);
+      this.sinks = 9;
     }
   }
 
@@ -347,7 +416,7 @@ export class ThrustRoom extends Room implements LessonScene {
   }
 
   private to(a: number, s: number) {
-    this.spot.ta = Math.min(0.2, Math.max(-0.16, a));
+    this.spot.ta = Math.min(0.15, Math.max(-0.16, a));
     this.spot.ts = Math.min(0.13, Math.max(-0.13, s));
   }
 
@@ -376,7 +445,10 @@ export class ThrustRoom extends Room implements LessonScene {
     this.seat.visible = this.meat.visible = m === "thrust-after";
     this.seat.rotation.y = -Q - 0.35;
     this.seat.position.set(0, 0.06, 0.02);
-    this.mobile.visible = m === "thrust-limp" && this.fell;
+    this.lower(dt);
+    this.mobile.visible = this.called || (m === "thrust-limp" && this.fell);
+    if (this.called) this.mobile.position.set(-1.14, 0.738, -0.4);
+    else this.mobile.position.set(-0.1, 0.006, 0.55);
     this.tables.visible = m !== "thrust-fist";
 
     // One movement: quickly there, a moment of rest, slowly back.
@@ -403,7 +475,9 @@ export class ThrustRoom extends Room implements LessonScene {
       const s = this.spot;
       s.a += (s.ta - s.a) * ease(14);
       s.s += (s.ts - s.s) * ease(14);
-      this.lan.now(pulling(0, [this.at[0], this.at[1] + s.a, this.at[2] + s.s]));
+      // As the fist comes to its place, the other hand closes around it.
+      const wraps = 1 - Math.min(1, Math.max(0, (Math.hypot(s.a, s.s) - 0.03) / 0.05));
+      this.lan.now(pulling(0, [this.at[0], this.at[1] + s.a, this.at[2] + s.s], undefined, wraps));
       body = 0;
     }
     if (!line) this.lan.tick(dt, hand);

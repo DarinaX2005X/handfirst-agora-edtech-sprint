@@ -7,6 +7,7 @@ import { LOOKS } from "../people";
 import { type HandPose, pointOn, type Pose, solve } from "../pose";
 import { mandarin, stool } from "../props";
 import { type Back, backOf } from "./back";
+import { inHand } from "./held";
 import { BYSTANDERS, choking, heldAround, pulling, striking } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -79,6 +80,20 @@ const coughing = (jolt: number): Pose => ({
   handL: { at: [0.2, 0.96, 0.24 + jolt * 0.06], fingers: [-0.5, 0.1, 0.8], palm: [-0.4, -0.2, -1], elbow: [1, -0.5, -0.4], bend: EASY },
   handR: { at: [-0.09, 1.36 - jolt * 0.045, 0.25 + jolt * 0.12], fingers: [0.75, 0.65, 0], palm: [0, 0, -1], elbow: [-0.8, -1, 0.3], bend: [0.6, 0.85, 0.9, 0.9, 0.9] },
 });
+
+/** The whole upper body coughs, both hands stay at the throat, and nothing can be heard. */
+const silent: Pose = {
+  ...grasping(1),
+  hips: [0, 0.905, -0.035],
+  turn: [0, 0.3, 0],
+  spine: [0, 0.19, 0],
+  chest: [0, 0.15, 0],
+  neck: [0, 0.02, 0],
+  head: [0.05, 0.04, 0.04],
+  shoulders: [0.3, 0.3],
+  handL: { ...grasping(1).handL, at: [0.145, 1.32, 0.31] },
+  handR: { ...grasping(1).handR, at: [-0.145, 1.305, 0.32] },
+};
 
 /** One hand up: it is nothing. */
 const fine = (nod: number): Pose => ({
@@ -163,6 +178,8 @@ export class ChokingRoom extends Room implements LessonScene {
   private lan!: Actor;
   private guest!: Actor;
   private cook!: Actor;
+  /** The phone in the hand of the cook. */
+  private his!: THREE.Group;
   /** Four people with four kinds of cough. */
   private row!: Actor[];
   private readonly waves = new THREE.Group();
@@ -227,6 +244,7 @@ export class ChokingRoom extends Room implements LessonScene {
     };
     this.lan = new Actor(lan, this.help.ask);
     this.guest = new Actor(mai, turned(grasping(0), 0.5));
+    this.his = inHand(nam, "handR", this.lamp.light);
     this.cook = new Actor(nam, turned(BYSTANDERS.asking(0), -0.72, 1.02, -0.62));
     this.row = [
       new Actor(a, coughing(0)),
@@ -235,7 +253,7 @@ export class ChokingRoom extends Room implements LessonScene {
       new Actor(d, fading(0)),
     ];
     this.row[0].to(coughing(0), coughing(1), true);
-    this.row[1].to(grasping(0.1), grasping(1), true);
+    this.row[1].to(grasping(0.1), silent, true);
     this.row[2].to(fine(0), fine(1), true);
     this.row[3].to(fading(0), fading(1), true);
     this.set("choking-found", true);
@@ -269,6 +287,7 @@ export class ChokingRoom extends Room implements LessonScene {
       this.lan.to(m === "choking-blows" ? h.raised : h.over, m === "choking-blows" ? h.landed : h.over, atOnce);
     }
     this.cook.to(...this.asks, atOnce);
+    this.his.visible = false;
     Object.assign(this.spot, { a: -0.13, s: 0.07, ta: -0.13, ts: 0.07 });
   }
 
@@ -308,7 +327,10 @@ export class ChokingRoom extends Room implements LessonScene {
 
   picked(i: number) {
     if (this.picture !== "choking-next") return;
-    if (i === 0) this.cook.to(...this.calls);
+    if (i === 0) {
+      this.cook.to(...this.calls);
+      this.his.visible = true;
+    }
     if (i === 1) {
       this.pulling = true;
       this.guest.to(this.poses.held, this.poses.held2);
@@ -395,7 +417,7 @@ export class ChokingRoom extends Room implements LessonScene {
     const burst = t % 2.1;
     const hard = still ? 0.6 : burst < 1.5 ? Math.max(0, Math.sin((burst / 0.5) * Math.PI * 2)) ** 1.5 : 0;
     const weak = still ? 0.4 : Math.max(0, Math.sin(t * 7)) ** 2 * (t % 2.4 < 1.6 ? 1 : 0.15);
-    const k = [hard, weak * 0.55, still ? 0.3 : 0.5 + 0.5 * Math.sin(t * 3.4), still ? 0.4 : 0.5 + 0.5 * Math.sin(t * 1.1)][this.who];
+    const k = [hard, weak, still ? 0.3 : 0.5 + 0.5 * Math.sin(t * 3.4), still ? 0.4 : 0.5 + 0.5 * Math.sin(t * 1.1)][this.who];
     if (close) this.row[this.who].tick(dt, k);
     this.waves.visible = close && this.who === 0 && hard > 0.05;
     this.speech.visible = close && this.who === 2;

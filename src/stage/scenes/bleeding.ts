@@ -6,6 +6,7 @@ import { type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
 import type { HandPose, Pose } from "../pose";
 import { foldedTowel, stool } from "../props";
+import { inHand } from "./held";
 import { BYSTANDERS, lying, pressing } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -115,6 +116,8 @@ type Kind = "drops" | "spurts" | "pool";
 export class BleedingRoom extends Room implements LessonScene {
   private lan!: Actor;
   private mai!: Actor;
+  /** The phone in the hand of the one who calls. */
+  private hers!: THREE.Group;
   private man!: Actor;
   /** The one with the glass in his arm. */
   private other!: Actor;
@@ -245,6 +248,7 @@ export class BleedingRoom extends Room implements LessonScene {
     this.her = { over: above(press), press, calls: calls(press), deep, beside: this.around(lan, press), back: { ...above(above(press)), neck: [0, -0.1, 0] }, ties: this.tying(mai, 0), turns: this.tying(mai, 1), waits: WAITS };
     this.lan = new Actor(lan, press);
     this.mai = new Actor(mai, P.afraid);
+    this.hers = inHand(mai, "handR", this.lamp.light);
     this.set("wounds", true);
     this.tick(0);
   }
@@ -343,6 +347,7 @@ export class BleedingRoom extends Room implements LessonScene {
     this.lan.to(m === "wound-press" ? h.over : m === "wound-call" ? h.calls : m === "wound-glass" ? h.back : lies ? h.deep : h.press, m === "wound-press" ? h.press : undefined, atOnce);
     if (m === "wound-band") this.mai.to(h.waits, h.waits, atOnce);
     else this.mai.to(P.afraid, P.afraid2, atOnce);
+    this.hers.visible = false;
     this.pale.to(m === "wound-band" ? P.low : P.flat, undefined, atOnce);
     this.man.to(m === "wound-soaked" ? P.weak : P.sits, undefined, atOnce);
   }
@@ -392,7 +397,10 @@ export class BleedingRoom extends Room implements LessonScene {
 
   picked(i: number) {
     const m = this.picture as Picture;
-    if (m === "wound-call" && i === 0) this.mai.to(P.calling, P.calling2);
+    if (m === "wound-call" && i === 0) {
+      this.mai.to(P.calling, P.calling2);
+      this.hers.visible = true;
+    }
     if (m === "wound-glass" && i === 0) this.lan.to(this.her.beside);
     if (m === "wound-soaked" && i === 0) this.step = 1;
     if (m === "wound-pale" && i === 0) {

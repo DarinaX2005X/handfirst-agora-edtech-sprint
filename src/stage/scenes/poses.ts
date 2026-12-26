@@ -208,7 +208,7 @@ export function heldAround(jolt: number): Pose {
 }
 
 /** Behind somebody or behind a cushion, both arms around it, a fist held by the other hand. */
-export function pulling(pull: number, belly: readonly [number, number, number], hipsX = 0.27): Pose {
+export function pulling(pull: number, belly: readonly [number, number, number], hipsX = 0.27, wraps = 1): Pose {
   const x = belly[0] + pull * 0.05;
   const y = belly[1] + pull * 0.055;
   return {
@@ -219,8 +219,16 @@ export function pulling(pull: number, belly: readonly [number, number, number], 
     neck: [0.12, 0.02, 0],
     head: [0.3, 0.02, 0.06],
     shoulders: [0.02, 0.02],
-    handL: { at: [x - 0.05, y, 0.085], fingers: [0.05, 0.05, -1], palm: [1, 0, 0], elbow: [0.5, -0.55, 1], bend: [0.5, 0.72, 0.74, 0.76, 0.8] },
-    handR: { at: [x - 0.018, y - 0.004, -0.085], fingers: [0.1, 0, 1], palm: [1, 0, 0], elbow: [0.5, -0.55, -1], bend: FIST },
+    // The other hand closes around the fist. `wraps` 0: it is still open beside it, so that the fist can be seen.
+    handL: {
+      at: [x - 0.098 - (1 - wraps) * 0.05, y - (1 - wraps) * 0.05, 0.08 + (1 - wraps) * 0.14],
+      fingers: [0.05 - (1 - wraps) * 0.2, 0.05, -1],
+      palm: [1, 0, 0],
+      elbow: [0.5, -0.55, 1],
+      bend: [0.3 + wraps * 0.15, 0.2 + wraps * 0.42, 0.22 + wraps * 0.44, 0.24 + wraps * 0.46, 0.28 + wraps * 0.48],
+    },
+    // The palm looks down, so that thumb and forefinger lie against the belly.
+    handR: { at: [x - 0.05, y - 0.002, -0.082], fingers: [0.08, 0, 1], palm: [0.05, -1, 0], elbow: [0.5, -0.4, -1], bend: FIST },
     ...stand(hipsX + 0.03, 0, 0.14),
   };
 }
