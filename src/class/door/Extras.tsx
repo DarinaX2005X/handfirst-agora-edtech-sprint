@@ -15,7 +15,7 @@ import styles from "./Extras.module.css";
 const never = () => () => undefined;
 
 /** Another device, the own calendar, and the way out. */
-export function Extras({ view, token, door, onLeave }: { view: MyView; token: string; door: string; onLeave: () => void }) {
+export function Extras({ view, token, onLeave }: { view: MyView; token: string; onLeave: () => void }) {
   const words = useClassWords();
   const t = words.mine;
   const lang = useLang();
@@ -25,8 +25,8 @@ export function Extras({ view, token, door, onLeave }: { view: MyView; token: st
   const [why, setWhy] = useState<Refusal | null>(null);
   const here = useSyncExternalStore(never, () => true, () => false);
   const save = () => {
-    const page = origin + homeOf(lang, { kind: view.kind, door, token });
-    const file = URL.createObjectURL(new Blob([calendar(t.calendarTitle, t.calendarText, page, Date.now(), view.me.id)], { type: "text/calendar" }));
+    const page = origin + homeOf(lang, { kind: view.kind, door: view.invitation });
+    const file = URL.createObjectURL(new Blob([calendar(t.calendarTitle, t.calendarText, page, Date.now())], { type: "text/calendar" }));
     const a = document.createElement("a");
     a.href = file;
     a.download = "handfirst.ics";

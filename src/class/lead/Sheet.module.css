@@ -101,6 +101,11 @@
   }
 }
 
+/* Without a margin of the page a browser has no room to print the address of the page on it. */
+@page {
+  margin: 0;
+}
+
 @media print {
   .sheet {
     display: block;
@@ -112,8 +117,11 @@
     display: none;
   }
 
+  /* The margin belongs to the sheet instead, on each page of it. */
   .paper {
-    padding: 0;
+    padding: 16mm 15mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     background: none;
     box-shadow: none;
     overflow: visible;

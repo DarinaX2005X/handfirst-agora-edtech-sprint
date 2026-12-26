@@ -9,6 +9,8 @@ import type { Kind } from "./types";
  */
 export interface Taught {
   key: string;
+  /** Names the class in the address on this device. It opens nothing. */
+  id: string;
   name: string;
   day: string;
   ends: number;
@@ -19,7 +21,7 @@ export interface Joined {
   /** Place and own key, as the server wants them. */
   token: string;
   place: string;
-  /** The link or the code through which this person came in; "me" for the square of another device. */
+  /** The end of the common link. It is no key: whoever has it can only ask to come in. */
   door: string;
   kind: Kind;
   name: string;
@@ -69,6 +71,15 @@ function save(next: Mine) {
     // A private window may keep nothing. The page still works for as long as it is open.
   }
   dispatchEvent(new Event("handfirst-classes"));
+}
+
+/** Whether this browser really keeps what is written down here. A private window may not. */
+export function stored(): boolean {
+  try {
+    return localStorage.getItem(KEY) !== null;
+  } catch {
+    return false;
+  }
 }
 
 const put = <T>(all: T[], one: T, same: (x: T) => boolean) => (all.some(same) ? all.map((x) => (same(x) ? { ...x, ...one } : x)) : [one, ...all]);

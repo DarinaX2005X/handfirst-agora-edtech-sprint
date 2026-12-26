@@ -22,14 +22,15 @@ function fold(line: string): string {
 
 /**
  * Reminders for the own calendar: one after a week, then one each month, twelve times. The times carry no
- * zone, so it is seven in the evening wherever the learner is.
+ * zone, so it is seven in the evening wherever the learner is. Calendars are shared and copied to other
+ * services, so the link must be one without a key.
  */
-export function calendar(title: string, text: string, link: string, now: number, id: string): string {
+export function calendar(title: string, text: string, link: string, now: number): string {
   const at = (days: number, time: string) => `${dayOf(now + days * DAY).replace(/-/g, "")}T${time}`;
   const stamp = `${new Date(now).toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const event = (n: number, days: number, more: string[]) => [
     "BEGIN:VEVENT",
-    `UID:${id}-${n}@handfirst`,
+    `UID:${now}-${n}@handfirst`,
     `DTSTAMP:${stamp}`,
     `DTSTART:${at(days, "190000")}`,
     `DTEND:${at(days, "191000")}`,

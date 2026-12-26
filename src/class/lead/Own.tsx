@@ -8,7 +8,7 @@ import { useClassWords } from "../words";
 import styles from "./Own.module.css";
 
 /** What the trainer can change about the class: a few words for everybody, a new link, and its end. */
-export function Own({ view, change, end }: { view: LeadView; change: (c: LeadChange) => Promise<unknown>; end: () => Promise<void> }) {
+export function Own({ view, change, end, forget }: { view: LeadView; change: (c: LeadChange) => Promise<unknown>; end: () => Promise<void>; forget: () => void }) {
   const words = useClassWords();
   const t = words.lead.own;
   const days = useDays();
@@ -34,6 +34,12 @@ export function Own({ view, change, end }: { view: LeadView; change: (c: LeadCha
         <p>{t.renewLine}</p>
         <Action small tone="paper" disabled={busy === "renew"} onClick={() => work("renew", () => change({ renew: true }))}>
           {t.renew}
+        </Action>
+      </div>
+      <div>
+        <p>{t.forgetLine}</p>
+        <Action small tone="paper" onClick={forget}>
+          {t.forget}
         </Action>
       </div>
       <div>

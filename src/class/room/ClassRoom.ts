@@ -197,6 +197,8 @@ export class ClassRoom implements Shot {
 
   /** The part of the picture in which the people should be, in pixels, inside a picture of w by h. */
   frame(w: number, h: number, box: Box) {
+    // A page that is just being laid out has no height yet.
+    if (box.w < 20 || box.h < 20) return;
     this.size = { w, h };
     this.box = box;
     this.arrange();

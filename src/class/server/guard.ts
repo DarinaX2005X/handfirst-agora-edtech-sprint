@@ -5,7 +5,7 @@ import { CODE, type Input } from "./groups";
 import { Refused } from "./refused";
 import { Nowhere, theStore } from "./store";
 
-const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, often: 429, busy: 503, nowhere: 503, offline: 503 };
+const STATUS: Record<Refusal, number> = { nothing: 404, full: 409, wrong: 400, often: 429, busy: 503, nowhere: 503, keyless: 404, offline: 503 };
 /** The longest request that has a meaning here. */
 const LARGEST = 12_000;
 

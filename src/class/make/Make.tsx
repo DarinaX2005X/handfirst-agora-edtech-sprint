@@ -13,8 +13,8 @@ import { api, reason } from "../api";
 import { useDays } from "../days";
 import { dayOf } from "../insight";
 import { WAITING } from "../lead/seats";
-import { leadPath } from "../links";
-import { newKey, teach } from "../mine";
+import { keyPath, leadPath } from "../links";
+import { mine, newKey, teach } from "../mine";
 import { Bar } from "../parts/Bar";
 import { Field } from "../parts/Field";
 import { Month } from "../parts/Month";
@@ -59,9 +59,11 @@ export function Make() {
     setWhy(null);
     try {
       const v = await api.make<LeadView>({ kind: "class", key, name, lead, day: day!, skills });
-      teach({ key, name: v.name, day: v.day!, ends: v.ends });
+      const id = v.made.toString(36);
+      teach({ key, id, name: v.name, day: v.day!, ends: v.ends });
       window.scrollTo({ top: 0, behavior: "instant" });
-      router.push(leadPath(lang, key));
+      // A browser that keeps nothing gets the key in the address instead.
+      router.push(mine().taught.some((x) => x.id === id) ? leadPath(lang, id) : keyPath(lang, key));
     } catch (e) {
       setWhy(reason(e));
       setBusy(false);

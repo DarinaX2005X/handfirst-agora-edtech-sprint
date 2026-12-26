@@ -44,7 +44,7 @@ export function Taught() {
       <ul>
         {taught.map((g) => (
           <li key={g.key}>
-            <Link href={leadPath(lang, g.key)}>
+            <Link href={leadPath(lang, g.id)}>
               <strong>{g.name}</strong>
               <span>{days.long(g.day)}</span>
             </Link>

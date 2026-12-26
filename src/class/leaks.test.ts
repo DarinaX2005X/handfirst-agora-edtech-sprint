@@ -1,0 +1,103 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createElement, type FunctionComponent, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { Speaks } from "@/words";
+import { calendar } from "./calendar";
+import { Board } from "./lead/Board";
+import { Later } from "./lead/Later";
+import { Sheet } from "./lead/Sheet";
+import { Wall } from "./lead/Wall";
+import { doorPath, familyPath, homeOf, leadPath } from "./links";
+import { fileStore } from "./server/file";
+import { join, lead, make, me, myChange } from "./server/groups";
+import { answer } from "./server/guard";
+import { setStore } from "./server/store";
+import type { LeadView, MyView } from "./types";
+
+/**
+ * A class and a place in it are opened by keys and by nothing else. So a key may never be in anything that
+ * is copied, printed, downloaded, sent to others or written into a log. The two that are meant to hold one,
+ * the trainer's own address and the square for a second device, are drawn on the own screen only.
+ */
+const TRAINER = "T0trainerTrainerTraine";
+const LEARNER = "L0learnerLearnerLearne";
+const FAMILY = "F0familyFamilyFamilyFa";
+const KEYS = [TRAINER, LEARNER, FAMILY];
+const clean = (what: string, text: string) => {
+  expect(text.length, `${what} is not empty`).toBeGreaterThan(10);
+  for (const key of KEYS) expect(text.includes(key), `a key in: ${what}`).toBe(false);
+};
+
+let folder = "";
+let trainer: LeadView;
+let learner: MyView;
+let family: MyView;
+const day = new Date(Date.now() - 50 * 86_400_000).toISOString().slice(0, 10);
+
+beforeAll(async () => {
+  folder = await mkdtemp(path.join(tmpdir(), "handfirst-leaks-"));
+  setStore(fileStore(folder));
+  const made = (await make({ kind: "class", key: TRAINER, name: "Tuesday", lead: "Hạnh", day, skills: ["compressions"] })) as LeadView;
+  const { view } = await join(made.invitation, { key: LEARNER, name: "Tuấn" });
+  learner = await myChange(`${view.place}.${LEARNER}`, { show: [{ p: "compressions", at: Date.now() - 1000, way: "camera", v: { rate: 92 } }] });
+  trainer = await lead(TRAINER);
+  family = (await make({ kind: "family", key: FAMILY, name: "Home", me: "Lan" })) as MyView;
+});
+afterAll(async () => {
+  setStore(null);
+  await rm(folder, { recursive: true, force: true });
+});
+
+it("holds for everything the server answers", async () => {
+  clean("the trainer's view", JSON.stringify(trainer));
+  clean("the learner's view", JSON.stringify(learner));
+  clean("the family's view", JSON.stringify(family));
+  clean("the learner's view, read again", JSON.stringify(await me(`${learner.place}.${LEARNER}`)));
+});
+
+it("holds for the calendar file and the links in it", () => {
+  for (const view of [learner, family])
+    for (const lang of ["en", "vi"] as const) {
+      const page = `https://example.org${homeOf(lang, { kind: view.kind, door: view.invitation })}`;
+      clean("calendar", calendar("Title", "Text", page, Date.now()).replace(/\r\n /g, ""));
+      expect(page).not.toContain("#");
+    }
+  clean("the trainer's address bar", leadPath("vi", trainer.made.toString(36)));
+  clean("link of a class", doorPath("en", trainer.invitation));
+  clean("invitation of a family", familyPath("vi", family.invitation));
+});
+
+it("holds for the message, the sheet, the board and the wall of the classroom", () => {
+  const now = Date.now();
+  const change = async () => undefined;
+  const parts: [string, ReactNode][] = [
+    ["message after the class", createElement(Later, { view: trainer, over: true, now, change })],
+    ["message before the class", createElement(Later, { view: trainer, over: false, now, change })],
+    ["sheet", createElement(Sheet, { view: trainer, now })],
+    ["board", createElement(Board, { code: trainer.code, invitation: trainer.invitation, onWall: change })],
+    ["wall", createElement(Wall, { view: trainer, onClose: change })],
+  ];
+  for (const lang of ["en", "vi"] as const)
+    for (const [what, part] of parts) clean(what, renderToStaticMarkup(createElement(Speaks as FunctionComponent<{ lang: "en" | "vi"; children?: ReactNode }>, { lang }, part)));
+});
+
+it("holds for what the server writes into its log", async () => {
+  const said: string[] = [];
+  const log = vi.spyOn(console, "error").mockImplementation((...all) => void said.push(all.map(String).join(" ")));
+  setStore({
+    get: async () => { throw new Error("The store answered 500: no reason"); },
+    put: async () => false,
+    drop: async () => undefined,
+    count: async () => 1,
+  });
+  const said1 = await (await answer(() => lead(TRAINER))).text();
+  const said2 = await (await answer(() => me(`${learner.place}.${LEARNER}`))).text();
+  setStore(fileStore(folder));
+  log.mockRestore();
+  expect(said).toHaveLength(2);
+  clean("log", said.join("\n"));
+  clean("answers", said1 + said2);
+});

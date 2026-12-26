@@ -77,8 +77,8 @@ export interface LeadView extends About {
 
 /** What somebody in the class sees: the class and only their own practices. In a family, everybody. */
 export interface MyView extends Door {
-  /** Only in a family, where everybody may invite. */
-  invitation: string | null;
+  /** The end of the common link, which is no secret among those who came in through it. */
+  invitation: string;
   me: Person;
   /** Did this person make the family, or have they been in it the longest since that one left? */
   maker: boolean;
@@ -99,6 +99,8 @@ export type Refusal =
   | "busy"
   /** This copy of the site has no place to keep classes. */
   | "nowhere"
+  /** The trainer's page was opened with its short address, and this device does not know the key. */
+  | "keyless"
   /** The device has no connection. */
   | "offline";
 

@@ -149,7 +149,7 @@ describe("a family", () => {
   it("shows that the others have practised, and nothing that was measured", async () => {
     const made = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
     expect(made.maker).toBe(true);
-    const { place } = (await join(made.invitation!, { key: key(2), name: "Minh" })).view;
+    const { place } = (await join(made.invitation, { key: key(2), name: "Minh" })).view;
     const [lan, minh] = [`${place}.${key(1)}`, `${place}.${key(2)}`];
     await myChange(minh, { show: [run()] });
     const seen = await me(lan);
@@ -167,8 +167,8 @@ describe("a family", () => {
 
   it("has room for six", async () => {
     const { invitation } = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
-    for (let i = 2; i <= 6; i++) await join(invitation!, { key: key(i), name: `P${i}` });
-    expect(await why(join(invitation!, { key: key(7), name: "P7" }))).toBe("full");
+    for (let i = 2; i <= 6; i++) await join(invitation, { key: key(i), name: `P${i}` });
+    expect(await why(join(invitation, { key: key(7), name: "P7" }))).toBe("full");
   });
 });
 
@@ -177,7 +177,7 @@ describe("who is asking", () => {
 
   it("answers a repeated request only to the one who made it", async () => {
     const made = (await make(aFamily)) as MyView;
-    const { place } = (await join(made.invitation!, { key: key(2), name: "Minh" })).view;
+    const { place } = (await join(made.invitation, { key: key(2), name: "Minh" })).view;
     expect(((await make(aFamily)) as MyView).me.name).toBe("Lan");
     // The maker leaves. The same request again must not open the family through somebody else's eyes.
     await leave(`${place}.${key(1)}`);
@@ -214,7 +214,7 @@ describe("who is asking", () => {
     expect(still).toBe(code);
     expect(people.map((p) => p.name)).toEqual(["Tuấn Anh", "Mai"]);
     expect(people[1].shown).toHaveLength(1);
-    expect(await me(tuan)).toMatchObject({ others: [], rounds: [], invitation: null });
+    expect(await me(tuan)).toMatchObject({ others: [], rounds: [] });
     // Taken out by the trainer: the own key opens nothing any more.
     await leadChange(key(1), { remove: maiId });
     expect(await why(me(mai))).toBe("nothing");

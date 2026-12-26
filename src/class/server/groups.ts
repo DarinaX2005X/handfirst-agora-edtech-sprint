@@ -125,7 +125,7 @@ function myView(group: Kept, me: Person, place: string): MyView {
   const family = group.kind === "family";
   return {
     ...door(group, place),
-    invitation: family ? group.invitation : null,
+    invitation: group.invitation,
     me: open(me),
     maker: family && group.people[0]?.id === me.id,
     // Of the others a family sees who has practised what and when, and nothing that was measured.

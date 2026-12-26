@@ -9,8 +9,8 @@ import { useLang, useWords } from "@/words";
 import { api, reason } from "../api";
 import { useDays } from "../days";
 import { daysTo } from "../insight";
-import { at, keyIn, leadPath } from "../links";
-import { mine, teach, teachNoMore, useMine } from "../mine";
+import { at, idIn, keyIn, keyPath, leadPath } from "../links";
+import { mine, stored, teach, teachNoMore, useMine } from "../mine";
 import { Bar } from "../parts/Bar";
 import { Copy } from "../parts/Copy";
 import { Refused } from "../parts/Refused";
@@ -56,13 +56,22 @@ export function Lead() {
     setHeld(key.current);
     setNow(Date.now());
     setWhy(null);
+    const id = v.made.toString(36);
     const known = mine().taught.find((x) => x.key === key.current);
-    if (!known || known.name !== v.name || known.day !== v.day || known.ends !== v.ends) teach({ key: key.current, name: v.name, day: v.day!, ends: v.ends });
-  }, []);
+    if (!known || known.name !== v.name || known.day !== v.day || known.ends !== v.ends) teach({ key: key.current, id, name: v.name, day: v.day!, ends: v.ends });
+    // As soon as this device knows the key, it leaves the address bar.
+    if (keyIn(location.hash) && stored()) history.replaceState(null, "", leadPath(lang, id));
+  }, [lang]);
 
   const load = useCallback(async () => {
-    key.current = keyIn(location.hash);
+    const id = idIn(location.hash);
+    const known = id && mine().taught.find((x) => x.id === id);
     const mineTurn = ++turn.current;
+    if (id && !known) {
+      setWhy("keyless");
+      return null;
+    }
+    key.current = known ? known.key : (keyIn(location.hash) ?? "");
     try {
       const v = await api.lead(key.current);
       if (mineTurn === turn.current) take(v);
@@ -146,7 +155,7 @@ export function Lead() {
                 <p>{t.keep.line}</p>
               </div>
               <div className={styles.outs}>
-                <Copy tone="floor" text={() => origin + leadPath(lang, held)}>
+                <Copy tone="floor" text={() => origin + keyPath(lang, held)}>
                   {t.keep.copy}
                 </Copy>
                 <button type="button" onClick={() => teach({ ...known, safe: true })}>
@@ -187,6 +196,13 @@ export function Lead() {
               key={view.made}
               view={view}
               change={change}
+              forget={() => {
+                // An answer that is still on its way must not write the key down again.
+                ++turn.current;
+                teachNoMore(key.current);
+                // Replaced, so that the way back in the browser does not lead to the key either.
+                location.replace(at(lang, "/trainers"));
+              }}
               end={async () => {
                 try {
                   await api.leadEnd(key.current);
@@ -194,6 +210,7 @@ export function Lead() {
                   // Somebody else with the key was faster: it is deleted all the same.
                   if (reason(e) !== "nothing") return setSlip(reason(e));
                 }
+                ++turn.current;
                 setEnded(true);
                 teachNoMore(key.current);
                 window.scrollTo({ top: 0, behavior: "instant" });

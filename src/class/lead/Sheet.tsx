@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Action } from "@/ui/Action";
 import { useSay } from "@/words/say";
 import { useDays } from "../days";
@@ -7,9 +8,36 @@ import type { LeadView } from "../types";
 import { useClassWords } from "../words";
 import styles from "./Sheet.module.css";
 
+/**
+ * A browser prints the address of the page at the edge of the paper, and here the address holds the key to
+ * the class. It is taken away before the paper is made and comes back afterwards.
+ */
+function useKeylessPrint() {
+  useEffect(() => {
+    let address: string | null = null;
+    const before = () => {
+      if (!location.hash) return;
+      address = location.href;
+      history.replaceState(history.state, "", location.pathname);
+    };
+    const after = () => {
+      if (address) history.replaceState(history.state, "", address);
+      address = null;
+    };
+    addEventListener("beforeprint", before);
+    addEventListener("afterprint", after);
+    return () => {
+      removeEventListener("beforeprint", before);
+      removeEventListener("afterprint", after);
+      after();
+    };
+  }, []);
+}
+
 /** Who has practised what, and when. What lies here on the screen is what the printer gives. */
 export function Sheet({ view, now }: { view: LeadView; now: number }) {
   const t = useClassWords().lead.sheet;
+  useKeylessPrint();
   const say = useSay();
   const days = useDays();
   const all = [...new Set(view.people.flatMap((p) => p.shown.map((s) => s.p)))];

@@ -53,10 +53,10 @@ export function MineWall({ view }: { view: MyView }) {
   );
 }
 
-type Props = { view: MyView; token: string; door: string; onChange: (v: MyView) => void; onLeave: () => void };
+type Props = { view: MyView; token: string; onChange: (v: MyView) => void; onLeave: () => void };
 
 /** The learner's own side: what to practise, what the trainer sees, and the way out. */
-export function Mine({ view, token, door, onChange, onLeave }: Props) {
+export function Mine({ view, token, onChange, onLeave }: Props) {
   const t = useClassWords().mine;
   const say = useSay();
   const days = useDays();
@@ -105,7 +105,7 @@ export function Mine({ view, token, door, onChange, onLeave }: Props) {
         show={(s) => change({ show: [s] })}
         hide={(s) => change({ hide: { p: s.p, at: s.at } })}
       />
-      <Extras view={view} token={token} door={door} onLeave={onLeave} />
+      <Extras view={view} token={token} onLeave={onLeave} />
     </>
   );
 }

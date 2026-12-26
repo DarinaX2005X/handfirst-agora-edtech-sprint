@@ -118,6 +118,7 @@
 }
 
 @media print {
+  .first,
   .keep,
   .slip,
   .footer {
