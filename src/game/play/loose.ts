@@ -30,6 +30,9 @@ export class Loose {
   /** Matrices in the world, set by whoever carries them. */
   band: THREE.Matrix4 | null = null;
   cloth: THREE.Matrix4 | null = null;
+  /** A jacket laid over somebody who is cold, in the frame of the one who lies there. */
+  cover: THREE.Matrix4 | null = null;
+  private readonly covers: Herd;
   /** How much the cloth has taken up, 0 to 1. */
   soaked = 0;
   private readonly clothTone = new THREE.Color();
@@ -87,11 +90,36 @@ export class Loose {
     cloth.box(0, -0.012, 0, 0.13, 0.03, 0.1, 0.012);
     cloth.in(0.01, 0.016, 0.004, 0.3, () => cloth.box(0, 0, 0, 0.115, 0.016, 0.09, 0.007));
     this.cloths = paint.herd(to, cloth, 2);
+
+    // It falls over the chest and the belly, with its edges on the ground.
+    const cover = new Mason(1024);
+    cover.use({ color: "#E8542F", surface: "cloth" });
+    const rows = 11, cols = 12;
+    const high = (u: number, v: number) => {
+      const across = Math.max(0, 1 - (v * 1.18) ** 2);
+      const fold = 0.012 * Math.sin(u * 17 + v * 5) + 0.009 * Math.sin(v * 21 - u * 4);
+      return 0.012 + (0.285 - u * 0.05) * Math.sqrt(across) + fold * (0.4 + across);
+    };
+    const at: number[][] = [];
+    for (let i = 0; i <= rows; i++) {
+      at.push([]);
+      for (let k = 0; k <= cols; k++) {
+        const u = i / rows, v = (k / cols) * 2 - 1, e = 0.02;
+        const dx = (high(u + e, v) - high(u - e, v)) / (2 * e * 0.98), dz = (high(u, v + e) - high(u, v - e)) / (2 * e * 0.4);
+        at[i].push(cover.point(-0.22 + u * 0.98, high(u, v), v * (0.4 + 0.02 * Math.sin(u * 9)), -dx, 1, -dz, 0.75 + 0.25 * Math.min(1, high(u, v) * 5)));
+      }
+    }
+    for (let i = 0; i < rows; i++)
+      for (let k = 0; k < cols; k++) {
+        cover.tri(at[i][k], at[i][k + 1], at[i + 1][k + 1]);
+        cover.tri(at[i][k], at[i + 1][k + 1], at[i + 1][k]);
+      }
+    this.covers = paint.herd(to, cover, 1, { shadow: true });
   }
 
   reset() {
     this.fruit.length = 0;
-    this.pool = this.bag = this.band = this.cloth = null;
+    this.pool = this.bag = this.band = this.cloth = this.cover = null;
     this.basketsAt = [];
     this.soaked = 0;
   }
@@ -147,6 +175,9 @@ export class Loose {
     this.cloths.begin();
     if (this.cloth) this.cloths.add(this.cloth, this.clothTone.copy(DRY).lerp(SOAKED, this.soaked));
     this.cloths.end();
+    this.covers.begin();
+    if (this.cover) this.covers.add(this.cover);
+    this.covers.end();
   }
 
   /** Everything once, for the drawing out of sight. */
@@ -157,5 +188,6 @@ export class Loose {
     this.basketsAt = [{ x: 3.4, z: 2.6, tilt: 1 }];
     this.band = new THREE.Matrix4().setPosition(3, 0.5, 2.6);
     this.cloth = new THREE.Matrix4().setPosition(3, 0.6, 2.4);
+    this.cover = new THREE.Matrix4().setPosition(3.4, 0, 2);
   }
 }

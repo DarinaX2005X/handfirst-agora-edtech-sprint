@@ -25,7 +25,16 @@ export type Mood = {
   zenith: string;
   cloudLit: string;
   cloudShade: string;
+  /** How many stars one sees, 0 by day. */
+  stars: number;
+  /**
+   * Houses on the side of the sun, which throw their shadow over the whole street. They stand in one row
+   * with its front at z = `wall`, every one as wide as the others, and only their heights differ.
+   */
+  skyline?: { wall: number; from: number; width: number; heights: number[] };
 };
+
+const MOST_ROOFS = 24;
 
 export const SHADOW = 1024;
 
@@ -46,6 +55,10 @@ export class Air {
     zenith: { value: new THREE.Color() },
     cloudLit: { value: new THREE.Color() },
     cloudShade: { value: new THREE.Color() },
+    stars: { value: 1 },
+    /** Front of the row, where it begins, width of a house, how many there are. */
+    skyline: { value: new THREE.Vector4(0, 0, 1, 0) },
+    roofs: { value: new Float32Array(MOST_ROOFS) },
     fieldLight: { value: null as THREE.Texture | null },
     fieldFrom: { value: null as THREE.Texture | null },
     fieldBox: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -76,6 +89,12 @@ export class Air {
     u.zenith.value.set(mood.zenith);
     u.cloudLit.value.set(mood.cloudLit);
     u.cloudShade.value.set(mood.cloudShade);
+    u.stars.value = mood.stars;
+    const s = mood.skyline;
+    if (s) {
+      u.skyline.value.set(s.wall, s.from, s.width, Math.min(MOST_ROOFS, s.heights.length));
+      u.roofs.value.set(s.heights.slice(0, MOST_ROOFS));
+    }
   }
 }
 
@@ -101,19 +120,35 @@ export const AIR_GLSL = /* glsl */ `
   uniform float drain;
   uniform float rain;
 
+  uniform vec4 skyline;
+  uniform float roofs[${MOST_ROOFS}];
+
   float crisp(float edge, float v, float soft) { return smoothstep(edge - soft, edge + soft, v); }
+
+  /** The houses towards the sun: whoever stands below the line from their roofs is in the shade. */
+  float overRoofs(vec3 world) {
+    if (skyline.w < 0.5 || keyDir.z <= 0.01 || world.z > skyline.x) return 1.0;
+    float t = (skyline.x - world.z) / keyDir.z;
+    vec2 at = vec2((world.x + keyDir.x * t - skyline.y) / skyline.z, world.y + keyDir.y * t);
+    int i = int(floor(at.x));
+    float high = i < 0 || at.x >= skyline.w ? 0.0 : roofs[i];
+    // The farther the edge that throws the shadow, the softer its line.
+    return smoothstep(-0.12, 0.12, at.y - high);
+  }
 
   /** The share of the strongest light that reaches a point, with a clean edge. */
   float keyReaches(vec3 world, vec3 n) {
+    float open = overRoofs(world);
+    if (open <= 0.0) return 0.0;
     vec3 p = (shadowMatrix * vec4(world + n * 0.02, 1.0)).xyz;
     vec3 d = abs(p - 0.5);
     float inside = 1.0 - smoothstep(0.42, 0.495, max(d.x, d.y));
-    if (inside <= 0.0) return 1.0;
+    if (inside <= 0.0) return open;
     float t = shadowTexel * 0.75;
     float z = p.z - 0.0012;
     float s = texture(shadowMap, vec3(p.xy + vec2(-t, -t), z)) + texture(shadowMap, vec3(p.xy + vec2(t, -t), z))
             + texture(shadowMap, vec3(p.xy + vec2(-t, t), z)) + texture(shadowMap, vec3(p.xy + vec2(t, t), z));
-    return mix(1.0, smoothstep(0.3, 0.7, s * 0.25), inside);
+    return open * mix(1.0, smoothstep(0.3, 0.7, s * 0.25), inside);
   }
 
   /** Light of the lamps, windows and headlights around: colour, and the direction it comes from. */

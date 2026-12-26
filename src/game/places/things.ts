@@ -322,6 +322,22 @@ export function toolbox(m: Mason) {
   m.in(0.36, 0.012, -0.1, 1.2, () => m.box(0, 0, 0, 0.02, 0.012, 0.16, 0.004));
 }
 
+/** A crate of oranges, held before the belly. Its place is that of a body standing on the origin. */
+export function fruitCrate(m: Mason) {
+  m.in(0, 0.97, 0.36, 0, () => {
+    m.use({ color: "#C99A62", surface: "planks" });
+    m.box(0, 0, 0, 0.44, 0.02, 0.3);
+    for (const z of [-0.145, 0.145]) m.box(0, 0.02, z, 0.44, 0.12, 0.016);
+    for (const x of [-0.214, 0.214]) m.box(x, 0.02, 0, 0.016, 0.12, 0.29);
+    for (let k = 0; k < 2; k++)
+      for (let i = 0; i < 5 - k; i++)
+        for (let j = 0; j < 3 - k; j++) {
+          m.use({ color: ["#FF9A2E", "#FFB347", "#F2831E"][(i + j * 2 + k) % 3], gloss: 0.3 });
+          m.ball(-0.165 + (i + k * 0.5) * 0.083, 0.065 + k * 0.062, -0.085 + (j + k * 0.5) * 0.085, 0.041, 0.04, 0.041, 9, 6);
+        }
+  });
+}
+
 /** A cat that has seen everything. It sits. */
 export function cat(m: Mason, color = "#F0A24B") {
   m.use({ color, foot: 0.2 });

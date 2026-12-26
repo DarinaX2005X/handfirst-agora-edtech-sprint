@@ -22,6 +22,8 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   const head = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(true);
   const [now, setNow] = useState(-1);
+  const [flying, setFlying] = useState(true);
+  const flight = useRef<HTMLParagraphElement>(null);
   const sum = useMemo(() => run.account(), [run]);
   const long = back.to - back.from;
   const part = (at: number) => ((run.fallAt + at - back.from) / long) * 100;
@@ -58,6 +60,8 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
     });
   }, [run]);
 
+  useEffect(() => back.stopAt(entries), [back, entries]);
+
   useEffect(() => {
     const el = band.current;
     if (!el) return;
@@ -67,6 +71,9 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
       request = requestAnimationFrame(follow);
       head.current?.style.setProperty("transform", `translateX(${(((back.at - back.from) / long) * el.clientWidth).toFixed(1)}px)`);
       setPlaying(back.playing);
+      setFlying(back.rewinding > 0);
+      // While time flies backwards, its number stands over the street.
+      if (flight.current && back.rewinding) flight.current.textContent = clock(Math.max(0, back.at - run.fallAt));
       let i = entries.length - 1;
       while (i >= 0 && run.fallAt + entries[i].at > back.at + 0.05) i--;
       if (i !== shown) setNow((shown = i));
@@ -76,7 +83,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   }, [back, long, entries, run]);
 
   const see = (e: Entry) => {
-    back.seek(run.fallAt + e.at - 0.4);
+    back.seek(run.fallAt + e.at - 0.25);
     back.play(true);
   };
   const scrub = (e: React.PointerEvent) => {
@@ -91,7 +98,8 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   const m = sum.most;
   const lesson = m ? lessonAt(m.skill) : null;
   return (
-    <div className={styles.end}>
+    <div className={styles.end} data-flying={flying || undefined} data-rolling={playing || undefined}>
+      <p ref={flight} className={styles.flight} aria-hidden="true" />
       <section className={styles.result}>
         <h1>{text(sum.title)}</h1>
         <p>{text(sum.line)}</p>

@@ -3,12 +3,31 @@ import type { Air, Mood } from "../engine/air";
 import type { Lamp } from "../engine/field";
 import type { Floor, Paving } from "../engine/ground";
 import type { WorldPaint } from "../engine/world";
+import type { FigureName } from "../people/figures";
+import type { Look } from "../people/look";
+import type { Part } from "./saigon.cast";
 
 export type Rect = { x0: number; z0: number; x1: number; z1: number };
 
-/** A real place: how it looks, where one can walk, and what is true there. */
+export type PlaceId = "saigon" | "lisbon";
+/** Clothes of those who only ride past. */
+export type Rider = { figure: FigureName; look: Look; helmet: string; size?: number };
+
+/** A real place: how it looks, where one can walk, who is there, and what is true there. */
 export type Place = {
-  id: "saigon";
+  id: PlaceId;
+  /** By day no lamp has a halo, and nothing glows. */
+  day: boolean;
+  /** The number that brings an ambulance here. */
+  number: string;
+  /** The defibrillator that hangs on a wall in sight, and where one stands to take it. Null: the next one is farther away. */
+  aed: { x: number; y: number; z: number; stand: readonly [number, number] } | null;
+  /** Where smoke rises all the time. */
+  smokes: readonly [number, number, number] | null;
+  cast: Part[];
+  riders: Rider[];
+  /** An old tram that comes by now and then, on the rails at this z. */
+  tram: number | null;
   mood: Mood;
   /** The part of the world that has lamps in it. */
   lit: { x: number; z: number; w: number; d: number };

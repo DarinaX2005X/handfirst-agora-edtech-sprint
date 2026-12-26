@@ -213,6 +213,13 @@
   color: #0c655d;
 }
 
+/* Before a word has its place in the picture it is not shown at all. */
+.anchor:not([data-placed]),
+.voice:not([data-placed]),
+.rhythm:not([data-placed]) {
+  visibility: hidden;
+}
+
 .voice[data-covered] {
   visibility: hidden;
 }

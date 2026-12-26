@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { SHOUTS, type StateId } from "@/lessons/rules";
+import { SHOUTS, type Facts, type StateId } from "@/lessons/rules";
 import type { Actor } from "../people/actor";
 import { between, hold, through } from "../people/moves";
 import { ends } from "../people/poses";
 import { BONE, stance, type Stance } from "../people/rig";
-import { Run, type Add } from "./run";
+import { ramp, Run, type Add } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
-import type { Account, Level, Option, Text, View } from "./types";
+import type { Account, ActId, Level, Option, Text, View } from "./types";
 import { A, fill, W, WHY } from "./words";
 
 /** Where the rider comes to lie: along the kerb, the wounded arm towards the shops. */
@@ -15,12 +15,17 @@ const LIES = { x: 1.7, z: 3.55, yaw: 0 };
 /** The wound, in his frame. */
 const WOUND = { x: -0.04, z: -0.52 };
 const SELLER = { x: -1.05, z: 3.75, yaw: 0.9 };
+/** Where she lies when the pain has been too much. */
+const FAINTS = { x: -1.32, z: 3.72, yaw: 0 };
+/** Seconds after which somebody else sees it, and after which it has been overlooked. */
+const SEEN = 22;
+const OVERLOOKED = 55;
 /** Seconds of pressing after which the cloth is soaked through. */
 const SOAKS = 14;
 const CLOCK = "18:47";
 
 /**
- * Rain, a wet road, a motorbike that skids into the fruit seller. Two people are on the ground: one
+ * Rain, a wet road, a motorbike that skids towards the fruit seller. Two people are on the ground: one
  * screams and has a broken ankle, the other one says that it is nothing, and bleeds.
  */
 export class Accident extends Run {
@@ -56,6 +61,7 @@ export class Accident extends Run {
   private bindAt = -1;
   private bag: Theatre["loose"]["bag"] = null;
   private readonly baskets = [{ x: SELLER.x + 0.75, z: 3.95, tilt: 1.35 }, { x: SELLER.x - 0.65, z: 3.3, tilt: 0 }];
+  private readonly jacket = new THREE.Matrix4();
   private readonly laid = new THREE.Matrix4();
   private readonly bound = new THREE.Matrix4();
   private readonly arm = new THREE.Matrix4();
@@ -184,7 +190,7 @@ export class Accident extends Run {
   }
 
   private scream() {
-    if (this.sellerAsked || this.errands.has("seller") || this.over || this.phase !== "down") return;
+    if (this.sellerAsked || this.silentAt >= 0 || this.errands.has("seller") || this.over || this.phase !== "down") return;
     this.speak("seller", A.sellerAgain, 3.4, "shout");
     this.later(9, () => this.scream());
   }
@@ -220,6 +226,7 @@ export class Accident extends Run {
   state(): StateId {
     const b = this.body;
     if (this.phase === "before") return "awake-unwell";
+    if (this.about) return this.about;
     if (!b.awake) return super.state();
     if (b.tourniquet) return "bleeding-held";
     if (b.blood < 0.72) return "awake-pale-confused";
@@ -229,6 +236,10 @@ export class Accident extends Run {
 
   protected get vital() {
     return this.body.blood;
+  }
+
+  colour(vital: number) {
+    return ramp(vital, 0.35, 0.95);
   }
 
   private ache(p: Stance, dt: number) {
@@ -250,7 +261,7 @@ export class Accident extends Run {
     const s = this.stage, a = s.actors.get(id)!;
     this.errands.set("traffic", id);
     this.selected = null;
-    this.log.push({ act: "clear-space", at: this.clock, verdict: "right", why: WHY.traffic, skill: "compressions", label: A.askTraffic });
+    this.log.push({ act: "clear-space", at: this.clock, verdict: "right", why: WHY.closed, skill: "compressions", label: A.askTraffic, who: id });
     this.speak(id, A.yesTraffic, 3, "shout");
     a.order({ go: [5.4, 4.25], speed: 2.8 }, {
       run: () => {
@@ -399,6 +410,8 @@ export class Accident extends Run {
       this.sit(0.5);
       if (this.presser) this.release();
       this.him.fear = 0.3;
+      // The arm is held. Now one sees his face again.
+      this.stage.eyes.face(this.frame.yaw - 0.1, -0.86, 1.4);
     });
   }
 
@@ -428,7 +441,7 @@ export class Accident extends Run {
     const a = this.stage.actors.get(id)!;
     this.selected = null;
     this.presser = { id, on: false };
-    this.act("swap");
+    this.act("swap", undefined, id);
     const [x, z] = this.at(WOUND.x, WOUND.z);
     a.order({ go: this.at(WOUND.x - 0.95, WOUND.z), speed: 2.2 }, {
       run: () => {
@@ -479,6 +492,177 @@ export class Accident extends Run {
     this.touch();
   }
 
+  /* ------------------------------------------------------- the loud one falls silent */
+
+  /** When she fell silent; -1 as long as she can be heard. */
+  private silentAt = -1;
+  private her: { asked: boolean; breathes: boolean | null; side: boolean; awake: boolean; helper: string | null } = { asked: false, breathes: null, side: false, awake: false, helper: null };
+  /** The rules are asked about her and not about him. */
+  private about: StateId | null = null;
+  private coveredAt = -1;
+
+  protected get facts(): Partial<Facts> {
+    // He was thrown from a motorbike; she only jumped aside.
+    return { fell: this.about === null };
+  }
+
+  /** Something that is done for her, judged by what is known about her. */
+  private forHer(act: ActId, label: Text, who?: string) {
+    const { her } = this;
+    this.about = her.awake ? "answers-again" : her.breathes ? "unresponsive-breathing" : "unresponsive-unchecked";
+    this.act(act, undefined, who);
+    this.log[this.log.length - 1].label = label;
+    this.about = null;
+  }
+
+  /** Pain can be too much. It makes no noise at all: her voice is simply missing. */
+  private fallSilent() {
+    this.silentAt = this.clock;
+    const a = this.seller;
+    this.bubbles = this.bubbles.filter((b) => b.who !== "seller");
+    a.order();
+    a.enter(FAINTS, hold("lying"), 1.3);
+    a.fear = 0;
+    a.eyesShut = 1;
+    a.mouth = 0.18;
+    const helper = this.errands.get("seller");
+    if (helper) this.stage.actors.get(helper)!.fear = 0.8;
+    this.later(helper ? 5 : SEEN, () => this.nobodyWithHer && this.speak(helper ?? "cook", A.sheIsSilent, 3.6, "shout"));
+    this.later(OVERLOOKED, () => {
+      if (!this.nobodyWithHer) return;
+      this.log.push({ act: "recovery-position", at: this.clock, verdict: "missed", why: WHY.silent, skill: "recovery-position", label: A.silentMissed, who: "seller" });
+      this.send(helper ?? "cook");
+    });
+    this.touch();
+  }
+
+  private get nobodyWithHer() {
+    return this.silentAt >= 0 && !this.her.side && !this.her.helper && this.mode !== "aside" && !this.over;
+  }
+
+  /** Whether she can be left out of sight: he is held, and there has been time to breathe. */
+  private get calm() {
+    if (this.silentAt >= 0 || this.phase !== "down" || !this.body.awake) return false;
+    return this.body.tourniquet ? this.clock > this.bandAt + 24 : this.firstPress >= 0 && this.clock > Math.max(80, this.firstPress + 55);
+  }
+
+  private goToHer() {
+    if (this.mode === "hit") this.stopPress();
+    if (this.mode === "kneel") this.rise();
+    this.mode = "going";
+    const s = this.stage;
+    s.eyes.attend([FAINTS.x, 0.4, FAINTS.z], 2.6, 0.8);
+    s.me.order({ go: [FAINTS.x + 0.05, FAINTS.z - 0.95], speed: 2.3 }, {
+      run: () => {
+        s.me.enter(FAINTS, hold("kneeling", 0.25), 0.8);
+        s.eyes.bend(true);
+        s.eyes.face(FAINTS.yaw - 0.15, -0.96, 1.2);
+        this.mode = "aside";
+        this.touch();
+      },
+    });
+    this.touch();
+  }
+
+  /** The hands do something for her, for so many seconds. */
+  private near(label: Text, seconds: number, then: () => void) {
+    this.busy(label, seconds, () => {
+      this.mode = "aside";
+      this.stage.me.play(hold("kneeling", 0.25), 0.5);
+      then();
+    });
+  }
+
+  private askHer() {
+    this.forHer("shake-and-shout", A.shakeSaid);
+    this.stage.me.play(hold("shaking", 2.4), 0.35);
+    this.speak("me", A.meHer, 2.4, "me");
+    this.near(W.shaking, 2.4, () => (this.her.asked = true));
+  }
+
+  private lookAtHer() {
+    this.forHer("check-breathing", A.breathSaid);
+    const s = this.stage, since = this.now;
+    s.me.play(hold("bowing", 0.3), 0.6);
+    s.eyes.face(FAINTS.yaw + 0.62, -0.98, 1.3);
+    this.mode = "busy";
+    this.doing = { label: W.checking, from: since, seconds: 10 };
+    const answer = (breathes: boolean) => {
+      this.question = this.doing = null;
+      this.her.breathes = breathes;
+      s.eyes.face(FAINTS.yaw - 0.15, -0.96, 0.8);
+      s.me.play(hold("kneeling", 0.25), 0.6);
+      this.mode = "aside";
+      this.touch();
+    };
+    this.later(1.4, () => {
+      this.question = { title: A.breathesShe, line: W.questionLine, since, seconds: 10, answers: [{ label: A.sheDoesNot, run: () => answer(false) }, { label: A.sheDoes, run: () => answer(true) }] };
+      this.touch();
+    });
+    this.touch();
+  }
+
+  private turnHer() {
+    this.forHer("recovery-position", A.lookedHer);
+    this.stage.me.play(hold("padding", 0.9), 0.5);
+    this.onHerSide();
+    this.near(W.turning, 3, () => undefined);
+  }
+
+  private onHerSide() {
+    this.her.side = true;
+    this.seller.play(hold("side"), 1.8);
+    this.later(13, () => {
+      this.her.awake = true;
+      this.seller.eyesShut = 0;
+      this.seller.fear = 0.3;
+      this.speak("seller", A.sellerWakes, 3.6);
+      this.later(3.4, () => this.mode === "aside" && this.speak("me", A.meLie, 3.4, "me"));
+    });
+    this.touch();
+  }
+
+  /** Somebody else looks after her, while the own hands are needed here. */
+  private send(id: string, asked = false) {
+    const a = this.stage.actors.get(id)!;
+    this.her.helper = id;
+    this.selected = null;
+    if (asked) {
+      this.her.breathes = true;
+      this.forHer("recovery-position", A.lookedHer, id);
+    }
+    a.order({ go: [FAINTS.x, FAINTS.z - 0.95], speed: 2.4 }, {
+      run: () => {
+        a.enter(FAINTS, hold("bowing", 0.3), 0.8);
+        this.later(3.2, () => {
+          this.speak(id, A.helperBreath, 2.8);
+          a.play(hold("padding", 0.8), 0.6);
+          this.onHerSide();
+          this.later(3, () => a.play(hold("kneeling", 0.3), 0.6));
+        });
+      },
+    });
+    this.touch();
+  }
+
+  /** He shivers. Somebody gives a jacket, and it lies over him until they come. */
+  private coverHim(id: string) {
+    const a = this.stage.actors.get(id)!;
+    this.errands.set("jacket", id);
+    this.selected = null;
+    this.act("keep-warm", undefined, id);
+    this.log[this.log.length - 1].label = A.coveredHim;
+    this.speak(id, A.yesJacket, 2.2);
+    a.order({ go: this.at(0.25, 0.85), speed: 2.2 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold("leaning", 0.8), for: 0.9 }, {
+      run: () => {
+        this.coveredAt = this.clock;
+        this.trace(this.body.blood, this.firstPress >= 0, this.kitOn);
+        this.later(1.6, () => this.body.awake && this.speak("rogue", A.riderThanks, 2.4));
+      },
+    }, { move: hold("leaning", 0.4), for: 1.2 }, { go: this.at(0.5, 1.5), speed: 1.2 }, { face: () => [this.frame.x, this.frame.z] }, { move: hold("standOther", 0.3), for: 900 });
+    this.touch();
+  }
+
   /* ------------------------------------------------------------------ the frame */
 
   protected happen(dt: number) {
@@ -488,6 +672,7 @@ export class Accident extends Run {
     const s = this.stage, b = this.body;
     this.trace(b.blood, this.firstPress >= 0, this.kitOn);
     if (was && !b.awake) this.faint();
+    if (this.calm) this.fallSilent();
     if (b.awake && b.blood < 0.74 && this.talked === 0) {
       this.talked = 1;
       this.call?.happens(CHANGES.pale);
@@ -511,6 +696,7 @@ export class Accident extends Run {
     this.him.stain = Math.min(0.075, 0.03 + lost * 0.25);
     const [x, z] = this.at(WOUND.x + 0.02, WOUND.z - 0.06);
     loose.pool = { x, z, r: Math.min(0.26, 0.04 + lost * 0.9) };
+    loose.cover = this.coveredAt >= 0 ? this.jacket.makeRotationY(this.frame.yaw).setPosition(this.frame.x, 0, this.frame.z) : null;
     crowd.matrix(this.him.row, BONE.lowerL, this.arm);
     loose.cloth = cloth ? this.laid.copy(this.arm).multiply(this.m.makeRotationZ(-Math.PI / 4).setPosition(0.485, 1.105, 0)) : null;
     loose.band = band ? this.bound.copy(this.arm).multiply(this.m.makeRotationZ(Math.PI / 4).setPosition(0.178 + Math.SQRT1_2 * 0.33, 1.345 - Math.SQRT1_2 * 0.33, -0.012)) : null;
@@ -525,6 +711,7 @@ export class Accident extends Run {
     this.stage.dropped[fallen ? "add" : "delete"]("seller baskets");
     loose.basketsAt = fallen ? this.baskets : [];
     loose.bag = past(this.kitAt) ? this.bag : null;
+    loose.cover = past(this.coveredAt) ? this.jacket : null;
     this.trace(vital, past(this.firstPress), past(this.bindAt));
     if (at < this.fallAt) loose.pool = null;
   }
@@ -563,6 +750,21 @@ export class Accident extends Run {
         this.seller.fear = 0.6;
       }, [SELLER.x, 1.05, SELLER.z]);
     }
+    // She has fallen silent. Nothing points at it: only her screams are missing.
+    const { her } = this;
+    const lies = [FAINTS.x, 0.55, FAINTS.z] as const;
+    if (this.silentAt >= 0 && !her.side && !her.helper && (free || this.mode === "kneel" || (this.mode === "hit" && b.tourniquet))) add("go-her", A.goSeller, () => this.goToHer(), lies);
+    if (this.mode === "aside") {
+      if (!her.asked) add("shake-her", A.shakeHer, () => this.askHer(), lies);
+      if (!her.side) add("breath-her", A.breathHer, () => this.lookAtHer(), [FAINTS.x - 0.45, 0.4, FAINTS.z]);
+      if (!her.side) add("side-her", A.sideHer, () => this.turnHer(), [FAINTS.x + 0.4, 0.4, FAINTS.z]);
+      add("back-to-him", A.backToHim, () => {
+        this.stage.me.leave(hold("stand", 0.2), 0.7);
+        this.stage.eyes.bend(false);
+        this.mode = "free";
+        this.approach();
+      }, her.side ? this.spot(0, 0.5, 0) : undefined);
+    }
     const [wx, wz] = this.at(WOUND.x, WOUND.z);
     const wound = [wx, 0.24, wz] as const;
     if (this.mode === "kneel") {
@@ -582,7 +784,7 @@ export class Accident extends Run {
       add("let-go", A.letGo, () => this.stopPress());
     }
     this.pushOffers(add);
-    this.voiceOffers(add, "");
+    if (this.mode !== "aside") this.voiceOffers(add, "");
     this.personOffers(add, "");
     return list;
   }
@@ -603,6 +805,7 @@ export class Accident extends Run {
     this.act("reassure");
     this.talked = 2;
     this.speak("me", A.meTalk, 2.8, "me");
+    this.stage.eyes.attend(this.spot(-0.44, 0.2, 0), 2.4, 0.8);
     this.later(2.4, () => this.body.awake && this.speak("rogue", this.body.blood < 0.74 ? A.riderCold : A.riderThanks, 2.6));
   }
 
@@ -615,7 +818,9 @@ export class Accident extends Run {
       if (!this.stopped && !this.errands.has("traffic")) add("ask-traffic", A.askTraffic, () => this.stopTraffic(id), at, false, id);
       if (!this.kit && !this.errands.has("kit") && !this.fetched) add("ask-kit", A.askKit, () => this.fetchKit(id), at, false, id);
       if (!this.presser && !this.body.tourniquet && this.firstPress >= 0) add("ask-press", A.askPress, () => this.seatPresser(id), at, false, id);
-      if (!this.errands.has("seller")) add("ask-stay", A.askSeller2, () => this.stayWithSeller(id), at, false, id);
+      if (this.silentAt >= 0 && !this.her.side && !this.her.helper) add("ask-side", A.askSide, () => this.send(id, true), at, false, id);
+      if (this.body.awake && this.body.blood < 0.93 && this.firstPress >= 0 && !this.errands.has("jacket")) add("ask-jacket", A.askJacket, () => this.coverHim(id), at, false, id);
+      if (this.silentAt < 0 && !this.errands.has("seller")) add("ask-stay", A.askSeller2, () => this.stayWithSeller(id), at, false, id);
     }
     if (this.presser?.id !== id) super.personOffers(add, step);
   }

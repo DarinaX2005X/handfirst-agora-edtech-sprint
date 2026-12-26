@@ -9,6 +9,7 @@ import { LAYER } from "@/game/engine/layers";
 import { feel, Picture } from "@/game/engine/picture";
 import { sky } from "@/game/engine/sky";
 import { WorldPaint } from "@/game/engine/world";
+import { lisbon } from "@/game/places/lisbon";
 import { saigon } from "@/game/places/saigon";
 import { Crowd, face } from "@/game/people/crowd";
 import { FIGURES, loadFigure, type Figure, type FigureName } from "@/game/people/figures";
@@ -25,22 +26,15 @@ export function Lab() {
       const picture = new Picture();
       canvas.current!.append(picture.studio.canvas);
       if (q.get("clock")) picture.measure();
-      const here = q.get("place") !== "0";
-      const air = new Air(here ? saigon.mood : {
-        keyFrom: [0.55, 0.8, 0.75], key: "#FFD9A6", keyPower: 0.95, skyLight: "#6F86D6", groundLight: "#5A3F6E", shadePower: 1.1,
-        rimFrom: [-0.6, 0.5, -0.8], rim: "#8FC4FF", hazeWarm: "#E8795A", hazeCold: "#2C3F78", ember: "#FFAA78", glowTo: [-1, -0.25], hazeAt: 60, zenith: "#1B2A63", cloudLit: "#FF9E7A", cloudShade: "#5A4A8A",
-      });
-      const field = new Field(air, here ? saigon.lit : { x: -30, z: -16, w: 60, d: 36 }, here ? saigon.lamps : [{ at: [-3, 3, 2], color: "#FFB45E", power: 1, reach: 2 }, { at: [3, 3, -1], color: "#6FF2D0", power: 0.8, reach: 1.6 }]);
+      const place = q.get("place") === "lisbon" ? lisbon : saigon;
+      const air = new Air(place.mood);
+      const field = new Field(air, place.lit, place.lamps);
       field.prepare(picture.renderer);
       const scene = new THREE.Scene();
       scene.add(sky(air));
-      if (here) {
-        await Promise.all([document.fonts.load("800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn"), document.fonts.load("700 60px 'Signika Variable'", "NGUYỄN TRÃI")]);
-        const t0 = performance.now();
-        saigon.build(scene, new WorldPaint(air), air);
-        console.info("built", Math.round(performance.now() - t0));
-        scene.add(groundOf(air, saigon.floors, saigon.paving, saigon.marks, picture.mirror));
-      } else scene.add(groundOf(air, [{ x0: -30, z0: -20, x1: 30, z1: 20, y: 0, kind: "pavement" }], { tile: { deep: "#1E2F55", mid: "#27396A", high: "#33487E", hot: "#FF8A6A", dark: "#17244A" }, road: "#23284A", concrete: "#3A4170", paintLine: "#E8E4F0", wet: 0.35 }, "", picture.mirror));
+      await Promise.all([document.fonts.load("800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn Farmácia"), document.fonts.load("700 60px 'Signika Variable'", "NGUYỄN TRÃI")]);
+      place.build(scene, new WorldPaint(air), air);
+      scene.add(groundOf(air, place.floors, place.paving, place.marks, picture.mirror));
       const figures = new Map<FigureName, Figure>();
       await Promise.all(FIGURES.map(async (n) => figures.set(n, await loadFigure(n))));
       const crowd = new Crowd(air, figures);

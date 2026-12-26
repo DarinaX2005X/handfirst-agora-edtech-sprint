@@ -222,6 +222,13 @@ export const POSES = {
     footR: { at: [-0.14, 0.36, 0.2], toe: [-0.1, 0, 1], sole: [0, -1, 0], knee: [-0.25, 0.4, 1] },
   }),
   /** A pole over the shoulder with a basket at each end. */
+  /** A crate held before the belly with both arms, the back leaning against it. */
+  bearing: (t: number) =>
+    upright({
+      turn: [0, -0.07, 0], spine: [0, -0.03, 0], shoulders: [0.02, 0.02], neck: [0, 0.05, 0], head: [0, 0.03, 0],
+      handL: hand([0.235, 0.99 + t * 0.008, 0.34], [-0.25, 0.1, 1], [-1, 0.25, 0.1], [1, -0.5, -0.7], HOLD, 0.6),
+      handR: hand([-0.235, 0.99 + t * 0.008, 0.34], [0.25, 0.1, 1], [1, 0.25, 0.1], [-1, -0.5, -0.7], HOLD, 0.6),
+    }),
   carrying: (t: number) =>
     upright({
       turn: [0, 0.06, 0.02], shoulders: [0.1, 0.16], neck: [0, 0.02, -0.06], head: [0, 0.02, 0.06],

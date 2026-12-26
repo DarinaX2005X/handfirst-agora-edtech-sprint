@@ -14,6 +14,32 @@
   pointer-events: auto;
 }
 
+/* While time flies backwards there is only the street and the clock. */
+.flight {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(110px, 24vw, 380px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff6f0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+.end[data-flying] .flight {
+  opacity: 0.94;
+}
+
+.end[data-flying] > section {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .result,
 .most {
   align-self: start;
@@ -22,12 +48,13 @@
   padding: 24px 26px 26px;
   border-radius: 24px;
   background: var(--deep);
-  animation: in 0.7s 1.4s var(--spring) backwards;
+  transition: opacity 0.6s;
+  animation: in 0.7s 0.9s var(--spring) backwards;
 }
 
 .most {
   grid-column: 3;
-  animation-delay: 1.9s;
+  animation-delay: 1.4s;
   background: var(--fruit);
   color: var(--ink);
 }
@@ -50,6 +77,30 @@
 .result p {
   font-size: 18px;
   line-height: 1.4;
+}
+
+/* While the film runs the cards make room for it: only what it is, and what one can do next. */
+@media (min-width: 761px) {
+  .end[data-rolling] .result p,
+  .end[data-rolling] .result dl,
+  .end[data-rolling] .most p,
+  .end[data-rolling] .most .lesson {
+    display: none;
+  }
+
+  .end[data-rolling] .result {
+    justify-self: start;
+    padding-block: 17px 18px;
+  }
+
+  .end[data-rolling] .result h1 {
+    font-size: 32px;
+  }
+
+  .end[data-rolling] .most {
+    gap: 9px;
+    padding-block: 17px 20px;
+  }
 }
 
 .result dl {

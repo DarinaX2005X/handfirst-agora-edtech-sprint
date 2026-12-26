@@ -18,15 +18,15 @@ import { Ways } from "../people/ways";
 import { Wardrobe, type Worn } from "../people/worn";
 import type { Place } from "../places/place";
 import type { Part } from "../places/saigon.cast";
-import { RIDERS } from "../places/saigon.cast";
 import { defibrillator, OWN } from "../places/things";
-import { Traffic } from "../places/traffic";
+import { Traffic, Tram } from "../places/traffic";
+import { tram } from "../places/rua.things";
 import { Eyes } from "./eyes";
 import { Film } from "./film";
 import { Loose } from "./loose";
 
 const FONTS = [
-  ["800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn"],
+  ["800 60px 'Phudu Variable'", "Nhà thuốc Cơm tấm Sườn Farmácia"],
   ["700 60px 'Signika Variable'", "NGUYỄN TRÃI 86"],
   ["600 20px 'Signika Variable'", "Ép tim Người đàn ông"],
 ] as const;
@@ -35,6 +35,10 @@ const FONTS = [
 const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
 
 type Puff = { x: number; y: number; z: number; age: number; life: number; size: number; vx: number; vy: number; vz: number; seed: number; kind: "smoke" | "dust" };
+
+/** The people belong to every place, and so does the picture into which all of them are drawn. */
+const figures = new Map<FigureName, Figure>();
+let picture: Picture | null = null;
 
 /** The place with all its people, built once. A run only moves what stands here. */
 export class Theatre {
@@ -53,7 +57,9 @@ export class Theatre {
   readonly everyone: Actor[] = [];
   /** The people of the place and the player among them. */
   readonly all: Actor[];
+  private readonly tram: Tram | null = null;
   readonly film: Film;
+  readonly cast: Part[];
   /** The scene is looked at from outside, so the player is a whole person in it. */
   outside = false;
   readonly me: Actor;
@@ -85,15 +91,15 @@ export class Theatre {
   driverGone = false;
   wide = true;
 
-  static async open(place: Place, cast: Part[], progress: (share: number) => void) {
+  static async open(place: Place, progress: (share: number) => void) {
     let done = 0;
     const all = FIGURES.length + FONTS.length;
     const count = <T,>(p: Promise<T>) => p.then((v) => (progress((++done / all) * 0.55), v));
-    const figures = new Map<FigureName, Figure>();
-    await Promise.all([...FIGURES.map((n) => count(loadFigure(n)).then((f) => figures.set(n, f))), ...FONTS.map(([f, t]) => count(document.fonts.load(f, t)))]);
+    await Promise.all([...FIGURES.map((n) => count(figures.has(n) ? Promise.resolve(figures.get(n)!) : loadFigure(n)).then((f) => figures.set(n, f))), ...FONTS.map(([f, t]) => count(document.fonts.load(f, t)))]);
     await breathe();
-    const picture = new Picture();
-    const t = new Theatre(picture, place, cast, figures);
+    // All places share one picture and the same people.
+    picture ??= new Picture();
+    const t = new Theatre(picture, place, figures);
     progress(0.62);
     await breathe();
     place.build(t.scene, t.paint, t.air);
@@ -106,16 +112,17 @@ export class Theatre {
   private constructor(
     readonly picture: Picture,
     readonly place: Place,
-    readonly cast: Part[],
     readonly figures: Map<FigureName, Figure>,
   ) {
+    this.cast = place.cast;
     this.air = new Air(place.mood);
     this.field = new Field(this.air, place.lit, place.lamps);
     this.paint = new WorldPaint(this.air);
     this.crowd = new Crowd(this.air, figures);
     this.scene.add(sky(this.air), groundOf(this.air, place.floors, place.paving, place.marks, picture.mirror), this.crowd.group);
     this.wardrobe = new Wardrobe(this.scene, this.paint);
-    this.traffic = new Traffic(this.scene, this.paint, RIDERS.length, { near: 4.75, far: 12.65, y: -0.14, from: -44, to: 44 });
+    this.traffic = new Traffic(this.scene, this.paint, place.riders.length, { near: 4.75, far: 12.65, y: -0.14, from: -44, to: 44, oneWay: place.tram !== null });
+    if (place.tram !== null) this.tram = new Tram(this.scene, this.paint, tram, place.tram, -0.14);
     this.glows = new Glows(this.air);
     this.rain = rainfall(this.air);
     this.rain.visible = false;
@@ -143,8 +150,8 @@ export class Theatre {
     this.shell = figures.get("bun")!;
     this.me = new Actor(this.crowd, figures.get("me")!, ME, { x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, { rest: hold("stand", 0.2) });
     this.me.attention = 0;
-    for (const p of cast) this.put(p);
-    for (const r of RIDERS) {
+    for (const p of this.cast) this.put(p);
+    for (const r of place.riders) {
       const a = new Actor(this.crowd, figures.get(r.figure)!, r.look, { x: 0, z: 0, yaw: 0, size: r.size }, { rest: hold("riding", 0) });
       a.pose.set(ends("riding")[0]);
       this.riders.push(a);
@@ -213,7 +220,7 @@ export class Theatre {
   /** Moves everything that lives by itself and draws one picture. `dt` is already slowed when time is slow. */
   frame(dt: number) {
     this.time += dt;
-    const { field, crowd, glows, eyes, tones } = this;
+    const { field, crowd, glows, eyes, tones, place } = this;
     this.air.uniforms.time.value = this.time;
     for (const r of this.air.uniforms.rings.value) r.z += dt;
     const rain = this.air.uniforms.rain;
@@ -229,6 +236,8 @@ export class Theatre {
     crowd.begin();
     this.wardrobe.begin();
     this.traffic.update(dt);
+    this.tram?.update(dt, this.traffic.stare);
+    this.tram?.draw();
 
     for (const a of this.everyone) a.write(crowd);
     for (const a of this.everyone) a.show(crowd, p, eyes.ahead, this.centre);
@@ -243,7 +252,7 @@ export class Theatre {
       Object.assign(a.root, { x: r.x, y: r.y, z: r.z, yaw: r.yaw });
       a.write(crowd);
       a.show(crowd, p, eyes.ahead, this.centre);
-      this.wardrobe.wear(crowd, a, "helmet", RIDERS[i].helmet);
+      this.wardrobe.wear(crowd, a, "helmet", place.riders[i].helmet);
     });
     crowd.end();
 
@@ -288,13 +297,14 @@ export class Theatre {
     for (const r of this.traffic.rides) {
       const hx = r.x + Math.sin(r.yaw) * 0.55, hz = r.z + Math.cos(r.yaw) * 0.55;
       const facing = (p.x - r.x) * Math.sin(r.yaw) + (p.z - r.z) * Math.cos(r.yaw);
+      if (place.day) continue;
       if (facing > 0) glows.add("halo", hx, 0.73, hz, 0.55, tones.head, 0.9 * Math.min(1, facing / 6));
       else glows.add("halo", r.x - Math.sin(r.yaw) * 0.9, 0.57, r.z - Math.cos(r.yaw) * 0.9, 0.24, tones.red, 0.7);
     }
     this.smoke -= dt;
-    if (this.smoke < 0) {
+    if (this.smoke < 0 && place.smokes) {
       this.smoke = 0.3;
-      this.puff("smoke", -0.2, 0.95, 0.95, 0.22);
+      this.puff("smoke", ...place.smokes, 0.22);
     }
     for (let i = this.puffs.length - 1; i >= 0; i--) {
       const q = this.puffs[i];
@@ -313,7 +323,7 @@ export class Theatre {
     glows.end();
     cam.aspect = this.picture.width / Math.max(1, this.picture.height);
     cam.updateProjectionMatrix();
-    this.picture.render({ scene: this.scene, camera: cam, air: this.air, field, centre: this.centre }, this.feel, this.time);
+    this.picture.render({ scene: this.scene, camera: cam, air: this.air, field, centre: this.centre, dry: place.paving.wet === 0 && rain.value < 0.01 }, this.feel, this.time);
   }
 
   phoneInHand = false;

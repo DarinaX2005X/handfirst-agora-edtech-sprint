@@ -121,6 +121,43 @@ const fragment = /* glsl */ `
         b.x += step(1.0, mod(floor(b.y), 2.0)) * 0.5;
         base *= 1.0 - 0.32 * max(line(b.x, 0.03), line(b.y, 0.07));
         base *= 0.86 + 0.22 * fract(sin(dot(floor(b), vec2(12.98, 78.2))) * 43.7);
+      } else if (kind == 12) {
+        // Glazed tiles: a figure in the colour of the house on a pale ground, and from afar their mixture.
+        vec2 t = uv / 0.3;
+        vec2 q = abs(fract(t) - 0.5);
+        float f = fwidth(t.x) + fwidth(t.y);
+        float soft = 1.0 - smoothstep(0.1, 0.45, f);
+        float e = f * 0.6 + 0.004;
+        int which = int(seed * 4.0);
+        float ink;
+        if (which == 0) {
+          ink = max(1.0 - smoothstep(0.05, 0.05 + e, abs(q.x + q.y - 0.5)), 1.0 - smoothstep(0.13, 0.13 + e, length(q)));
+          ink = max(ink, 1.0 - smoothstep(0.1, 0.1 + e, length(q - 0.5)));
+        } else if (which == 1) {
+          float ring = length(q - 0.5);
+          ink = max(1.0 - smoothstep(0.045, 0.045 + e, abs(ring - 0.36)), 1.0 - smoothstep(0.04, 0.04 + e, abs(q.x - q.y)) * step(0.22, ring));
+          ink = max(ink, 1.0 - smoothstep(0.075, 0.075 + e, length(q)));
+        } else if (which == 2) {
+          vec2 c = vec2(max(q.x, q.y), min(q.x, q.y));
+          float petal = max(length(c - vec2(0.2, 0.24)), length(c - vec2(0.2, -0.24)));
+          ink = max(1.0 - smoothstep(0.28, 0.28 + e, petal), 1.0 - smoothstep(0.12, 0.12 + e, length(q - 0.5)));
+        } else {
+          ink = step(0.5, fract((floor(t.x * 2.0) + floor(t.y * 2.0)) * 0.5));
+          ink = max(ink * 0.85, 1.0 - smoothstep(0.09, 0.09 + e, length(q)));
+        }
+        vec3 pale = vec3(0.86, 0.84, 0.79);
+        float share = which == 3 ? 0.5 : 0.34;
+        base = mix(pale, base, mix(share, ink * 0.92, soft));
+        base *= 1.0 - 0.22 * max(line(t.x, 0.012), line(t.y, 0.012));
+        base *= 0.93 + 0.12 * fract(sin(dot(floor(t), vec2(12.98, 78.2))) * 43.7);
+      } else if (kind == 13) {
+        // Clay, laid in rows that run down the roof.
+        float u = vWorld.x * 4.6;
+        float row = floor(vWorld.z * 2.6);
+        float near2 = 1.0 - smoothstep(0.25, 0.7, fwidth(u));
+        base *= 1.0 - 0.34 * near2 * smoothstep(0.28, 0.5, abs(fract(u) - 0.5));
+        base *= 1.0 - 0.2 * near2 * smoothstep(0.86, 0.94, fract(vWorld.z * 2.6));
+        base *= 0.84 + 0.26 * fract(sin(dot(vec2(floor(u), row), vec2(12.98, 78.2))) * 43.7);
       } else if (kind == 10) {
         base *= 0.92 + 0.12 * sin(uv.x * 34.0 + sin(uv.y * 9.0) * 1.4);
       }

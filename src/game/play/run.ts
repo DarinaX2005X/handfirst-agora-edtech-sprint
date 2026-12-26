@@ -16,12 +16,14 @@ import type { Noise } from "./sound";
 import { CALL, fill, NAMES, W, WHY } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+/** 0 up to `a`, 1 from `b` on, and softly in between. */
+export const ramp = (v: number, a: number, b: number) => smooth((v - a) / (b - a));
 const dist = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
 
 export type Scenery = { at: number; aed: Theatre["aed"]; pads: THREE.Matrix4[]; phone: THREE.Matrix4 | null; figure: Actor["figure"] };
 
 /** What the player's body is busy with. */
-export type Mode = "free" | "going" | "kneel" | "push" | "hit" | "busy" | "phone";
+export type Mode = "free" | "going" | "kneel" | "push" | "hit" | "busy" | "phone" | "aside";
 
 /** Somebody else whose hands are on the chest, with the mistakes they make until they are told. */
 export type Pusher = { id: string; rate: number; depth: number; up: number; clock: number; ready: boolean; on: boolean; beat: number; done: number };
@@ -268,6 +270,11 @@ export abstract class Run {
     return this.body.flow;
   }
 
+  /** How much colour the street has in the look back when so much of it is left: 0 none, 1 all. */
+  colour(vital: number) {
+    return ramp(vital, 0.015, 0.2);
+  }
+
   /** Blows or pulls that are being given now. */
   protected get strikes(): View["strike"] {
     return null;
@@ -371,7 +378,12 @@ export abstract class Run {
   /** Something at this place can still hurt somebody. */
   protected danger = false;
 
-  protected act(act: ActId, by?: string) {
+  /** What else is true here and matters for right and wrong. */
+  protected get facts(): Partial<Facts> {
+    return {};
+  }
+
+  protected act(act: ActId, by?: string, who?: string) {
     const j = judge(this.emergency, this.state(), act, {
       done: this.log.map((e) => e.act),
       seconds: this.clock - this.stateSince,
@@ -380,8 +392,9 @@ export abstract class Run {
       helpers: 6,
       pushing: this.mode === "push" ? "player" : this.pusher?.on ? "other" : "nobody",
       crew: this.crewStage > 1,
+      ...this.facts,
     });
-    this.log.push({ act, at: this.clock, verdict: j?.verdict ?? "useless", why: j?.why ?? null, skill: j?.skill ?? "compressions", by });
+    this.log.push({ act, at: this.clock, verdict: j?.verdict ?? "useless", why: j?.why ?? null, skill: j?.skill ?? "compressions", by, who });
   }
   /** Something that was left undone and has had its price. */
   protected missed(act: ActId, why: Said, label?: Text) {
@@ -821,7 +834,7 @@ export abstract class Run {
   protected swapNow() {
     const p = this.pusher;
     if (!p?.ready) return;
-    this.act("swap");
+    this.act("swap", undefined, p.id);
     this.stopPushing();
     Object.assign(p, { on: true, beat: 0, done: 0 });
     this.stage.actors.get(p.id)!.play(between("pressing", () => p.clock), 0.35);
@@ -906,7 +919,7 @@ export abstract class Run {
 
   protected dispatch() {
     if (this.crewAt !== null) return;
-    const way = this.level === "easy" ? 150 : this.level === "medium" ? 165 : 185;
+    const way = this.level === "easy" ? 150 : this.level === "medium" ? 165 : 160;
     this.crewAt = this.now + way - (this.errands.has("meet") ? 15 : 0);
   }
 
@@ -919,7 +932,7 @@ export abstract class Run {
     this.selected = null;
     const facing = (): readonly [number, number] => [this.frame.x, this.frame.z];
     if (what === "call") {
-      this.act("send-someone-to-call");
+      this.act("send-someone-to-call", undefined, id);
       this.speak(id, W.yesCall, 2);
       s.holding.add(id);
       const wrong = this.level === "hard";
@@ -939,7 +952,7 @@ export abstract class Run {
         this.touch();
       });
     } else if (what === "aed") {
-      this.act("send-for-aed");
+      this.act("send-for-aed", undefined, id);
       if (id === "driver") {
         this.speak(id, W.yesMetro, 3);
         a.order({ go: [8.3, 2.9], speed: 2.8 }, { run: () => this.rideAway(a) });
@@ -955,7 +968,7 @@ export abstract class Run {
         }, { go: home, speed: 2 }, { face: facing }, { move: hold("standOther", 0.3), for: 900 });
       }
     } else if (what === "meet") {
-      this.act("send-someone-to-meet-ambulance");
+      this.act("send-someone-to-meet-ambulance", undefined, id);
       this.speak(id, W.yesGo, 2);
       if (this.crewAt !== null) this.crewAt -= 15;
       a.order({ go: [9.2, 3.95], speed: 2.4 }, { face: 1.2 }, { run: () => void (a.gaze = { x: 30, y: 1.4, z: 6 }) }, { move: hold("waving", 1.5), for: 900 });
@@ -1161,6 +1174,8 @@ export abstract class Run {
       m.order({ go: this.at(x, z), speed: 2.4 }, { run: () => this.crewKneels(m === one, beside) });
     }
     this.speak("crew", this.greeting, 4);
+    // Everybody has waited for them, so the eyes go there for a moment, whatever the hands do.
+    s.eyes.attend([this.frame.x + 0.6, 1.2, 4.6], this.mode === "push" ? 1.6 : 3, 0.85);
     const p = this.pusher;
     if (p && !p.on) {
       this.pusher = null;
@@ -1227,6 +1242,8 @@ export abstract class Run {
   protected handOver() {
     const { first, guess, done } = this.report();
     this.speak("crew", W.crewAsk, 4);
+    const [cx, cz] = this.at(-0.42, 0.45);
+    this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
     const fact = (id: HandoverFact["id"]) => HANDOVER.find((f) => f.id === id)!;
     const ask = (title: Text, right: Text, wrong: Text[], id: HandoverFact["id"], next: () => void) => {
       const since = this.now;

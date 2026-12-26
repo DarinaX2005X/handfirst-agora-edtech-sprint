@@ -16,28 +16,32 @@ const LINES: Text[] = [W, C, A, CALL].flatMap((group) => Object.values(group) as
 export const loadVoices = (lang: Lang) => crowd().ready(LINES, lang);
 
 let street: StreetSound | null = null;
+let context: AudioContext | null = null;
 let quiet = false;
+
+/** Builds the sound behind the loading screen, where the pause that a browser needs for it hurts nobody. It stays silent. */
+export function prepareSounds() {
+  if (street || typeof AudioContext === "undefined") return;
+  context = new AudioContext();
+  void context.suspend();
+  street = new StreetSound(context);
+  // A page out of sight draws no pictures, and without them the street would stand still and drone on.
+  document.addEventListener("visibilitychange", () => void (document.hidden || quiet ? context?.suspend() : context?.resume()));
+}
 
 /** The first click wakes the sound: no browser lets a page be heard before. */
 export function wakeSounds(lang: Lang) {
   crowd().unlock();
   wakeSound();
   void loadVoices(lang);
-  if (typeof AudioContext === "undefined") return;
-  if (!street) {
-    const context = new AudioContext();
-    street = new StreetSound(context);
-    // A page out of sight draws no pictures, and without them the street would stand still and drone on.
-    document.addEventListener("visibilitychange", () => void (document.hidden || quiet ? context.suspend() : context.resume()));
-  }
-  if (!quiet) void street.context.resume();
+  if (!quiet) void context?.resume();
 }
 
 /** Switches everything one hears on or off. */
 export function mute(on: boolean) {
   quiet = on;
   crowd().muted = on;
-  if (street) void (on ? street.context.suspend() : street.context.resume());
+  void (on ? context?.suspend() : context?.resume());
 }
 export const isMuted = () => quiet;
 

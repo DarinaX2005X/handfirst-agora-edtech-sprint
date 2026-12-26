@@ -9,10 +9,12 @@ export type Floor = {
   x1: number;
   z1: number;
   y: number;
-  kind: "pavement" | "road" | "concrete";
+  kind: "pavement" | "road" | "concrete" | "cobbles";
 };
 
 export type Paving = {
+  /** Flowered tiles, or small black and white stones laid in waves. */
+  pattern: "flowers" | "waves";
   tile: { deep: string; mid: string; high: string; hot: string; dark: string };
   road: string;
   concrete: string;
@@ -21,7 +23,7 @@ export type Paving = {
   wet: number;
 };
 
-const KIND = { pavement: 0, road: 1, concrete: 2 };
+const KIND = { pavement: 0, road: 1, concrete: 2, cobbles: 3 };
 
 /** Pavement with flowered tiles, the road and its wet patches, in which the lights of the street stand on their heads. */
 export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: string, mirror: { map: { value: THREE.Texture | null }; matrix: { value: THREE.Matrix4 } }) {
@@ -63,6 +65,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
       uniform sampler2D mirror;
       uniform vec3 deep, mid, high, hot, dark, road, concrete, paintLine;
       uniform float wet;
+      uniform float waves;
       uniform vec4 rings[4];
       ${AIR_GLSL}
       float fill(float d) { float w = fwidth(d) * 0.75; return 1.0 - smoothstep(-w, w, d); }
@@ -82,7 +85,32 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
         vec3 awake = vec3(0.0);
         float puddle = smoothstep(0.52, 0.62, big.g * 0.55 + big.b * 0.45 + (wet - 0.5) * 0.35 + rain * 0.22);
         float damp = clamp(wet * 0.75 + rain * 0.5 + puddle, 0.0, 1.0);
-        if (vKind == 0) {
+        if (vKind == 0 && waves > 0.5) {
+          // Small stones, set by hand into waves that run along the street.
+          vec2 t = p / 0.075;
+          t += (texture(spots, p * 0.9).rg - 0.5) * 0.7;
+          t.x += step(1.0, mod(floor(t.y), 2.0)) * 0.5;
+          vec2 id = floor(t);
+          vec2 centre = (id + 0.5) * 0.075;
+          float soft = 1.0 - smoothstep(0.12, 0.5, fwidth(t.x) + fwidth(t.y));
+          vec2 w = mix(p, centre, soft);
+          float run = w.y / 0.92 + 0.2 * sin(w.x * 2.05) + 0.045 * sin(w.x * 6.2 + 1.0);
+          float d = abs(fract(run) - 0.5) - 0.17;
+          float black = mix(1.0 - smoothstep(-0.02, 0.02, d), fill(d), soft);
+          float one = fract(sin(dot(id, vec2(12.98, 78.2))) * 43.7);
+          col = mix(mix(mid, high, one), deep * (0.8 + 0.5 * one), black);
+          float gap = 1.0 - fill(max(abs(fract(t.x) - 0.5), abs(fract(t.y) - 0.5)) - 0.43);
+          col = mix(col, dark * (1.0 - 0.45 * black), gap * 0.55 * soft);
+          col *= 0.93 + 0.12 * big.b;
+          float light = 0.0;
+          for (int i = 0; i < 4; i++) {
+            float far2 = distance(centre, rings[i].xy);
+            float front = rings[i].z * 2.6 - far2;
+            light += rings[i].w * smoothstep(0.0, 0.14, front) * exp(-max(front, 0.0) * 2.8) * exp(-far2 * 0.6);
+          }
+          // By day a wave does not shine: it colours the stones.
+          col = mix(col, hot, clamp(light * (0.45 + 0.75 * black), 0.0, 0.92));
+        } else if (vKind == 0) {
           const float size = 0.3;
           vec2 t = p / size;
           vec2 id = floor(t);
@@ -108,6 +136,15 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
             light += rings[i].w * smoothstep(0.0, 0.14, front) * exp(-max(front, 0.0) * 2.8) * exp(-d * 0.6);
           }
           awake = mix(mid * 0.6, hot, figure) * light * (1.0 - gap * 0.7);
+        } else if (vKind == 3) {
+          vec2 t = p / vec2(0.21, 0.14);
+          t.x += step(1.0, mod(floor(t.y), 2.0)) * 0.5 + (fine.a - 0.5) * 0.12;
+          float soft = 1.0 - smoothstep(0.12, 0.5, fwidth(t.x) + fwidth(t.y));
+          float one = fract(sin(dot(floor(t), vec2(12.98, 78.2))) * 43.7);
+          col = road * (0.8 + 0.34 * mix(0.5, one, soft)) * (0.9 + 0.18 * big.b);
+          float gap = 1.0 - fill(max(abs(fract(t.x) - 0.5) - 0.44, abs(fract(t.y) - 0.5) - 0.42));
+          col *= 1.0 - 0.42 * gap * soft;
+          col = marked(col, p, 1.0);
         } else if (vKind == 1) {
           col = road * (0.8 + 0.34 * fine.a) * (0.86 + 0.24 * big.b);
           col = marked(col, p, smoothstep(0.3, 0.5, fine.b * 0.6 + big.b * 0.4) * 0.8);
@@ -161,6 +198,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
       concrete: color(paving.concrete),
       paintLine: color(paving.paintLine),
       wet: { value: paving.wet },
+      waves: { value: paving.pattern === "waves" ? 1 : 0 },
     },
   });
   const mesh = new THREE.Mesh(g, material);

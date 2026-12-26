@@ -4,7 +4,7 @@ import type { Actor } from "../people/actor";
 import { collapse, HITS } from "../people/falls";
 import { between, hold, through } from "../people/moves";
 import { BONE, stance, type Stance } from "../people/rig";
-import { Run } from "./run";
+import { ramp, Run } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
 import type { Account, Level, Option, Text, View } from "./types";
@@ -163,6 +163,10 @@ export class Choking extends Run {
     return this.body.air;
   }
 
+  colour(vital: number) {
+    return ramp(vital, 0.2, 0.98);
+  }
+
   /** His body while he stands: the jolt of a blow, and the shaking of somebody without air. */
   private sway(p: Stance, dt: number) {
     if (!this.body.awake) {
@@ -281,6 +285,9 @@ export class Choking extends Run {
     const f = [Math.sin(STAND.yaw), Math.cos(STAND.yaw)];
     this.bite = { x: v.x, y: v.y, z: v.z, vx: f[0] * 2.1, vy: 0.9, vz: f[1] * 2.1 };
     this.jolt = 1;
+    // Whoever was about to cry for help sees it as well.
+    this.alarmed = true;
+    this.bubbles = this.bubbles.filter((b) => b.who !== "friend");
     him.fear = 0.2;
     him.mouth = -1;
     this.later(0.35, () => {

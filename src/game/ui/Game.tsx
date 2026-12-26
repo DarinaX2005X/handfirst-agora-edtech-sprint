@@ -11,12 +11,11 @@ import { useLang, useText } from "@/words";
 import { Way } from "@/words/way";
 import { BONE } from "../people/rig";
 import { saigon } from "../places/saigon";
-import { CAST } from "../places/saigon.cast";
 import { LookBack } from "../play/lookback";
 import { Accident } from "../play/accident";
 import { Arrest } from "../play/arrest";
 import { Choking } from "../play/choking";
-import { giveVoices, isMuted, leaveStreet, listen, mute, wakeSounds } from "../play/heard";
+import { giveVoices, isMuted, leaveStreet, listen, mute, prepareSounds, wakeSounds } from "../play/heard";
 import type { Run } from "../play/run";
 import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
@@ -53,7 +52,8 @@ export function Game() {
     let gone = false;
     build("game", async (step) => {
       const t = await kept("game saigon", async () => {
-        const made = await Theatre.open(saigon, CAST, step);
+        const made = await Theatre.open(saigon, step);
+        prepareSounds();
         await made.warm(step);
         return made;
       });
@@ -436,5 +436,6 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
     // Where there is no room left a voice is not heard; what one can do is always there.
     puts[i].el.toggleAttribute("data-covered", (!free || puts[i].y > h - puts[i].h / 2 - 70) && !puts[i].slabs);
   }
+  for (const p of puts) p.el.dataset.placed = "";
   for (const p of puts) p.el.style.transform = `translate(${(p.x - p.w / 2).toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px)`;
 }

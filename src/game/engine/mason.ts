@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /** Drawn-on surfaces that need no pictures: the shader paints them from the place in the world. */
-export const SURFACE = { plain: 0, tiles: 1, corrugated: 2, slats: 3, planks: 4, plaster: 5, leaves: 6, room: 7, bricks: 8, mesh: 9, cloth: 10, water: 11 } as const;
+export const SURFACE = { plain: 0, tiles: 1, corrugated: 2, slats: 3, planks: 4, plaster: 5, leaves: 6, room: 7, bricks: 8, mesh: 9, cloth: 10, water: 11, azulejo: 12, roof: 13 } as const;
 export type Surface = keyof typeof SURFACE;
 
 export type Finish = {

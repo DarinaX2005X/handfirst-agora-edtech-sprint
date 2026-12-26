@@ -13,6 +13,7 @@ const KINDS = {
   glasses: { make: things.glasses, bone: "head" },
   backpack: { make: things.backpack, bone: "chest" },
   baskets: { make: things.shoulderBaskets, bone: "chest" },
+  fruitCrate: { make: things.fruitCrate, bone: "chest" },
   phone: { make: things.phone, bone: "handR" },
 } as const;
 export type Worn = keyof typeof KINDS;

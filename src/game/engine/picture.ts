@@ -35,8 +35,7 @@ export type Stage = {
   air: Air;
   field: Field;
   /** The middle of what throws shadows. */
-  centre: THREE.Vector3;
-};
+  centre: THREE.Vector3; /** Nothing on the ground mirrors anything. */ dry?: boolean };
 
 const STEPS = 5;
 const COMPACT = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } as const;
@@ -305,7 +304,7 @@ export class Picture {
     // Shadows and the wet ground take turns: each of them is thirty pictures a second old at most,
     // and both know from where they were seen, so nothing slips.
     this.turn++;
-    if (this.turn % 2 || this.turn < 3) {
+    if (stage.dry || this.turn % 2 || this.turn < 3) {
       c?.start("shadow");
       this.aim(stage);
       this.sun.layers.set(LAYER.shadow);
@@ -314,7 +313,7 @@ export class Picture {
       r.render(scene, this.sun);
       c?.stop();
     }
-    if (!(this.turn % 2) || this.turn < 3) {
+    if (!stage.dry && (!(this.turn % 2) || this.turn < 3)) {
       c?.start("mirror");
       this.flip(camera);
       r.setRenderTarget(this.low);

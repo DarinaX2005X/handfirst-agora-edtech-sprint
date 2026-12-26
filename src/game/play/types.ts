@@ -34,6 +34,8 @@ export type Entry = {
   skill: LessonId;
   /** Other words for it on the line of time. */
   label?: Text;
+  /** Whom the player asked to do it. */
+  who?: string;
   /** Who did it, when it was not the player. */
   by?: string;
 };

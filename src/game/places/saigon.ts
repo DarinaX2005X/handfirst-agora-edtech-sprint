@@ -3,6 +3,7 @@ import type { Lamp } from "../engine/field";
 import { Mason } from "../engine/mason";
 import { dice, GROUND_FLOOR, house, lines, pole, tree, wall, type HouseSpec } from "./houses";
 import type { Place, Rect } from "./place";
+import { CAST, RIDERS } from "./saigon.cast";
 import { Signs } from "./signs";
 import { bowl, breadCart, cat, grill, motorbike, OWN, plant, served, shrine, stool, table, toolbox, tyre } from "./things";
 
@@ -355,6 +356,13 @@ function towers(m: Mason) {
 
 export const saigon: Place = {
   id: "saigon",
+  day: false,
+  number: "115",
+  aed: null,
+  smokes: [-0.2, 0.95, 0.95],
+  cast: CAST,
+  riders: RIDERS,
+  tram: null,
   sizzles: { x: -0.2, z: 0.95 },
   mood: {
     keyFrom: [0.42, 0.78, 0.62],
@@ -373,6 +381,7 @@ export const saigon: Place = {
     zenith: "#1A2F78",
     cloudLit: "#F79AA6",
     cloudShade: "#4C4C9E",
+    stars: 1,
   },
   lit: { x: -36, z: -10, w: 72, d: 30 },
   floors: [
@@ -383,6 +392,7 @@ export const saigon: Place = {
     { x0: -70, z0: FAR_KERB, x1: 70, z1: FAR_WALL + 0.2, y: 0, kind: "pavement" },
   ],
   paving: {
+    pattern: "flowers",
     tile: { deep: "#2C3E70", mid: "#3B5088", high: "#5470AE", hot: "#FF9A70", dark: "#1C2850" },
     road: "#3A3F66",
     concrete: "#5A6190",

@@ -24,6 +24,7 @@ export function sky(air: Air) {
       uniform vec3 zenith;
       uniform vec3 cloudLit;
       uniform vec3 cloudShade;
+      uniform float stars;
       uniform sampler2D spots;
       ${AIR_GLSL}
       void main() {
@@ -42,7 +43,7 @@ export function sky(air: Air) {
         col = mix(col, mix(c, low, 0.25 * (1.0 - h)), cloud * 0.85 * (1.0 - rain * 0.3));
         vec2 s = floor(p * 46.0);
         float star = step(0.9965, fract(sin(dot(s, vec2(12.98, 78.23))) * 43758.5)) * smoothstep(0.42, 0.12, length(fract(p * 46.0) - 0.5));
-        col += star * 0.55 * smoothstep(0.3, 0.7, h) * (1.0 - cloud) * (1.0 - warm * 0.8) * (1.0 - rain);
+        col += stars * star * 0.55 * smoothstep(0.3, 0.7, h) * (1.0 - cloud) * (1.0 - warm * 0.8) * (1.0 - rain);
         col = drained(col, 0.0);
         color = vec4(col, 1.0);
       }`,

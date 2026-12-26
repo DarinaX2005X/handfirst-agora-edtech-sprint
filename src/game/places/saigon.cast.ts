@@ -3,6 +3,7 @@ import type { FigureName } from "../people/figures";
 import { HAIR, look, type Look } from "../people/look";
 import { hold, type Move } from "../people/moves";
 import type { Worn } from "../people/worn";
+import type { Rider } from "./place";
 
 /** How somebody takes it when the worst happens in front of them. */
 export type Temper = "freezes" | "comes" | "shouts" | "films" | "helps" | "stays";
@@ -180,7 +181,7 @@ export const CAST: Part[] = [
 ];
 
 /** Clothes of those who only ride past. */
-export const RIDERS: { figure: FigureName; look: Look; helmet: string; size?: number }[] = [
+export const RIDERS: Rider[] = [
   { figure: "rider", look: look("warm", { top: ["#3FA9E0", "#1E5A9A"], trousers: ["#2A2440", "#171326"] }), helmet: "#E9E4F2" },
   { figure: "bob", look: look("warm", { top: ["#FFB13D", "#B8583A"], trousers: ["#3C5F8A", "#1E2F55"] }), helmet: "#FF6A5E", size: 0.96 },
   { figure: "man", look: look("tan", { top: ["#E9E4F2", "#9A90C0"], trousers: ["#4B2A46", "#22101F"] }), helmet: "#2A2440" },

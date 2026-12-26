@@ -25,7 +25,7 @@ export class Traffic {
   private readonly warm = new THREE.Color("#FFE2AE");
   private readonly red = new THREE.Color("#FF3040");
 
-  constructor(to: THREE.Object3D, paint: WorldPaint, count: number, private readonly road: { near: number; far: number; y: number; from: number; to: number }, seed = 4) {
+  constructor(to: THREE.Object3D, paint: WorldPaint, count: number, private readonly road: { near: number; far: number; y: number; from: number; to: number; /** Everybody goes west on the near side, because the far one belongs to the tram. */ oneWay?: boolean }, seed = 4) {
     const m = new Mason(8192);
     motorbike(m);
     this.herd = paint.herd(to, m, count + 2, { mirror: true });
@@ -33,7 +33,7 @@ export class Traffic {
     const width = (road.far - road.near) / 2;
     for (let i = 0; i < count; i++) {
       // Traffic keeps to the right: the near side goes west, the far side comes back.
-      const dir = i % 2 ? 1 : -1;
+      const dir = i % 2 && !road.oneWay ? 1 : -1;
       const lane = dir < 0 ? road.near + 1.0 + r() * (width - 1.7) : road.near + width + 0.6 + r() * (width - 1.6);
       this.rides.push({ x: road.from + ((road.to - road.from) * (i + r() * 0.7)) / count, z: lane, y: road.y, yaw: dir * (Math.PI / 2), speed: 6, wish: 5 + r() * 3.5, lane, dir, color: COLORS[Math.floor(r() * COLORS.length)], bend: 0 });
     }
@@ -79,6 +79,52 @@ export class Traffic {
       }
     }
     extra?.(this.herd);
+    this.herd.end();
+  }
+}
+
+const STOP = -6;
+
+/** The tram on the far rails. It comes, waits at its stop, and goes on up the hill. */
+export class Tram {
+  x = -52;
+  private speed = 0;
+  private waits = 0;
+  private stopped = false;
+  private readonly herd: Herd;
+  private readonly m = new THREE.Matrix4();
+
+  constructor(to: THREE.Object3D, paint: WorldPaint, make: (m: Mason) => void, private readonly z: number, private readonly y: number) {
+    const m = new Mason(8192);
+    make(m);
+    this.herd = paint.herd(to, m, 1, { shadow: true });
+  }
+
+  update(dt: number, stare: { x: number; share: number } | null) {
+    let wish = 6.2;
+    const ahead = STOP - this.x;
+    if (!this.stopped && ahead > -0.2) wish = Math.min(wish, Math.max(0.25, ahead * 0.55));
+    if (!this.stopped && ahead < 0.15) {
+      this.stopped = true;
+      this.waits = 9;
+    }
+    if (this.waits > 0) {
+      this.waits -= dt;
+      wish = 0;
+    }
+    // Whoever drives it looks across the street as well.
+    if (stare && Math.abs(this.x - stare.x) < 9) wish *= 1 - 0.6 * stare.share;
+    this.speed += (wish - this.speed) * Math.min(1, dt * 0.9);
+    this.x += this.speed * dt;
+    if (this.x > 62) {
+      this.x = -62 - Math.random() * 60;
+      this.stopped = false;
+    }
+  }
+
+  draw() {
+    this.herd.begin();
+    if (Math.abs(this.x) < 58) this.herd.add(this.m.makeRotationY(Math.PI / 2).setPosition(this.x, this.y, this.z));
     this.herd.end();
   }
 }
