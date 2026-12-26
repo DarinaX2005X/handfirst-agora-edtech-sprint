@@ -335,3 +335,40 @@ it("knows what an overdose is called", async () => {
   const all = await call("en", "my mate's OD'd i think, his lips are blue", "5 brook street", "yes");
   expect(all.flatMap((s) => s.lines)).not.toContain("ask.happened");
 });
+
+describe("naloxone", () => {
+  it.each([["en", ["my mate overdosed on heroin he won't wake up", EN, "no he is not breathing", "about 20", "ok", "ok"], "we have naloxone"], ["en", ["my mate overdosed on heroin he won't wake up", EN, "yes", "he breathes normally", "ok"], "we have narcan"], ["vi", ["bạn em sốc thuốc kêu không dậy, không thở", VI, "khoảng 20", "rồi", "rồi"], "ở đây có naloxone"]] as const)("is given beside what the hands do (%s)", async (lang, before, words) => {
+    const s = last(await call(lang, ...before, words));
+    expect(s.lines, s.text).toContain("poison.naloxone");
+  });
+  it("comes after the first pushes when it is told before them", async () => {
+    const all = await call("en", "my mate overdosed on heroin we have naloxone", EN, "he won't wake up", "he is not breathing", "about 20", "ok", "ok", "ok");
+    const lines = all.flatMap((s) => s.lines);
+    expect(lines).toContain("poison.naloxone");
+    expect(lines.indexOf("poison.naloxone")).toBeGreaterThan(lines.indexOf("heart.4"));
+  });
+  it("is not said about a child", async () => {
+    expect((await call("en", "my son took my heroin he is 3 and not breathing we have naloxone", EN, "ok", "ok", "ok", "ok")).flatMap((s) => s.lines)).not.toContain("poison.naloxone");
+  });
+});
+describe("a second pen", () => {
+  it.each([
+    ["en", ["my son ate a peanut and his face is swelling up he can hardly breathe he is 8", EN, "yes", "he has a pen i gave it"], "nothing changed still bad", "allergy.again"],
+    ["en", ["my friend was stung by a wasp her tongue is swelling", EN, "yes", "ok"], "should i give her a second pen", "allergy.again"],
+    ["en", ["i was stung by a wasp my tongue is swelling", EN, "yes", "i used my pen"], "it is getting worse", "self.allergy.again"],
+    ["vi", ["bạn em bị ong chích sưng môi khó thở", VI, "đúng rồi", "chích bút rồi"], "không đỡ gì hết", "allergy.again"],
+  ] as const)("when the first does not help (%s: %s)", async (lang, before, words, line) => {
+    const s = last(await call(lang, ...before, words));
+    expect(s.lines, s.text).toContain(line);
+  });
+});
+
+it.each([["en", "71"], ["en", "about 60"], ["en", "20ish"], ["vi", "65"], ["vi", "khoảng 40 tuổi"]] as const)("a number that nobody has asked for is the age (%s: %s)", async (lang, words) => {
+  const c = createCall({ lang, situation: null, now: () => 0 });
+  c.start();
+  for (const s of lang === "en" ? ["my dad's face hangs on one side", EN, "yes", "he is awake"] : ["ba em méo miệng nói không rõ", VI, "đúng rồi", "còn tỉnh"]) await c.say(s);
+  expect(c.state.asking).toBe("breathing");
+  await c.say(words);
+  expect(c.state.facts.map((f) => f.fact)).toContain("age");
+  expect(c.state.asking).toBe("breathing");
+});

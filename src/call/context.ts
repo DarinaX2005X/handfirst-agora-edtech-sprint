@@ -9,6 +9,8 @@ export interface Context {
   lang: Lang;
   /** Somebody is choking, and it has not come out. */
   choking: boolean;
+  /** The plan is a severe allergy. */
+  allergy: boolean;
   /** Somebody shakes all over, and nobody has said that it has ended. */
   fitting: boolean;
   /** Asked was whether the person can speak or cough. */
@@ -93,6 +95,10 @@ const OVER: Both = {
   en: /\b(?:it|he|she|they|that|the (?:shaking|jerking|fit|seizure))(?: has|'s| is| have)? (?:just )?(?:over|stopped|finished|ended|done|calm\w*|still now|lying still)\b|\b(?:no longer|not|stopped) (?:shaking|jerking|fitting|twitching)|^ (?:over|stopped|finished|all over)/,
   vi: /(?:hết|ngưng|ngừng|dừng|xong)(?: \S+){0,2} (?:rồi|giật)|(?:không|hết) (?:còn )?giật/,
 };
+const SAME: Both = { en: /\bnothing (?:has |is |s )?(?:chang\w+|happen\w+|better|different|help\w*)|\bno change|\bstill (?:bad|the same)\b|\bnot (?:any |getting )?better/, vi: /(?:không|chưa|chẳng|hổng) (?:thấy )?(?:đỡ|khá|thay đổi|khác|ăn thua|hết)|vẫn (?:vậy|y như|như cũ|thế)/ };
+const NALOXONE = /naloxone?|narcan|nyxoid/;
+const SECOND_PEN: Both = { en: /\b(?:another|second|2nd|more|again)\b.*\b(?:pen|shot|dose|one|epipen)\b|\b(?:pen|shot|epipen)\b.*\b(?:again|twice)\b/, vi: /(?:bút|mũi|cây)(?: \S+){0,3} (?:thứ hai|nữa|khác)|(?:chích|tiêm)(?: \S+){0,2} (?:nữa|lần hai|thêm)/ };
+const PEN_GIVEN: Both = { en: /\b(?:gave|given|used|injected|jabbed|did|done|pressed|stuck)\b.*\b(?:pen|epipen|epi|it|shot|adrenaline|epinephrine)\b/, vi: /(?:chích|tiêm|bấm|dùng|xài)(?: \S+){0,4} (?:rồi|xong)/ };
 const SNORES: Both = { en: /\bsnor\w+|\bgurgl\w+|\brattl\w+/, vi: /ngáy|khò khè|khọt khẹt/ };
 const BREATHS_DONE: Both = {
   en: /\b(?:done|finished|gave|given|did|completed|blown|blew|made)\b.*\b(?:breaths?|blows? of air|rescue)\b|\b(?:breaths|five) (?:are |is |all )?(?:done|finished|given|in|over)\b/,
@@ -190,6 +196,17 @@ export function inContext(u: Understanding, c: Context): Understanding {
     } else if (c.breathing && !c.pushing && is(GAPS) && /breath|thở|ngáp|gasp/.test(t)) facts.breathing = { value: "odd", ...fact() };
   }
 
+  // "Nothing has changed" is no answer to "is he awake?".
+  if (is(SAME)) {
+    acts.add("no-change");
+    if (facts.awake?.value === "no" && !is(SENSELESS)) delete facts.awake;
+    if (facts.breathing?.value === "none" && !/breath|thở/.test(t)) delete facts.breathing;
+  }
+  if (NALOXONE.test(t)) acts.add("naloxone");
+  if (c.allergy) {
+    if (is(SECOND_PEN)) acts.add("ask-second-pen");
+    else if (is(PEN_GIVEN) && !is(NOT)) acts.add("pen-given");
+  }
   if (c.fitting && is(OVER) && !/\bbreath|thở/.test(t)) {
     acts.add("fit-over");
     delete facts.happened;

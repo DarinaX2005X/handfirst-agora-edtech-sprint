@@ -1,5 +1,6 @@
 import { clean, inContext } from "./context";
 import type { Form, LineId } from "./lines";
+import { group } from "./understand/en";
 import { prettyPlace } from "./understand/pretty";
 import type { ActId, Age, Body, Check, DangerId, FactId, FactValues, Heard, Lang, ProblemId, Understanding } from "./types";
 
@@ -65,6 +66,10 @@ export interface Mind {
   callerPregnant: boolean;
   /** The ill person is the child that was born in this call. */
   newborn: boolean;
+  /** The first pen has been given, and it is no better yet. */
+  pen: boolean;
+  /** Somebody has naloxone in the hand. */
+  naloxone: boolean;
   /** The poison went through the mouth, and nobody speaks of smoke or gas. */
   swallowed: boolean;
   /** Head, neck or back are hurt: nobody shakes this person. */
@@ -85,7 +90,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), swallowed: false, spine: false, callerPregnant: false, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), pen: false, naloxone: false, swallowed: false, spine: false, callerPregnant: false, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -322,7 +327,7 @@ export function planFor(m: Mind): PlanId | null {
   const choking = problems.includes("choking") && !m.events.includes("thing-out");
   if (b === "none" && awake?.value !== "yes" && awake?.value !== "dazed" && !choking) return "heart";
   if (out && (b === "none" || b === "odd" || (b === "hard" && !problems.includes("seizure")))) return "heart";
-  if (out && m.givenUp.has("breathing")) return "heart";
+  if (out && m.givenUp.has("breathing") && !b) return "heart";
   // Whoever was choking and does not answer any more: push, without looking at the breathing first.
   if (out && choking && b !== "normal") return "heart";
   // Whoever shakes is left to shake; the breathing is looked at afterwards.
@@ -401,6 +406,7 @@ export function missing(m: Mind): FactId[] {
 const first = (m: Mind, f: FactId) => (f === "place" ? 2 : f === "breathing" && m.known.awake?.value === "no" ? 1 : 0);
 const FUMES = { en: /\b(?:gas|smoke|fumes?|exhaust|carbon|chlorine|vapou?rs?|breathed (?:it )?in|inhaled)\b/, vi: /khói|khí|hơi (?:độc|ga)|(?:^| )(?:ga|gas)(?= )|xịt|phun/ };
 const SWALLOWED = { en: /\b(?:took|taken|takes|swallow\w*|drank|drunk|drinks?|ate|eaten|eats|overdos\w*|od'?e?d|heroin|fentanyl|injected|pills?|tablets?)\b/, vi: /uống|nuốt|(?:^| )ăn(?= )|viên/ };
+const YEARS = /^[\s,.]*(?:(?:he|she|they)(?:'s| is| are)|about|around|maybe|like|dạ|khoảng|tầm|chừng|cỡ|chắc|\s)*(\d{1,3})(?:ish)?(?:\s*(?:or so|i think|years?(?: old)?|tuổi|ạ|gì đó))*[\s.!]*$/iu;
 const HOUSE = /^[\s,.]*(?:(?:it'?s|it is|number|no\.?|house|nhà|số|dạ|là)[\s,]+)*(\d{1,4}[a-z]?(?:\/\d{1,4}[a-z]?){0,3})[\s,.]*(?:ạ|nha|nhé|á|i think)?[\s.!]*$/iu;
 const SPINE = {
   en: /\b(?:hit|hits|hurt|hurts|injur\w+|broke\w*|bang\w*|landed|cracked|smashed|bump\w*)\b.*\b(?:head|neck|back|spine|skull)\b|\b(?:head|neck|back|spine|skull)\b.*\b(?:hurt|hurts|injur\w+|broke\w*|bleed\w*|wound|pain)\b/,
@@ -418,6 +424,8 @@ function question(m: Mind, f: FactId): LineId {
   switch (f) {
     case "place": {
       const p = m.known.place?.value;
+      // The same words twice help nobody who did not know the answer to them.
+      if (p && !p.enough && m.lastSaid.includes("place.around")) return (m.said["place.again"] ?? 0) <= (m.said["place.ask-somebody"] ?? 0) ? "place.again" : "place.ask-somebody";
       if (p && !p.enough && n < 4) return p.lacks === "number" && !m.said["place.number"] ? "place.number" : /nhà|\bnha\b|bếp|home|house|kitchen|bathroom|bedroom|garden|flat|apartment/i.test(p.says) && !m.said["place.home"] ? "place.home" : p.lacks === "name" && !m.said["place.name"] ? "place.name" : "place.around";
       return n === 0 ? "hello" : (["place.around", "place.again", "place.ask-somebody", "calm.2"] as const)[n % 4];
     }
@@ -488,6 +496,7 @@ export function hear(m: Mind, u: Understanding): Answer {
     lang: m.lang,
     choking: problemsBefore.includes("choking") && !m.events.includes("thing-out"),
     fitting: m.plan === "fit",
+    allergy: m.plan === "allergy" || problemsBefore.includes("allergy"),
     askedCough: m.check === "cough",
     askedBreathing: m.asking === "breathing",
     breaths: m.plan === "heart" && !!(m.said["heart.child.breaths"] || m.said["heart.drowned"]),
@@ -504,6 +513,9 @@ export function hear(m: Mind, u: Understanding): Answer {
   else if (SWALLOWED[m.lang].test(clean(u.said ?? ""))) m.swallowed = true;
   // "Twenty-five", when the street is known and the house is missing.
   const street = m.known.place?.value;
+  // "Seventy-one", when nobody has asked for a number: what is still missing is the age.
+  const years = m.known.place?.value.enough && !m.known.age && !["age", "people", "phone", "place"].includes(m.asking ?? "") && !Object.keys(u.facts).length ? Number(YEARS.exec(u.said ?? "")?.[1] ?? NaN) : NaN;
+  if (years > 0 && years < 110) u = { ...u, facts: { age: { value: { years, group: group(years) }, quote: (u.said ?? "").trim() } } };
   const house = m.asking === "place" && street && !street.enough ? HOUSE.exec(u.said ?? "")?.[1] : undefined;
   if (house && street) u = { ...u, facts: { place: { value: { says: m.lang === "vi" ? `số ${house} ${street.says}` : `${house} ${street.says}`, enough: true, lacks: null }, quote: `${street.says}, ${house}` } }, unknown: [], who: null };
   m.turn++;
@@ -514,6 +526,8 @@ export function hear(m: Mind, u: Understanding): Answer {
   const put = (...lines: LineId[]) => {
     for (const l of lines) if (!say.includes(l)) say.push(l);
   };
+  if (has("naloxone")) m.naloxone = true;
+  if (has("pen-given")) m.pen = true;
   const checked = m.check;
   const empty = !Object.keys(u.facts).length;
 
@@ -599,6 +613,8 @@ export function hear(m: Mind, u: Understanding): Answer {
   }
   // Whoever is awake again breathes. How well, has to be looked at anew.
   if ((has("woke-up") || (before.awake === "no" && m.known.awake?.value === "yes")) && ["none", "odd"].includes(m.known.breathing?.value ?? "") && !u.facts.breathing) delete m.known.breathing;
+  // Whoever tells that somebody does not breathe is not the one it is about.
+  if (m.self && (u.facts.breathing?.value === "none" || u.facts.awake?.value === "no")) m.self = false;
   if (m.self) {
     m.known.awake ??= { value: "yes", quote: "", turn: m.turn, how: "at-once", changed: false };
     m.known.breathing ??= { value: "yes", quote: "", turn: m.turn, how: "at-once", changed: false };
@@ -799,6 +815,10 @@ export function hear(m: Mind, u: Understanding): Answer {
     put("change.fit-over");
     return out();
   }
+  if (m.plan === "allergy" && !m.said["allergy.again"] && !m.said["allergy.again.baby"] && !m.said["self.allergy.again"] && (has("ask-second-pen") || (m.pen && (has("no-change") || has("got-worse"))))) {
+    put(m.self ? "self.allergy.again" : kindOf(m) === "baby" ? "allergy.again.baby" : "allergy.again");
+    return out();
+  }
   if (has("got-worse") && !fresh.length && plan !== "heart" && plan !== "blood" && m.body.cough !== "weak") {
     put("change.worse");
     m.asking = "awake";
@@ -808,6 +828,8 @@ export function hear(m: Mind, u: Understanding): Answer {
   const pushing = m.plan === "heart";
   if (has("tired") || has("cannot")) put(pushing ? (has("cannot") && !has("tired") ? "heart.cannot" : m.helper ? "heart.swap" : "heart.tired") : "calm.hands");
   if (has("afraid")) put(!pushing ? "calm.hands" : kindOf(m) === "baby" || kindOf(m) === "child" ? "heart.ribs.child" : "heart.ribs");
+  // Written down for grown people only, and never before the hands know what to do.
+  if (m.naloxone && !m.said["poison.naloxone"] && !["baby", "child"].includes(kindOf(m)) && !(kindOf(m) === "unknown" && relative(m)) && (m.said["heart.4"] || m.said["heart.pregnant"] || (m.plan === "side" && m.known.awake?.value === "no" && (m.said["side.1"] || m.said["side.pregnant"])))) put("poison.naloxone");
   if (pushing && has("vomits")) put("heart.vomit");
   if (pushing && has("foam")) put("heart.foam");
   if (pushing && has("breaths-done")) put("heart.breaths.done");

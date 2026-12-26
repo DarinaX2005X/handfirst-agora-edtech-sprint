@@ -119,6 +119,10 @@ export type ActId =
   | "foam"
   /** "I can swim, should I go in?", "should I make him throw up?" */
   | "ask-water"
+  /** "We have naloxone", "I gave him the pen", "should I give a second one?" */
+  | "naloxone"
+  | "pen-given"
+  | "ask-second-pen"
   | "ask-cord"
   /** "I press on his belly to get the water out", "xốc nước". */
   | "ask-drain"
