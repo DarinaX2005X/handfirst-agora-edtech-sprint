@@ -34,6 +34,7 @@ export function Enter() {
     setWhy(null);
     try {
       await api.look(code);
+      window.scrollTo({ top: 0, behavior: "instant" });
       router.push(doorPath(lang, code));
     } catch (e) {
       setWhy(reason(e));

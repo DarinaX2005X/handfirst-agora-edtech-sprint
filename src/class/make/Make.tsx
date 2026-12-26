@@ -60,6 +60,7 @@ export function Make() {
     try {
       const v = await api.make<LeadView>({ kind: "class", key, name, lead, day: day!, skills });
       teach({ key, name: v.name, day: v.day!, ends: v.ends });
+      window.scrollTo({ top: 0, behavior: "instant" });
       router.push(leadPath(lang, key));
     } catch (e) {
       setWhy(reason(e));
