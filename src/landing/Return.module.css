@@ -127,3 +127,9 @@
     justify-self: stretch;
   }
 }
+
+.see {
+  font-weight: 650;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}

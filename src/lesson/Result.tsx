@@ -83,6 +83,11 @@ export function Result({ result, example, again, back }: Props) {
         <Way href="/#skills" className={styles.on}>
           {t.next}
         </Way>
+        {!example && (
+          <Way href="/progress" className={styles.on}>
+            {words.progress.link}
+          </Way>
+        )}
       </footer>
     </section>
   );

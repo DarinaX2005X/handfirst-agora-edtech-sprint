@@ -7,6 +7,7 @@ import { SITUATIONS } from "@/call/situations";
 import type { FactId } from "@/call/types";
 import { FACT_NAMES } from "@/call/words";
 import { type Country, NUMBERS } from "@/data/numbers";
+import { mark } from "@/lib/learned";
 import { Action } from "@/ui/Action";
 import { useLang, useWords } from "@/words";
 import { Way } from "@/words/way";
@@ -68,11 +69,13 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
   useEffect(() => {
     if (before.current === stage) return;
     before.current = stage;
+    // The ambulance knew where to go: that is what this practice is about.
+    if (stage === "ended" && call.review) mark({ topic: "call", how: "call", good: call.review.placeAfter !== null });
     you.current?.focus({ preventScroll: true });
     // On a small screen the phone stands above the answers: the first sentence has to be seen.
     if (stage === "talking" && matchMedia("(max-width: 860px)").matches)
       phone.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  }, [stage]);
+  }, [stage, call.review]);
 
   const parts = call.now?.parts ?? [];
   const speaking = state.turn === "dispatcher";

@@ -1,0 +1,33 @@
+.pillow {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* All of the cushion rises and sinks; its foot stays where it is. */
+.pillow g {
+  transform: scaleY(calc(0.24 + 0.76 * var(--full)));
+  transform-origin: 50% 121px;
+  transform-box: view-box;
+  transition: transform 0.9s var(--spring);
+}
+
+.shade {
+  fill: #2a0615;
+}
+
+.side {
+  fill: #d9642c;
+}
+
+.face {
+  fill: var(--fruit);
+}
+
+.pillow[data-never] .side {
+  fill: #3a0a1e;
+}
+
+.pillow[data-never] .face {
+  fill: var(--floor-light);
+}

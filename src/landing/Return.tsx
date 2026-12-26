@@ -11,6 +11,7 @@ import { Action } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { Pace } from "@/ui/Pace";
 import { useWords } from "@/words";
+import { Way } from "@/words/way";
 import { aimAt } from "./frame";
 import styles from "./Return.module.css";
 
@@ -109,6 +110,11 @@ export function Return() {
       <div className={styles.words}>
         <h2 id="again-title">{t.title}</h2>
         <p>{t.line}</p>
+        <p>
+          <Way href="/progress" className={styles.see}>
+            {words.progress.title}
+          </Way>
+        </p>
         <SourceLine of={CLAIMS["again.line"]} />
         <div className={styles.try} aria-live="polite">
           {rate === null ? (

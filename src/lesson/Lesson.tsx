@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lessons/types";
 import type { LessonScene } from "@/stage/scenes/room";
+import { mark } from "@/lib/learned";
 import { early } from "@/stage/early";
 import { kept, warmUp } from "@/stage/keep";
 import { insideScene, insideStates, watchScene, watchStates } from "@/stage/ready";
@@ -64,6 +65,15 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     },
     setRoom,
   );
+
+  // From a short check one comes straight to the practice at the end.
+  useEffect(() => {
+    if (location.hash === "#hands") setTimeout(() => setAt(last), 0);
+  }, [last]);
+  const learned = done.size >= lesson.steps.length;
+  useEffect(() => {
+    if (learned) mark({ topic: lesson.id, how: "lesson", good: true });
+  }, [learned, lesson.id]);
 
   const id = step?.id ?? "practice";
   const finish = useCallback(() => setDone((all) => (all.has(id) ? all : new Set(all).add(id))), [id]);

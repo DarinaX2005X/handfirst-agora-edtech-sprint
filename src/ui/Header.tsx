@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { listen, snapshot } from "@/lib/learned";
 import { useWords } from "@/words";
 import { Way } from "@/words/way";
 import { ActionLink } from "./Action";
@@ -14,6 +15,11 @@ export function Header({ opening }: { opening?: boolean }) {
   const words = useWords();
   const t = words.nav;
   const [named, setNamed] = useState(!opening);
+  const known = useSyncExternalStore(
+    listen,
+    () => snapshot().length > 0,
+    () => false,
+  );
   useEffect(() => {
     if (!opening) return;
     const large = document.querySelector("h1");
@@ -52,8 +58,9 @@ export function Header({ opening }: { opening?: boolean }) {
       </nav>
       <div className={styles.end}>
         <LangSwitch />
-        <ActionLink href={LESSON} tone="paper" small>
-          {t.start}
+        {/* Whoever has practised here before goes on where the hands are needed. */}
+        <ActionLink href={known ? "/progress" : LESSON} tone="paper" small>
+          {known ? words.progress.link : t.start}
         </ActionLink>
       </div>
     </header>
