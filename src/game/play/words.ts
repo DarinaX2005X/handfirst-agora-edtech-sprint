@@ -236,7 +236,7 @@ const A_ = {
 
   meTraffic: t("They come straight at us. Somebody has to stop the traffic.", "Xe chạy thẳng vô đây. Phải có người chặn xe lại."),
   meSeller: t("Where does it hurt? Are you bleeding?", "Cô đau ở đâu? Có chảy máu không?"),
-  meTalk: t("I am here. I press on your arm. Look at me.", "Em đây. Em đè tay anh nha. Nhìn em nè."),
+  meTalk: t("I am here. I hold your arm. Look at me.", "Em đây. Em giữ tay anh nha. Nhìn em nè."),
   mePress: t("This will hurt. I press now.", "Sẽ đau đó. Em đè nha."),
   meBand: t("Five centimetres above the wound, and tight until it stops.", "Trên vết thương năm phân, xoắn chặt tới khi ngưng chảy."),
   meTime: t("Tourniquet at {time}. Nobody loosens it.", "Cột ga rô lúc {time}. Không ai được nới ra."),
@@ -278,6 +278,8 @@ const A_ = {
   breathesShe: t("Is she breathing normally?", "Cô có thở bình thường không?"),
   sheDoes: t("Yes, she breathes", "Có, cô thở"),
   sheDoesNot: t("No, not normally", "Không, không bình thường"),
+  shakingHer: t("You shake her shoulders", "Bạn lay hai vai cô"),
+  turningHer: t("You turn her on her side", "Bạn xoay cô nằm nghiêng"),
   meHer: t("Hello! Can you hear me?", "Cô ơi! Cô nghe con không?"),
   sheIsSilent: t("She says nothing any more! Look!", "Cô kia im re rồi! Coi kìa!"),
   helperBreath: t("She breathes. I turn her.", "Cô còn thở. Để tui xoay cô nằm nghiêng."),

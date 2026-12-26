@@ -46,6 +46,7 @@ export class LookBack {
   private free = 0.4;
   private round = 0.4;
   private looked = 0;
+  private late = 0;
   /** Pictures for which the eye jumps instead of gliding: bones are known one picture late. */
   private cut = 2;
   private readonly eye = new THREE.Vector3();
@@ -179,25 +180,47 @@ export class LookBack {
     return this.b.distanceTo(to) < 1.3 ? to.lerp(this.b, 0.55) : to;
   }
 
+  /** How much people stand between the eye and what it wants to see. */
+  private hidden(target: THREE.Vector3, s: Shot, angle: number) {
+    const { stage, him } = this.run;
+    const seen = s.who === "me" ? stage.me : s.who ? stage.actors.get(s.who) : null;
+    const dx = Math.sin(angle) * s.far, dz = Math.cos(angle) * s.far, l = dx * dx + dz * dz;
+    let much = 0;
+    for (const a of stage.all) {
+      if (!a.visible || a === him || a === seen || (!s.who && a === stage.me)) continue;
+      const t = clamp(((a.root.x - target.x) * dx + (a.root.z - target.z) * dz) / l, 0.12, 1.12);
+      const d = Math.hypot(target.x + dx * t - a.root.x, target.z + dz * t - a.root.z);
+      if (d < 0.62) much += (0.62 - d) * 6;
+    }
+    return much;
+  }
+
   /** The side from which nobody stands in the way, and behind which the street is worth seeing. */
   private side(target: THREE.Vector3, s: Shot) {
-    const { stage, him } = this.run;
     let best = 0.4, least = Infinity;
     for (let k = 0; k < 14; k++) {
       const angle = -1.75 + k * 0.27;
-      const ex = target.x + Math.sin(angle) * s.far, ez = target.z + Math.cos(angle) * s.far;
+      const ez = target.z + Math.cos(angle) * s.far;
       // From the street towards the shops is the best picture; over the wares and through walls there is none.
-      let cost = Math.abs(angle - 0.35) * 0.35 + (ez < 1.35 ? (1.35 - ez) * 3 : 0) + (angle === this.shot.angle ? 0.8 : 0);
-      for (const a of stage.all) {
-        if (!a.visible || a === him || (s.who ? (s.who === "me" ? a === stage.me : a === stage.actors.get(s.who)) : a === stage.me)) continue;
-        const dx = ex - target.x, dz = ez - target.z, l = dx * dx + dz * dz;
-        const t = clamp(((a.root.x - target.x) * dx + (a.root.z - target.z) * dz) / l, 0.12, 1.12);
-        const d = Math.hypot(target.x + dx * t - a.root.x, target.z + dz * t - a.root.z);
-        if (d < 0.62) cost += (0.62 - d) * 6;
-      }
+      const cost = Math.abs(angle - 0.35) * 0.35 + (ez < 1.35 ? (1.35 - ez) * 3 : 0) + (angle === this.shot.angle ? 0.8 : 0) + this.hidden(target, s, angle);
       if (cost < least) [best, least] = [angle, cost];
     }
     return best;
+  }
+
+  /** The eye never flies through anybody: it goes around, at an arm's length. */
+  private around(eye: THREE.Vector3) {
+    if (eye.y > 2) return;
+    for (const a of this.run.stage.all) {
+      if (!a.visible) continue;
+      const lies = a.pose[1] < 0.3;
+      const dx = eye.x - a.root.x, dz = eye.z - a.root.z, d = Math.hypot(dx, dz) || 0.01;
+      const room = lies ? 0 : 0.72;
+      if (d < room) {
+        eye.x = a.root.x + (dx / d) * room;
+        eye.z = a.root.z + (dz / d) * room;
+      }
+    }
   }
 
   private film(dt: number, best: Entry | null, far: number) {
@@ -208,6 +231,13 @@ export class LookBack {
     // Whoever still stands needs more room than somebody on the ground.
     if (s?.on === "hands" && this.run.him.chest[1] > 0.7) s = { on: "hands", far: 2.7, high: 0.32 };
     if (s && best !== this.shot.of && (close > 0 || this.cut)) this.shot = { of: best, angle: this.side(this.target(s, this.a), s) };
+    // Somebody has walked into the picture: the next shot from another side.
+    this.late -= dt;
+    if (s && this.shot.of === best && this.near > 0.45 && this.late < 0 && this.hidden(this.target(s, this.a), s, this.shot.angle) > 1.3) {
+      this.shot = { of: best, angle: this.side(this.a, s) };
+      this.late = 1.4;
+      this.cut = 2;
+    }
     this.near = this.cut ? close : this.near + (close - this.near) * (1 - Math.exp(-dt * 3.4));
     const n = this.near;
 
@@ -236,6 +266,7 @@ export class LookBack {
     goal.y -= (wide ? 0.16 - n * 0.08 : 0.3 - n * 0.08) * eye.distanceTo(goal);
     const k = this.cut ? 1 : 1 - Math.exp(-dt * 4.2);
     this.eye.lerp(eye, k);
+    this.around(this.eye);
     this.mark.lerp(goal, k);
     this.cut = Math.max(0, this.cut - 1);
 

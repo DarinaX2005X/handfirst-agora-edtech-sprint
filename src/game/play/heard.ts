@@ -1,7 +1,7 @@
 import { lineText, LINES as DISPATCHER, type LineId } from "@/call";
 import { SHOUTS } from "@/lessons/rules";
 import { knock, wakeSound } from "@/lib/sound";
-import { crowd } from "@/voice";
+import { crowd, voice } from "@/voice";
 import { LISBON } from "../places/lisbon.words";
 import { StreetSound } from "./sound";
 import type { Run } from "./run";
@@ -47,6 +47,8 @@ export function wakeSounds(lang: Lang) {
 export function mute(on: boolean) {
   quiet = on;
   crowd().muted = on;
+  // The dispatcher speaks with a mouth of his own.
+  voice().muted = on;
   void (on ? context?.suspend() : context?.resume());
 }
 export const isMuted = () => quiet;

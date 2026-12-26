@@ -1290,9 +1290,8 @@ export abstract class Run {
     const { first, guess, done } = this.report();
     this.speak("crew", W.crewAsk, 4);
     const [cx, cz] = this.at(-0.42, 0.45);
-    // With the hands on the chest their faces are too near to be looked at.
-    if (this.mode === "push") this.stage.eyes.lift(2.4);
-    else this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
+    // With the hands on the chest their faces are too near to be looked at: then one only hears them.
+    if (this.mode !== "push") this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
     const fact = (id: HandoverFact["id"]) => HANDOVER.find((f) => f.id === id)!;
     const ask = (title: Text, right: Text, wrong: Text[], id: HandoverFact["id"], next: () => void) => {
       const since = this.now;

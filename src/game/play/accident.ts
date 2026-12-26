@@ -616,7 +616,7 @@ export class Accident extends Run {
     this.stage.eyes.face(FAINTS.yaw - 0.36, -1.12, 0.9);
     this.stage.me.play(hold("shaking", 2.4), 0.35);
     this.speak("me", A.meHer, 2.4, "me");
-    this.near(W.shaking, 2.4, () => {
+    this.near(A.shakingHer, 2.4, () => {
       this.her.asked = true;
       this.stage.eyes.face(FAINTS.yaw - 0.15, -0.96, 0.9);
     });
@@ -648,7 +648,7 @@ export class Accident extends Run {
     this.forHer("recovery-position", A.lookedHer);
     this.stage.me.play(hold("padding", 0.9), 0.5);
     this.onHerSide();
-    this.near(W.turning, 3, () => undefined);
+    this.near(A.turningHer, 3, () => undefined);
   }
 
   private onHerSide() {
