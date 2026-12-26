@@ -160,7 +160,8 @@ function OneCheck({ topic, name, met, stay, more }: { topic: Topic; name: string
     requestAnimationFrame(() => after.current?.focus({ preventScroll: true }));
   };
   const todo = check.then.do;
-  const byCamera = !["doll", "person", "voice"].includes(todo.with);
+  // The hands go to the practice that the sentence asks for, which may belong to another skill.
+  const practice = todo.with === "doll" || todo.with === "person" || todo.with === "voice" || todo.with === "cushion" ? null : pageOf(todo.with);
   if (!said)
     return (
       <>
@@ -196,8 +197,8 @@ function OneCheck({ topic, name, met, stay, more }: { topic: Topic; name: string
       <div className={styles.outs}>
         {topic === "call" ? (
           <ActionLink href="/call">{t.openCall}</ActionLink>
-        ) : byCamera ? (
-          <ActionLink href={`${pageOf(topic)}#hands`}>{t.withHands}</ActionLink>
+        ) : practice ? (
+          <ActionLink href={`${practice}#hands`}>{t.withHands}</ActionLink>
         ) : null}
         <Action tone="floor" onClick={more}>
           {t.another}

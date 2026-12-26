@@ -55,6 +55,8 @@ export interface Step {
   title: Text;
   /** One to three sentences beside the picture. */
   line: Said;
+  /** What must not be missed: a warning, or what to do when it does not work. Always visible under the line. */
+  must?: Said;
   /**
    * The same step for somebody whose hands are busy: at most twelve words, to be heard or to be read
    * from two metres away.
@@ -74,13 +76,15 @@ export type Task =
   /** Nothing to do but to look and go on. */
   | { kind: "look" }
   /** Do it once or several times by pressing: shake and ask, put the pads on, tilt the head. */
-  | { kind: "act"; act: Text; times: number; again?: Text; done: Said }
+  /** With `quick` each one takes its time, as a breath does, and `quick` is said to whoever hurries. */
+  | { kind: "act"; act: Text; times: number; again?: Text; quick?: Text; done: Said }
   /** Dial the number of the place where the learner lives. */
   | { kind: "dial"; done: Said }
   /** Look at several short pictures and say of each which of two things it is. */
   | { kind: "tell"; choices: [Text, Text]; rounds: { show: string; is: 0 | 1; right: Said; wrong: Said }[] }
   /** Bring the hands to the right place on the body. */
-  | { kind: "place"; far: { along: Text; back: Text; side: Text }; done: Said }
+  /** `near` in centimetres, when the usual distance is too far off: towards the belly, towards the throat, to the side. */
+  | { kind: "place"; far: { along: Text; back: Text; side: Text }; near?: { along: number; back: number; side: number }; done: Said }
   /** Push to the right depth and let go, a number of times. */
   | { kind: "depth"; times: number; shallow: Text; deep: Text; good: Text; done: Said }
   /** Find the speed of compressions and hold it. */

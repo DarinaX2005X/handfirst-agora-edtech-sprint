@@ -456,7 +456,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "tourniquet", acts: ["tourniquet"], states: ["awake-bleeding-through", "awake-pale-confused", ...ARREST], emergency: ["bleeding"], verdict: "right", skill: "wound-pressure",
-    why: said("Pressure does not hold it, so now the band: five to seven centimetres above the wound and never on a joint, tight until it stops, and write down the time.", "Đè không cầm được thì tới lúc dùng ga rô: cột cách vết thương 5 tới 7 cm về phía trên, không cột ngay khớp, siết tới khi ngưng chảy, rồi ghi giờ.", "rcuk-first-aid", "sja-life-bleeding"),
+    why: said("Pressure does not hold it, so now the band: five to seven centimetres from the wound, on the side towards the body, and never on a joint, tight until it stops, and write down the time.", "Đè không cầm được thì tới lúc dùng ga rô: cột cách vết thương 5 tới 7 cm về phía thân người, không cột ngay khớp, siết tới khi ngưng chảy, rồi ghi giờ.", "rcuk-first-aid", "sja-life-bleeding"),
     within: { seconds: 120, basis: "game" },
   },
   { key: "tourniquet-early", acts: ["tourniquet"], states: ["awake-bleeding", "bleeding-held"], verdict: "too-early", skill: "wound-pressure", why: ADVICE["tie-it-off-at-once"].why },

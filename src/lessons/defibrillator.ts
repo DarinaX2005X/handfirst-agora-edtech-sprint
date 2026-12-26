@@ -86,10 +86,11 @@ export const defibrillator: Lesson = {
       name: text("Pads", "Dán miếng"),
       title: text("Two pads, two places", "Hai miếng, hai chỗ"),
       line: said(
-        "One pad goes below his right collarbone, the other on his left side below the armpit. Right and left are his, and the drawing on each pad shows the place.",
-        "Một miếng dán dưới xương đòn phải, tức là xương quai xanh. Miếng kia dán bên sườn trái, ngay dưới nách. Phải trái là tính theo người nằm, và trên mỗi miếng đều có hình chỉ chỗ.",
+        "Peel each pad off its backing and press it firmly onto the skin. One goes below his right collarbone, the other on his left side below the armpit. Right and left are his, and the drawing on each pad shows the place.",
+        "Gỡ lớp giấy lót phía sau rồi dán chặt từng miếng lên da. Một miếng dưới xương đòn phải, tức là xương quai xanh, miếng kia bên sườn trái, ngay dưới nách. Phải trái là tính theo người nằm, và trên mỗi miếng đều có hình chỉ chỗ.",
         "rcuk-bls",
         "erc-everyone",
+        "sja-defibrillator",
       ),
       say: text("One below the right collarbone, one below the left armpit.", "Một miếng dưới xương đòn phải, một miếng dưới nách trái."),
       wrong: said(
@@ -100,7 +101,7 @@ export const defibrillator: Lesson = {
       picture: "aed-pads",
       task: {
         kind: "act",
-        act: text("Put the pad on", "Dán miếng này"),
+        act: text("Peel it off and stick it on", "Gỡ giấy rồi dán"),
         times: 2,
         again: text("Good. Now the one on his left side.", "Được rồi. Giờ tới miếng bên trái."),
         done: said("Both are in place. When the machine says that it is looking at the heart, everybody takes their hands off, also the one who pushes.", "Đủ hai miếng rồi. Khi máy báo đang phân tích nhịp tim thì mọi người bỏ tay ra, cả người đang ép cũng vậy.", "rcuk-bls", "sja-defibrillator"),
@@ -246,7 +247,7 @@ export const defibrillator: Lesson = {
   ],
   home: {
     things: text("A firm cushion and two sheets of paper", "Một cái gối cứng và hai tờ giấy"),
-    prepare: text("Fold the two sheets in half and lay them beside the cushion. The phone speaks for the machine.", "Gấp đôi hai tờ giấy, để kế bên cái gối. Điện thoại sẽ nói thay cho máy."),
+    prepare: text("Fold the two sheets in half and lay them beside the cushion. You kneel at his right side, and his head is at your left hand.", "Gấp đôi hai tờ giấy, để kế bên cái gối. Bạn quỳ bên phải người bệnh, đầu người bệnh ở phía tay trái của bạn."),
     safety: text("Practise on the cushion only. A real machine on a wall stays there for an emergency.", "Chỉ tập trên gối. Máy thật gắn trên tường là để dành cho lúc cấp cứu."),
   },
 };

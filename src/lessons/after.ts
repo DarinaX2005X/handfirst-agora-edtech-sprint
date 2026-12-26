@@ -87,11 +87,12 @@ const LINES: Record<Exclude<FindingId, "count" | "hands" | "sharp">, Lines> = {
   },
   "time-to-shock": {
     good: said("{n} seconds lay between your last push and the shock. If you are two, one goes on pushing while the other puts the pads on.", "Từ lần ép cuối tới lúc sốc là {n} giây. Nếu có hai người thì một người dán, người kia vẫn ép.", "rcuk-bls"),
+    high: said("For {n} seconds before the shock nobody pushed. Lay both sheets ready, and put the second one down right after the first. If you are two, one goes on pushing in the meantime.", "Trước lúc sốc có {n} giây không ai ép tim. Để sẵn hai tờ giấy, dán xong tờ này là dán liền tờ kia. Có hai người thì trong lúc đó người kia vẫn ép.", "rcuk-bls"),
     unsure: text("There was no shock in this round.", "Vòng này chưa có cú sốc nào."),
   },
   "hands-off": {
     good: text("Your hands were away when the shock came.", "Lúc sốc điện tay bạn đã rời ra."),
-    high: said("Your hands were still on the cushion when the shock was due. Lift them, look along the body, and only then press.", "Tới lúc sốc mà tay bạn vẫn còn trên gối. Nhấc tay ra, nhìn một lượt khắp người, rồi mới bấm.", "rcuk-bls"),
+    high: said("Your hands were still on the cushion when the shock was due. Lift them as soon as the machine looks at the heart, and keep them away until after the shock.", "Tới lúc sốc mà tay bạn vẫn còn trên gối. Máy bắt đầu phân tích nhịp tim là nhấc tay ra, tới khi sốc xong.", "rcuk-bls"),
     unsure: text("There was no shock in this round.", "Vòng này chưa có cú sốc nào."),
   },
   restart: {
@@ -117,7 +118,7 @@ const fill = (line: Line, finding: Pick<Finding, "value" | "goal" | "unit">): Li
   const n = value === null ? "" : finding.unit === "share" ? `${Math.round(value * 100)}` : finding.unit === "seconds" && value < 30 ? `${Math.round(value * 10) / 10}` : `${Math.round(value)}`;
   const goal = `${finding.goal?.min ?? finding.goal?.max ?? ""}`;
   const put = (s: string, point: string) => s.replace("{n}", n.replace(".", point)).replace("{goal}", goal);
-  return { ...line, en: put(line.en, "."), vi: put(line.vi, ",") };
+  return { ...line, en: put(line.en, ".").replace(/(?<![\d.])1 seconds/, "1 second"), vi: put(line.vi, ",") };
 };
 
 /** One finding of a practice as a sentence. */
@@ -146,7 +147,7 @@ const FIRST: Record<PracticeId, FindingId[]> = {
   compressions: ["longest-pause", "rate", "in-rhythm", "straight-arms", "count"],
   "child-compressions": ["longest-pause", "rate", "in-rhythm", "straight-arms", "count"],
   "baby-compressions": ["longest-pause", "rate", "in-rhythm", "count"],
-  "defibrillator-round": ["hands-off", "restart", "pad-places", "rate", "straight-arms", "count"],
+  "defibrillator-round": ["hands-off", "restart", "time-to-shock", "pad-places", "rate", "straight-arms", "count"],
   "wound-pressure": ["lifted", "held-time", "hands"],
   "back-blows": ["count", "swung"],
   // This one only leads: nothing is measured, and the learner answers a question.
@@ -163,29 +164,16 @@ function order(result: PracticeResult): FindingId[] {
   return ["rate", ...ids.filter((id) => id !== "rate")];
 }
 
-/** When nothing has to be changed. */
+/** When nothing has to be changed. Praise only for what was seen, and at once what nobody can see here. */
 const WELL: Record<PracticeId, Text> = {
-  compressions: text("Steady, fast enough and without a long pause.", "Đều tay, đủ nhanh, không ngưng lâu lần nào."),
-  "child-compressions": text("The right speed and no long pause.", "Đúng tốc độ, không ngưng lâu lần nào."),
-  "baby-compressions": text("The right speed and no long pause.", "Đúng tốc độ, không ngưng lâu lần nào."),
-  "defibrillator-round": text("Pads down, hands away, shock, and back to the chest. The whole round was right.", "Dán đủ, tránh ra, sốc, rồi ép lại liền. Trọn vòng đều đúng."),
+  compressions: text("The right speed, and no long pause. Nobody can see here how deep you pushed: on an adult it has to be 5 to 6 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Ở đây không ai thấy được bạn ép sâu bao nhiêu: với người lớn phải lún 5 tới 6 cm."),
+  "child-compressions": text("The right speed, and no long pause. Nobody can see here how deep you pushed: on a child it has to be a third of the chest, about 5 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Ở đây không ai thấy được bạn ép sâu bao nhiêu: với trẻ em phải lún một phần ba bề dày ngực, khoảng 5 cm."),
+  "baby-compressions": text("The right speed, and no long pause. Nobody can see here how deep you pushed: on a baby it has to be a third of the chest, about 4 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Ở đây không ai thấy được bạn ép sâu bao nhiêu: với em bé phải lún một phần ba bề dày ngực, khoảng 4 cm."),
+  "defibrillator-round": text("Pads down, hands away, shock, and back to the chest without losing time.", "Dán đủ, tránh ra, sốc, rồi ép lại liền, không để mất thời gian."),
   "wound-pressure": text("Both hands stayed on the place for the whole time.", "Cả hai tay ở đúng chỗ suốt thời gian đó."),
   "back-blows": text("Five separate blows with a real swing.", "Đủ năm cái, cái nào cũng vung tay thật."),
   "abdominal-thrusts": text("You have been through all five pulls.", "Bạn đã làm đủ năm lần giật."),
 };
-
-/** Added to it when the learner has done it himself, and not when an example was watched. */
-const HANDS_KNOW: Partial<Record<PracticeId, Text>> = {
-  compressions: text("Your hands have it.", "Tay bạn nhớ rồi đó."),
-  "child-compressions": text("Your hands have it.", "Tay bạn nhớ rồi đó."),
-  "baby-compressions": text("Your thumbs have it.", "Hai ngón cái của bạn nhớ rồi đó."),
-};
-
-function praiseOf(practice: PracticeId, example: boolean): Text {
-  const well = WELL[practice];
-  const more = example ? undefined : HANDS_KNOW[practice];
-  return more ? text(`${well.en} ${more.en}`, `${well.vi} ${more.vi}`) : well;
-}
 
 /** After a practice that only gave the signal. */
 const LED = text("The site has only given you the signal. It has not watched, so nobody but you can say how it went.", "Trang web chỉ báo cho bạn lúc nào làm, chứ không nhìn. Vì vậy chỉ mình bạn biết đã làm được hay chưa.");
@@ -233,17 +221,20 @@ const UNEVEN = {
   fast: text("Only {n} percent of the pushes had the right speed, and most of the others were too fast. Count aloud and stay with the count.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là nhanh quá. Đếm to và ép theo nhịp đếm."),
 };
 
-export function after(result: PracticeResult, example = false): After {
+export function after(result: PracticeResult): After {
   const off = { slow: result.reps.filter((r) => r.quality === "too-slow").length, fast: result.reps.filter((r) => r.quality === "too-fast").length };
-  const all = result.findings.map((f) =>
-    f.id === "in-rhythm" && f.verdict === "not-yet" && off.slow !== off.fast
-      ? { id: f.id, mood: "change" as const, text: fill(off.slow > off.fast ? UNEVEN.slow : UNEVEN.fast, f) }
-      : tell(f, result.practice, result.way),
-  );
+  const all = result.findings
+    .map((f) =>
+      f.id === "in-rhythm" && f.verdict === "not-yet" && off.slow !== off.fast
+        ? { id: f.id, mood: "change" as const, text: fill(off.slow > off.fast ? UNEVEN.slow : UNEVEN.fast, f) }
+        : tell(f, result.practice, result.way),
+    )
+    // Without a shock three findings have the same to say. Once is enough.
+    .filter((t, i, list) => list.findIndex((o) => o.text.en === t.text.en) === i);
   const looked = order(result).flatMap((id) => all.find((t) => t.id === id) ?? []);
   const change = looked.find((t) => t.mood === "change");
   // Praise for the whole only when everything was seen. Otherwise praise what was seen.
-  const praise = looked.length > 0 && looked.every((t) => t.mood === "good") ? { id: null, mood: "good" as const, text: praiseOf(result.practice, example) } : looked.find((t) => t.mood === "good");
+  const praise = looked.length > 0 && looked.every((t) => t.mood === "good") ? { id: null, mood: "good" as const, text: WELL[result.practice] } : looked.find((t) => t.mood === "good");
   const known = praise !== undefined;
   const seen = Math.round(result.seen * 100);
   return {
@@ -267,6 +258,7 @@ export function notMeasured(id: NotMeasured, practice: PracticeId): Said | Text 
         : said("How deep you pushed is not known. On an adult it has to be five to six centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với người lớn phải sâu 5 tới 6 cm.", "rcuk-bls");
   if (id === "breaths" && practice === "child-compressions") return BREATHS.child;
   if (id === "breaths" && practice === "baby-compressions") return BREATHS.baby;
+  if (id === "hand-part" && practice === "baby-compressions") return THUMBS;
   return BLIND[id];
 }
 
@@ -275,6 +267,8 @@ const BREATHS = {
   child: said("Breaths are not part of this practice. A real child gets five breaths before the first push, and then two after every thirty pushes.", "Bài tập này không có thổi ngạt. Với trẻ thật thì thổi năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-child-cpr"),
   baby: said("Breaths are not part of this practice. A real baby gets five small breaths before the first push, and then two after every thirty pushes.", "Bài tập này không có thổi ngạt. Với em bé thật thì thổi nhẹ năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-baby-cpr"),
 };
+
+const THUMBS = said("Whether you pushed with your thumbs is not known. It should be both thumbs, side by side.", "Bạn có ép bằng ngón cái hay không thì không biết được. Đúng ra phải là hai ngón cái, đặt sát nhau.", "rcuk-children");
 
 const BLIND: Record<Exclude<NotMeasured, "depth">, Said | Text> = {
   force: text("How hard you pressed is not known. A cushion gives way more easily than a person.", "Bạn dùng lực mạnh bao nhiêu thì không biết được. Gối lún dễ hơn người thật."),
@@ -304,4 +298,4 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
 
 /** For the tests: every sentence of this file. */
-export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, HANDS_KNOW, LED, ANSWERS, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
+export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, THUMBS, LED, ANSWERS, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };

@@ -20,7 +20,7 @@ const FINDINGS: Record<Exclude<FindingId, "sharp">, Pick<Finding, "unit" | "goal
   "held-time": { unit: "seconds", goal: { min: 60 } },
   lifted: { unit: "times", goal: { max: 0 } },
   "pad-places": { unit: "times", goal: { min: 2 } },
-  "time-to-shock": { unit: "seconds" },
+  "time-to-shock": { unit: "seconds", goal: { max: 30 } },
   "hands-off": { unit: "times", goal: { max: 0 } },
   restart: { unit: "seconds", goal: { max: 10 } },
 };
@@ -111,6 +111,13 @@ describe("what a practice says afterwards", () => {
     expect(first).toMatchObject({ id: null, mood: "good" });
     expect(all.every((t) => t.mood === "good")).toBe(true);
     expect(guess).toBeNull();
+    // And says at once what it has not seen.
+    expect(first.text.en).toMatch(/Nobody can see here how deep/);
+  });
+
+  it("asks somebody who practised on a baby for the thumbs and not for the heel of the hand", () => {
+    expect(notMeasured("hand-part", "baby-compressions").en).toContain("both thumbs");
+    expect(notMeasured("hand-part", "back-blows").en).toContain("heel");
   });
 
   it("names the right thing in the other practices", () => {
@@ -121,6 +128,21 @@ describe("what a practice says afterwards", () => {
     expect(say(computedBlows()).first.mood).toBe("good");
     expect(say(computedRound({ touch: true })).all.map((t) => t.id)).toContain("hands-off");
     expect(say(computedRound()).first.mood).toBe("good");
+  });
+
+  it.each([0, 1, 3, 10])("says nothing twice when somebody ends after %i pushes", (reps) => {
+    const recording = computedCompressions(reps ? [{ reps, rate: 110 }] : [{ rest: 4000 }]);
+    for (const practice of ["compressions", "child-compressions", "baby-compressions", "defibrillator-round"] as const)
+      for (const lang of ["en", "vi"] as const) {
+        const { result } = judgeRecording({ ...recording, practice });
+        const all = after(result).all.map((t) => t.text[lang]);
+        expect(new Set(all).size, `${practice}: ${all.join(" | ")}`).toBe(all.length);
+      }
+  });
+
+  it("knows one second", () => {
+    const { text } = tell({ id: "restart", verdict: "good", value: 1.02, unit: "seconds", goal: { max: 5 } }, "defibrillator-round");
+    expect(text.en).toMatch(/^1 second after/);
   });
 
   it("does not praise what it has not seen", () => {

@@ -93,7 +93,7 @@ export const CHOKING: Check[] = [
       { text: text("Five thrusts on the middle of the breastbone", "Ấn năm cái ở giữa xương ức"), right: true, say: said("Yes. Your arms go around her chest, and you pull straight back.", "Đúng. Vòng tay quanh ngực chị và giật thẳng về phía sau.", "medline-choking", "korea-bls") },
       { text: text("Only blows, nothing else is allowed", "Chỉ vỗ lưng, không được làm gì khác"), right: false, say: said("Thrusts are allowed, but in another place: on the breastbone.", "Vẫn được ấn, nhưng ở chỗ khác: trên xương ức.", "medline-choking", "korea-bls") },
     ],
-    then: { story: text("You stand behind her, the fist on the breastbone.", "Bạn đứng sau lưng chị, đặt nắm đấm lên xương ức."), do: { with: "abdominal-thrusts", times: 5, say: text("Hold the cushion in front of your chest and pull five times, straight back.", "Ôm gối trước ngực và giật năm cái, thẳng về phía sau.") } },
+    then: { story: text("You stand behind her, the fist on the breastbone.", "Bạn đứng sau lưng chị, đặt nắm đấm lên xương ức."), do: { with: "cushion", say: text("Hold the cushion in front of your chest, the fist on the middle of it, and pull five times, straight back.", "Ôm gối trước ngực, đặt nắm đấm vào giữa gối và giật năm cái, thẳng về phía sau.") } },
   },
   {
     id: "big-neighbour",
@@ -105,7 +105,7 @@ export const CHOKING: Check[] = [
       { text: text("Push on the belly from the front", "Đứng phía trước mà ấn vào bụng"), right: false, say: said("Stay behind him and go up to the breastbone.", "Vẫn đứng phía sau, đưa tay lên xương ức.", "medline-choking") },
       { text: text("Wait for somebody with longer arms", "Chờ người nào tay dài hơn"), right: false, say: said("There is no time. Go up to the breastbone.", "Không có thời gian. Đưa tay lên xương ức.", "medline-choking") },
     ],
-    then: { story: text("He leans forward.", "Anh cúi người tới trước."), do: { with: "abdominal-thrusts", times: 5, say: text("Hold the cushion in front of your chest and pull five times, straight back.", "Ôm gối trước ngực và giật năm cái, thẳng về phía sau.") } },
+    then: { story: text("He leans forward.", "Anh cúi người tới trước."), do: { with: "cushion", say: text("Hold the cushion in front of your chest, the fist on the middle of it, and pull five times, straight back.", "Ôm gối trước ngực, đặt nắm đấm vào giữa gối và giật năm cái, thẳng về phía sau.") } },
   },
   {
     id: "knees-give-way",

@@ -75,6 +75,54 @@ describe.each(lessons.map((l) => [l.slug, l] as const))("%s", (_, lesson) => {
   });
 });
 
+describe("what must not be missed", () => {
+  const step = (slug: string, id: string) => lessons.find((l) => l.slug === slug)!.steps.find((s) => s.id === id)!;
+  /** What everybody sees without opening anything: the line, the warning, and the pieces of the task. */
+  const open = (slug: string, id: string) => {
+    const { line, must, task } = step(slug, id);
+    return [line.en, must?.en, ...(task.kind === "order" ? task.items.map((i) => i.en) : [])].join(" ");
+  };
+
+  it.each([
+    ["bleeding", "which", /where you kneel/],
+    ["bleeding", "band", /5 to 7 cm from the wound, on the side towards the body, not on the elbow/],
+    ["bleeding", "band", /somebody keeps pressing/],
+    ["child-compressions", "answer", /Look around/],
+    ["child-compressions", "breath", /not sure/],
+    ["child-compressions", "five-breaths", /does not rise/],
+    ["baby-compressions", "answer", /Look around/],
+    ["baby-compressions", "head", /something firm/],
+    ["baby-compressions", "five-breaths", /does not rise/],
+    ["choking-baby", "silent", /gets weak, help at once/],
+    ["choking-baby", "face-down", /throat/],
+    ["choking-baby", "pushes", /Never press on the belly/],
+    ["back-blows", "next", /goes limp/],
+    ["cardiac-arrest", "breath", /any doubt/],
+    ["cardiac-arrest", "depth", /Only for an adult/],
+    ["defibrillator", "pads", /backing/],
+  ])("stands in the open: %s, %s", (slug, id, words) => expect(open(slug, id)).toMatch(words));
+
+  it("has the look at the breathing in every row that ends with pushing", () => {
+    for (const slug of ["child-compressions", "baby-compressions"]) {
+      const { task } = step(slug, "order");
+      const items = task.kind === "order" ? task.items.map((i) => i.en) : [];
+      const at = (w: RegExp) => items.findIndex((i) => w.test(i));
+      expect(at(/ambulance/)).toBeLessThan(at(/look for breathing/));
+      expect(at(/look for breathing/)).toBeLessThan(at(/^Five/));
+      expect(at(/^Five/)).toBeLessThan(at(/^Thirty/));
+    }
+  });
+
+  it("has the call in the round for a choking baby", () => {
+    const { task } = step("choking-baby", "order");
+    expect(task.kind === "order" && task.items.some((i) => /call now/.test(i.en))).toBe(true);
+  });
+
+  it("stays short", () => {
+    for (const l of lessons) for (const s of l.steps) if (s.must) expect(words(s.must.en), `${l.slug} ${s.id}`).toBeLessThanOrEqual(36);
+  });
+});
+
 it("finds the lessons", () => {
   expect(lessons.length).toBeGreaterThanOrEqual(1);
   expect(new Set(lessons.map((l) => l.slug)).size).toBe(lessons.length);

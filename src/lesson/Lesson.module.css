@@ -81,6 +81,14 @@
   line-height: 1.38;
 }
 
+/* What must not be missed stands beside the line and never behind a link. */
+.must {
+  margin-top: clamp(6px, 1.1svh, 12px);
+  font-size: calc(var(--big) * 0.92);
+  font-weight: 700;
+  line-height: 1.34;
+}
+
 .do {
   display: grid;
   align-content: center;

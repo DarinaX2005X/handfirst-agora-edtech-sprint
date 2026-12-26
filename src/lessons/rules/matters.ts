@@ -179,7 +179,7 @@ export const MATTERS: Record<EmergencyId, readonly Matter[]> = {
       what: text("The tourniquet when pressure fails", "Ga rô khi đè không cầm"),
       limit: { seconds: 120, basis: "game" },
       met: (log) => (log.bleedsThroughAt === undefined ? null : inTime(first(log, "tourniquet"), log.bleedsThroughAt, 120)),
-      missed: said("The arm went on bleeding under your pressure. That is the moment for a tourniquet, five to seven centimetres above the wound and never on a joint.", "Đè rồi mà cánh tay vẫn tuôn máu. Đó là lúc phải dùng ga rô, cách vết thương 5 tới 7 cm về phía trên, không cột ngay khớp.", "rcuk-first-aid", "sja-life-bleeding"),
+      missed: said("The arm went on bleeding under your pressure. That is the moment for a tourniquet, five to seven centimetres from the wound, on the side towards the body, and never on a joint.", "Đè rồi mà cánh tay vẫn tuôn máu. Đó là lúc phải dùng ga rô, cách vết thương 5 tới 7 cm về phía thân người, không cột ngay khớp.", "rcuk-first-aid", "sja-life-bleeding"),
     },
     call(60, said("The ambulance was called late. Press with one person and let another one call.", "Gọi cấp cứu trễ. Một người đè, một người gọi.", "rcuk-first-aid", "sja-bleeding")),
     push((log) => log.arrestAt, 15),

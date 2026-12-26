@@ -59,9 +59,9 @@ export const DIFFERENCES: readonly Difference[] = [
     id: "soaked-cloth",
     lessons: ["wound-pressure"],
     about: text("Blood comes through the cloth", "Máu thấm qua lớp vải"),
-    taken: said("Leave the cloth, put more on top and press harder.", "Để nguyên, đắp thêm lên trên và đè mạnh hơn.", "who-first-aid", "icrc-first-aid", "skds-parents"),
-    other: said("Take the soaked cloth off once and press again with a fresh one.", "Bỏ lớp vải ướt đẫm ra một lần rồi đè lại bằng miếng mới.", "sja-bleeding", "brc-bleeding"),
-    why: text("Without a kit and without training it is safer when the hands never leave the wound. If the operator asks for a fresh cloth, change it.", "Khi không có dụng cụ và chưa được học thì tay không rời vết thương là an toàn hơn. Nếu điều phối viên kêu thay miếng mới thì hãy thay."),
+    taken: said("Put more cloth on top and press harder. Only when that does not help, take the cloths off once and press right on the spot with a fresh one.", "Đắp thêm lên trên và đè mạnh hơn. Không ăn thua mới gỡ ra một lần rồi đè đúng chỗ bằng miếng mới.", "who-first-aid", "icrc-first-aid", "skds-parents", "anzcor-bleeding"),
+    other: said("Take the soaked cloth off at once and press again with a fresh one.", "Bỏ ngay lớp vải ướt đẫm rồi đè lại bằng miếng mới.", "sja-bleeding", "brc-bleeding"),
+    why: text("Without the cloth nobody presses for a moment, and that is worth it only when pressing harder has not helped. If the operator asks for a fresh cloth, change it.", "Gỡ vải ra là có một lúc không ai đè, nên chỉ đáng làm khi đè mạnh hơn mà không ăn thua. Nếu điều phối viên kêu thay miếng mới thì hãy thay."),
     watch: "sja-bleeding",
   },
   {

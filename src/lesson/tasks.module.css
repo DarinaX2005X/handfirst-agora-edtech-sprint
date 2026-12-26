@@ -199,6 +199,12 @@
   margin-top: clamp(10px, 1.8svh, 18px);
 }
 
+/* Otherwise somebody who has found one of them believes that he is done. */
+.rights {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+
 .options {
   display: grid;
   gap: clamp(8px, 1.4svh, 14px);

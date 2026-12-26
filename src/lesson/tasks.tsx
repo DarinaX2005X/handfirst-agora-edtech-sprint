@@ -67,10 +67,15 @@ function Look({ done }: Of<"look">) {
   return null;
 }
 
+/** One second of blowing and the chest sinking again, in milliseconds. */
+const BREATH = 1700;
+
 function Act({ task, done }: Of<"act">) {
   const say = useText();
   const room = useRoom();
   const [times, setTimes] = useState(0);
+  const [hurried, setHurried] = useState(false);
+  const last = useRef(-1e9);
   const enough = times >= task.times;
   return (
     <>
@@ -80,6 +85,12 @@ function Act({ task, done }: Of<"act">) {
           size="large"
           wide
           onClick={() => {
+            const now = performance.now();
+            if (task.quick && !enough) {
+              if (now - last.current < BREATH) return setHurried(true);
+              last.current = now;
+              setHurried(false);
+            }
             room?.jolt?.();
             setTimes(times + 1);
             if (times + 1 >= task.times) done();
@@ -88,7 +99,14 @@ function Act({ task, done }: Of<"act">) {
           {say(task.act)}
         </Action>
       </div>
-      {enough ? <Said>{say(task.done)}</Said> : times > 0 && task.again && <Said tone="off">{say(task.again)}</Said>}
+      {enough ? (
+        <Said>{say(task.done)}</Said>
+      ) : hurried ? (
+        <Said tone="off">{say(task.quick!)}</Said>
+      ) : (
+        // A breath that has gone in is a success. That nobody answers is not.
+        times > 0 && task.again && <Said tone={task.quick ? "good" : "off"}>{`${say(task.again)}${task.quick ? ` ${times} / ${task.times}` : ""}`}</Said>
+      )}
     </>
   );
 }
@@ -155,19 +173,41 @@ function Dial({ task, done }: Of<"dial">) {
   );
 }
 
+/** The rounds that are still to come. Whoever was answered wrongly comes again at the end, until it is right. */
+function useRounds(n: number, done: () => void) {
+  const [ahead, setAhead] = useState(() => Array.from({ length: n }, (_, i) => i));
+  const [again, setAgain] = useState<ReadonlySet<number>>(new Set());
+  return {
+    round: ahead[0],
+    /** This one is seen for the second time. */
+    before: again.has(ahead[0]),
+    /** Something is left after an answer that was right, or this one after an answer that was not. */
+    more: (right: boolean) => ahead.length > 1 || !right,
+    /** Only this one is left, and it was answered wrongly. */
+    alone: (right: boolean) => ahead.length === 1 && !right,
+    answered: (right: boolean) => {
+      if (right && ahead.length === 1) done();
+    },
+    next: (right: boolean) => {
+      if (!right) setAgain(new Set(again).add(ahead[0]));
+      setAhead(right ? ahead.slice(1) : [...ahead.slice(1), ahead[0]]);
+    },
+  };
+}
+
 function Tell({ task, done }: Of<"tell">) {
   const say = useText();
   const t = useWords().lesson;
   const room = useRoom();
-  const [round, setRound] = useState(0);
+  const rounds = useRounds(task.rounds.length, done);
   const [picked, setPicked] = useState<0 | 1 | null>(null);
-  const now = task.rounds[round];
+  const now = task.rounds[rounds.round];
   useEffect(() => {
     room?.breathe?.(now.show);
   }, [room, now.show]);
   const pick = (choice: 0 | 1) => {
     setPicked(choice);
-    if (round === task.rounds.length - 1) done();
+    rounds.answered(choice === now.is);
   };
   if (picked === null)
     return (
@@ -183,18 +223,18 @@ function Tell({ task, done }: Of<"tell">) {
   return (
     <>
       <Said tone={right ? "good" : "off"}>{say(right ? now.right : now.wrong)}</Said>
-      {round < task.rounds.length - 1 && (
+      {rounds.more(right) && (
         <div className={styles.act}>
           <Action
             tone="floor"
             size="large"
             wide
             onClick={() => {
-              setRound(round + 1);
+              rounds.next(right);
               setPicked(null);
             }}
           >
-            {t.again}
+            {rounds.alone(right) ? t.onceMore : t.again}
           </Action>
         </div>
       )}
@@ -204,6 +244,8 @@ function Tell({ task, done }: Of<"tell">) {
 
 /** Up to this distance the hands are where they belong, in centimetres. */
 const NEAR = 2;
+const isNear = (off: { along: number; across: number }, near: Of<"place">["task"]["near"]) =>
+  near ? off.along <= near.along && off.along >= -near.back && Math.abs(off.across) <= near.side : Math.hypot(off.along, off.across) <= NEAR;
 
 function Place({ task, done }: Of<"place">) {
   const say = useText();
@@ -211,12 +253,12 @@ function Place({ task, done }: Of<"place">) {
   const room = useRoom();
   const pulled = useRef(false);
   const [off, setOff] = useState<{ along: number; across: number } | null>(null);
-  const right = !!off && Math.hypot(off.along, off.across) <= NEAR;
+  const right = !!off && isNear(off, task.near);
   const look = () => {
     const now = room?.off?.();
     if (!now) return;
     setOff(now);
-    if (!pulled.current && Math.hypot(now.along, now.across) <= NEAR) done();
+    if (!pulled.current && isNear(now, task.near)) done();
   };
   const pull = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -227,7 +269,8 @@ function Place({ task, done }: Of<"place">) {
     pulled.current = false;
     look();
   };
-  const side = !!off && Math.abs(off.across) > Math.abs(off.along);
+  // Told is the direction in which it is further from right, not only further.
+  const side = !!off && (task.near ? Math.abs(off.across) / task.near.side > (off.along > 0 ? off.along / task.near.along : -off.along / task.near.back) : Math.abs(off.across) > Math.abs(off.along));
   return (
     <>
       <div
@@ -247,7 +290,9 @@ function Place({ task, done }: Of<"place">) {
           const by = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key];
           if (!by || !room) return;
           e.preventDefault();
-          room.move?.(by[0], by[1]);
+          // On a small chest the steps are smaller as well.
+          const step = task.near ? 0.5 : 1;
+          room.move?.(by[0] * step, by[1] * step);
           look();
         }}
       />
@@ -255,7 +300,7 @@ function Place({ task, done }: Of<"place">) {
         <Said tone={right ? "good" : "off"}>
           {right
             ? say(task.done)
-            : `${Math.round(Math.abs(side ? off.across : off.along))} ${say(side ? task.far.side : off.along > 0 ? task.far.along : task.far.back)}`}
+            : `${Math.max(1, Math.round(Math.abs(side ? off.across : off.along)))} ${say(side ? task.far.side : off.along > 0 ? task.far.along : task.far.back)}`}
         </Said>
       )}
     </>
@@ -375,6 +420,7 @@ function Speed({ task, done }: Of<"pace">) {
 
 function Choose({ task, done }: Of<"choose">) {
   const say = useText();
+  const t = useWords().lesson;
   const room = useRoom();
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const pick = (i: number) => {
@@ -383,17 +429,21 @@ function Choose({ task, done }: Of<"choose">) {
     room?.picked?.(i);
     if (task.options.every((o, k) => !o.right || next.has(k))) done();
   };
+  const rights = task.options.filter((o) => o.right).length;
   return (
-    <ul className={styles.options}>
-      {task.options.map((o, i) => (
-        <li key={i} data-open={picked.has(i) ? (o.right ? "right" : "wrong") : undefined}>
-          <button type="button" onClick={() => pick(i)} aria-expanded={picked.has(i)}>
-            {say(o.text)}
-          </button>
-          {picked.has(i) && <p aria-live="polite">{say(o.say)}</p>}
-        </li>
-      ))}
-    </ul>
+    <>
+      {(rights === 2 || rights === 3) && <p className={styles.rights}>{t.rights[rights]}</p>}
+      <ul className={styles.options}>
+        {task.options.map((o, i) => (
+          <li key={i} data-open={picked.has(i) ? (o.right ? "right" : "wrong") : undefined}>
+            <button type="button" onClick={() => pick(i)} aria-expanded={picked.has(i)}>
+              {say(o.text)}
+            </button>
+            {picked.has(i) && <p aria-live="polite">{say(o.say)}</p>}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -468,18 +518,17 @@ function Moment({ task, done }: Of<"react">) {
   const say = useText();
   const t = useWords().lesson;
   const room = useRoom();
-  const [round, setRound] = useState(0);
+  const rounds = useRounds(task.rounds.length, done);
   const [pressed, setPressed] = useState<boolean | null>(null);
-  const now = task.rounds[round];
-  const last = round === task.rounds.length - 1;
+  const now = task.rounds[rounds.round];
   useEffect(() => {
     room?.breathe?.(now.show);
   }, [room, now.show]);
   const decide = (press: boolean) => {
     setPressed(press);
     // Only the right press happens in the picture.
-    if (press && now.press) room?.picked?.(round);
-    if (last) done();
+    if (press && now.press) room?.picked?.(rounds.round);
+    rounds.answered(press === now.press);
   };
   if (pressed === null)
     return (
@@ -496,18 +545,18 @@ function Moment({ task, done }: Of<"react">) {
   return (
     <>
       <Said tone={right ? "good" : "off"}>{say(right ? now.right : now.wrong)}</Said>
-      {!last && (
+      {rounds.more(right) && (
         <div className={styles.act}>
           <Action
             tone="floor"
             size="large"
             wide
             onClick={() => {
-              setRound(round + 1);
+              rounds.next(right);
               setPressed(null);
             }}
           >
-            {t.goOn}
+            {rounds.alone(right) ? t.onceMore : t.goOn}
           </Action>
         </div>
       )}

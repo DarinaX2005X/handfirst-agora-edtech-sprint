@@ -82,8 +82,8 @@ export const abdominalThrusts: Lesson = {
       name: text("Fist", "Nắm đấm"),
       title: text("Where does it go?", "Đặt nắm đấm ở đâu?"),
       line: said(
-        "Make a fist and pull it to the place between the belly button and the lower end of the breastbone. The thumb side lies against the belly. The other hand holds the fist.",
-        "Nắm bàn tay thành nắm đấm rồi kéo tới chỗ giữa rốn và đầu dưới xương ức. Phía ngón cái áp vào bụng. Tay kia nắm chặt bên ngoài.",
+        "Put your finger or the mouse on the fist in the picture and pull it to the middle between the belly button and the lower end of the breastbone. The thumb side lies against the belly. The other hand holds the fist.",
+        "Đặt ngón tay hoặc chuột lên nắm đấm trong hình rồi kéo tới chỗ giữa rốn và đầu dưới xương ức. Phía ngón cái áp vào bụng. Tay kia nắm chặt bên ngoài.",
         "rcuk-children",
         "sja-choking",
         "medline-choking",
@@ -140,30 +140,12 @@ export const abdominalThrusts: Lesson = {
         done: said("Yes. If somebody is with you, he calls right at the beginning.", "Đúng rồi. Có người bên cạnh thì nhờ gọi ngay từ đầu.", "rcuk-first-aid", "msd-choking"),
       },
     },
-    // The man has become heavy in the helper's arms, the head falls to the side. The helper lets him slide down along the leg to the ground.
-    {
-      id: "limp",
-      name: text("He goes limp", "Lả người"),
-      title: text("He cannot stand any more", "Anh ấy đứng hết nổi"),
-      line: said("His knees give way, and he no longer reacts. What do you do?", "Anh ấy khuỵu xuống, gọi không còn phản ứng. Bạn làm gì?", "rcuk-first-aid", "brc-choking"),
-      say: text("Lay him down. Push on the chest at once.", "Đỡ nằm xuống. Ép tim liền."),
-      why: said("The pushes on the chest also press air out of the lungs and may still bring the food up.", "Ép tim cũng đẩy hơi từ phổi ra, và vẫn có thể đẩy được miếng đồ ăn lên.", "erc-everyone", "korea-bls"),
-      picture: "thrust-limp",
-      task: {
-        kind: "choose",
-        options: [
-          { text: text("Lower him to the ground and begin compressions", "Đỡ nằm xuống đất và bắt đầu ép tim"), right: true, say: said("Yes. From now on you do the same as for cardiac arrest. If you see the food in the mouth, take it out, but do not search for it.", "Đúng. Từ giờ làm y như với người ngưng tim. Thấy miếng đồ ăn trong miệng thì lấy ra, không thấy thì đừng thò tay móc.", "rcuk-first-aid", "erc-everyone", "msd-choking") },
-          { text: text("Hold him up and go on pulling", "Ráng giữ đứng và ép bụng tiếp"), right: false, say: said("No. Thrusts are for somebody who is awake.", "Không. Ép bụng chỉ dành cho người còn tỉnh.", "medline-choking", "rcuk-first-aid") },
-          { text: text("Make sure the ambulance has been called", "Coi lại đã gọi cấp cứu chưa"), right: true, say: said("Yes, at the latest now. Speaker on, phone beside you.", "Đúng, trễ nhất là lúc này. Bật loa ngoài, để máy kế bên.", "rcuk-first-aid") },
-        ],
-      },
-    },
     // The man sits on a chair, breathing hard, a hand on his belly. A piece of meat lies on the ground. The helper squats before him.
     {
       id: "after",
       name: text("Afterwards", "Sau đó"),
       title: text("It is out", "Ra rồi"),
-      line: said("The piece of meat lies on the ground, and he breathes. He laughs and wants to go on eating. Is it over?", "Miếng thịt văng ra đất, anh ấy thở được rồi. Anh cười và đòi ăn tiếp. Vậy là xong chưa?", "rcuk-first-aid"),
+      line: said("After the third pull the piece of meat lies on the ground, and he breathes. He wants to go on eating. Is it over?", "Giật tới cái thứ ba thì miếng thịt văng ra đất, anh ấy thở được rồi. Anh đòi ăn tiếp. Vậy là xong chưa?", "rcuk-first-aid"),
       say: text("After thrusts he has to see a doctor.", "Bị ép bụng rồi thì phải đi bác sĩ khám."),
       picture: "thrust-after",
       task: {
@@ -171,6 +153,24 @@ export const abdominalThrusts: Lesson = {
         options: [
           { text: text("He should see a doctor today", "Bữa nay phải đi bác sĩ khám"), right: true, say: said("Yes. The pulls can have hurt something inside that he does not feel yet.", "Đúng. Ép bụng có thể làm tổn thương bên trong mà giờ chưa thấy đau.", "rcuk-first-aid") },
           { text: text("Everything is fine, he can eat", "Ổn rồi, ăn tiếp được"), right: false, say: said("Not quite. After thrusts on the belly a doctor should have a look.", "Chưa đâu. Bị ép bụng rồi thì nên cho bác sĩ khám.", "rcuk-first-aid") },
+        ],
+      },
+    },
+    // The man has become heavy in the helper's arms, the head falls to the side. The helper lets him slide down along the leg to the ground.
+    {
+      id: "limp",
+      name: text("He goes limp", "Lả người"),
+      title: text("He cannot stand any more", "Anh ấy đứng hết nổi"),
+      line: said("It does not always come out. This time his knees give way, and he no longer reacts. What do you do?", "Không phải lần nào cũng văng ra được. Lần này anh ấy khuỵu xuống, gọi không còn phản ứng. Bạn làm gì?", "rcuk-first-aid", "brc-choking"),
+      say: text("Lay him down. Push on the chest at once.", "Đỡ nằm xuống. Ép tim liền."),
+      why: said("The pushes on the chest also press air out of the lungs and may still bring the food up.", "Ép tim cũng đẩy hơi từ phổi ra, và vẫn có thể đẩy được miếng đồ ăn lên.", "erc-everyone", "korea-bls"),
+      picture: "thrust-limp",
+      task: {
+        kind: "choose",
+        options: [
+          { text: text("Lower him to the ground and begin compressions", "Đỡ nằm xuống đất và bắt đầu ép tim"), right: true, say: said("Yes. From now on you do the same as for cardiac arrest, until the ambulance takes over. If you see the food in the mouth, take it out, but do not search for it.", "Đúng. Từ giờ làm y như với người ngưng tim, tới khi xe cấp cứu tới thay. Thấy miếng đồ ăn trong miệng thì lấy ra, không thấy thì đừng thò tay móc.", "rcuk-first-aid", "erc-everyone", "msd-choking") },
+          { text: text("Hold him up and go on pulling", "Ráng giữ đứng và ép bụng tiếp"), right: false, say: said("No. Thrusts are for somebody who is awake.", "Không. Ép bụng chỉ dành cho người còn tỉnh.", "medline-choking", "rcuk-first-aid") },
+          { text: text("Make sure the ambulance has been called", "Coi lại đã gọi cấp cứu chưa"), right: true, say: said("Yes, at the latest now. Speaker on, phone beside you.", "Đúng, trễ nhất là lúc này. Bật loa ngoài, để máy kế bên.", "rcuk-first-aid") },
         ],
       },
     },

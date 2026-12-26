@@ -6,7 +6,7 @@ import type { Lesson } from "./types";
 export const cardiacArrest: Lesson = {
   id: "compressions",
   slug: "cardiac-arrest",
-  title: { en: "Chest compressions", vi: "Ép tim ngoài lồng ngực" },
+  title: { en: "Chest compressions on an adult", vi: "Ép tim cho người lớn" },
   able: {
     en: "You can recognise that somebody's heart has stopped, call for help and keep the blood moving with your hands until the ambulance takes over.",
     vi: "Bạn nhận ra một người bị ngưng tim, biết gọi cấp cứu và dùng đôi tay giữ cho máu chảy tới khi xe cấp cứu tới thay.",
@@ -93,9 +93,14 @@ export const cardiacArrest: Lesson = {
       name: { en: "Breath", vi: "Nhịp thở" },
       title: { en: "Is he breathing normally?", vi: "Anh ấy thở bình thường không?" },
       line: {
-        en: "He has to lie on his back. Tilt his head back and lift his chin. Look at the chest for up to ten seconds, and listen.",
-        vi: "Phải để anh ấy nằm ngửa. Ngửa đầu anh ấy ra sau rồi nâng cằm lên. Nhìn ngực và lắng nghe, tối đa mười giây.",
+        en: "He has to lie on his back. Put one hand on his forehead and two fingers under his chin, and tilt the head back. Look at the chest for up to ten seconds, and listen.",
+        vi: "Phải để anh ấy nằm ngửa. Một tay đặt lên trán, hai ngón tay nâng cằm, cho đầu ngửa ra sau. Nhìn ngực và lắng nghe, tối đa mười giây.",
         sources: ["sja-cpr", "msd-cpr"],
+      },
+      must: {
+        en: "If there is any doubt, start compressions.",
+        vi: "Hễ còn nghi ngờ thì ép tim ngay.",
+        sources: ["rcuk-bls", "erc-everyone"],
       },
       say: { en: "Tilt the head. Look at the chest, ten seconds at most.", vi: "Ngửa đầu, nâng cằm. Nhìn ngực, tối đa mười giây." },
       why: {
@@ -104,8 +109,8 @@ export const cardiacArrest: Lesson = {
         sources: ["brc-not-breathing"],
       },
       wrong: {
-        en: "Many people see a gasp, one short breath with the mouth open and then nothing, and think that he breathes. Others search for a pulse. If there is any doubt, start compressions.",
-        vi: "Nhiều người thấy thở ngáp cá, tức là lâu lâu mới há miệng hớp một hơi, thì tưởng còn thở nên cứ chờ. Có người lại lo bắt mạch. Hễ còn nghi ngờ thì ép tim ngay.",
+        en: "Many people see a gasp, one short breath with the mouth open and then nothing, and think that he breathes. Others lose time searching for a pulse.",
+        vi: "Nhiều người thấy thở ngáp cá, tức là lâu lâu mới há miệng hớp một hơi, thì tưởng còn thở nên cứ chờ. Có người lại mất thời gian bắt mạch.",
         sources: ["rcuk-bls", "erc-everyone", "skds-cardiac-arrest"],
       },
       picture: "breath",
@@ -166,8 +171,8 @@ export const cardiacArrest: Lesson = {
       name: { en: "Hands", vi: "Đặt tay" },
       title: { en: "Where do the hands go?", vi: "Đặt tay ở đâu?" },
       line: {
-        en: "Pull the hands to the lower half of the breastbone, in the middle of the chest.",
-        vi: "Kéo đôi tay tới giữa ngực, ngay nửa dưới xương ức.",
+        en: "Put your finger or the mouse on the hands in the picture and pull them to the lower half of the breastbone, in the middle of the chest.",
+        vi: "Đặt ngón tay hoặc chuột lên đôi tay trong hình rồi kéo tới giữa ngực, ngay nửa dưới xương ức.",
         sources: ["rcuk-bls"],
       },
       say: { en: "Both hands on the middle of the chest.", vi: "Hai tay chồng lên nhau, đặt giữa ngực." },
@@ -200,6 +205,11 @@ export const cardiacArrest: Lesson = {
         vi: "Hai tay giữ thẳng, vai ở ngay phía trên bàn tay. Kéo nút trượt xuống mức 5 tới 6 cm rồi thả ra hết. Làm đúng ba lần.",
         sources: ["rcuk-bls"],
       },
+      must: {
+        en: "Only for an adult. A child and a baby need breaths first and another depth, and each has a lesson of its own.",
+        vi: "Chỉ dành cho người lớn. Trẻ em và em bé phải được thổi ngạt trước và ép với độ sâu khác, nên có bài học riêng.",
+        sources: ["rcuk-children"],
+      },
       say: { en: "Arms straight. Push deep, then let the chest come up.", vi: "Hai tay thẳng. Ép sâu, rồi để ngực nở lên hết." },
       why: {
         en: "A push sends the blood to the brain. When the chest comes all the way up, the blood flows back to the heart for the next push.",
@@ -230,8 +240,8 @@ export const cardiacArrest: Lesson = {
       name: { en: "Speed", vi: "Tốc độ" },
       title: { en: "How fast?", vi: "Ép nhanh bao nhiêu?" },
       line: {
-        en: "Between 100 and 120 pushes a minute. Push with the button, the space bar or right on his chest, and hold the speed for ten seconds.",
-        vi: "Mỗi phút từ 100 tới 120 lần. Bấm nút, bấm phím cách hoặc nhấn ngay lên ngực anh ấy, rồi giữ tốc độ đó mười giây.",
+        en: "Between 100 and 120 pushes a minute. Push with the button or right on his chest, and hold the speed for ten seconds.",
+        vi: "Mỗi phút từ 100 tới 120 lần. Bấm nút hoặc nhấn ngay lên ngực anh ấy, rồi giữ tốc độ đó mười giây.",
         sources: ["rcuk-bls"],
       },
       say: { en: "Hard and fast. Almost two pushes a second.", vi: "Mạnh và nhanh. Gần hai lần mỗi giây." },

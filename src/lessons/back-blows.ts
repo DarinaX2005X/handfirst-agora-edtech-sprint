@@ -39,11 +39,12 @@ export const backBlows: Lesson = {
       name: text("Cough", "Tiếng ho"),
       title: text("When do you help?", "Khi nào thì giúp?"),
       line: said(
-        "A strong cough often brings the food up by itself. Help only when the cough does not work any more.",
-        "Ho mạnh thì nhiều khi tự tống được miếng đồ ăn ra. Chỉ can thiệp khi ho không còn tác dụng.",
+        "A strong cough often brings the food up by itself. The white arcs beside the mouth are what you hear. Begin with the blows only when the cough does not work any more.",
+        "Ho mạnh thì nhiều khi tự tống được miếng đồ ăn ra. Mấy vạch trắng bên miệng là tiếng bạn nghe được. Chỉ vỗ lưng khi ho không còn tác dụng.",
         "medline-choking",
         "rcuk-first-aid",
       ),
+      must: said("Do not wait for silence. When the cough gets weak, help at once.", "Đừng chờ tới lúc im hẳn. Ho yếu đi là phải giúp liền.", "rcuk-first-aid", "nhi-trung-uong"),
       say: text("Strong cough: let her cough. Weak or silent: help now.", "Còn ho mạnh thì để ho. Ho yếu hoặc không ra tiếng thì giúp liền."),
       wrong: said("Do not hit somebody who still coughs loudly. Stay close and tell him to go on coughing.", "Đừng vỗ lưng người còn đang ho lớn. Đứng sát bên và kêu họ ho tiếp.", "nhi-trung-uong", "msd-choking"),
       picture: "choking-cough",
@@ -89,6 +90,7 @@ export const backBlows: Lesson = {
         "sja-choking",
         "medline-choking",
       ),
+      must: said("A baby under one year is held quite differently: face down on your forearm, the head low. It has a lesson of its own.", "Em bé dưới một tuổi thì giữ khác hẳn: nằm sấp trên cẳng tay, đầu thấp. Có bài học riêng cho em bé.", "rcuk-children", "sja-baby-choking"),
       say: text("One hand on her chest. Bend her well forward.", "Một tay đỡ ngực. Cho cúi hẳn người xuống."),
       picture: "choking-lean",
       task: {
@@ -103,7 +105,7 @@ export const backBlows: Lesson = {
       id: "where",
       name: text("Place", "Chỗ vỗ"),
       title: text("Where do you hit?", "Vỗ vào đâu?"),
-      line: said("Pull the hand to the place between the two shoulder blades. You hit with the heel of the hand, the hard part next to the wrist.", "Kéo bàn tay tới chỗ giữa hai xương bả vai. Vỗ bằng gót bàn tay, tức là phần cứng sát cổ tay.", "rcuk-first-aid", "sja-choking", "brc-choking"),
+      line: said("Put your finger or the mouse on the hand in the picture and pull it to the place between the two shoulder blades. You hit with the heel of the hand, the hard part next to the wrist.", "Đặt ngón tay hoặc chuột lên bàn tay trong hình rồi kéo tới chỗ giữa hai xương bả vai. Vỗ bằng gót bàn tay, tức là phần cứng sát cổ tay.", "rcuk-first-aid", "sja-choking", "brc-choking"),
       say: text("Heel of the hand, between the shoulder blades.", "Gót bàn tay, ngay giữa hai bả vai."),
       picture: "choking-place",
       task: {
@@ -141,13 +143,14 @@ export const backBlows: Lesson = {
       name: text("Next", "Tiếp theo"),
       title: text("It is still stuck", "Vẫn còn kẹt"),
       line: said("The blows did not help. A man from the kitchen has come. What happens now?", "Vỗ rồi mà chưa ra. Có anh trong bếp chạy tới. Giờ làm gì?", "rcuk-first-aid", "msd-choking"),
+      must: said("If she goes limp and no longer reacts, lower her to the ground and begin compressions.", "Nếu chị ấy lả đi, không còn phản ứng, thì đỡ nằm xuống đất và ép tim liền.", "rcuk-first-aid", "brc-choking"),
       say: text("He calls the ambulance. You change to the belly.", "Anh kia gọi cấp cứu. Bạn chuyển qua ép bụng."),
       picture: "choking-next",
       task: {
         kind: "choose",
         options: [
           { text: text("He calls the ambulance", "Nhờ anh ấy gọi cấp cứu"), right: true, say: said("Yes. As soon as there are two of you, one calls. If you are alone, call after the first five blows and five thrusts.", "Đúng. Có hai người thì một người gọi liền. Có một mình thì vỗ năm, ép năm xong rồi gọi.", "msd-choking", "rcuk-first-aid") },
-          { text: text("I go on with five thrusts on the belly", "Tôi chuyển qua ép bụng năm cái"), right: true, say: said("Yes. That is the next lesson. Five blows and five thrusts take turns. Only a baby and a pregnant woman get them on the breastbone and never on the belly.", "Đúng. Đó là bài kế tiếp. Vỗ năm cái, ép năm cái, cứ luân phiên. Riêng em bé và phụ nữ có bầu thì ấn ở xương ức, không bao giờ ép bụng.", "rcuk-first-aid", "sja-choking", "rcuk-questions") },
+          { text: text("I go on with five thrusts on the belly", "Tôi chuyển qua ép bụng năm cái"), right: true, say: said("Yes. That is the next lesson. Five blows and five thrusts take turns. A baby, a pregnant woman and somebody you cannot reach around get them on the breastbone and never on the belly.", "Đúng. Đó là bài kế tiếp. Vỗ năm cái, ép năm cái, cứ luân phiên. Em bé, phụ nữ có bầu và người to quá ôm không hết thì ấn ở xương ức, không ép bụng.", "rcuk-first-aid", "sja-choking", "rcuk-questions", "medline-choking") },
           { text: text("I put a finger into her mouth", "Tôi thò ngón tay vào móc họng"), right: false, say: said("No. A blind finger can push it deeper. Take out only what you can see.", "Không. Không thấy mà móc đại thì có thể đẩy nó xuống sâu hơn. Thấy rõ mới lấy ra.", "rcuk-first-aid", "skds-longan") },
         ],
       },
@@ -179,7 +182,7 @@ export const backBlows: Lesson = {
   ],
   stop: [
     said("As soon as she coughs, speaks or breathes, stop hitting.", "Hễ chị ấy ho được, nói được hay thở được thì ngưng vỗ.", "rcuk-first-aid", "rcuk-children"),
-    said("If five blows do not help, change to five thrusts on the belly. For a baby and a pregnant woman they go on the breastbone.", "Vỗ năm cái không ra thì chuyển qua ép bụng năm cái. Với em bé và phụ nữ có bầu thì ấn ở xương ức.", "rcuk-first-aid", "rcuk-children", "rcuk-questions"),
+    said("If five blows do not help, change to five thrusts on the belly. For a baby, a pregnant woman and somebody you cannot reach around they go on the breastbone.", "Vỗ năm cái không ra thì chuyển qua ép bụng năm cái. Với em bé, phụ nữ có bầu và người to quá ôm không hết thì ấn ở xương ức.", "rcuk-first-aid", "rcuk-children", "rcuk-questions"),
     said("If she goes limp and no longer reacts, lower her to the ground, make sure the ambulance is called and begin compressions.", "Nếu chị ấy lả đi, không còn phản ứng, thì đỡ nằm xuống đất, coi lại đã gọi cấp cứu chưa, rồi bắt đầu ép tim.", "rcuk-first-aid", "brc-choking"),
     said("If she goes on coughing afterwards, swallows badly or still feels something in the throat, she has to see a doctor. A piece may still be inside.", "Ra rồi mà chị ấy còn ho hoài, nuốt khó hay thấy vướng trong cổ thì phải đi bác sĩ. Có thể còn sót một miếng bên trong.", "ifrc-first-aid", "skds-choking"),
   ],

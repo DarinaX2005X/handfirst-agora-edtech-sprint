@@ -30,7 +30,7 @@ describe("the short checks", () => {
   it("end with something for the hands or the voice", () => {
     for (const c of CHECKS) {
       const { do: act } = c.then;
-      if (act.with === "doll" || act.with === "person" || act.with === "voice") continue;
+      if (act.with === "doll" || act.with === "person" || act.with === "voice" || act.with === "cushion") continue;
       expect(PRACTICES, c.id).toHaveProperty(act.with);
     }
   });

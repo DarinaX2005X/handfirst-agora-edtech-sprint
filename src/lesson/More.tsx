@@ -13,24 +13,33 @@ export function More({ lesson }: { lesson: Lesson }) {
   return (
     <section className={styles.more} aria-labelledby="more-title">
       <h2 id="more-title">{t.title}</h2>
-      {advice.length > 0 && (
-        <>
-          <h3>{t.advice}</h3>
-          <p className={styles.think}>{t.think}</p>
-          <ul className={styles.advice}>
-            {advice.map((a) => (
-              <li key={a.id}>
-                <details>
-                  <summary>{text(a.shout)}</summary>
-                  <strong>{text(a.reply)}</strong>
-                  <div>{text(a.why)}</div>
-                  <SourceLine of={a.why.sources} />
-                </details>
+      {/* When to stop and who needs something else come first: somebody in a hurry reads only the top. */}
+      <div className={styles.halves}>
+        <div>
+          <h3>{t.stop}</h3>
+          <ul className={styles.plain}>
+            {stop.map((s) => (
+              <li key={s.en}>
+                {text(s)}
+                <SourceLine of={s.sources} />
               </li>
             ))}
           </ul>
-        </>
-      )}
+        </div>
+        {signs.length > 0 && (
+          <div>
+            <h3>{t.signs}</h3>
+            <ul className={styles.plain}>
+              {signs.map((s) => (
+                <li key={s.text.en}>
+                  {text(s.text)}
+                  <SourceLine of={s.text.sources} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
       {others.length > 0 && (
         <>
           <h3>{t.others}</h3>
@@ -47,32 +56,26 @@ export function More({ lesson }: { lesson: Lesson }) {
           </dl>
         </>
       )}
-      <div className={styles.halves}>
-        {signs.length > 0 && (
-          <div>
-            <h3>{t.signs}</h3>
-            <ul className={styles.plain}>
-              {signs.map((s) => (
-                <li key={s.text.en}>
-                  {text(s.text)}
-                  <SourceLine of={s.text.sources} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <div>
-          <h3>{t.stop}</h3>
-          <ul className={styles.plain}>
-            {stop.map((s) => (
-              <li key={s.en}>
-                {text(s)}
-                <SourceLine of={s.sources} />
+      {advice.length > 0 && (
+        <>
+          <h3>{t.advice}</h3>
+          <p className={styles.think}>{t.think}</p>
+          <ul className={styles.advice}>
+            {advice.map((a) => (
+              <li key={a.id}>
+                <details>
+                  <summary>
+                    <b>{t.wrong}</b> {text(a.shout)}
+                  </summary>
+                  <strong>{text(a.reply)}</strong>
+                  <div>{text(a.why)}</div>
+                  <SourceLine of={a.why.sources} />
+                </details>
               </li>
             ))}
           </ul>
-        </div>
-      </div>
+        </>
+      )}
     </section>
   );
 }

@@ -121,14 +121,14 @@ export const CHILDREN: Check[] = [
   {
     id: "alone-with-baby",
     topic: "baby-compressions",
-    story: text("You are alone with the baby on the third floor. It does not react. Your phone is charging in the kitchen.", "Bạn ở nhà một mình với em bé, trên lầu ba. Bé không phản ứng. Điện thoại đang sạc dưới bếp."),
-    question: text("How do you get to the phone?", "Lấy điện thoại bằng cách nào?"),
+    story: text("You are alone with the baby on the third floor. It does not react and does not breathe. Your phone is charging downstairs in the kitchen.", "Bạn ở nhà một mình với em bé, trên lầu ba. Bé không phản ứng, không thở. Điện thoại đang sạc dưới bếp."),
+    question: text("What do you do first?", "Bạn làm gì trước?"),
     answers: [
-      { text: text("Lay the baby down safely and run", "Đặt bé nằm yên rồi chạy đi lấy"), right: false, say: said("Do not leave it alone. It is light, take it with you.", "Đừng để bé một mình. Bé nhẹ mà, bế theo luôn.", "sja-baby-cpr") },
-      { text: text("Carry the baby with me and put the phone on speaker", "Bế bé theo rồi bật loa ngoài"), right: true, say: said("Yes. On the kitchen table you have a firm place and both hands free.", "Đúng. Trên bàn bếp vừa có chỗ cứng vừa rảnh hai tay.", "sja-baby-cpr", "rcuk-children") },
-      { text: text("Shout from the window until somebody comes", "Mở cửa sổ la tới khi có người qua"), right: false, say: said("Shout too, but do not wait for it. Call right away.", "Cứ la, nhưng đừng đứng chờ. Gọi cấp cứu liền.", "rcuk-children") },
+      { text: text("Lay the baby down safely and run for the phone", "Đặt bé nằm yên rồi chạy đi lấy điện thoại"), right: false, say: said("First it needs air and one minute of pushing. And do not leave it alone, take it with you.", "Bé cần không khí và một phút ép tim trước đã. Và đừng để bé một mình, bế theo luôn.", "sja-baby-cpr", "rcuk-children") },
+      { text: text("Five breaths and one minute of pushing, then with the baby to the phone", "Thổi năm hơi, ép một phút, rồi bế bé đi lấy điện thoại"), right: true, say: said("Yes. This order is only for somebody alone, and only without a phone within reach.", "Đúng. Thứ tự này chỉ dành cho lúc có một mình và không có điện thoại trong tầm tay.", "sja-baby-cpr", "rcuk-children") },
+      { text: text("Shout from the window until somebody comes", "Mở cửa sổ la tới khi có người qua"), right: false, say: said("Shout too, but do not wait for it. The baby needs air now.", "Cứ la, nhưng đừng đứng chờ. Bé cần không khí ngay.", "rcuk-children") },
     ],
-    then: { story: text("The baby lies on the kitchen table. Five breaths are done.", "Bé nằm trên bàn bếp. Đã thổi năm hơi."), do: baby(30, "Push for thirty seconds with two thumbs.", "Ép bằng hai ngón cái ba mươi giây.") },
+    then: { story: text("The baby lies on the floor. Five breaths are done.", "Bé nằm trên sàn. Đã thổi năm hơi."), do: baby(60, "Push for one minute with two thumbs.", "Ép bằng hai ngón cái một phút.") },
   },
   {
     id: "first-cry",

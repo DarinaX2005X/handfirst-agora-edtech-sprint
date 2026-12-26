@@ -193,7 +193,7 @@ export const recoveryPosition: Lesson = {
     { fact: "more", say: text("I stay with him and watch his breathing.", "Tôi ở lại canh nhịp thở cho anh ấy.") },
   ],
   others: [
-    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Onto her left side. Kneel at her left, then she rolls the right way.", "Cho nằm nghiêng bên trái. Bạn quỳ ở bên trái chị ấy thì lật qua là đúng bên.", "who-first-aid", "ifrc-first-aid") },
+    { who: text("A pregnant woman", "Phụ nữ mang thai"), text: said("Onto her left side. Kneel at her left and roll her towards you.", "Cho nằm nghiêng bên trái. Bạn quỳ ở bên trái chị ấy rồi lật về phía mình.", "who-first-aid", "ifrc-first-aid") },
     { who: text("A baby", "Em bé dưới một tuổi"), text: said("Hold it in your arms with the head tilted downwards.", "Bế bé trên tay, để đầu chúc xuống.", "sja-baby-recovery") },
     { who: text("Somebody who fell or was hit by a car", "Người té từ trên cao hoặc bị xe đụng"), text: said("While he breathes freely, leave him as he lies and hold the head still. If he vomits or cannot get air, turn him at once, even if you are alone: the airway comes before the neck. Keep the head, the neck and the back in one line, best with a second helper at the head.", "Còn thở dễ dàng thì để yên và giữ đầu đừng cho xoay. Bị ói hoặc nghẹt thở thì lật liền, dù chỉ có một mình: đường thở quan trọng hơn cái cổ. Giữ đầu, cổ, lưng thẳng một đường, tốt nhất có thêm một người giữ đầu.", "sja-recovery", "rcuk-first-aid", "medline-unconscious", "anzcor-spine") },
     { who: text("If the ambulance takes long", "Nếu chờ xe cấp cứu lâu"), text: said("After thirty minutes roll him onto the other side.", "Sau ba mươi phút thì lật qua bên kia.", "sja-recovery") },

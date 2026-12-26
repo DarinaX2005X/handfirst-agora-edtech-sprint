@@ -18,17 +18,17 @@ export const babyChoking: Lesson = {
       name: text("Sound", "Tiếng khóc"),
       title: text("Can the baby still cry?", "Bé còn khóc được không?"),
       line: said(
-        "The baby was eating, and something went down the wrong way. Listen and look: does the baby get air?",
-        "Bé đang ăn thì bị sặc. Lắng nghe và nhìn: bé còn thở được không?",
+        "The baby was eating, and something went down the wrong way. The white arcs beside its head are what you hear. Do you begin with blows on the back, or do you let it cough?",
+        "Bé đang ăn thì bị sặc. Mấy vạch trắng bên đầu bé là tiếng bạn nghe được. Bạn vỗ lưng liền hay để bé tự ho?",
         "sja-baby-choking",
         "nhi-trung-uong",
       ),
+      must: said("Do not wait until it is quite silent. When the cough or the cry gets weak, help at once.", "Đừng chờ tới lúc bé im hẳn. Tiếng ho hay tiếng khóc yếu đi là phải giúp liền.", "rcuk-children", "nhi-trung-uong", "skds-parents"),
       say: text("Loud cough or cry: wait. Weak or silent: help now.", "Ho to, khóc to thì chờ. Ho yếu, khóc yếu hoặc im bặt thì giúp liền."),
-      wrong: said("Do not wait until it is quite silent. When the cough or the cry gets weak, help at once.", "Đừng chờ tới lúc bé im hẳn. Tiếng ho hay tiếng khóc yếu đi là phải giúp liền.", "rcuk-children", "nhi-trung-uong", "skds-parents"),
       picture: "baby-choking-found",
       task: {
         kind: "react",
-        act: text("Take the baby up", "Bế bé lên"),
+        act: text("Begin with the blows", "Vỗ lưng liền"),
         rounds: [
           {
             show: "coughs",
@@ -39,7 +39,7 @@ export const babyChoking: Lesson = {
           {
             show: "silent",
             press: true,
-            right: said("Now. The mouth is open and nothing comes out, no cry and no cough.", "Đúng lúc. Miệng há ra mà không khóc, không ho được.", "sja-baby-choking", "rcuk-children"),
+            right: said("Now. The mouth is open and nothing comes out, no cry and no cough. Take the baby up and begin.", "Đúng lúc. Miệng há ra mà không khóc, không ho được. Bế bé lên và làm liền.", "sja-baby-choking", "rcuk-children"),
             wrong: said("The mouth was open and no sound came. A baby that cannot cry or cough gets no air.", "Miệng bé há ra mà không có tiếng nào. Bé không khóc, không ho được là không thở được.", "sja-baby-choking", "rcuk-children"),
           },
           {
@@ -79,8 +79,8 @@ export const babyChoking: Lesson = {
         "rcuk-children",
         "nhi-trung-uong",
       ),
+      must: said("Hold the bone of the jaw. Mouth and nose stay free, and your fingers must not press on the throat.", "Đỡ ở xương hàm. Miệng và mũi bé phải để trống, ngón tay không được ấn vào cổ.", "nhi-trung-uong", "rcuk-children"),
       say: text("Face down on your forearm, the head lower than the chest.", "Nằm sấp trên cẳng tay, đầu thấp hơn ngực."),
-      wrong: said("Hold the bone of the jaw. Your fingers must not press on the throat.", "Đỡ ở xương hàm. Đừng để ngón tay ấn vào cổ bé.", "nhi-trung-uong", "rcuk-children"),
       picture: "baby-face-down",
       task: {
         kind: "act",
@@ -142,6 +142,7 @@ export const babyChoking: Lesson = {
         "rcuk-children",
         "sja-baby-choking",
       ),
+      must: said("Never press on the belly of a baby.", "Tuyệt đối không ép bụng em bé.", "skds-parents", "brc-choking"),
       say: text("Two thumbs on the breastbone. Five sharp pushes.", "Hai ngón cái trên xương ức. Ấn mạnh năm cái."),
       why: said(
         "It is the same place as for compressions, only sharper and slower, about one push a second. In Vietnam many still teach two fingers, and in Korea it is the heel of one hand. The British guideline of 2025 takes the thumbs.",
@@ -151,14 +152,13 @@ export const babyChoking: Lesson = {
         "sja-baby-choking",
         "korea-children",
       ),
-      wrong: said("Never press on the belly of a baby.", "Tuyệt đối không ép bụng em bé.", "skds-parents", "brc-choking"),
       picture: "baby-pushes",
       task: {
         kind: "strike",
         act: text("Push", "Ấn"),
         times: 5,
         fast: text("That was too quick. Let the chest come up first.", "Nhanh quá. Để ngực nở lên trước đã."),
-        done: said("Five pushes. If it is still stuck, turn the baby face down again.", "Đủ năm cái. Còn kẹt thì lật bé nằm sấp trở lại.", "rcuk-children"),
+        done: said("Five pushes. Is it still stuck and nobody has called? Then call now, with the baby in your arms and the phone on speaker, and turn it face down again.", "Đủ năm cái. Còn kẹt mà chưa ai gọi cấp cứu thì gọi liền, bế bé trên tay, bật loa ngoài, rồi lật bé nằm sấp trở lại.", "rcuk-children", "sja-baby-choking"),
       },
     },
     // The baby lies limp on the thighs, the arms hang down. A phone with a lit screen lies on the table.
@@ -172,7 +172,7 @@ export const babyChoking: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Five breaths, then compressions with two thumbs", "Thổi năm hơi, rồi ép tim bằng hai ngón cái"), right: true, say: said("Yes, at once, on something firm. If no air goes in after five tries, push all the same, that can drive the thing out. And the ambulance has to be called by now.", "Đúng, làm liền, đặt bé trên chỗ cứng. Thử đủ năm lần mà hơi không vào thì vẫn ép tim, vì ép có thể đẩy vật đó ra. Và tới lúc này phải gọi cấp cứu rồi.", "rcuk-children", "sja-baby-cpr", "erc-everyone") },
+          { text: text("Five breaths, then compressions with two thumbs", "Thổi năm hơi, rồi ép tim bằng hai ngón cái"), right: true, say: said("Yes, at once. Lay the baby on something firm, open the mouth and take out what you can see. Then five breaths. If no air goes in, push all the same, that can drive the thing out. And the ambulance has to be called by now.", "Đúng, làm liền. Đặt bé lên chỗ cứng, mở miệng ra coi, thấy gì thì lấy ra. Rồi thổi năm hơi. Hơi không vào thì vẫn ép tim, vì ép có thể đẩy vật đó ra. Và tới lúc này phải gọi cấp cứu rồi.", "rcuk-children", "sja-baby-cpr", "erc-everyone") },
           { text: text("Go on with blows on the back", "Vỗ lưng tiếp"), right: false, say: said("No. Blows and pushes are for a baby that is awake.", "Không. Vỗ lưng, ấn ngực chỉ dành cho bé còn tỉnh.", "rcuk-children") },
           { text: text("Shake the baby awake", "Lắc cho bé tỉnh"), right: false, say: said("No. Never shake a baby.", "Không. Đừng bao giờ lắc em bé.", "skds-parents") },
         ],
@@ -184,7 +184,7 @@ export const babyChoking: Lesson = {
       name: text("Order", "Thứ tự"),
       title: text("Put it in order", "Xếp lại cho đúng"),
       line: said("You go round like this until the baby cries, coughs or breathes.", "Bạn làm vòng này tới khi bé khóc, ho hay thở được.", "rcuk-children", "sja-baby-choking"),
-      say: text("Five blows, turn, five pushes, turn, and again.", "Vỗ năm, lật, ấn năm, lật, rồi làm lại."),
+      say: text("Five blows, turn, five pushes, call, turn, and again.", "Vỗ năm, lật, ấn năm, gọi cấp cứu, lật, rồi làm lại."),
       picture: "baby-choking-round",
       task: {
         kind: "order",
@@ -193,6 +193,7 @@ export const babyChoking: Lesson = {
           text("Five blows on the back", "Vỗ lưng năm cái"),
           text("Turn it over and look into the mouth", "Lật ngửa, nhìn vào miệng"),
           text("Five pushes with the thumbs", "Ấn ngực năm cái bằng ngón cái"),
+          text("Nobody has called yet: call now, on speaker", "Chưa ai gọi cấp cứu thì gọi liền, bật loa ngoài"),
           text("Face down again", "Lật sấp trở lại"),
         ],
         slip: text("Something has to come before that.", "Trước bước đó còn thiếu một bước."),

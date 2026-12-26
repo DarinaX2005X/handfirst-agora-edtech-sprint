@@ -20,7 +20,10 @@ export interface Check {
   then: { story: Text; do: Do };
 }
 
-/** The doing. With a practice the camera counts, otherwise the learner does it on a doll, with a person or aloud. */
+/**
+ * The doing. With a practice the camera counts. Otherwise the learner does it on a doll, with a person, aloud,
+ * or on a cushion in a way for which there is no practice: then no button may lead to another movement.
+ */
 export type Do =
   | { with: PracticeId; seconds?: number; times?: number; say: Text }
-  | { with: "doll" | "person" | "voice"; say: Text };
+  | { with: "doll" | "person" | "voice" | "cushion"; say: Text };

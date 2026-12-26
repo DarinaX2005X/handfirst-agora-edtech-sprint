@@ -71,6 +71,16 @@
   }
 }
 
+/* The answer is what has to stay in the memory, so the shout is the quieter one. */
+.advice summary {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.advice summary b {
+  font-weight: 750;
+}
+
 .advice strong {
   margin: 9px 0 10px auto;
   border-radius: 20px 20px 4px 20px;

@@ -8,6 +8,7 @@ import type { AnswerCode, Finding, PracticeResult } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { Beats } from "@/ui/Beats";
 import { useDecimal, useText, useWords } from "@/words";
+import { unit } from "@/words/count";
 import { useSay } from "@/words/say";
 import { Way } from "@/words/way";
 import styles from "./Result.module.css";
@@ -26,7 +27,7 @@ export function Result({ result, example, again, back }: Props) {
   const say = useSay();
   const t = words.practice;
   const r = t.result;
-  const told = after(result, example);
+  const told = after(result);
   const [before, setBefore] = useState<Run | null>(null);
   /** The run as it was kept. A practice the site only leads is kept once the question is answered. */
   const [run, setRun] = useState<Run | null>(null);
@@ -58,7 +59,7 @@ export function Result({ result, example, again, back }: Props) {
         <dl className={styles.main}>
           {numbers.map((f) => (
             <div key={f.id}>
-              <dt>{f.id === "count" ? words.board.counted[result.practice] : f.id === "rate" ? words.pace.unit : say.finding[f.id]}</dt>
+              <dt>{f.id === "count" ? unit(Math.round(f.value ?? 0), words.board.counted[result.practice]) : f.id === "rate" ? words.pace.unit : say.finding[f.id]}</dt>
               <dd>
                 <Value f={f} />
               </dd>

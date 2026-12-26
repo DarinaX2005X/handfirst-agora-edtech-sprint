@@ -118,6 +118,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
                 {say(step.title)}
               </h1>
               <p className={styles.line}>{say(step.line)}</p>
+              {step.must && <p className={styles.must}>{say(step.must)}</p>}
             </div>
             <div className={styles.do}>
               <Task task={step.task} picture={step.picture} done={finish} />
@@ -133,7 +134,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
               <Aloud said={step.line} />
               {step.line.sources.length > 0 && (
                 <div className={styles.source}>
-                  <SourceLine of={step.line.sources} />
+                  <SourceLine of={step.must ? [...new Set([...step.line.sources, ...step.must.sources])] : step.line.sources} />
                 </div>
               )}
             </div>
@@ -163,8 +164,13 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
           <Action tone={ready ? "shirt" : "floor"} onClick={() => go(at + 1)}>
             {at === 0 && step?.task.kind === "look" ? t.begin : ready ? t.next : t.skip}
           </Action>
-        ) : (
+        ) : covered ? (
           <span />
+        ) : (
+          // The page goes on below the practice, and nothing else says so.
+          <Action tone="floor" onClick={() => document.getElementById("more-title")?.scrollIntoView({ behavior: stillWanted() ? "auto" : "smooth" })}>
+            {words.more.stop}
+          </Action>
         )}
       </nav>
       {!step && !covered && <More lesson={lesson} />}
