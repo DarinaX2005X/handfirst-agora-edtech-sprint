@@ -26,6 +26,7 @@
   align-items: center;
   gap: 24px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .bar > div a {
@@ -39,9 +40,25 @@
   }
 }
 
-/* On a phone the sign alone leads home. */
+/* On a phone the sign alone leads home, and four entries stand in one line. */
 @media (max-width: 480px) {
+  .bar,
+  .bar > div {
+    gap: 16px;
+  }
+
   .home span {
     display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .bar,
+  .bar > div {
+    gap: 11px;
+  }
+
+  .bar > div {
+    font-size: 0.875rem;
   }
 }

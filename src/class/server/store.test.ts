@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -259,6 +259,14 @@ describe("which place it is", () => {
     setStore(null);
     vi.stubEnv("VERCEL", "1");
     expect(() => theStore()).toThrow(Nowhere);
+  });
+
+  it("opens again with the next question when it could not be opened before", async () => {
+    const folder = path.join(await mkdtemp(path.join(tmpdir(), "handfirst-later-")), "later");
+    const late = openStore(`file:${path.join(folder, "classes.db").replaceAll("\\", "/")}`);
+    await expect(late.get("g:x")).rejects.toThrow();
+    await mkdir(folder);
+    expect(await late.put("g:x", 0, "a", Date.now() + DAY)).toBe(true);
   });
 
   it("does not repeat an address that nobody can read", async () => {

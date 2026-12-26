@@ -136,13 +136,13 @@ const PATIENCE = 6000;
 export function openStore(url: string, authToken?: string): Store {
   let client: Promise<Client> | null = null;
   const open = async (): Promise<Client> => {
+    if (/^file:/.test(url)) {
+      // Several copies of the server may write into the same file. Each waits for its turn, and readers stop nobody.
+      const file = (await import("@libsql/client/sqlite3")).createClient({ url, timeout: 5000, concurrency: 1 });
+      await file.execute("PRAGMA journal_mode = WAL");
+      return file;
+    }
     try {
-      if (/^file:/.test(url)) {
-        // Several copies of the server may write into the same file. Each waits for its turn, and readers stop nobody.
-        const file = (await import("@libsql/client/sqlite3")).createClient({ url, timeout: 5000, concurrency: 1 });
-        await file.execute("PRAGMA journal_mode = WAL");
-        return file;
-      }
       const { createClient } = await import("@libsql/client/http");
       return createClient({ url, authToken, fetch: (to: Request | string, more?: RequestInit) => fetch(to, { ...more, cache: "no-store", signal: AbortSignal.timeout(PATIENCE) }) });
     } catch {
@@ -150,7 +150,16 @@ export function openStore(url: string, authToken?: string): Store {
       throw new Nowhere("TURSO_DATABASE_URL is not the address of a database");
     }
   };
-  return sqlStore(asking(() => (client ??= open())));
+  return sqlStore(
+    asking(() => {
+      // What could not be opened now is opened anew with the next question.
+      client ??= open().catch((e) => {
+        client = null;
+        throw e;
+      });
+      return client;
+    }),
+  );
 }
 
 /** Vercel puts the name of a connection in front of both when somebody gives it one. */
