@@ -1,7 +1,7 @@
 "use client";
 
 import { NUMBERS } from "@/data/numbers";
-import { lessonAt } from "@/data/open";
+import { CLASSES_OPEN, lessonAt } from "@/data/open";
 import { SKILLS } from "@/data/skills";
 import { useWords } from "@/words";
 import { Way } from "@/words/way";
@@ -52,12 +52,16 @@ export function Footer() {
           <li>
             <Way href="/progress">{words.progress.link}</Way>
           </li>
-          <li>
-            <Way href="/together">{t.together}</Way>
-          </li>
-          <li>
-            <Way href="/trainers">{t.trainers}</Way>
-          </li>
+          {CLASSES_OPEN && (
+            <>
+              <li>
+                <Way href="/together">{t.together}</Way>
+              </li>
+              <li>
+                <Way href="/trainers">{t.trainers}</Way>
+              </li>
+            </>
+          )}
         </ul>
       </nav>
       <div>

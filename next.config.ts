@@ -1,5 +1,38 @@
 import type { NextConfig } from "next";
 
+/** While developing, the tools of Next evaluate code and keep a line open to the browser. A build for visitors allows neither. */
+const developing = process.env.NODE_ENV === "development";
+
+/**
+ * Sent with every page. No other site may show Handfirst in a frame, where it could take over the permission
+ * for the camera, and the page may load and send only to its own address.
+ */
+const SAFE = [
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:${developing ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "media-src 'self' blob:",
+      "font-src 'self' data:",
+      `connect-src 'self' blob: data:${developing ? " ws:" : ""}`,
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; "),
+  },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(self), microphone=(self), accelerometer=(self), gyroscope=(self), geolocation=(), display-capture=(), payment=(), usb=()",
+  },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+];
+
 const config: NextConfig = {
   // A second folder lets a new build be made while the last one is still being shown.
   distDir: process.env.HANDFIRST_DIST ?? ".next",
@@ -12,6 +45,7 @@ const config: NextConfig = {
   experimental: { optimisticRouting: false },
   // Figures carry a version in their address, so a second visit takes them from the browser.
   headers: async () => [
+    { source: "/:path*", headers: SAFE },
     { source: "/figures/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
   ],
   // Every page lies under its language (src/app/[lang]). English is shown at the plain address.
