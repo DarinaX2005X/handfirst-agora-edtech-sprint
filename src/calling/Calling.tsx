@@ -139,7 +139,13 @@ function OneCall({ situation, country, choose, waiting, full, again, other, chil
           <p className={styles.number} data-small={stage !== "ringing" || undefined} data-long={number.length > 3 || undefined}>
             {number}
           </p>
-          <p className={styles.state}>{stage === "ringing" ? t.notDialled : stage === "talking" ? t.speaker : t.over}</p>
+          {stage === "talking" ? (
+            <button type="button" className={styles.speaker} aria-pressed={!state.muted} onClick={() => talk.mute(!state.muted)}>
+              {state.muted ? t.speakerOff : t.speaker}
+            </button>
+          ) : (
+            <p className={styles.state}>{stage === "ringing" ? t.notDialled : t.over}</p>
+          )}
           {stage === "ringing" && choose && <Where country={country} choose={choose} />}
           {stage === "talking" && (
             <p className={styles.line} aria-live="polite" data-much={(call.now?.text.length ?? 0) > 120 || undefined}>

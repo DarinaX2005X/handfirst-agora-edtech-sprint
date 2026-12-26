@@ -18,6 +18,7 @@ import { CameraSession } from "./camera";
 import { Led } from "./Led";
 import styles from "./Practice.module.css";
 import { Result } from "./Result";
+import { voice } from "@/voice";
 import { Sheet } from "./Sheet";
 import { Square } from "./Square";
 
@@ -45,7 +46,10 @@ export function Practice({ lesson, id, onCover }: { lesson: Lesson; id: Practice
   const back = useCallback(() => setMode(null), []);
   /** Only ever called by a press: this is where the camera goes on. */
   const pick: Pick = (way) => {
-    if (way !== "example") wakeSound();
+    if (way !== "example") {
+      wakeSound();
+      voice().unlock();
+    }
     setMode(way === "camera" ? { way, session: CameraSession.open(id) } : { way });
   };
   if (!mode) return <Choice lesson={lesson} id={id} pick={pick} />;
@@ -134,7 +138,7 @@ export function AtHome({ lesson }: { lesson: Lesson }) {
   const t = useWords().practice;
   const text = useText();
   return (
-    <div className={styles.choice}>
+    <div className={styles.choice} data-home="">
       <h1>{t.title}</h1>
       <p>{text(lesson.home.prepare)}</p>
       <ul className={styles.things}>

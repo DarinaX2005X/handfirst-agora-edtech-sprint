@@ -47,6 +47,8 @@ const config: NextConfig = {
   headers: async () => [
     { source: "/:path*", headers: SAFE },
     { source: "/figures/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    // A recording is named after its words. The lists beside them have no such name and are asked for every time.
+    { source: "/voice/:lang/:file", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
   ],
   // Every page lies under its language (src/app/[lang]). English is shown at the plain address.
   redirects: async () => [{ source: "/en/:path*", destination: "/:path*", permanent: true }],

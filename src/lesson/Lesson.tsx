@@ -16,6 +16,7 @@ import { SourceLine } from "@/ui/SourceLine";
 import { useText, useWords } from "@/words";
 import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
+import { Aloud } from "./Aloud";
 import { More } from "./More";
 import { AtHome, Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
@@ -128,9 +129,8 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
                   {step.why && <p>{say(step.why)}</p>}
                   {step.wrong && <p>{say(step.wrong)}</p>}
                 </details>
-              ) : (
-                <span />
-              )}
+              ) : null}
+              <Aloud said={step.line} />
               {step.line.sources.length > 0 && (
                 <div className={styles.source}>
                   <SourceLine of={step.line.sources} />

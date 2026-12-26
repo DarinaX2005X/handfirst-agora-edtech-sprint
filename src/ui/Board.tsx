@@ -8,6 +8,7 @@ import { useSay } from "@/words/say";
 import { Beats } from "./Beats";
 import styles from "./Board.module.css";
 import { Pace } from "./Pace";
+import { useCoach } from "./useCoach";
 
 type Props = {
   practice: Practice;
@@ -62,6 +63,8 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
   const step = seen && state.step ? say.step[state.step] : state.stage === "ready" ? words.practice.ready : null;
   const alert = trouble ? say.trouble[trouble] : (hint ?? step);
   const calm = !trouble && (!hint || state.hint === "good-rhythm");
+  // The recordings are named after whole sentences, and a hint on the screen has no full stop.
+  useCoach(trouble ? say.trouble[trouble] : hint ? `${hint}.` : null, state.hint === "good-rhythm", loud);
 
   return (
     <div className={styles.board}>

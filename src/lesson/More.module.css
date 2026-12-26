@@ -9,8 +9,12 @@
 }
 
 .more h3 {
-  margin: 38px 0 14px;
-  font-size: 1.625rem;
+  margin: 52px 0 14px;
+  font-size: clamp(1.625rem, 2.2vw, 2.125rem);
+}
+
+.more h2 + h3 {
+  margin-top: 26px;
 }
 
 .more p {
@@ -19,21 +23,112 @@
   opacity: 0.75;
 }
 
-.halves {
+.more .think {
+  margin: 0 0 18px;
+  font-size: 1.1875rem;
+  opacity: 1;
+}
+
+/* Somebody shouts. First one thinks of an answer, then it opens. */
+.advice {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 clamp(32px, 5vw, 88px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+  gap: 16px clamp(28px, 3vw, 52px);
+}
+
+.advice summary,
+.advice strong {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 92%;
+  padding: 12px 22px 14px;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.advice summary {
+  border-radius: 20px 20px 20px 4px;
+  background: var(--fruit);
+  cursor: pointer;
+  list-style: none;
+  transform-origin: 0 100%;
+  transition: transform 0.35s var(--spring);
+}
+
+.advice summary::-webkit-details-marker {
+  display: none;
+}
+
+.advice summary:active {
+  transform: scale(0.97, 0.9);
+}
+
+@media (hover: hover) {
+  .advice details:not([open]) summary:hover {
+    transform: scale(1.035);
+  }
+}
+
+.advice strong {
+  margin: 9px 0 10px auto;
+  border-radius: 20px 20px 4px 20px;
+  background: var(--floor);
+  color: var(--paper);
+  transform-origin: 100% 100%;
+}
+
+.advice summary::after,
+.advice strong::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 22px;
+  height: 18px;
+  background: inherit;
+}
+
+.advice summary::after {
+  left: -11px;
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.advice strong::after {
+  right: -11px;
+  clip-path: polygon(0 0, 50% 0, 100% 100%, 0 100%);
+}
+
+.advice details[open] strong {
+  animation: answer 0.45s var(--spring);
+}
+
+@keyframes answer {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.advice div {
+  line-height: 1.44;
+}
+
+.advice details[open] {
+  padding-bottom: 14px;
 }
 
 .others {
-  display: grid;
-  gap: 10px;
+  columns: 3 19rem;
+  column-gap: 14px;
 }
 
 .others > div {
+  margin-bottom: 14px;
   padding: 16px 22px 18px;
   border-radius: 18px;
   background: var(--paper-deep);
+  break-inside: avoid;
 }
 
 .others dt {
@@ -47,76 +142,20 @@
   line-height: 1.44;
 }
 
-/* Somebody shouts, and you know what to answer. */
-.advice {
+.halves {
   display: grid;
-  gap: 26px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 clamp(32px, 5vw, 88px);
 }
 
-.advice li {
-  display: grid;
-  gap: 8px;
-}
-
-.advice q {
-  position: relative;
-  width: fit-content;
-  max-width: 88%;
-  padding: 12px 22px 14px;
-  border-radius: 20px 20px 20px 4px;
-  background: var(--fruit);
-  font-size: 1.1875rem;
-  font-weight: 650;
-  line-height: 1.3;
-  quotes: none;
-}
-
-.advice q + q {
-  justify-self: end;
-  border-radius: 20px 20px 4px 20px;
-  background: var(--floor);
-  color: var(--paper);
-}
-
-.advice q::after {
-  content: "";
-  position: absolute;
-  left: -11px;
-  bottom: 0;
-  width: 22px;
-  height: 18px;
-  background: inherit;
-  clip-path: polygon(50% 0, 100% 0, 100% 100%, 0 100%);
-}
-
-.advice q + q::after {
-  right: -11px;
-  left: auto;
-  clip-path: polygon(0 0, 50% 0, 100% 100%, 0 100%);
-}
-
-.advice div {
-  line-height: 1.44;
-}
-
-.plain,
-.signs {
+.plain {
   display: grid;
   gap: 14px;
   line-height: 1.46;
 }
 
-.signs {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 14px 34px;
-}
-
 @media (max-width: 860px) {
   .more {
     padding: 48px var(--edge) 64px;
-  }
-
-  .halves {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

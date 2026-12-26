@@ -241,6 +241,26 @@
   color: var(--leaf);
 }
 
+/* As on a real phone: the voice comes through the speaker, and one press turns it off. */
+.speaker {
+  justify-self: center;
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border-radius: 12px;
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.speaker[aria-pressed="true"] {
+  background: var(--leaf);
+  color: var(--ink);
+  text-decoration: none;
+}
+
 .line {
   align-self: center;
   overflow-y: auto;

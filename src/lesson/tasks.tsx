@@ -350,20 +350,24 @@ function Speed({ task, done }: Of<"pace">) {
             {Math.floor(held)} {words.lesson.seconds}
           </span>
         </div>
-        <Action
-          tone="paper"
-          size="large"
-          wide
-          onPointerDown={down}
-          onKeyDown={(e) => {
-            if ((e.code === "Space" || e.code === "Enter") && !e.repeat) down();
-          }}
-          onKeyUp={up}
-        >
-          {words.hero.push}
-        </Action>
+        {/* The answer takes the place of the button, so that nothing moves and nothing sinks below the bar. */}
+        {over ? (
+          <Said>{say(task.done)}</Said>
+        ) : (
+          <Action
+            tone="paper"
+            size="large"
+            wide
+            onPointerDown={down}
+            onKeyDown={(e) => {
+              if ((e.code === "Space" || e.code === "Enter") && !e.repeat) down();
+            }}
+            onKeyUp={up}
+          >
+            {words.hero.push}
+          </Action>
+        )}
       </div>
-      {over && <Said>{say(task.done)}</Said>}
     </>
   );
 }
@@ -618,21 +622,26 @@ function Hold({ task, done }: Of<"hold">) {
             {Math.floor(held)} {words.lesson.seconds}
           </span>
         </div>
-        <Action
-          tone="paper"
-          size="large"
-          wide
-          aria-pressed={down}
-          onPointerDown={press}
-          onContextMenu={(e) => e.preventDefault()}
-          onKeyDown={(e) => {
-            if ((e.code === "Space" || e.code === "Enter") && !e.repeat) press();
-          }}
-        >
-          {say(task.act)}
-        </Action>
+        {/* The answer takes the place of the button, so that nothing moves and nothing sinks below the bar. */}
+        {over ? (
+          <Said>{say(task.done)}</Said>
+        ) : (
+          <Action
+            tone="paper"
+            size="large"
+            wide
+            aria-pressed={down}
+            onPointerDown={press}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if ((e.code === "Space" || e.code === "Enter") && !e.repeat) press();
+            }}
+          >
+            {say(task.act)}
+          </Action>
+        )}
       </div>
-      {over ? <Said>{say(task.done)}</Said> : slipped && !down && <Said tone="off">{say(task.let)}</Said>}
+      {slipped && !down && !over && <Said tone="off">{say(task.let)}</Said>}
     </>
   );
 }
@@ -679,11 +688,16 @@ function Strike({ task, done }: Of<"strike">) {
             </li>
           ))}
         </ol>
-        <Action tone="paper" size="large" wide onClick={hit}>
-          {say(task.act)}
-        </Action>
+        {/* The answer takes the place of the button, so that nothing moves and nothing sinks below the bar. */}
+        {over ? (
+          <Said>{say(task.done)}</Said>
+        ) : (
+          <Action tone="paper" size="large" wide onClick={hit}>
+            {say(task.act)}
+          </Action>
+        )}
       </div>
-      {over ? <Said>{say(task.done)}</Said> : quick && <Said tone="off">{say(task.fast)}</Said>}
+      {quick && !over && <Said tone="off">{say(task.fast)}</Said>}
     </>
   );
 }
