@@ -75,6 +75,11 @@
   margin-top: auto;
 }
 
+/* In this column everything begins at the same edge. */
+.lang > a {
+  justify-items: start;
+}
+
 .foot {
   font-size: 0.9375rem;
   line-height: 1.35;
@@ -127,6 +132,7 @@
     grid-area: lang;
     display: flex;
     align-items: center;
+    gap: 16px;
     height: 60px;
     margin: 0;
     padding-right: var(--edge);

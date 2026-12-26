@@ -6,6 +6,7 @@ import { useMine } from "@/class/mine";
 import { CLASSES_OPEN } from "@/data/open";
 import { LangSwitch } from "@/ui/LangSwitch";
 import { Mark } from "@/ui/Mark";
+import { Menu } from "@/ui/Menu";
 import type { Card } from "@/data/shelf";
 import { useLang, useWords } from "@/words";
 import { Way } from "@/words/way";
@@ -57,6 +58,7 @@ export function Ways({ cards, clean }: { cards: Card[]; clean: (() => void) | nu
       )}
       <div className={styles.lang}>
         <LangSwitch />
+        <Menu />
       </div>
       <div className={styles.foot}>
         <p>{words.progress.stays}</p>

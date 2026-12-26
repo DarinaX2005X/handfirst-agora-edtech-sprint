@@ -9,6 +9,7 @@ import styles from "./Header.module.css";
 import { LangSwitch } from "./LangSwitch";
 import { LESSON } from "./links";
 import { Mark } from "./Mark";
+import { Menu } from "./Menu";
 
 /** On the landing page the name joins the sign only when the large one has scrolled away. */
 export function Header({ opening }: { opening?: boolean }) {
@@ -63,6 +64,7 @@ export function Header({ opening }: { opening?: boolean }) {
         <ActionLink href={known ? "/lessons" : LESSON} tone="paper" small>
           {known ? t.goOn : t.start}
         </ActionLink>
+        <Menu />
       </div>
     </header>
   );

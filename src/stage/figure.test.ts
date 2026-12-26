@@ -36,7 +36,8 @@ describe("a packed figure", () => {
     for (const file of readdirSync("public/figures")) {
       const { geometry } = open(readFileSync(`public/figures/${file}`));
       const count = geometry.attributes.position.count;
-      const top = geometry.index!.array.reduce((a, b) => Math.max(a, b), 0);
+      let top = 0;
+      for (const corner of geometry.index!.array) top = Math.max(top, corner);
       expect([file, top < count, count > 1000]).toEqual([file, true, true]);
     }
   });

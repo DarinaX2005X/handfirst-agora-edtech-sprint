@@ -304,6 +304,7 @@ export const en = {
     lessons: "{n} of {all} lessons done",
     lessonsNew: "{all} lessons, about 5 minutes each",
     states: {
+      begun: "Started",
       new: "Not started",
       step: "Step {n} of {all}",
       done: "Done {when}",

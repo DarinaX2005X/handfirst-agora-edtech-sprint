@@ -46,8 +46,11 @@ function flat(buffer: ArrayBuffer, at: number, head: Header): Arrays {
   };
 }
 
-/** Undoes what `scripts/figures/pack.ts` has done: every number was written as the step from the one before it. */
-function unfold(buffer: ArrayBuffer, start: number, { count, index: corners }: Header): Arrays {
+/**
+ * Undoes what `scripts/figures/pack.ts` has done: every number was written as the step from the one before it.
+ * `length` is how many bytes that were, so that something else can follow behind them.
+ */
+export function unfold(buffer: ArrayBuffer, start: number, { count, index: corners }: Pick<Header, "count" | "index">): Arrays & { length: number } {
   const bytes = new Uint8Array(buffer, start);
   let at = 0;
   const packed = new Uint16Array(count * 4);
@@ -76,7 +79,7 @@ function unfold(buffer: ArrayBuffer, start: number, { count, index: corners }: H
     index[i] = top - back;
     if (index[i] >= top) top = index[i] + 1;
   }
-  return { packed, normals, bones, weights, index };
+  return { packed, normals, bones, weights, index, length: at + corners * 3 };
 }
 
 export function readFigure(buffer: ArrayBuffer): FigureData {

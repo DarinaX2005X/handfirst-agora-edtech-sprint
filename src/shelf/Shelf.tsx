@@ -120,7 +120,7 @@ export function Shelf({ cards }: { cards: Card[] }) {
           <div className={styles.last}>{here && all.length > 0 && <Last list={recent(all, runs)} day={day} now={opened} pick={pick} />}</div>
         </div>
         <div className={styles.cushions}>
-          <Cushions state={state} here={here} at={chosen ?? asked} pick={pick} day={day} />
+          <Cushions state={state} stays={stays} here={here} at={chosen ?? asked} pick={pick} day={day} />
         </div>
       </main>
     </div>

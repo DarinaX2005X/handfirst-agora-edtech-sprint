@@ -1,0 +1,103 @@
+.open {
+  display: none;
+}
+
+@media (max-width: 940px) {
+  .open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px 2px;
+    border-radius: 11px;
+    background: var(--paper);
+    box-shadow: 0 4px 0 #d99a98;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.1;
+    transition: transform 0.32s var(--spring), box-shadow 0.32s var(--spring);
+  }
+
+  .open:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #d99a98;
+    transition-duration: 0.06s;
+  }
+}
+
+/* A page of paper that comes down from the header, with ways large enough for a thumb. */
+.sheet {
+  width: min(100vw, 460px);
+  max-width: none;
+  max-height: 100svh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 0 28px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden auto;
+}
+
+.sheet::backdrop {
+  background: #2a0615d9;
+}
+
+.sheet[open] {
+  animation: down 0.42s var(--out);
+}
+
+@keyframes down {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+
+.sheet nav {
+  padding: 8px var(--edge) 26px;
+}
+
+.close {
+  display: block;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.sheet li a {
+  display: block;
+  padding: 11px 0 9px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.625rem, 4.2svh, 2.125rem);
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+:lang(vi) .sheet li a {
+  line-height: 1.2;
+}
+
+.sheet li a:active {
+  color: var(--shirt-deep);
+}
+
+@media (hover: hover) {
+  .sheet li a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--fruit);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}

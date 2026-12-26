@@ -93,6 +93,7 @@ for (const right of [true, false]) {
     await open(page, "/lessons");
     const now = await panel(page);
     expect(/Go on where you stopped/i.test(now) && /step 3 of 8/i.test(now), `it offers to go on (${now.slice(0, 90)})`);
+    expect((await card(page, "compressions")).endsWith("Started"), `its cushion says that it has begun (${await card(page, "compressions")})`);
     expect(/Step 3 of 8/i.test(await page.locator("a[href$='/cardiac-arrest'] [data-state]").first().innerText()), "the plate under its picture says so too");
     await page.locator("[data-now] a").first().click();
     await page.waitForURL(/cardiac-arrest/);
@@ -132,6 +133,13 @@ for (const right of [true, false]) {
     expect(/This device now knows what you have done on the other one/i.test(said), "and says that it has worked");
     expect(!(await phone.evaluate(() => location.hash)), "the address is clean again");
     expect(!asked.some((u) => u.includes("take-")), "no request to the server carried any of it");
+    // On a phone every page has the same menu, and every way of the site stands in it.
+    await phone.getByRole("button", { name: "Menu" }).click();
+    const ways = await phone.getByRole("dialog").getByRole("link").evaluateAll((all) => all.map((l) => l.getAttribute("href")));
+    expect(["/lessons", "/call", "/game", "/together", "/trainers"].every((w) => ways.includes(w)), `the menu leads everywhere (${ways.join(" ")})`);
+    await phone.getByRole("dialog").getByRole("link", { name: "Emergency call" }).click();
+    await phone.waitForURL(/\/call/);
+    expect(true, "and it does so in one press");
     await phone.goto(link);
     await phone.waitForTimeout(600);
     expect(/This device already knew all of it/i.test(await phone.locator("main").innerText()), "opened twice, nothing is doubled");

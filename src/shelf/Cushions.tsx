@@ -3,6 +3,7 @@
 import { pageOf, TOPICS } from "@/data/shelf";
 import type { Topic } from "@/lessons/checks/types";
 import type { Standing } from "@/lib/standing";
+import type { Stays } from "@/lib/steps";
 import { Action } from "@/ui/Action";
 import { useWords } from "@/words";
 import { Way } from "@/words/way";
@@ -10,11 +11,13 @@ import styles from "./Cushions.module.css";
 import { Pillow } from "./Pillow";
 
 /** One cushion for each skill. It sinks from day to day, and below them stands who is asked next, and when. */
-export function Cushions({ state, here, at, pick, day }: { state: Standing; here: boolean; at: Topic | null; pick: (topic: Topic) => void; day: (days: number) => string }) {
+export function Cushions({ state, stays, here, at, pick, day }: { state: Standing; stays: Stays; here: boolean; at: Topic | null; pick: (topic: Topic) => void; day: (days: number) => string }) {
   const words = useWords();
   const t = words.progress;
   const says = (topic: Topic) => {
     const f = state.fresh[topic];
+    // The card of a begun lesson says at which step. Here it is enough that it has begun.
+    if (here && f.last === null && topic !== "call" && stays[topic]) return words.shelf.states.begun;
     return !here || f.last === null ? words.shelf.states.new : f.due ? words.shelf.states.repeat : day(-f.ago);
   };
   const next = here ? state.asked.slice(0, 3) : [];

@@ -308,6 +308,7 @@ export const vi: Words = {
     lessons: "Xong {n}/{all} bài",
     lessonsNew: "{all} bài, mỗi bài khoảng 5 phút",
     states: {
+      begun: "Đang học",
       new: "Chưa học",
       step: "Bước {n}/{all}",
       done: "Xong {when}",

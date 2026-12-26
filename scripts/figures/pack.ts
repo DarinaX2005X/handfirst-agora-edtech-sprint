@@ -11,9 +11,9 @@ import { MeshoptEncoder } from "meshoptimizer";
 
 export type Arrays = { position: Uint16Array; normal: Int8Array; bones: Uint8Array; weights: Uint8Array; index: Uint32Array };
 
-export async function packed(header: Record<string, unknown> & { count: number }, a: Arrays): Promise<Buffer> {
+/** The numbers alone, still without gzip: `unfold` in `src/stage/figure.ts` reads them back. */
+export async function folded(count: number, a: Arrays): Promise<Buffer> {
   await MeshoptEncoder.ready;
-  const { count } = header;
   const index = a.index.slice();
   const [remap] = MeshoptEncoder.reorderMesh(index, true, true);
   const moved = <T extends Uint16Array | Int8Array | Uint8Array>(from: T): T => {
@@ -58,11 +58,16 @@ export async function packed(header: Record<string, unknown> & { count: number }
     for (let b = 0; b < 3; b++) three[b][i] = (back >> (8 * b)) & 255;
     if (x >= top) top = x + 1;
   });
-  const text = Buffer.from(JSON.stringify({ ...header, index: index.length, planes: 1 }));
+  return Buffer.concat([...planes, ...three]);
+}
+
+/** A whole file with one figure. */
+export async function packed(header: Record<string, unknown> & { count: number }, a: Arrays): Promise<Buffer> {
+  const text = Buffer.from(JSON.stringify({ ...header, index: a.index.length, planes: 1 }));
   const pad = (4 - ((text.length + 4) % 4)) % 4;
   const head = Buffer.alloc(4);
   head.writeUInt32LE(text.length + pad);
-  return gzipSync(Buffer.concat([head, text, Buffer.alloc(pad, 32), ...planes, ...three]), { level: 9 });
+  return gzipSync(Buffer.concat([head, text, Buffer.alloc(pad, 32), await folded(header.count, a)]), { level: 9 });
 }
 
 /** Reads the old form. */

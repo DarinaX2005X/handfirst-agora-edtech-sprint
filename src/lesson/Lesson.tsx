@@ -37,6 +37,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   const [at, setAt] = useState(0);
   /** The same, for the picture that becomes ready later than the words. */
   const here = useRef(0);
+  const goTo = useRef<(to: number) => void>(() => undefined);
   /** The board of the practice lies over the room. */
   const [covered, setCovered] = useState(false);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
@@ -88,11 +89,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
         if (stay) setDone(new Set(stay.done.filter((id) => lesson.steps.some((s) => s.id === id))));
       }, 0);
     }
-    const hands = () => {
-      if (location.hash !== "#hands") return;
-      here.current = last;
-      setAt(last);
-    };
+    const hands = () => location.hash === "#hands" && goTo.current(last);
     addEventListener("hashchange", hands);
     return () => removeEventListener("hashchange", hands);
   }, [last, lesson]);
@@ -117,6 +114,9 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     // The keyboard and the reader go along to the new step.
     requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));
   };
+  useEffect(() => {
+    goTo.current = go;
+  });
   const ready = done.has(id);
   const names = [...lesson.steps.map((s) => ({ id: s.id, name: say(s.name) })), { id: "practice", name: practice ? t.cushion : t.home }];
 

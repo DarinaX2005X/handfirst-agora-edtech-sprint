@@ -62,7 +62,7 @@
 }
 
 /* As wide as the longer word, so that the switch beside it stays where it is. */
-.end > :last-child {
+.end > a:last-of-type {
   min-width: 5.8rem;
 }
 
@@ -96,9 +96,14 @@
   }
 }
 
+/* "Lessons" stands there already, and the first page has its large button right below. */
 @media (max-width: 480px) {
   .header {
     gap: 14px;
+  }
+
+  .end > a:last-of-type {
+    display: none;
   }
 }
 
