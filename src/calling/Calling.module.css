@@ -160,12 +160,14 @@
 
 .typed {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
 }
 
+/* The hint in it has to be read whole, so the button for speaking goes below where all three do not fit. */
 .typed input {
-  flex: 1;
+  flex: 1 1 13rem;
   min-width: 0;
   min-height: 52px;
   padding: 0 18px;
@@ -533,6 +535,7 @@
 
 /* Told before, and no longer so. */
 .notes li[data-was] {
+  transform: none;
   background: none;
   box-shadow: inset 0 0 0 2px var(--paper-deep);
   text-align: left;

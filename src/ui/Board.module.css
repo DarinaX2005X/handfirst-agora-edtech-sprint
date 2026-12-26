@@ -253,9 +253,8 @@
 
   /* As high as what is in it, and never higher than the window. A drawn picture may take any shape, a camera keeps its own. */
   .board[data-fit] {
-    --row: minmax(0, calc((100vw - 2 * var(--edge) - 24px) / var(--aspect)));
-    grid-template-rows: var(--row) auto auto;
-    grid-template-areas: "picture" "numbers" "beats";
+    display: flex;
+    flex-direction: column;
     height: auto;
     max-height: 100%;
   }
@@ -264,9 +263,16 @@
     --aspect: 0.94 !important;
   }
 
+  .board[data-fit] .frame {
+    flex: 0 1 calc((100vw - 2 * var(--edge) - 24px) / var(--aspect));
+  }
+
   .board[data-fit][data-covered] {
-    --row: minmax(0, 1fr);
     height: 100%;
+  }
+
+  .board[data-fit][data-covered] .frame {
+    flex: 1 1 0;
   }
 
   .board[data-fit] .foot {
@@ -338,11 +344,6 @@
 
   .board[data-fit] .beats {
     display: none;
-  }
-
-  .board[data-fit] {
-    grid-template-rows: var(--row) auto;
-    grid-template-areas: "picture" "numbers";
   }
 
   .board[data-fit] .numbers {

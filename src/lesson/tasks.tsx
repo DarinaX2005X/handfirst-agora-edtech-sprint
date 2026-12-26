@@ -484,11 +484,10 @@ function Choose({ task, done }: Of<"choose">) {
           <li key={i} data-open={picked.has(i) ? (o.right ? "right" : "wrong") : undefined}>
             <button type="button" onClick={() => pick(i)} aria-pressed={picked.has(i)}>
               <span>{say(o.text)}</span>
-              {picked.has(i) && (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={o.right ? "M4.5 12.8l5 5L19.5 7" : "M6 6l12 12M18 6L6 18"} />
-                </svg>
-              )}
+              {/* Its room is kept from the start. Otherwise the words would break anew and push the next answer down. */}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {picked.has(i) && <path d={o.right ? "M4.5 12.8l5 5L19.5 7" : "M6 6l12 12M18 6L6 18"} />}
+              </svg>
             </button>
           </li>
         ))}
