@@ -12,6 +12,7 @@ import { Opening } from "@/ui/Opening";
 import { SourceLine } from "@/ui/SourceLine";
 import { useLang } from "@/words";
 import { api, reason } from "../api";
+import { ByCode } from "../ByCode";
 import { remember } from "../door/join";
 import { Groups } from "../Groups";
 import { homeOf } from "../links";
@@ -49,6 +50,7 @@ export function Together() {
                   {t.example}
                 </ActionLink>
               </div>
+              <ByCode />
             </div>
           </div>
         </section>

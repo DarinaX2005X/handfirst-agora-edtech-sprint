@@ -13,6 +13,7 @@ import { Header } from "@/ui/Header";
 import { Opening } from "@/ui/Opening";
 import { Switch } from "@/ui/Switch";
 import { useLang, useWords } from "@/words";
+import { ByCode } from "../ByCode";
 import { Taught } from "../Groups";
 import { standings } from "../insight";
 import { Speeds } from "../lead/Begin";
@@ -72,6 +73,7 @@ function First() {
             <ActionLink href={at(lang, "/trainers/new")}>{t.make}</ActionLink>
             <p>{t.free}</p>
           </div>
+          <ByCode />
         </div>
         <div className={styles.look}>
           <Switch

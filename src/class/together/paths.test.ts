@@ -46,19 +46,28 @@ function gap([, a, b, r]: Part, [, c, d, s]: Part): number {
   return best - r - s;
 }
 
-/** A laptop and a phone, with the size a name plate has there. */
-const SCREENS = [
+interface Look {
+  w: number;
+  h: number;
+  top: number;
+  foot: number;
+  bottom: number;
+  panel?: number;
+  plate: (job: string) => { w: number; h: number };
+}
+/** A laptop, a phone, and a phone with nothing but long names, with the size a name plate has there. */
+const SCREENS: Look[] = [
   { w: 1024, h: 640, top: 0.36, foot: 148, bottom: 88, plate: (job: string) => ({ w: job === "push" ? 84 : job === "next" ? 108 : 172, h: job === "room" || job === "fetch" ? 77 : 58 }) },
-  { w: 390, h: 844, top: 0.44, foot: 170, bottom: 118, plate: (job: string) => ({ w: job === "push" ? 64 : job === "next" ? 80 : 110, h: job === "push" || job === "next" ? 44 : 60 }) },
+  // The panel with the call covers the upper part of a phone, and then all names have to find room below the people.
+  { w: 390, h: 844, top: 0.44, foot: 170, bottom: 118, panel: 510, plate: (job: string) => ({ w: job === "push" ? 64 : job === "next" ? 80 : 95, h: job === "push" || job === "next" ? 42 : 58 }) },
+  { w: 390, h: 844, top: 0.44, foot: 170, bottom: 118, panel: 510, plate: (job: string) => ({ w: 95, h: job === "push" || job === "next" ? 42 : 58 }) },
 ];
-/** These names may never be missing. */
-const URGENT = ["push", "next", "fetch", "call"];
-function names(s: TeamScene, now: ReturnType<Drill["look"]>, { w, h, top, foot, bottom, plate }: (typeof SCREENS)[number]): string[] {
+function names(s: TeamScene, now: ReturnType<Drill["look"]>, { w, h, top, foot, bottom, plate, panel }: Look): string[] {
   s.frame(w, h, { x: 0, y: h * top, w, h: h * (1 - top) - foot });
   const centre = s.centre(w, h);
   const plates = s.cards(w, h).map((c): Plate => ({ ...c, job: now.jobs[c.id], ...plate(now.jobs[c.id]) }));
   const faces = s.faces(w, h);
-  const out = apart(plates, { w, top: h * (w < 760 ? 0.44 : 0.5), bottom: h - bottom }, [centre], faces).filter((p) => p.clear || URGENT.includes(p.job));
+  const out = apart(plates, { w, top: h * (w < 760 ? 0.44 : 0.5), bottom: h - bottom }, panel && now.question !== null ? [{ x: w / 2, y: 0, w, h: panel }, centre] : [centre], faces);
   const on = (a: Omit<Plate, "id" | "job">, b: Omit<Plate, "id" | "job">) => Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
   return out.flatMap((p, i) => [
     ...(p.clear ? [] : [`${w}: no room for ${p.job}, ${now.fetch}, ${out.length} people`]),

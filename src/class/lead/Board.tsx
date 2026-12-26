@@ -7,6 +7,7 @@ import { at, doorPath, halves, wide } from "../links";
 import { Copy } from "../parts/Copy";
 import { Qr } from "../parts/Qr";
 import { useClassWords } from "../words";
+import { Address } from "./Address";
 import styles from "./Board.module.css";
 
 const never = () => () => undefined;
@@ -22,7 +23,7 @@ export function Board({ code, invitation, onWall, large }: { code: string; invit
     <div className={styles.board} data-large={large || undefined}>
       <div className={styles.words}>
         <p>
-          {t.open} <b>{origin.replace(/^https?:\/\//, "") + at(lang, "/class")}</b> {t.type}
+          {t.open} <Address of={origin.replace(/^https?:\/\//, "") + at(lang, "/class")} /> {t.type}
         </p>
         <strong className={styles.code} style={{ "--wide": wide(code) } as CSSProperties}>
           {halves(code)}

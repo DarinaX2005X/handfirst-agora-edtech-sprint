@@ -334,6 +334,7 @@ function Live({ stage, scene, people, cards, placed, begin, over, leave }: LiveP
   };
   const story = stage.at === "story";
   const order = story ? null : orderNow(now, name, t.now, rate, words.pace.unit);
+  const title = order?.title ?? t.story.title;
   const pusher = name(now.pusher);
   const caller = name(Object.keys(now.jobs).find((id) => now.jobs[id] === "call") ?? now.next);
   const fetcher = name(Object.keys(now.jobs).find((id) => now.jobs[id] === "fetch") ?? now.next);
@@ -341,7 +342,9 @@ function Live({ stage, scene, people, cards, placed, begin, over, leave }: LiveP
     <div className={styles.live} data-tone={order?.tone ?? "go"}>
       <div ref={wall} className={styles.wall}>
         <div className={styles.order} aria-live="assertive">
-          <h1 key={order?.title ?? "story"}>{story ? t.story.title : order!.title}</h1>
+          <h1 key={order?.title ?? "story"} data-long={title.length > 15 || undefined}>
+            {title}
+          </h1>
           <p>{story ? t.story.line(pusher) : order!.line}</p>
         </div>
         <div ref={tasks} className={styles.tasks}>

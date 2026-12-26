@@ -22,7 +22,7 @@ const en = {
   minutes: "minutes",
 
   refused: {
-    nothing: { title: "This link opens nothing", line: "A letter may be missing, the trainer may have made a new link, or the twelve months of the class are over. Whatever you have practised is still on your own device." },
+    nothing: { title: "This link opens nothing", line: "A letter may be missing, the trainer may have made a new link or ended the class, or its twelve months are over. Whatever you have practised is still on your own device." },
     full: { title: "This class is full", line: "All its places are taken. Ask the trainer whether somebody has left, or practise without a class. Every lesson is open to you anyway." },
     wrong: { title: "That could not be saved", line: "Something in it cannot be used here. Look over what you have written and send it again." },
     often: { title: "Too many tries for now", line: "Wait ten minutes and try again, or open the link you were sent. Nothing has been lost." },
@@ -312,7 +312,7 @@ const en = {
     toFamily: "To your family",
   },
 
-  groups: { title: "You practise together with", lead: "You teach", none: "" },
+  groups: { code: "Join a class with a code", title: "You practise together with", lead: "You teach", none: "" },
 };
 
 type Words = typeof en;
@@ -328,7 +328,7 @@ const vi: Words = {
   minutes: "phút",
 
   refused: {
-    nothing: { title: "Đường dẫn này không mở được gì", line: "Có thể thiếu một chữ, giảng viên đã đổi đường dẫn mới, hoặc lớp đã hết mười hai tháng. Những gì bạn đã tập vẫn còn trên máy của bạn." },
+    nothing: { title: "Đường dẫn này không mở được gì", line: "Có thể thiếu một chữ, giảng viên đã đổi đường dẫn mới hoặc đã kết thúc lớp, hoặc lớp đã hết mười hai tháng. Những gì bạn đã tập vẫn còn trên máy của bạn." },
     full: { title: "Lớp này đã đủ người", line: "Không còn chỗ trống. Bạn hỏi giảng viên coi có ai rời lớp chưa, hoặc cứ tập một mình. Bài học nào cũng mở sẵn cho bạn." },
     wrong: { title: "Chưa lưu được", line: "Có chỗ nào đó không dùng được ở đây. Bạn coi lại những gì đã viết rồi gửi lần nữa." },
     often: { title: "Bạn thử nhiều lần quá rồi", line: "Chờ mười phút rồi thử lại, hoặc mở đường dẫn người ta đã gửi cho bạn. Không có gì bị mất." },
@@ -617,7 +617,7 @@ const vi: Words = {
     toFamily: "Tới nhóm của bạn",
   },
 
-  groups: { title: "Bạn tập chung với", lead: "Bạn dạy", none: "" },
+  groups: { code: "Vào lớp bằng mã", title: "Bạn tập chung với", lead: "Bạn dạy", none: "" },
 };
 
 const ALL: Record<Lang, Words> = { en, vi };

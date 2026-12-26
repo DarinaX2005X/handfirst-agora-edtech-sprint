@@ -21,7 +21,7 @@
 .words b {
   color: var(--paper);
   font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .code {

@@ -11,6 +11,7 @@ import type { LeadView } from "../types";
 import { useClassWords } from "../words";
 import { Bars, Beat, ends, Speeds } from "./Begin";
 import { useOrigin } from "./Board";
+import { Address } from "./Address";
 import styles from "./Wall.module.css";
 
 type What = "code" | "begin";
@@ -78,7 +79,7 @@ function TheCode({ code, invitation }: { code: string; invitation: string }) {
     <div className={styles.middle}>
       <div>
         <p>
-          {t.open} <b>{origin.replace(/^https?:\/\//, "") + at(lang, "/class")}</b> {t.type}
+          {t.open} <Address of={origin.replace(/^https?:\/\//, "") + at(lang, "/class")} /> {t.type}
         </p>
         <strong style={{ "--wide": wide(code) } as CSSProperties}>{halves(code)}</strong>
       </div>
