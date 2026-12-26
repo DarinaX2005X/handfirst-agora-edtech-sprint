@@ -79,7 +79,7 @@ export class PhoneCompressionsJudge implements Judge {
     this.events.push(...this.rhythm.events.splice(0));
 
     const { target, length } = this.settings;
-    const began = this.rhythm.began;
+    const began = this.rhythm.first;
     this.readyAt ??= this.ready ? t : null;
     const waited = began === null && this.readyAt !== null && t - this.readyAt > QUIET;
     const trouble: TroubleCode[] = !this.ready ? ["phone-moved"] : waited ? ["phone-too-quiet"] : [];
@@ -90,7 +90,7 @@ export class PhoneCompressionsJudge implements Judge {
       readings: this.rhythm.readings(t),
       step: "compress",
       began,
-      over: began !== null && ((target !== null && this.rhythm.reps.length >= target) || (length !== null && t - began >= length)),
+      over: this.rhythm.began !== null && began !== null && ((target !== null && this.rhythm.reps.length >= target) || (length !== null && t - began >= length)),
       sight: null,
     };
   }
@@ -111,6 +111,7 @@ export class PhoneCompressionsJudge implements Judge {
       pauses,
       seen: this.ready ? 1 : 0,
       next: this.rhythm.next(),
+      ask: null,
     };
   }
 

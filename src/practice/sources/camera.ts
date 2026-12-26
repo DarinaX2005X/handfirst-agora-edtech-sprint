@@ -1,16 +1,21 @@
-import type { FailureCode, PracticeId } from "../types";
-import type { EyeAnswer, EyeOrder } from "./eye";
+import type { FailureCode, Look, PracticeId } from "../types";
+import type { EyeAnswer, EyeOrder, FlowAnswer, FlowOrder } from "./eye";
+import { FLOW, median } from "../body";
 import { FILES, loadFiles } from "./files";
 import type { Source, SourceNews } from "./source";
 
 /** Most practices look at the whole body. For a baby the camera stands close and sees only hands. */
 const ONLY_HANDS: PracticeId[] = ["baby-compressions"];
+/** Practices that are counted by the movement of the picture, also of those no model has looked at. */
+const BY_MOVEMENT: PracticeId[] = ["compressions", "child-compressions", "baby-compressions", "defibrillator-round"];
 /** The models look at 256 points anyway; a larger picture only takes time to copy. */
 const WIDTH = 480;
-/** Pictures after which it is known how fast this device is. */
-const TRY = 45;
-/** Milliseconds for one picture. With fewer than eight pictures a second a fast rhythm cannot be counted. */
-const HOPELESS = 125;
+/** Pictures from which it is known how fast this device is. */
+const TRY = 60;
+/** Milliseconds at the beginning that say nothing about it: the graphics are still getting ready. */
+const WARM_UP = 15000;
+/** Milliseconds from one picture to the next. With fewer than eight pictures a second a fast rhythm cannot be counted. */
+const HOPELESS = 150;
 
 type Tell = (news: SourceNews) => void;
 
@@ -23,6 +28,10 @@ class Camera implements Source {
   stream: MediaStream | null = null;
   private readonly video: HTMLVideoElement;
   private eye: Worker | null = null;
+  private flow: Worker | null = null;
+  private flowBusy = false;
+  /** What the model saw last, until it has been handed on. */
+  private fresh: Look | null = null;
   private heard: ((answer: EyeAnswer) => void) | null = null;
   private opening: Promise<void> | null = null;
   private progress: (part: number) => void = () => undefined;
@@ -83,16 +92,15 @@ class Camera implements Source {
       // It is waited for below; until then a stop in between must not become a loud error.
       playing.catch(() => undefined);
       if (!this.eye) tell({ type: "loading", part });
-      await opening;
       await playing;
+      if (run === this.run) this.follow(run, tell);
+      await opening;
     } catch {
       if (run === this.run) {
         this.pause();
         tell({ type: "failed", failure: "not-loaded" });
       }
-      return;
     }
-    if (run === this.run) this.follow(run, tell);
   }
 
   watch(places: [number, number, number][]): void {
@@ -107,6 +115,8 @@ class Camera implements Source {
     this.stream = null;
     this.video.srcObject = null;
     this.busy = false;
+    this.flowBusy = false;
+    this.fresh = null;
   }
 
   close(): void {
@@ -114,6 +124,8 @@ class Camera implements Source {
     this.pause();
     this.eye?.terminate();
     this.eye = null;
+    this.flow?.terminate();
+    this.flow = null;
   }
 
   /** Opens the eye once, however often it is asked for. */
@@ -172,13 +184,36 @@ class Camera implements Source {
         this.eye = null;
         tell({ type: "failed", failure: "broken" });
       } else if (answer.type === "look") {
-        tell({ type: "look", look: answer.look });
-        this.judgeSpeed(answer.look.work ?? 0, run, tell);
+        this.fresh = answer.look;
+      }
+    };
+    const small = { resizeWidth: FLOW.width, resizeHeight: Math.round((FLOW.width * video.videoHeight) / video.videoWidth), resizeQuality: "low" } as const;
+    const byMovement = BY_MOVEMENT.includes(this.practice);
+    this.took = [];
+    this.flow ??= new Worker(new URL("./flow.worker.ts", import.meta.url), { type: "module" });
+    this.flow.onmessage = ({ data }: MessageEvent<FlowAnswer>) => {
+      this.flowBusy = false;
+      if (run !== this.run) return;
+      const seen = this.fresh;
+      this.fresh = null;
+      if (seen) this.tell({ ...seen, ...data }, run, tell);
+      else if (byMovement) this.tell({ pose: null, hands: [], looked: false, ...data }, run, tell);
+    };
+    const move = async (t: number) => {
+      if (this.flowBusy) return;
+      this.flowBusy = true;
+      try {
+        const picture = await createImageBitmap(video, small);
+        const order: FlowOrder = { picture, t };
+        this.flow!.postMessage(order, [picture]);
+      } catch {
+        this.flowBusy = false;
       }
     };
     const next = async (now: number) => {
       if (run !== this.run) return;
       this.frame = video.requestVideoFrameCallback(next);
+      void move(now - began);
       if (this.busy || !this.eye) return;
       this.busy = true;
       try {
@@ -192,13 +227,15 @@ class Camera implements Source {
     this.frame = video.requestVideoFrameCallback(next);
   }
 
-  /** The first pictures show how fast the device is. */
-  private judgeSpeed(work: number, run: number, tell: Tell): void {
-    if (this.took.length >= TRY) return;
-    this.took.push(work);
-    if (this.took.length < TRY) return;
-    const usual = this.took.slice(10).sort((a, b) => a - b)[(TRY - 10) >> 1];
-    if (usual > HOPELESS && run === this.run) {
+  /** Hands a look on, and gives up only on a device that stays too slow. */
+  private tell(look: Look, run: number, tell: Tell): void {
+    tell({ type: "look", look });
+    if (run !== this.run) return;
+    this.took.push(look.t);
+    if (this.took.length <= TRY) return;
+    this.took.shift();
+    const usual = median(this.took.slice(1).map((t, i) => t - this.took[i]))!;
+    if (look.t > WARM_UP && usual > HOPELESS) {
       this.pause();
       tell({ type: "failed", failure: "too-slow" });
     }

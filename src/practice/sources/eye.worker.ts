@@ -12,10 +12,7 @@ declare const self: DedicatedWorkerGlobalScope;
 
 let pose: PoseLandmarker | null = null;
 let hands: HandLandmarker | null = null;
-let turn = 0;
 let last = 1;
-let small: OffscreenCanvasRenderingContext2D | null = null;
-let light = 0.5;
 let copy: OffscreenCanvasRenderingContext2D | null = null;
 
 self.onmessage = async ({ data }: MessageEvent<EyeOrder>) => {
@@ -74,7 +71,6 @@ function look(picture: ImageBitmap, t: number, watch: [number, number, number][]
   const began = performance.now();
   // MediaPipe stops for good when a time does not grow.
   const at = (last = Math.max(last + 1, t));
-  turn++;
   let points: number[] | null = null;
   if (pose) {
     const found = pose.detectForVideo(picture, at).landmarks[0];
@@ -89,20 +85,10 @@ function look(picture: ImageBitmap, t: number, watch: [number, number, number][]
       p: p.flatMap((q) => [fine(q.x), fine(q.y), rough(q.z)]),
     }));
   }
-  if (turn % 15 === 1) light = brightness(picture);
   const patches = watch.length ? colours(picture, watch) : undefined;
   picture.close();
   const work = performance.now() - began;
-  answer({ type: "look", look: { t: Math.round(t), pose: points, hands: seen, light, ...(patches ? { patches } : {}), work: Math.round(work * 10) / 10 } });
-}
-
-function brightness(picture: ImageBitmap): number {
-  small ??= new OffscreenCanvas(16, 9).getContext("2d", { willReadFrequently: true })!;
-  small.drawImage(picture, 0, 0, 16, 9);
-  const { data } = small.getImageData(0, 0, 16, 9);
-  let sum = 0;
-  for (let i = 0; i < data.length; i += 4) sum += data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
-  return rough(sum / (data.length / 4) / 255);
+  answer({ type: "look", look: { t: Math.round(t), pose: points, hands: seen, ...(patches ? { patches } : {}), work: Math.round(work * 10) / 10 } });
 }
 
 /** Mean colour inside circles, read from a small copy of the picture. */

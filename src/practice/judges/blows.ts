@@ -1,4 +1,4 @@
-import { type Arm, SIDES, type Side, type Spot, arm, far, inside, median, palm, sightOf } from "../body";
+import { type Arm, HIP, SHOULDER, SIDES, type Side, type Spot, arm, far, inside, median, palm, sightOf, spot } from "../body";
 import type { Finding, HintCode, Look, Point, PracticeEvent, PracticeResult, Reading, Rep, TroubleCode } from "../types";
 import { type Judge, type JudgeNow, type JudgeSettings, Pace, Steady, stand } from "./judge";
 
@@ -8,7 +8,6 @@ import { type Judge, type JudgeNow, type JudgeSettings, Pace, Steady, stand } fr
  */
 const MOVES = 3.2;
 const SWINGS = 7;
-const SURE = 9;
 /** No arm is so fast: the point has jumped to something else. */
 const JUMP = 24;
 /** After a strike the hand stands still within a moment; a hand that sweeps past does not. */
@@ -27,6 +26,11 @@ const APART = 300;
 /** Milliseconds the hand lies on the cushion at the beginning, and how still. */
 const SHOW = 900;
 const CALM = 0.07;
+/**
+ * The cushion stands beside the learner: so far from the middle of the own body, in arm lengths.
+ * Hands that rest while somebody talks lie in front of the belly or in the lap.
+ */
+const BESIDE_BODY = 0.4;
 /** An arm from shoulder to wrist, in metres: only to say a speed in words people know. */
 const ARM = 0.55;
 export const BLOWS = 5;
@@ -40,8 +44,9 @@ interface Track {
 }
 
 /**
- * Blows on a cushion that stands upright. The learner first lays a hand where the blows should
- * land, so nothing has to be recognised in the picture except the person.
+ * Blows on a cushion that stands upright beside the learner. A hand is first laid where the blows
+ * should land. Only a swing that comes from away and ends there counts, so somebody who talks and
+ * waves gives no blows.
  */
 export class BlowsJudge implements Judge {
   private readonly steady = new Steady(500, 900);
@@ -50,6 +55,8 @@ export class BlowsJudge implements Judge {
   private readonly sizes: number[] = [];
   /** The hand that was laid down or struck last. */
   private main: Side | null = null;
+  /** Pictures in which a hand was held in front of the own body instead of beside it. */
+  private before = 0;
   private readonly showing: Partial<Record<Side, { t: number; p: Point }>> = {};
   private readonly reps: Rep[] = [];
   private events: PracticeEvent[] = [];
@@ -90,8 +97,8 @@ export class BlowsJudge implements Judge {
 
     const sight = sightOf(look, aspect, this.pace.push(look.t));
     sight.push = push;
-    const spot = this.main && this.tracks[this.main].spot;
-    if (spot) sight.places = [{ id: "blows", ...spot, r: 0.2 * size, done: false }];
+    const place = this.main && this.tracks[this.main].spot;
+    if (place) sight.places = [{ id: "blows", ...place, r: 0.2 * size, done: false }];
     const began = this.reps[0]?.at ?? null;
     this.now = {
       enough: enough && this.main !== null,
@@ -129,6 +136,7 @@ export class BlowsJudge implements Judge {
       pauses: [],
       seen: this.looked ? this.seen / this.looked : any ? 1 : 0,
       next: any && findings[1].verdict === "not-yet" ? "swing-more" : null,
+      ask: null,
     };
   }
 
@@ -155,7 +163,13 @@ export class BlowsJudge implements Judge {
   private show(side: Side, look: Look, p: Spot, size: number, aspect: number): void {
     const a = arm(look, side, aspect);
     // A hand that hangs down or rests on the leg shows nothing.
-    const reaching = a !== null && a.sure > 0.5 && inside(p) && a.wrist.y > a.shoulder.y - 0.3 * size && a.wrist.y - a.shoulder.y < 0.85 * size;
+    const still = a !== null && a.sure > 0.5 && inside(p) && a.wrist.y > a.shoulder.y - 0.3 * size && a.wrist.y - a.shoulder.y < 0.85 * size;
+    const middle = this.body(look);
+    const beside = middle !== null && Math.abs(p.x - middle) * aspect > BESIDE_BODY * size;
+    const reaching = still && beside;
+    // A hand that lies calmly in front of the own belly: the cushion is probably there as well.
+    if (still && !beside) this.before++;
+    else if (beside) this.before = 0;
     const since = this.showing[side];
     if (!reaching || !since || far(p, since.p, aspect) > CALM * size) {
       this.showing[side] = reaching ? { t: look.t, p } : undefined;
@@ -167,16 +181,25 @@ export class BlowsJudge implements Judge {
     this.main = side;
   }
 
+  /** The middle of the own body, across the picture. */
+  private body(look: Look): number | null {
+    const points = [SHOULDER.left, SHOULDER.right, HIP.left, HIP.right].flatMap((i) => {
+      const p = spot(look, i);
+      return p && p.sure > 0.3 ? [p.x] : [];
+    });
+    return points.length >= 2 ? points.reduce((sum, x) => sum + x, 0) / points.length : null;
+  }
+
   private strike(side: Side, size: number, aspect: number): void {
     const track = this.tracks[side];
     const { past } = track;
     const now = past[past.length - 1];
     // One hand may hold the cushion while the other strikes without having been laid on it.
-    const spot = track.spot ?? (this.main ? this.tracks[this.main].spot : null);
-    if (!now) return;
-    const away = spot ? far(now.p, spot, aspect) / size : null;
+    const place = track.spot ?? (this.main ? this.tracks[this.main].spot : null);
+    if (!now || !place) return;
+    const away = far(now.p, place, aspect) / size;
     const last = this.reps[this.reps.length - 1];
-    if ((away === null || away > OFF) && (!last || now.t - last.at > APART)) track.free = true;
+    if (away > OFF && (!last || now.t - last.at > APART)) track.free = true;
     if (!track.free) return;
     // The fastest moment shortly before the hand stood still.
     const before = past.filter((m) => now.t - m.t <= STOP_WITHIN + 100);
@@ -187,11 +210,8 @@ export class BlowsJudge implements Judge {
     if (top.v < MOVES || way < OFF) return;
     track.free = false;
     track.past = [now];
-    // Somebody who strikes at once without laying the hand down first shows the place with the
-    // blow itself, and then only a blow that nobody makes while talking is believed.
-    const believed = away === null ? top.v >= SURE : track.spot ? away <= (top.v < SWINGS ? PAT : HIT) : away <= BESIDE && top.v >= SWINGS;
+    const believed = track.spot ? away <= (top.v < SWINGS ? PAT : HIT) : away <= BESIDE && top.v >= SWINGS;
     if (!believed) return;
-    if (!this.main) this.events.push({ type: "step", at: now.t, step: "touch", done: true });
     // The cushion gives way and moves a little with every blow.
     track.spot = track.spot ? { x: track.spot.x + (now.p.x - track.spot.x) * 0.3, y: track.spot.y + (now.p.y - track.spot.y) * 0.3 } : now.p;
     this.main = side;
@@ -213,7 +233,7 @@ export class BlowsJudge implements Judge {
 
   private hint(t: number): HintCode | null {
     const last = this.reps[this.reps.length - 1];
-    if (!last) return null;
+    if (!last) return !this.main && this.before > 60 ? "cushion-beside" : null;
     if (last.quality === "weak") return "swing-more";
     return t - last.at > 4000 ? "go-on" : null;
   }

@@ -310,3 +310,31 @@
 .order + .said {
   margin-top: clamp(10px, 1.8svh, 18px);
 }
+
+/* One place for each blow. */
+.blows {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-bottom: clamp(10px, 2svh, 18px);
+}
+
+.blows li {
+  display: grid;
+  place-content: center;
+  height: clamp(44px, 7svh, 60px);
+  border-radius: 12px;
+  background: var(--floor-light);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(1.5rem, 3.6svh, 2rem);
+  line-height: 1;
+  transition: transform 0.4s var(--spring), background-color 0.12s, color 0.12s;
+}
+
+.blows li[data-done] {
+  transform: translateY(-4px);
+  background: var(--leaf);
+  color: var(--ink);
+}

@@ -5,11 +5,13 @@ import { BlowsJudge } from "./blows";
 import { CompressionsJudge } from "./compressions";
 import { DefibrillatorJudge } from "./defibrillator";
 import type { Judge, JudgeSettings } from "./judge";
+import { LedJudge } from "./led";
 import { PhoneCompressionsJudge } from "./phone";
 import { PressureJudge } from "./pressure";
 import { ThrustsJudge } from "./thrusts";
 
 export function judgeFor(id: PracticeId, way: Way, settings: JudgeSettings): Judge {
+  if (way === "led") return new LedJudge(settings, id);
   switch (id) {
     case "compressions":
     case "child-compressions":

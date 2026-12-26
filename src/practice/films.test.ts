@@ -1,9 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { judgeRecording } from "./judges";
 import type { Look, PracticeId } from "./types";
 
-/** One uncut stretch of a film: points of the body, and the compressions a person has marked in it. */
+/** One uncut stretch of a film: points of the body, the drift of the picture, and the compressions a person has marked in it. */
 interface Stretch {
   aspect: number;
   marks: number[];
@@ -34,29 +35,56 @@ function compare(practice: PracticeId, { aspect, marks, either, looks }: Stretch
   return { real: marks.length, missed, extra, off };
 }
 
-describe("compressions in films of real people", () => {
-  const total = { real: 0, missed: 0, extra: 0, seconds: 0 };
-  for (const name of readdirSync(folder).filter((f) => f.endsWith(".json"))) {
-    const stretches = JSON.parse(readFileSync(new URL(name, folder), "utf8")) as Stretch[];
-    it(name.replace(".json", ""), () => {
-      for (const stretch of stretches) {
-        const { real, missed, extra, off } = compare("compressions", stretch);
-        total.real += real;
-        total.missed += missed;
-        total.extra += extra;
-        total.seconds += stretch.looks[stretch.looks.length - 1].t / 1000;
-        // In "front" a man lowers himself with both hands on the chest after his last compression.
-        expect(extra).toBeLessThanOrEqual(name === "front.json" ? 1 : 0);
-        expect(missed).toBeLessThanOrEqual(1);
-        for (const o of off) expect(Math.abs(o)).toBeLessThan(150);
-      }
-    });
-  }
+const films = readdirSync(folder).filter((f) => f.endsWith(".json.gz"));
+const read = (name: string) => JSON.parse(gunzipSync(readFileSync(new URL(name, folder))).toString()) as Stretch[];
+/** Films in which people talk, wave or treat a wound, and nobody presses. */
+const WITHOUT = ["talking.json.gz", "treating-a-wound.json.gz"];
 
-  it("misses at most four in a hundred and invents one", () => {
-    expect(total.real).toBeGreaterThan(100);
-    expect(total.missed / total.real).toBeLessThan(0.04);
-    expect(total.extra).toBeLessThanOrEqual(1);
+describe("compressions in films of real people", () => {
+  it.each(WITHOUT)("counts nothing in %s", (name) => {
+    for (const stretch of read(name)) expect(compare("compressions", stretch).extra).toBe(0);
+  });
+
+  const total = { real: 0, missed: 0, extra: 0, seconds: 0 };
+  it.each(films.filter((f) => !WITHOUT.includes(f)))("counts %s", (name) => {
+    for (const stretch of read(name)) {
+      const { real, missed, extra, off } = compare("compressions", stretch);
+      total.real += real;
+      total.missed += missed;
+      total.extra += extra;
+      total.seconds += stretch.looks[stretch.looks.length - 1].t / 1000;
+      expect(extra).toBe(0);
+      expect(missed).toBeLessThanOrEqual(1);
+      for (const o of off) expect(Math.abs(o)).toBeLessThan(150);
+    }
+  });
+
+  it("counts while the models are still on their way, by the movement alone", () => {
+    const [stretch] = read("beside-the-doll.json.gz");
+    const looks = stretch.looks.map((l) => ({ ...l, pose: null, looked: false as const }));
+    const { missed, extra } = compare("compressions", { ...stretch, looks });
+    expect(missed).toBeLessThanOrEqual(1);
+    expect(extra).toBe(0);
+    // Halfway the first model arrives.
+    const later = stretch.looks.map((l) => (l.t < 6000 ? { ...l, pose: null, looked: false as const } : l));
+    expect(compare("compressions", { ...stretch, looks: later }).missed).toBeLessThanOrEqual(1);
+  });
+
+  it("tells every push from the first one on, and corrects the list when the person is known", () => {
+    const [stretch] = read("beside-the-doll.json.gz");
+    const { events, result } = judgeRecording({ format: 1, practice: "compressions", way: "camera", from: "film", aspect: stretch.aspect, looks: withStart(stretch.looks) });
+    const told = events.flatMap((e) => (e.type === "rep" ? [e] : []));
+    expect(told[0]).toMatchObject({ n: 1, quality: "unsure" });
+    expect(told[0].at).toBeLessThan(stretch.marks[1]);
+    const known = events.findIndex((e) => e.type === "recount" && e.reps.length > 0);
+    expect(known).toBeGreaterThan(0);
+    const list = events.slice(known).reduce<number>((n, e) => (e.type === "recount" ? e.reps.length : e.type === "rep" ? n + 1 : n), 0);
+    expect(list).toBe(result.reps.length);
+  });
+
+  it("misses at most three in a hundred", () => {
+    expect(total.real).toBeGreaterThan(80);
+    expect(total.missed / total.real).toBeLessThan(0.03);
     console.info(`${total.real} compressions in ${Math.round(total.seconds)} seconds of film: ${total.missed} missed, ${total.extra} invented`);
   });
 });

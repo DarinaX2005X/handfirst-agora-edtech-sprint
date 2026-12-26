@@ -15,6 +15,11 @@ const PAUSE = 1500;
  */
 export const LONGEST_PAUSE = { max: 2 };
 
+/** Two moments closer than this are the same movement, looked at twice. */
+const SAME = 250;
+/** Milliseconds after which first movements that nothing followed are taken back. */
+const DROPPED = 2500;
+
 /** A movement with less than this part of the usual strength is not a compression. */
 const WEAK = 0.3;
 
@@ -28,8 +33,14 @@ export class Rhythm {
   private pausedAt: number | null = null;
   private stretch: number[] = [];
   private readonly drops: number[] = [];
+  /** First movements that have been told but are not sure yet. */
+  private guessed: number[] = [];
 
-  constructor(private readonly needed = 3) {}
+  /** So many are needed to begin, and so many to go on after a pause: one movement alone is a hand that is put down. */
+  constructor(
+    private readonly needed = 3,
+    private readonly again = needed,
+  ) {}
 
   get began(): number | null {
     return this.reps[0]?.at ?? null;
@@ -43,6 +54,30 @@ export class Rhythm {
     return this.pausedAt !== null;
   }
 
+  /**
+   * The first movements, before it is known that they are compressions. Each is told at once and
+   * the number grows with it. Nothing of them goes into the result, and when no other movement
+   * follows they are taken back.
+   */
+  guess(at: number | null): void {
+    if (this.reps.length || at === null) return;
+    const last = this.guessed.at(-1);
+    if (last !== undefined && at - last < SAME) return;
+    this.guessed.push(at);
+    this.events.push({ type: "rep", at, n: this.guessed.length, quality: "unsure", rate: null });
+  }
+
+  private takeBack(): void {
+    if (!this.guessed.length) return;
+    this.events.push({ type: "recount", at: this.guessed[this.guessed.length - 1], reps: [] });
+    this.guessed = [];
+  }
+
+  /** When the first of them came, sure or not. */
+  get first(): number | null {
+    return this.began ?? this.guessed[0] ?? null;
+  }
+
   /** `drop` is how far the movement went, in any unit that stays the same. */
   beat(at: number, drop: number): void {
     if (this.isWeak(drop)) return;
@@ -53,7 +88,8 @@ export class Rhythm {
     const before = this.waiting.at(-1);
     if (before !== undefined && at - before > PAUSE) this.waiting = [];
     this.waiting.push(at);
-    if (this.waiting.length < this.needed) return;
+    this.guess(at);
+    if (this.waiting.length < (this.reps.length ? this.again : this.needed)) return;
     if (!even(this.waiting)) {
       this.waiting.shift();
       return;
@@ -65,8 +101,20 @@ export class Rhythm {
       this.pausedAt = null;
     }
     this.stretch = [];
+    const told = this.guessed.length > 0;
     for (const w of this.waiting) this.add(w);
     this.waiting = [];
+    if (told) this.correct();
+  }
+
+  /** Several at once: the list is put right, and only the newest is told as something that happens now. */
+  correct(): void {
+    this.guessed = [];
+    const now = this.events.findLastIndex((e) => e.type === "rep");
+    const kept = this.events.filter((e, i) => e.type !== "rep" || i === now);
+    const at = kept.findIndex((e) => e.type === "rep");
+    if (at >= 0) kept.splice(at, 0, { type: "recount", at: this.reps[this.reps.length - 1].at, reps: this.reps.slice(0, -1) });
+    this.events.splice(0, this.events.length, ...kept);
   }
 
   /** After a few it is known how strong they are. Much weaker ones are steps in the room or a trembling point. */
@@ -79,6 +127,7 @@ export class Rhythm {
 
   /** Call it for every picture or sample, so that a stop is noticed without a movement. */
   tick(t: number): void {
+    if (this.guessed.length && t - this.guessed[this.guessed.length - 1] > DROPPED) this.takeBack();
     if (this.stretch.length && this.pausedAt === null && t - this.stretch[this.stretch.length - 1] > PAUSE) {
       this.pausedAt = this.stretch[this.stretch.length - 1];
       this.events.push({ type: "pause", at: this.pausedAt, length: 0, over: false });
@@ -90,6 +139,7 @@ export class Rhythm {
     this.pausedAt = null;
     this.waiting = [];
     this.stretch = [];
+    this.takeBack();
   }
 
   private add(at: number): void {
@@ -118,7 +168,7 @@ export class Rhythm {
     const pause = this.pausedAt === null ? null : (t - this.pausedAt) / 1000;
     const quality = qualityOf(rate);
     return [
-      { id: "count", value: this.reps.length, unit: "times", stands: "inside" },
+      { id: "count", value: this.reps.length || this.guessed.length, unit: "times", stands: this.reps.length ? "inside" : "unknown" },
       {
         id: "rate",
         value: rate === null ? null : Math.round(rate),

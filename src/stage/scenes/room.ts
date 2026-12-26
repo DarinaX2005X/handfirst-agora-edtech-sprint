@@ -72,6 +72,12 @@ export class Actor {
     if (!atOnce) this.blend = 0;
   }
 
+  /** Follows the pointer: a pose that is made anew for this very moment. */
+  now(pose: Pose) {
+    const s = solve(this.person, pose);
+    this.poses = [s, s];
+  }
+
   /** `k` runs from the first pose of the pair, 0, to the second one, 1. */
   tick(dt: number, k = 0) {
     this.blend = Math.min(1, this.blend + dt / 0.6);

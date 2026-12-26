@@ -2,6 +2,7 @@ import { PRACTICES } from "./info";
 import { judgeFor } from "./judges";
 import type { Judge } from "./judges/judge";
 import { cameraSource } from "./sources/camera";
+import { ledSource } from "./sources/led";
 import { phoneSource } from "./sources/phone";
 import { replaySource } from "./sources/replay";
 import type { Source, SourceNews } from "./sources/source";
@@ -28,6 +29,8 @@ export class Session implements Practice {
   private judge: Judge | null = null;
   private kept: Recording | null = null;
   private now = 0;
+  /** The models have looked at least once. */
+  private looked = false;
   private readonly states = new Set<(s: PracticeState) => void>();
   private readonly happenings = new Set<(e: PracticeEvent) => void>();
   private readonly sights = new Set<(s: Sight) => void>();
@@ -39,7 +42,8 @@ export class Session implements Practice {
     const info = PRACTICES[id];
     if (!info) throw new Error(`There is no practice called ${id} yet`);
     this.info = info;
-    this.way = options.replay?.way ?? options.way ?? this.info.ways[0];
+    const { replay, way } = options;
+    this.way = replay?.way ?? (way && info.ways.includes(way) ? way : info.ways[0]);
   }
 
   get stream(): MediaStream | null {
@@ -89,12 +93,14 @@ export class Session implements Practice {
     const { replay, replaySpeed, video } = this.options;
     if (replay) return replaySource(replay, replaySpeed ?? 1);
     if (this.way === "phone") return phoneSource();
+    if (this.way === "led") return ledSource();
     return cameraSource(this.info.id, video ?? null);
   }
 
   private async run(): Promise<void> {
     this.judge = null;
     this.now = 0;
+    this.looked = false;
     this.set({ ...FRESH, stage: "asking" });
     await this.source!.start((news) => this.take(news));
   }
@@ -109,11 +115,15 @@ export class Session implements Practice {
     if (record && !replay) {
       this.kept = { format: 1, practice: this.info.id, way: this.way, from: "person", aspect, ...(this.way === "phone" ? { moves: [] } : { looks: [] }) };
     }
-    this.set({ ...FRESH, stage: "placing", readings: this.judge.now.readings, trouble: this.judge.now.trouble, step: this.judge.now.step });
+    this.set({ ...FRESH, stage: this.state.loading < 1 && this.state.stage === "loading" ? "loading" : "placing", loading: this.state.loading, readings: this.judge.now.readings, trouble: this.judge.now.trouble, step: this.judge.now.step });
   }
 
   private take(news: SourceNews): void {
-    if (news.type === "loading") this.set({ ...this.state, stage: "loading", loading: news.part });
+    if (news.type === "loading") {
+      // Who is already pushing is not sent back to waiting.
+      const { stage } = this.state;
+      this.set({ ...this.state, stage: stage === "doing" || stage === "finished" ? stage : "loading", loading: news.part });
+    }
     else if (news.type === "failed") this.set({ ...FRESH, stage: "failed", failure: news.failure });
     else if (news.type === "open") this.begin(news.aspect);
     else if (!this.judge || this.state.stage === "finished") return;
@@ -121,6 +131,7 @@ export class Session implements Practice {
     else {
       if (news.type === "look") {
         this.now = news.look.t;
+        this.looked ||= news.look.looked !== false;
         this.kept?.looks?.push(news.look);
         this.judge.look?.(news.look);
       } else {
@@ -139,11 +150,12 @@ export class Session implements Practice {
     this.source?.watch?.(now.watch ?? []);
     if (now.sight) for (const l of this.sights) l(now.sight);
     for (const e of this.judge!.takeEvents()) for (const l of this.happenings) l(e);
-    const stage = now.began !== null ? "doing" : now.enough ? "ready" : "placing";
+    const waits = this.way === "camera" && !this.looked;
+    const stage = now.began !== null ? "doing" : waits ? "loading" : now.enough ? "ready" : "placing";
     this.set({
       ...this.state,
       stage,
-      loading: 1,
+      loading: waits ? this.state.loading : 1,
       trouble: now.trouble,
       hint: now.hint,
       elapsed: now.began === null ? 0 : this.now - now.began,
@@ -166,6 +178,7 @@ export class Session implements Practice {
       pauses: [],
       seen: 0,
       next: null,
+      ask: null,
     };
     this.set({ ...this.state, stage: "finished", hint: null, result });
     for (const l of this.happenings) l({ type: "finished", at: this.now, result });

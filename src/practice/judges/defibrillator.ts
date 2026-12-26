@@ -67,10 +67,10 @@ export class DefibrillatorJudge implements Judge {
     this.t = look.t;
     if (this.now.began !== null) {
       this.looked += look.t - before;
-      if (look.pose) this.seen += look.t - before;
+      if (look.pose || look.looked === false) this.seen += look.t - before;
     }
     if (this.phase === "first" || this.phase === "second") this.press(look);
-    else if (this.phase !== "over") this.handle(look);
+    else if (this.phase !== "over" && look.looked !== false) this.handle(look);
   }
 
   takeEvents(): PracticeEvent[] {
@@ -116,6 +116,7 @@ export class DefibrillatorJudge implements Judge {
       pauses: this.first.flatMap((r) => r.pauses),
       seen: this.looked ? this.seen / this.looked : 0,
       next: own[2].verdict === "not-yet" ? "stand-clear" : own[3].verdict === "not-yet" ? "start-again" : all.next,
+      ask: null,
     };
   }
 
@@ -123,10 +124,10 @@ export class DefibrillatorJudge implements Judge {
     this.presses.look(look);
     const now = this.presses.now;
     for (const event of this.presses.takeEvents()) {
-      if (event.type === "rep") {
+      if (event.type === "rep" && now.readings[0].stands === "inside") {
         this.remember(look);
-        if (this.phase === "second" && this.restartAt === null) this.restartAt = event.at;
-      }
+        if (this.phase === "second") this.restartAt ??= event.at;
+      } else if (event.type === "recount" && this.phase === "second" && event.reps.length) this.restartAt = event.reps[0].at;
       this.events.push(event);
     }
     this.now = { ...now, step: "compress", over: false, hint: this.phase === "second" && now.began === null ? "start-again" : now.hint };

@@ -36,6 +36,25 @@ export interface JudgeSettings {
   length: number | null;
 }
 
+/**
+ * The models see fewer pictures than the camera gives. In between, what they saw last still holds;
+ * before they have seen anything, nothing can be said about the person at all.
+ */
+export class Latest {
+  /** No model has looked yet. */
+  early = true;
+  private last: Look | null = null;
+
+  of(look: Look): Look {
+    if (look.looked !== false) {
+      this.last = look;
+      this.early = false;
+      return look;
+    }
+    return this.last ? { ...look, pose: this.last.pose, hands: this.last.hands } : look;
+  }
+}
+
 /** Says yes only when something has been true for a while, and no only when it has been false for a while. */
 export class Steady {
   private since: number | null = null;

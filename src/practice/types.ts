@@ -12,8 +12,11 @@ export type PracticeId =
   | "back-blows"
   | "abdominal-thrusts";
 
-/** What does the measuring. Some practices can be done in more than one way. */
-export type Way = "camera" | "phone";
+/**
+ * What does the measuring. Some practices can be done in more than one way. With "led" nothing is
+ * measured: the practice says when, and the learner answers a question at the end.
+ */
+export type Way = "camera" | "phone" | "led";
 
 export interface PracticeInfo {
   id: PracticeId;
@@ -28,9 +31,10 @@ export interface PracticeInfo {
   loads: number;
   /**
    * What the counting has been tried on so far: films of real people doing exactly this, films of
-   * something close to it, or only calculated movements. README.md has the numbers.
+   * something close to it, or only calculated movements. README.md has the numbers. "nothing" for
+   * a practice that only leads.
    */
-  tried: "films" | "close" | "calculated";
+  tried: "films" | "close" | "calculated" | "nothing";
 }
 
 export type ThingCode = "cushion" | "small-cushion" | "towel" | "two-sheets" | "phone" | "floor" | "chair";
@@ -73,6 +77,8 @@ export type TroubleCode =
   | "too-far"
   | "arms-hidden"
   | "hands-hidden"
+  /** The whole picture moves: somebody carries the camera, or it stands on something soft. */
+  | "camera-moves"
   | "phone-moved"
   | "phone-too-quiet";
 
@@ -85,6 +91,7 @@ export type HintCode =
   | "straighten-arms"
   | "whole-body"
   | "swing-more"
+  | "cushion-beside"
   | "sharper"
   | "press-again"
   | "both-hands"
@@ -115,7 +122,9 @@ export type ReadingId =
   | "arms"
   | "swing"
   | "held"
-  | "left";
+  | "left"
+  /** Which movement is due now in a practice that leads. Nobody has counted it. */
+  | "turn";
 
 export interface PracticeState {
   stage: Stage;
@@ -139,11 +148,18 @@ export type StepCode = "compress" | "touch" | "fist" | "pad-one" | "pad-two" | "
 
 /** Things that happen at one moment. A sound, a pulse or a mark on the screen hangs on these. */
 export type PracticeEvent =
-  /** One compression, blow or thrust. `at` is the moment of the deepest point or the strike. */
+  /**
+   * One compression, blow or thrust. `at` is the moment of the deepest point or the strike. The
+   * first movements are told at once as "unsure", so that a learner sees that they are seen.
+   */
   | { type: "rep"; at: number; n: number; quality: RepQuality; rate: number | null; swing?: number }
+  /** Now it is known what the first movements were: this is the whole list up to here, instead of what was told. */
+  | { type: "recount"; at: number; reps: Rep[] }
   /** The movement stopped (`length` 0), or has begun again after a gap (`length` in milliseconds). */
   | { type: "pause"; at: number; length: number; over: boolean }
   | { type: "step"; at: number; step: StepCode; done: boolean }
+  /** The moment for the next movement in a practice that leads. */
+  | { type: "cue"; at: number; n: number; of: number }
   /** The code has stopped seeing enough, or sees enough again. */
   | { type: "sight"; at: number; enough: boolean; trouble: TroubleCode[] }
   | { type: "finished"; at: number; result: PracticeResult };
@@ -200,7 +216,12 @@ export interface PracticeResult {
   seen: number;
   /** The one thing to do differently next time. Null when there is nothing to say. */
   next: HintCode | null;
+  /** What nothing here can see and only the learner knows. Null when there is nothing to ask. */
+  ask: QuestionCode | null;
 }
+
+export type QuestionCode = "pulled-up" | "swung-through" | "leaned";
+export type AnswerCode = "yes" | "partly" | "no";
 
 /* --------------------------------------------------------------- the view */
 
@@ -292,6 +313,8 @@ export interface Recording {
 export interface Look {
   /** Milliseconds since the start. */
   t: number;
+  /** False: no model has looked at this picture, and only what moves in it (`flow`) is known. */
+  looked?: false;
   /** x, y, z, visibility of the points named in KEPT (body.ts), one after another. Null: nobody seen. */
   pose: number[] | null;
   /** Side, sureness and 21 times x, y, z. */
@@ -300,6 +323,11 @@ export interface Look {
   thing?: { outline: number[]; sure: number } | null;
   /** How strongly the picture changes inside the thing, 0 to 1. */
   stir?: number;
+  /**
+   * How far each cell of the grid FLOW (body.ts) has moved down since the last picture, in hundred
+   * thousandths of its height, and how much there is in the cell to see a movement by; row by row.
+   */
+  flow?: number[];
   /** Mean red, green and blue, 0 to 1, at the places the practice asked about, one after another. */
   patches?: number[];
   /** Mean brightness, 0 to 1. */

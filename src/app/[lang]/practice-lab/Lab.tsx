@@ -35,6 +35,7 @@ export function Lab() {
       p.onState(setState);
       p.onEvent((event) => {
         if (event.type === "rep") trace.reps.push(event.at);
+        if (event.type === "recount") trace.reps = event.reps.map((r) => r.at);
         setLines((old) => [describe(event), ...old].slice(0, 200));
       });
       p.onSight((sight) => {
@@ -98,6 +99,7 @@ export function Lab() {
               films: "Tried on films of real people.",
               close: "Tried on films of something close to it.",
               calculated: "Tried only on calculated movements so far.",
+              nothing: "It leads and measures nothing.",
             }[PRACTICES[id]!.tried]
           }
         </span>
@@ -106,7 +108,7 @@ export function Lab() {
           <select value={way} disabled={running} onChange={(e) => setWay(e.target.value as Way)}>
             {PRACTICES[id]!.ways.map((w) => (
               <option key={w} value={w}>
-                {w === "camera" ? "the camera" : "this phone under the cushion"}
+                {{ camera: "the camera", phone: "this phone under the cushion", led: "nothing, it only leads" }[w]}
               </option>
             ))}
           </select>
@@ -116,7 +118,7 @@ export function Lab() {
         ) : (
           <button onClick={() => begin()}>{stage === "finished" ? "Again" : "Start"}</button>
         )}
-        <button disabled={running} onClick={async () => begin(await loadExample(id))}>
+        <button disabled={running || way === "led"} onClick={async () => begin(await loadExample(id))}>
           Play the example
         </button>
         <label className={styles.file}>
@@ -131,7 +133,7 @@ export function Lab() {
           <canvas ref={over} />
         </div>
         <section className={styles.now} aria-live="polite">
-          <p className={styles.say}>{state ? sentence(state) : "Press Start. The browser will ask for the camera."}</p>
+          <p className={styles.say}>{state ? sentence(state) : "Press Start."}</p>
           <dl>
             {state?.readings.map((r) => (
               <div key={r.id} data-stands={r.stands}>
@@ -196,8 +198,9 @@ function Result({ result }: { result: PracticeResult }) {
           </tr>
         </tbody>
       </table>
-      <p>Not measured: {result.notMeasured.map((n) => say.notMeasured[n].toLowerCase()).join("; ")}.</p>
+      {result.notMeasured.length > 0 && <p>Not measured: {result.notMeasured.map((n) => say.notMeasured[n].toLowerCase()).join("; ")}.</p>}
       {result.next && <p>Next time: {say.hint[result.next].toLowerCase()}.</p>}
+      {result.ask && <p>To be asked: {say.ask[result.ask]}</p>}
     </>
   );
 }
@@ -217,6 +220,10 @@ function describe(event: PracticeEvent): string {
   switch (event.type) {
     case "rep":
       return `${at}  number ${event.n}, ${event.quality}${event.rate ? `, ${Math.round(event.rate)} a minute` : ""}${event.swing ? `, swing ${event.swing.toFixed(1)}` : ""}`;
+    case "recount":
+      return event.reps.length ? `${at}  now it is known: ${event.reps.length} before this one` : `${at}  that was no push`;
+    case "cue":
+      return `${at}  now, ${event.n} of ${event.of}`;
     case "pause":
       return event.over ? `${at}  went on after ${(event.length / 1000).toFixed(1)} s` : `${at}  stopped`;
     case "step":

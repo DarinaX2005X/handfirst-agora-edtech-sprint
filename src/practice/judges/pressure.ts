@@ -131,6 +131,7 @@ export class PressureJudge implements Judge {
       pauses: this.let_go,
       seen: this.looked ? this.seen / this.looked : 0,
       next: this.let_go.length ? "keep-holding" : null,
+      ask: this.began === null ? null : "leaned",
     };
   }
 

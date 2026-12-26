@@ -1,4 +1,4 @@
-import type { FailureCode, FindingId, HintCode, NotMeasured, PracticeId, ReadingId, StepCode, ThingCode, TroubleCode, Unit } from "./types";
+import type { AnswerCode, FailureCode, FindingId, HintCode, NotMeasured, PracticeId, QuestionCode, ReadingId, StepCode, ThingCode, TroubleCode, Unit } from "./types";
 
 /**
  * Plain English for every code of the interface. A screen may use its own words and other
@@ -30,7 +30,8 @@ export const say = {
     "too-dark": "It is too dark here. Turn on a light in front of you.",
     "too-far": "Come a little closer.",
     "arms-hidden": "Show me your shoulders, elbows and hands together.",
-    "hands-hidden": "I can't see your hands.",
+    "hands-hidden": "I can't see your hands. Move the camera back until they are in the picture.",
+    "camera-moves": "The picture is moving. Put the camera on something firm.",
     "phone-moved": "The phone has slipped. Put it back under the cushion.",
     "phone-too-quiet": "I can't feel your hands yet. Press in the middle, right above the phone.",
   } satisfies Record<TroubleCode, string>,
@@ -55,6 +56,7 @@ export const say = {
     "straighten-arms": "Straighten your arms",
     "whole-body": "Press with your whole body, not only with your arms",
     "swing-more": "Swing from the shoulder",
+    "cushion-beside": "Stand the cushion beside you, not in front of you",
     sharper: "Pull sharply, in and up",
     "press-again": "Press again",
     "both-hands": "Use both hands",
@@ -65,7 +67,7 @@ export const say = {
 
   step: {
     compress: "Push hard and fast in the middle",
-    touch: "Lay your hand on the middle of the cushion",
+    touch: "Stand the cushion beside you and lay your hand on the middle of it",
     fist: "Hold the cushion to your belly, make a fist on it and put your other hand over the fist",
     "pad-one": "First pad: below the right collarbone",
     "pad-two": "Second pad: on the left side, under the armpit",
@@ -73,7 +75,7 @@ export const say = {
     shock: "Press the shock button",
     hold: "Press and do not let go",
     blows: "Five blows between the shoulder blades",
-    thrusts: "Five pulls, inwards and upwards",
+    thrusts: "Pull, inwards and upwards",
   } satisfies Record<StepCode, string>,
 
   reading: {
@@ -84,6 +86,7 @@ export const say = {
     swing: "Swing",
     held: "Held",
     left: "Left",
+    turn: "Now",
   } satisfies Record<ReadingId, string>,
 
   finding: {
@@ -95,8 +98,8 @@ export const say = {
     hands: "Hands on the chest",
     swung: "Blows with a real swing",
     sharp: "Sharp pulls",
-    "held-time": "Pressure held",
-    lifted: "Times the hands let go",
+    "held-time": "Hands stayed on the place",
+    lifted: "Times the hands left it",
     "pad-places": "Pads in the right places",
     "time-to-shock": "From the last compression to the shock",
     "hands-off": "Hands on the chest before the shock",
@@ -116,6 +119,18 @@ export const say = {
     bleeding: "Whether the bleeding would stop",
     "real-person": "How it feels on a real person",
   } satisfies Record<NotMeasured, string>,
+
+  ask: {
+    "pulled-up": "Did every pull go inwards and upwards, short and sharp?",
+    "swung-through": "Did every blow swing from the shoulder and land in the middle?",
+    leaned: "The camera can't see how hard you press. Did you lean on it with your weight the whole time?",
+  } satisfies Record<QuestionCode, string>,
+
+  answer: {
+    yes: "Yes",
+    partly: "Not every time",
+    no: "No",
+  } satisfies Record<AnswerCode, string>,
 
   unit: {
     "per-minute": "a minute",

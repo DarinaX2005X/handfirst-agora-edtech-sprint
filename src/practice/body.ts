@@ -3,6 +3,9 @@ import type { Look, Point, Sight } from "./types";
 /** The points of MediaPipe Pose that a look keeps, in this order. The others are never used. */
 export const KEPT = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 17, 18, 19, 20] as const;
 
+/** The grid in which the movement of the picture itself is measured. */
+export const FLOW = { width: 144, columns: 12, rows: 8, calm: 4 } as const;
+
 export const NOSE = 0;
 export const EAR = { left: 1, right: 2 } as const;
 export const SHOULDER = { left: 3, right: 4 } as const;

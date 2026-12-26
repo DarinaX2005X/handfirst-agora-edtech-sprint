@@ -32,6 +32,8 @@ export function Task({ task, picture, done }: { task: TaskData; picture: string;
       return <Depth task={task} done={done} />;
     case "pace":
       return <Speed task={task} done={done} />;
+    case "strike":
+      return <Strike task={task} done={done} />;
     case "hold":
       return <Hold task={task} done={done} />;
     case "choose":
@@ -631,6 +633,57 @@ function Hold({ task, done }: Of<"hold">) {
         </Action>
       </div>
       {over ? <Said>{say(task.done)}</Said> : slipped && !down && <Said tone="off">{say(task.let)}</Said>}
+    </>
+  );
+}
+
+/** A swing back and a hit need at least this long, in milliseconds. */
+const SWING = 850;
+
+/** Separate blows or pulls, each with its own swing. One that comes too quickly does not count. */
+function Strike({ task, done }: Of<"strike">) {
+  const say = useText();
+  const room = useRoom();
+  const [count, setCount] = useState(0);
+  const [quick, setQuick] = useState(false);
+  const last = useRef(-1e9);
+  const over = count >= task.times;
+  const hit = useCallback(() => {
+    const now = performance.now();
+    if (over) return;
+    if (now - last.current < SWING) return setQuick(true);
+    last.current = now;
+    setQuick(false);
+    room?.push?.();
+    room?.release?.();
+    setCount(count + 1);
+    if (count + 1 >= task.times) done();
+  }, [room, count, over, task.times, done]);
+  useEffect(() => {
+    const space = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || (e.target as HTMLElement).closest("button, a, summary")) return;
+      e.preventDefault();
+      hit();
+    };
+    addEventListener("keydown", space);
+    return () => removeEventListener("keydown", space);
+  }, [hit]);
+  return (
+    <>
+      <div className={styles.touch} data-press="" onPointerDown={hit} />
+      <div className={styles.speed}>
+        <ol className={styles.blows} aria-label={`${count} / ${task.times}`}>
+          {Array.from({ length: task.times }, (_, i) => (
+            <li key={i} data-done={i < count || undefined}>
+              {i + 1}
+            </li>
+          ))}
+        </ol>
+        <Action tone="paper" size="large" wide onClick={hit}>
+          {say(task.act)}
+        </Action>
+      </div>
+      {over ? <Said>{say(task.done)}</Said> : quick && <Said tone="off">{say(task.fast)}</Said>}
     </>
   );
 }

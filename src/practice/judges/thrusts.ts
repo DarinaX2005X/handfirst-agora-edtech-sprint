@@ -119,6 +119,7 @@ export class ThrustsJudge implements Judge {
       pauses: [],
       seen: this.looked ? this.seen / this.looked : any ? 1 : 0,
       next: any && findings[1].verdict === "not-yet" ? "sharper" : null,
+      ask: null,
     };
   }
 

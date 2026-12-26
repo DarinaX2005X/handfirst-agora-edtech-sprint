@@ -109,7 +109,7 @@ describe("what a practice says afterwards", () => {
   });
 
   it("does not praise what it has not seen", () => {
-    const blind: PracticeResult = { practice: "compressions", way: "camera", lasted: 0, findings: [{ id: "count", verdict: "unsure", value: 0, unit: "times" }, { id: "rate", verdict: "unsure", value: null, unit: "per-minute" }], notMeasured: ["depth"], reps: [], pauses: [], seen: 0, next: null };
+    const blind: PracticeResult = { practice: "compressions", way: "camera", lasted: 0, findings: [{ id: "count", verdict: "unsure", value: 0, unit: "times" }, { id: "rate", verdict: "unsure", value: null, unit: "per-minute" }], notMeasured: ["depth"], reps: [], pauses: [], seen: 0, next: null, ask: null };
     expect(after(blind).first.mood).toBe("unknown");
     const half: PracticeResult = { ...blind, findings: [{ id: "rate", verdict: "good", value: 110, unit: "per-minute", goal: { min: 100, max: 120 } }, { id: "straight-arms", verdict: "unsure", value: null, unit: "degrees" }], seen: 0.5 };
     expect(after(half).first.text.en).toContain("110 pushes a minute");

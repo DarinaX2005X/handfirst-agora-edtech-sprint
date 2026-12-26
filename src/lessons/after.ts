@@ -283,6 +283,7 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
   swing: { below: text("That was a pat. Swing back further.", "Vỗ nhẹ quá. Vung tay ra xa hơn."), inside: text("That was a real blow.", "Cú này được."), above: text("That was a real blow.", "Cú này được."), unknown: text("Hit when you are ready.", "Sẵn sàng thì vỗ.") },
   held: { below: text("Hold it.", "Giữ nguyên."), inside: text("Long enough for today.", "Hôm nay vậy là đủ."), above: text("Long enough for today.", "Hôm nay vậy là đủ."), unknown: text("Put both hands on the towel.", "Đặt hai tay lên khăn.") },
   left: { below: text("Hold it.", "Giữ nguyên."), inside: text("Hold it.", "Giữ nguyên."), above: text("Hold it.", "Giữ nguyên."), unknown: text("Not begun yet.", "Chưa bắt đầu.") },
+  turn: { below: text("Now.", "Làm đi."), inside: text("Now.", "Làm đi."), above: text("Now.", "Làm đi."), unknown: text("Get ready.", "Chuẩn bị.") },
 };
 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
