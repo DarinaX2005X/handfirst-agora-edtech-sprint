@@ -9,6 +9,7 @@ browser: no server, no key, no network. Nothing here dials a number.
 | `call.ts` | The same call without sound: words in, words out. For the game and for tests |
 | `dispatcher.ts` | What is known, what is missing, what comes next |
 | `understand/` | From free speech to facts, in English and Vietnamese |
+| `context.ts` | The same sentence in the light of the call: "it's out" after five blows on the back |
 | `hearing/` | The speech recognition of all browsers behind one interface |
 | `situations.ts` | Seven emergencies with their truth, what changes in them, and things one could say |
 | `lines/` | Every line of the dispatcher, the people of the street, the ill person, a doctor and the crew |
@@ -53,7 +54,8 @@ own address into a situation; `own: ""` says that it is his own and still unknow
 
 `call.review.facts` has one entry for each fact that was needed: `when` is `"at-once"`, `"asked"` or `"never"`,
 `said` are the learner's own words, `right` is false when it was not what could be seen (a gasp taken for
-breathing). `better` is one good way to say it all, with the place and the person of this call. `placeAfter`:
+breathing). `better` is one good way to say it all, with the place and the person of this call, as things stood at
+its end: whoever choked and passed out is not "awake" any more. `placeAfter`:
 milliseconds until the ambulance knew where to go. `changes`: what changed and whether the learner told it.
 `weakest`: the choice that helped least, with the reason.
 
@@ -110,6 +112,15 @@ pictures together from groups of words when the rules proper have found nothing.
 220 of them (`held-*.jsonl`) stay unread by whoever works on the rules: `scripts/call/score.ts en held` prints
 only numbers. `score.ts en build` shows every mistake of the others, `choices.ts en` what is understood of every
 sentence on the buttons, and `check:microphone` proves in a browser that the ear is open only when it may be.
+
+What a sentence means only at this point of the call is added by `context.ts`: "she can't say a word" is a blocked
+throat while somebody chokes and a lost consciousness everywhere else, "I don't think he's breathing" counts as no,
+a child that cries is awake, and "breaths done" is no news about the breathing. `understand/address.ts` and `apart`
+in `understand/index.ts` keep the names of streets out of the facts: Gò Vấp stumbles, and Burnside does not burn.
+
+`readers.test.ts` holds what people who had not seen the rules typed into the call and what had gone wrong, and
+`walks.test.ts` sends twelve kinds of people through every emergency and judges each instruction by the rules of the
+lessons.
 
 A language model may take the place of the rules: `model.understand` in `understand/index.ts` has the same
 output, a time limit and a check of every value. It is switched off.
