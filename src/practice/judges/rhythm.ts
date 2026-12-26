@@ -1,5 +1,5 @@
 import { median } from "../body";
-import type { Finding, HintCode, PracticeEvent, Reading, Rep, RepQuality } from "../types";
+import type { Finding, HintCode, PracticeEvent, Reading, Rep, RepQuality, Side } from "../types";
 import { stand } from "./judge";
 
 /** European Resuscitation Council and American Heart Association, 2025: 100 to 120 a minute at any age. */
@@ -7,7 +7,7 @@ export const RATE = { min: 100, max: 120 };
 /** The rate is known to about two a minute, so a verdict begins a little outside the goal. */
 const SLACK = 3;
 /** Without a compression for so long the hands have stopped. */
-const PAUSE = 1500;
+export const PAUSE = 1500;
 /**
  * Compressions stop only for breaths or when the defibrillator says so, and in a practice of
  * nothing but compressions there is neither. That no pause belongs there is medicine; the two
@@ -59,12 +59,12 @@ export class Rhythm {
    * the number grows with it. Nothing of them goes into the result, and when no other movement
    * follows they are taken back.
    */
-  guess(at: number | null): void {
+  guess(at: number | null, side?: Side | null): void {
     if (this.reps.length || at === null) return;
     const last = this.guessed.at(-1);
     if (last !== undefined && at - last < SAME) return;
     this.guessed.push(at);
-    this.events.push({ type: "rep", at, n: this.guessed.length, quality: "unsure", rate: null });
+    this.events.push({ type: "rep", at, n: this.guessed.length, quality: "unsure", rate: null, ...(side === undefined ? {} : { side }) });
   }
 
   private takeBack(): void {
@@ -79,10 +79,10 @@ export class Rhythm {
   }
 
   /** `drop` is how far the movement went, in any unit that stays the same. */
-  beat(at: number, drop: number): void {
+  beat(at: number, drop: number, side?: Side | null): void {
     if (this.isWeak(drop)) return;
     if (this.stretch.length && this.pausedAt === null) {
-      this.add(at);
+      this.add(at, side);
       return;
     }
     const before = this.waiting.at(-1);
@@ -96,13 +96,14 @@ export class Rhythm {
     }
     if (this.pausedAt !== null) {
       const length = this.waiting[0] - this.pausedAt;
-      this.pauses.push({ at: this.pausedAt, length });
+      // It may turn out that somebody had gone on sooner than it seemed.
+      if (length > PAUSE) this.pauses.push({ at: this.pausedAt, length });
       this.events.push({ type: "pause", at, length, over: true });
       this.pausedAt = null;
     }
     this.stretch = [];
     const told = this.guessed.length > 0;
-    for (const w of this.waiting) this.add(w);
+    for (const w of this.waiting) this.add(w, side);
     this.waiting = [];
     if (told) this.correct();
   }
@@ -142,13 +143,14 @@ export class Rhythm {
     this.takeBack();
   }
 
-  private add(at: number): void {
+  private add(at: number, side?: Side | null): void {
     this.stretch.push(at);
     if (this.stretch.length > 6) this.stretch.shift();
     const rate = rateOf(this.stretch);
     const quality = qualityOf(rate);
-    this.reps.push({ at, quality, rate });
-    this.events.push({ type: "rep", at, n: this.reps.length, quality, rate });
+    const rep: Rep = { at, quality, rate, ...(side === undefined ? {} : { side }) };
+    this.reps.push(rep);
+    this.events.push({ type: "rep", n: this.reps.length, ...rep });
   }
 
   /** The rate of the last few compressions, or null while the hands rest or cannot be seen. */

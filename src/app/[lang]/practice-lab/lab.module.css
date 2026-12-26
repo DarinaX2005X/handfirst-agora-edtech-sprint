@@ -138,3 +138,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+.phone {
+  max-width: 44rem;
+  margin: 16px 0;
+}
+.phone svg {
+  width: 180px;
+  height: 180px;
+}
+.phone li {
+  margin: 6px 0;
+}
+.shield {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #ddd;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.shield strong {
+  font-size: 120px;
+  line-height: 1;
+}
+.shield small {
+  color: #888;
+}

@@ -1,6 +1,6 @@
 import { PRACTICES } from "./info";
 import { judgeFor } from "./judges";
-import type { Judge } from "./judges/judge";
+import type { Judge, JudgeSettings } from "./judges/judge";
 import { cameraSource } from "./sources/camera";
 import { ledSource } from "./sources/led";
 import { phoneSource } from "./sources/phone";
@@ -38,6 +38,8 @@ export class Session implements Practice {
   constructor(
     id: PracticeId,
     private readonly options: PracticeOptions = {},
+    /** Another way to judge the same source, and whether it needs the models at all. */
+    private readonly other: { judge?: (settings: JudgeSettings) => Judge; models?: boolean } = {},
   ) {
     const info = PRACTICES[id];
     if (!info) throw new Error(`There is no practice called ${id} yet`);
@@ -94,7 +96,7 @@ export class Session implements Practice {
     if (replay) return replaySource(replay, replaySpeed ?? 1);
     if (this.way === "phone") return phoneSource();
     if (this.way === "led") return ledSource();
-    return cameraSource(this.info.id, video ?? null);
+    return cameraSource(this.info.id, video ?? null, this.other.models ?? true);
   }
 
   private async run(): Promise<void> {
@@ -107,11 +109,12 @@ export class Session implements Practice {
 
   private begin(aspect: number): void {
     const { target, length, replay, record } = this.options;
-    this.judge = judgeFor(this.info.id, this.way, {
+    const settings: JudgeSettings = {
       aspect,
       target: target === undefined ? this.info.target : target,
       length: length === undefined ? this.info.length : length,
-    });
+    };
+    this.judge = this.other.judge?.(settings) ?? judgeFor(this.info.id, this.way, settings);
     if (record && !replay) {
       this.kept = { format: 1, practice: this.info.id, way: this.way, from: "person", aspect, ...(this.way === "phone" ? { moves: [] } : { looks: [] }) };
     }
@@ -150,7 +153,7 @@ export class Session implements Practice {
     this.source?.watch?.(now.watch ?? []);
     if (now.sight) for (const l of this.sights) l(now.sight);
     for (const e of this.judge!.takeEvents()) for (const l of this.happenings) l(e);
-    const waits = this.way === "camera" && !this.looked;
+    const waits = this.way === "camera" && !this.looked && this.other.models !== false;
     const stage = now.began !== null ? "doing" : waits ? "loading" : now.enough ? "ready" : "placing";
     this.set({
       ...this.state,

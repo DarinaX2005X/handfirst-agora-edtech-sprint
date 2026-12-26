@@ -152,7 +152,7 @@ export type PracticeEvent =
    * One compression, blow or thrust. `at` is the moment of the deepest point or the strike. The
    * first movements are told at once as "unsure", so that a learner sees that they are seen.
    */
-  | { type: "rep"; at: number; n: number; quality: RepQuality; rate: number | null; swing?: number }
+  | ({ type: "rep"; n: number } & Rep)
   /** Now it is known what the first movements were: this is the whole list up to here, instead of what was told. */
   | { type: "recount"; at: number; reps: Rep[] }
   /** The movement stopped (`length` 0), or has begun again after a gap (`length` in milliseconds). */
@@ -201,7 +201,11 @@ export interface Rep {
   quality: RepQuality;
   rate: number | null;
   swing?: number;
+  /** With several people around one cushion: the side of the picture this one came from. Null: near the middle. */
+  side?: Side | null;
 }
+
+export type Side = "left" | "right";
 
 export interface PracticeResult {
   practice: PracticeId;

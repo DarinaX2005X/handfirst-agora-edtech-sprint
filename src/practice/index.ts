@@ -4,6 +4,7 @@ import type { Practice, PracticeId, PracticeOptions, Recording } from "./types";
 export * from "./types";
 export { PRACTICES } from "./info";
 export { say } from "./words";
+export { createTeam } from "./team";
 
 export function createPractice(id: PracticeId, options?: PracticeOptions): Practice {
   return new Session(id, options);

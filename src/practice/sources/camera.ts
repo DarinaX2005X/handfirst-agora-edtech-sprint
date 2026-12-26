@@ -45,6 +45,8 @@ class Camera implements Source {
   constructor(
     private readonly practice: PracticeId,
     video: HTMLVideoElement | null,
+    /** Without them only the movement of the picture is known, and nothing has to be loaded. */
+    private readonly models: boolean,
   ) {
     this.video = video ?? document.createElement("video");
     this.video.muted = true;
@@ -91,7 +93,7 @@ class Camera implements Source {
       const playing = this.video.play();
       // It is waited for below; until then a stop in between must not become a loud error.
       playing.catch(() => undefined);
-      if (!this.eye) tell({ type: "loading", part });
+      if (!this.eye && this.models) tell({ type: "loading", part });
       await playing;
       if (run === this.run) this.follow(run, tell);
       await opening;
@@ -130,7 +132,7 @@ class Camera implements Source {
 
   /** Opens the eye once, however often it is asked for. */
   private ready(progress: (part: number) => void): Promise<void> {
-    if (this.eye) return Promise.resolve();
+    if (this.eye || !this.models) return Promise.resolve();
     this.progress = progress;
     this.opening ??= this.open((part) => this.progress(part)).finally(() => (this.opening = null));
     return this.opening;
@@ -255,8 +257,8 @@ function wake(order: EyeOrder): Promise<Worker> {
   });
 }
 
-export function cameraSource(practice: PracticeId, video: HTMLVideoElement | null): Source {
-  return new Camera(practice, video);
+export function cameraSource(practice: PracticeId, video: HTMLVideoElement | null, models = true): Source {
+  return new Camera(practice, video, models);
 }
 
 function why(error: unknown): FailureCode {

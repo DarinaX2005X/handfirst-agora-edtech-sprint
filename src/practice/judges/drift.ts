@@ -1,4 +1,5 @@
 import { FLOW } from "../body";
+import type { Point } from "../types";
 
 /** Seconds: a drift slower than this is the camera or the person settling. */
 const LEAK = 0.14;
@@ -42,6 +43,20 @@ export class Drift {
     if (moves.length > 10) this.shake += (moves[moves.length >> 2] * (0.033 / dt) - this.shake) * (1 - Math.exp(-dt / CALM));
     this.aim(steps, dt);
     return this.along(steps);
+  }
+
+  /** Where in the picture the parts lie that move together, from 0 to 1. */
+  get where(): Point {
+    let x = 0;
+    let y = 0;
+    let whole = 0;
+    for (let i = 0; i < CELLS; i++) {
+      const w = this.weights[i] ** 2;
+      x += w * ((i % FLOW.columns) + 0.5);
+      y += w * (Math.floor(i / FLOW.columns) + 0.5);
+      whole += w;
+    }
+    return { x: x / whole / FLOW.columns, y: y / whole / FLOW.rows };
   }
 
   /** The last seconds once more, with the parts that are known now to belong together. */

@@ -1,6 +1,6 @@
 import { type Beat, Beats } from "../beats";
 import { median } from "../body";
-import type { Look } from "../types";
+import type { Look, Point } from "../types";
 import { Drift } from "./drift";
 import type { Refusal, Witness } from "./witness";
 
@@ -88,6 +88,10 @@ export class Pushes {
     return this.drift.shake;
   }
 
+  get place(): Point {
+    return this.drift.where;
+  }
+
   /** Gives pushes that are now believed: none, one, or the first few at once. */
   push(look: Look): Push[] {
     const told = look.looked === false ? null : this.witness.push(look);
@@ -111,6 +115,12 @@ export class Pushes {
     this.lost = this.past[this.past.length - 1]?.t ?? -Infinity;
     this.witness.forget();
     this.beats.forget();
+  }
+
+  /** Somebody else may go on: what was learned holds no longer, and nothing before this moment counts again. */
+  relearn(after: number): void {
+    this.learned = null;
+    this.lost = after;
   }
 
   private turns(): Beats {

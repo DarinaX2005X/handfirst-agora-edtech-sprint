@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Square } from "@/lesson/Square";
 import { type Practice, type PracticeEvent, type PracticeId, type PracticeResult, type PracticeState, type Recording, type Way, PRACTICES, createPractice, loadExample, say } from "@/practice";
 import styles from "./lab.module.css";
 import { type Trace, drawSight, drawTrace } from "./draw";
@@ -56,13 +57,17 @@ export function Lab() {
     if (file) begin(JSON.parse(await file.text()) as Recording);
   };
 
-  const save = () => {
+  const save = async () => {
     const recording = practice.current?.recording();
     if (!recording) return;
     recording.note = [real && `counted by the person: ${real}`, note].filter(Boolean).join("; ");
+    const name = `${recording.practice}-${recording.way}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
+    const file = new File([JSON.stringify(recording)], name, { type: "application/json" });
+    // A phone can hand the file to a messenger or to mail; a computer saves it.
+    if (recording.way === "phone" && navigator.canShare?.({ files: [file] })) return void navigator.share({ files: [file] }).catch(() => undefined);
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(recording)], { type: "application/json" }));
-    link.download = `${recording.practice}-${recording.way}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
+    link.href = URL.createObjectURL(file);
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
@@ -72,6 +77,7 @@ export function Lab() {
 
   return (
     <main className={styles.lab}>
+      {running && way === "phone" && !replaying && <Shield state={state!} stop={() => practice.current?.stop()} />}
       <h1>Practice lab</h1>
       <p>
         Do a practice for a minute and compare the numbers with what you really did. The picture stays on this device and is never kept. Only
@@ -127,6 +133,20 @@ export function Lab() {
         </label>
       </div>
 
+      {way === "phone" && !running && stage !== "finished" && (
+        <div className={styles.phone}>
+          <Square />
+          <ol>
+            <li>Open this page on the phone itself. It needs an address that begins with https; on a computer the square leads there.</li>
+            <li>Switch off the ringing, press Start and allow the motion sensor.</li>
+            <li>Lay the phone flat, screen up, under the middle of the cushion. The screen goes dark and does not react to touches.</li>
+            <li>Wait two seconds, then push for a minute with both hands and count aloud.</li>
+            <li>Take the phone out, hold a finger on the screen for two seconds, write down your own number and save.</li>
+          </ol>
+          <p>Try it once on carpet, once on a bare floor and once with a folded towel under the phone, and write into the note which one it was.</p>
+        </div>
+      )}
+
       <div className={styles.stage} data-way={way}>
         <div className={styles.picture} data-replay={replaying}>
           <video ref={video} playsInline muted />
@@ -173,6 +193,27 @@ export function Lab() {
         ))}
       </ol>
     </main>
+  );
+}
+
+/** Under a cushion the screen is touched by cloth and hands. Only a long touch ends the run. */
+function Shield({ state, stop }: { state: PracticeState; stop: () => void }) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const let_go = () => clearTimeout(timer.current);
+  const count = state.readings.find((r) => r.id === "count")?.value ?? 0;
+  const rate = state.readings.find((r) => r.id === "rate")?.value;
+  return (
+    <div
+      className={styles.shield}
+      onPointerDown={() => (timer.current = setTimeout(stop, 2000))}
+      onPointerUp={let_go}
+      onPointerCancel={let_go}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <strong>{count}</strong>
+      <span>{rate ? `${rate} a minute` : sentence(state)}</span>
+      <small>Hold a finger here for two seconds to stop</small>
+    </div>
   );
 }
 

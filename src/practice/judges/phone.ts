@@ -9,8 +9,11 @@ const SETTLE = 0.45;
 const LEAK = 0.22;
 /** Seconds over which the direction of the movement is found. */
 const AIM = 1.2;
-/** The smallest travel that is believed, in metres of the leaky sum. Below it there is only noise. */
-const LEAST = 0.0002;
+/**
+ * The smallest travel that is believed, in metres of the leaky sum. On a chest four times as much
+ * gave the same count; under a cushion a phone moves far less.
+ */
+const LEAST = 0.00005;
 /** m/s². A phone that lies still trembles less than this. */
 const STILL = 0.35;
 
