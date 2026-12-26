@@ -107,6 +107,24 @@ export const EMERGENCIES: Emergency[] = [
   { id: "heat", rules: "cardiac-arrest", state: "awake-unwell", says: t("has a heat stroke", "bị say nắng"), answers: AWAKE, changes: [], needs: [["heat.1"]] },
 ];
 
+/** Somebody calls for himself. He is spoken to, and hears nothing that needs a second person. */
+export const CALLERS: Person[] = [
+  { id: "man", who: "adult", says: t("", ""), age: t("i am 58", "tôi 58 tuổi"), pregnant: no },
+  { id: "pregnant, said at once", who: "pregnant", says: t("i am six months pregnant and", "tôi có bầu sáu tháng"), age: t("i am 31", "tôi 31 tuổi"), pregnant: t("yes", "dạ có") },
+  { id: "teen", who: "adult", says: t("", ""), age: t("i am 14", "tôi 14 tuổi"), pregnant: no },
+];
+const mine = (id: string, says: Text, needs: LineId[][], answers: Emergency["answers"] = {}, changes: Change[] = []): Emergency => ({ id, rules: "cardiac-arrest", state: "awake-unwell", says, needs, answers: { danger: t("no it is safe", "không an toàn rồi"), bleeding: no, people: t("only me", "một mình tôi"), ...answers }, changes });
+export const HIS_OWN: Emergency[] = [
+  mine("a fall", t("i fell off my bike and my leg is broken", "tôi té xe gãy chân rồi"), [["self.still"]], {}, [{ at: 6, say: t("i am so cold", "tôi lạnh quá") }]),
+  mine("a wound", t("i cut my arm and the blood is pouring out", "tôi bị kính cắt vào tay máu phun ra"), [["self.blood"], ["self.blood.lie"]], { bleeding: t("yes a lot", "nhiều lắm") }),
+  mine("pain in the chest", t("i have strong pain in my chest", "tôi đau ngực dữ lắm"), [["self.sit"]]),
+  mine("asthma", t("i have an asthma attack", "tôi lên cơn suyễn"), [["self.air"]]),
+  mine("an allergy", t("i was stung by a wasp and my tongue is swelling", "tôi bị ong chích sưng hết mặt rồi"), [["self.allergy"], ["self.allergy.lie"]]),
+  mine("pills", t("i took a lot of pills", "tôi uống nhiều thuốc ngủ lắm"), [["self.poison"], ["self.alone"]]),
+  mine("low sugar", t("i am diabetic and my sugar is too low", "tôi bị tiểu đường đang hạ đường huyết"), [["self.sugar"]]),
+  mine("a burn", t("i burned my hand with hot oil", "tôi bị phỏng dầu nóng ở tay"), [["burn.1"]]),
+];
+
 /** What a line tells the hands to do, in the words of the rules. */
 export const ACT_OF: Partial<Record<LineId, Act[]>> = {
   "heart.2": ["lay-down"], "heart.chair": ["lay-down"], "heart.baby.lay": ["lay-down"], "heart.3": ["compress"], "heart.4": ["compress"], "heart.child": ["compress"], "heart.baby": ["compress"], "heart.count": ["compress"], "heart.on": ["compress"],

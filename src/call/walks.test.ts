@@ -3,7 +3,7 @@ import { judge, type ActId } from "@/lessons/rules";
 import { createCall } from "./call";
 import { LINES, type Line, type LineId } from "./lines";
 import { FOR_EVERYBODY, PREGNANCY_MATTERS, SPEAKS_OF } from "./lines/whom";
-import { ACT_OF, EMERGENCIES, HANDS, PEOPLE_WALKED, walk, type Emergency, type Person, type Step } from "./walks";
+import { ACT_OF, CALLERS, EMERGENCIES, HANDS, HIS_OWN, PEOPLE_WALKED, walk, type Emergency, type Person, type Step } from "./walks";
 
 /** Lines that must never be said about this kind of person. Written by hand, apart from the rules. */
 const PULLS_ON_THE_BELLY: LineId[] = ["choke.pull", "choke.pull.child"];
@@ -72,6 +72,26 @@ describe.each(["en", "vi"] as const)("walks in %s", (lang) => {
     it.each(PEOPLE_WALKED.map((p) => [p.id, p] as const))("%s", async (_, p) => {
       const steps = await walk(p, e, lang);
       expect(problems(p, e, steps), steps.map((s) => `${s.by}  ${s.text}`).join("\n")).toEqual([]);
+    });
+  });
+});
+
+/** What nobody can do to himself, and what is said about somebody else. */
+const FOR_A_SECOND_PERSON = /^(heart\.|side\.|still\.|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|poison\.|sugar\.|rest\.|watch\.|stroke\.|birth\.|may\.|people\.door|end\.wait|ask\.(awake|breathing|bleeding$|illness|changed|age))/;
+describe.each(["en", "vi"] as const)("the caller is the one who is hurt (%s)", (lang) => {
+  describe.each(HIS_OWN.map((e) => [e.id, e] as const))("%s", (_, e) => {
+    it.each(CALLERS.map((p) => [p.id, p] as const))("%s", async (id, p) => {
+      const steps = await walk(p, e, lang);
+      const all = said(steps);
+      const out = all.filter((l) => FOR_A_SECOND_PERSON.test(l)).map((l) => `said about somebody else: ${l}`);
+      for (const l of all) if (HANDS.test(l) && onlyForOthers(p, l)) out.push(`no source speaks of ${id}: ${l}`);
+      // The line names every condition itself. What has been told before is no longer asked.
+      const pill = steps.findIndex((s) => s.lines.includes("self.aspirin"));
+      const told = steps.slice(0, Math.max(0, pill)).filter((s) => s.by === "L").map((s) => s.text).join(" ");
+      if (pill >= 0 && (e.id !== "pain in the chest" || /pregnant|có bầu|i am 14|tôi 14/.test(told))) out.push("aspirin");
+      for (const list of e.needs) if (!list.some((l) => all.includes(l))) out.push(`never said: ${list.join(" or ")}`);
+      if (lang === "en") for (const s of steps) if (s.by === "D" && /\b(?:him|her|them|himself|the baby)\b/i.test(s.text)) out.push(`speaks about him: ${s.text}`);
+      expect(out, steps.map((s) => `${s.by}  ${s.text}`).join("\n")).toEqual([]);
     });
   });
 });

@@ -199,7 +199,7 @@ export function understandVi(said: Said): Understanding {
   const who = whoVi(line);
   out.who = who?.value ?? null;
   // "Tôi bị đau ngực" is about the caller, "con trai tôi bị đau ngực" is not.
-  const ILL_NOW = `(?:${FIRST}) (?:{adv} |sống một mình )*(?:đau|khó thở|ngã|bị|gãy|đứt|chảy máu|choáng|tức|mệt|chóng mặt|vẫn tỉnh|trượt|không thở được|thở không|(?:lỡ |đã |mới )*uống ~3 (?:thuốc|vỉ|axit|thuốc sâu|thuốc chuột))`;
+  const ILL_NOW = `(?:${FIRST}) (?:{adv} |sống một mình )*(?:đau|khó thở|ngã|bị|gãy|đứt|chảy máu|choáng|tức|mệt|chóng mặt|vẫn tỉnh|trượt|không thở được|thở không|lên cơn|hạ đường|tụt đường|say nắng|phỏng|bỏng|sốt|ói|nôn|(?:lỡ |đã |mới )*uống ~3 (?:thuốc|vỉ|axit|thuốc sâu|thuốc chuột))`;
   const own = line.toks.some((_, i) => after(line, i, ILL_NOW) && !after(line, i, "(?:em|con|cháu) (?:trai|gái|bé|họ|dâu|rể)") && subject(line, i + 1) === "self" && !(who && who.i === i)) && !has("tôi (?:{adv} )*(?:bị|sợ) (?:run|hoảng|rối|sợ)");
   out.self = own ? true : who ? false : null;
   if (said.self !== undefined && said.self !== null && out.self === null) out.self = said.self;

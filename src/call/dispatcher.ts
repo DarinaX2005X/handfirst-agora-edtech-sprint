@@ -62,6 +62,7 @@ export interface Mind {
   danger: Set<DangerId>;
   /** What was dangerous and is over: it may still be named as the reason of a cough. */
   settled: Set<DangerId>;
+  callerPregnant: boolean;
   /** Head, neck or back are hurt: nobody shakes this person. */
   spine: boolean;
   /** The baby that was just born has cried. */
@@ -80,7 +81,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), spine: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), spine: false, callerPregnant: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -514,6 +515,9 @@ export function hear(m: Mind, u: Understanding): Answer {
     } else if (m.form === "n" && u.who.sex && /^(he|she)$/.test(u.who.says)) m.form = u.who.sex === "male" ? "m" : "f";
   }
   for (const k of ["pregnant", "large", "wheelchair"] as const) if (u.body[k] !== null) m.body[k] = u.body[k];
+  // "I am pregnant" is about the helper, until it turns out that the caller is the ill one.
+  if (/\bi(?:'m| am)\b[^.]*\bpregnant\b|(?:tôi|em|tui|mình) (?:\S+ )?(?:có|mang) (?:bầu|thai)/u.test(clean(u.said ?? "")) && !/\bnot pregnant|không (?:có|mang) (?:bầu|thai)/u.test(clean(u.said ?? ""))) m.callerPregnant = true;
+  if (m.self && m.callerPregnant) m.body.pregnant = true;
   if (m.body.pregnant) {
     if (!m.self) m.form = "f";
     m.grown ??= true;
