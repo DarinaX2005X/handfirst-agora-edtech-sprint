@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { SOURCES } from "@/data/sources";
 import { computedCompressions, type Stretch } from "@/practice/computed/compressions";
-import { computedBlows, computedHold, computedRound, computedThrusts } from "@/practice/computed/round";
+import { computedBlows, computedHold, computedRound } from "@/practice/computed/round";
 import { judgeRecording } from "@/practice/judges";
 import { LONGEST_PAUSE } from "@/practice/judges/rhythm";
 import type { Finding, FindingId, NotMeasured, PracticeId, PracticeResult, ReadingId } from "@/practice/types";
-import { EVERY, after, live, notMeasured, tell } from "./after";
+import { EVERY, after, answered, live, notMeasured, tell } from "./after";
 import { MARKS, texts, words } from "./texts";
 
 const PRACTICES: PracticeId[] = ["compressions", "child-compressions", "baby-compressions", "defibrillator-round", "wound-pressure", "back-blows", "abdominal-thrusts"];
-const FINDINGS: Record<FindingId, Pick<Finding, "unit" | "goal">> = {
+const FINDINGS: Record<Exclude<FindingId, "sharp">, Pick<Finding, "unit" | "goal">> = {
   count: { unit: "times", goal: { min: 5 } },
   rate: { unit: "per-minute", goal: { min: 100, max: 120 } },
   "in-rhythm": { unit: "share", goal: { min: 0.75 } },
@@ -17,7 +17,6 @@ const FINDINGS: Record<FindingId, Pick<Finding, "unit" | "goal">> = {
   "straight-arms": { unit: "degrees", goal: { min: 150 } },
   hands: { unit: "times" },
   swung: { unit: "times", goal: { min: 4 } },
-  sharp: { unit: "times", goal: { min: 4 } },
   "held-time": { unit: "seconds", goal: { min: 60 } },
   lifted: { unit: "times", goal: { max: 0 } },
   "pad-places": { unit: "times", goal: { min: 2 } },
@@ -83,6 +82,24 @@ describe("what a practice says afterwards", () => {
     expect(all.some((t) => t.id === "longest-pause" && t.mood === "good")).toBe(false);
   });
 
+  it("claims nothing after a practice that only leads, and answers the learner", () => {
+    const led: PracticeResult = { practice: "abdominal-thrusts", way: "led", lasted: 12500, findings: [], notMeasured: [], reps: [], pauses: [], seen: 0, next: null, ask: "pulled-up" };
+    const { first, all, guess } = after(led);
+    expect(first).toMatchObject({ id: null, mood: "unknown" });
+    expect(first.text.en).toContain("has not watched");
+    expect(all).toEqual([]);
+    expect(guess).toBeNull();
+    for (const q of ["pulled-up", "swung-through", "leaned"] as const) {
+      expect(answered(q, "yes").mood).toBe("good");
+      for (const a of ["partly", "no"] as const) expect(answered(q, a).mood).toBe("change");
+    }
+  });
+
+  it("never says that somebody pressed, only that the hands stayed", () => {
+    const { first } = after(judgeRecording(computedHold(), { length: 60000 }).result);
+    expect(first.text.en).toMatch(/^Both hands stayed/);
+  });
+
   it("puts a wrong speed before one short rest", () => {
     const { first, all } = run({ reps: 20, rate: 80 }, { rest: 3000 }, { reps: 20, rate: 80 });
     expect(first.id).toBe("rate");
@@ -101,8 +118,6 @@ describe("what a practice says afterwards", () => {
     expect(say(computedHold({ lifts: [[20, 1.2]] }), 60000).first.id).toBe("lifted");
     expect(say(computedHold(), 60000).first.mood).toBe("good");
     expect(say(computedHold({ seconds: 70, oneHand: true }), 60000).all.find((t) => t.id === "hands")).toMatchObject({ mood: "change" });
-    expect(say(computedThrusts({ pulls: ["slow", "slow", "slow", "slow", "sharp"] })).first.id).toBe("sharp");
-    expect(say(computedThrusts()).first.mood).toBe("good");
     expect(say(computedBlows()).first.mood).toBe("good");
     expect(say(computedRound({ touch: true })).all.map((t) => t.id)).toContain("hands-off");
     expect(say(computedRound()).first.mood).toBe("good");

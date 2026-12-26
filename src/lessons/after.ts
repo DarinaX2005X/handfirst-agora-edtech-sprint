@@ -1,5 +1,5 @@
 import type { SourceId } from "@/data/sources";
-import type { Finding, FindingId, NotMeasured, PracticeId, PracticeResult, Reading, ReadingId, Way } from "@/practice/types";
+import type { AnswerCode, Finding, FindingId, NotMeasured, PracticeId, PracticeResult, QuestionCode, Reading, ReadingId, Way } from "@/practice/types";
 import { said, text } from "./say";
 import type { Said, Text } from "./types";
 
@@ -22,7 +22,7 @@ export interface Told {
 
 const PUSHES: PracticeId[] = ["compressions", "child-compressions", "baby-compressions", "defibrillator-round"];
 
-const COUNT: Record<"push" | "blow" | "pull", Lines> = {
+const COUNT: Record<"push" | "blow", Lines> = {
   push: {
     good: text("{n} pushes were counted.", "Đếm được {n} lần ép."),
     unsure: text("Not one push was counted. Your face, your shoulders and your hands should all be in the picture, and then press straight down.", "Chưa đếm được lần ép nào. Phải thấy cả mặt, vai và bàn tay trong khung hình, rồi ép thẳng xuống."),
@@ -32,17 +32,12 @@ const COUNT: Record<"push" | "blow" | "pull", Lines> = {
     low: text("{n} of {goal} blows were counted. Take the hand all the way back before the next one.", "Đếm được {n} trên {goal} cái vỗ. Vung tay ra hết rồi mới vỗ cái kế."),
     unsure: text("No blow was counted. Sit so that the whole arm can be seen, and hit the cushion.", "Chưa đếm được cái vỗ nào. Ngồi sao cho thấy cả cánh tay rồi vỗ vào cái gối."),
   },
-  pull: {
-    good: text("{n} pulls, each one by itself.", "Đủ {n} lần giật, lần nào ra lần đó."),
-    low: text("{n} of {goal} pulls were counted. Let go of the cushion a little before the next one.", "Đếm được {n} trên {goal} lần giật. Nới tay ra một chút rồi mới giật lần kế."),
-    unsure: text("No pull was counted. Turn a little to the side, so that both fists can be seen.", "Chưa đếm được lần giật nào. Xoay người hơi nghiêng để thấy cả hai bàn tay."),
-  },
 };
 
 const BABY_COUNT: Line = text("Not one push was counted. Bring the camera close, so that it sees your hands and the towel, and push with both thumbs.", "Chưa đếm được lần ép nào. Đưa camera lại gần cho thấy hai bàn tay và cái khăn, rồi ép bằng hai ngón cái.");
 const PHONE_COUNT: Line = text("The phone felt no push. Lay it flat under the middle of the cushion and press right above it.", "Điện thoại chưa cảm nhận được lần ép nào. Đặt máy nằm phẳng dưới cái gối, ngay chính giữa, rồi ép ngay phía trên.");
 
-const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
+const LINES: Record<Exclude<FindingId, "count" | "hands" | "sharp">, Lines> = {
   rate: {
     good: said("{n} pushes a minute. That is inside the range of 100 to 120.", "{n} lần mỗi phút. Vậy là nằm trong khoảng 100 tới 120.", "rcuk-bls"),
     low: said("{n} pushes a minute is too slow. Go faster, almost two a second.", "{n} lần mỗi phút là chậm quá. Ép nhanh hơn, gần hai lần mỗi giây.", "rcuk-bls"),
@@ -72,24 +67,17 @@ const LINES: Record<Exclude<FindingId, "count" | "hands">, Lines> = {
     none: said("All of these were pats. Take the whole arm back and hit firmly.", "Mấy cái này đều là vỗ nhẹ. Hãy vung cả cánh tay ra sau rồi vỗ mạnh.", "brc-choking"),
     unsure: text("The swing could not be seen.", "Chưa thấy rõ bạn vung tay thế nào."),
   },
-  sharp: {
-    good: text("{n} pulls were short and sharp.", "{n} lần giật vừa ngắn vừa dứt khoát."),
-    low: said("Only {n} pulls were sharp. Do not squeeze slowly, pull inwards and upwards in one fast movement.", "Chỉ có {n} lần giật dứt khoát. Đừng siết từ từ, hãy giật một cái vào trong và lên trên.", "rcuk-children", "sja-choking"),
-    one: said("Only one pull was sharp. Do not squeeze slowly, pull inwards and upwards in one fast movement.", "Chỉ có một lần giật dứt khoát. Đừng siết từ từ, hãy giật một cái vào trong và lên trên.", "rcuk-children", "sja-choking"),
-    none: said("These were slow squeezes. Pull inwards and upwards in one fast movement, then let go.", "Mấy lần này là siết từ từ. Hãy giật một cái vào trong và lên trên, rồi thả ra.", "rcuk-children", "sja-choking"),
-    unsure: text("It could not be seen how sharp the pulls were.", "Chưa thấy rõ bạn giật có dứt khoát hay không."),
-  },
 
   "held-time": {
-    good: said("You held the pressure for {n} seconds. With a real person you go on until the crew takes over.", "Bạn đè được {n} giây. Với người thật thì phải đè tới khi xe cấp cứu tới thay.", "brc-bleeding"),
-    low: said("You held it for {n} of {goal} seconds. Lean over your hands, then your weight presses and your arms tire later.", "Bạn đè được {n} trên {goal} giây. Chồm người lên trên tay, sức nặng sẽ đè giúp và tay lâu mỏi hơn.", "acs-bleeding"),
-    unsure: text("No pressure could be seen. Lay both hands on the towel, inside the mark.", "Chưa thấy bạn đè. Đặt hai tay lên khăn, ngay chỗ đánh dấu."),
+    good: said("Your hands stayed on the place for {n} seconds. With a real person you go on pressing until the crew takes over.", "Tay bạn ở đúng chỗ được {n} giây. Với người thật thì phải đè tới khi xe cấp cứu tới thay.", "brc-bleeding"),
+    low: said("Your hands stayed there for {n} of {goal} seconds. Lean over your hands, then your weight presses and your arms tire later.", "Tay bạn ở đó được {n} trên {goal} giây. Chồm người lên trên tay, sức nặng sẽ đè giúp và tay lâu mỏi hơn.", "acs-bleeding"),
+    unsure: text("Your hands could not be seen on the towel. Lay both of them on it, inside the mark.", "Chưa thấy tay bạn trên khăn. Đặt cả hai tay lên đó, ngay chỗ đánh dấu."),
   },
   lifted: {
-    good: text("You did not let go once.", "Bạn không buông tay lần nào."),
-    high: said("Your hands left the wound {n} times. Each time it would have begun to bleed again.", "Tay bạn rời vết thương {n} lần. Mỗi lần như vậy là máu chảy lại.", "skds-parents", "icrc-first-aid"),
-    one: said("Your hands left the wound once. In that moment it would have begun to bleed again.", "Tay bạn rời vết thương một lần. Ngay lúc đó là máu chảy lại.", "skds-parents", "icrc-first-aid"),
-    unsure: text("It could not be seen whether you let go.", "Chưa thấy rõ bạn có buông tay hay không."),
+    good: text("Your hands did not leave the place once.", "Tay bạn không rời chỗ đó lần nào."),
+    high: said("Your hands left the place {n} times. A real wound would have begun to bleed again each time.", "Tay bạn rời chỗ đó {n} lần. Vết thương thật thì mỗi lần như vậy là máu chảy lại.", "skds-parents", "icrc-first-aid"),
+    one: said("Your hands left the place once. A real wound would have begun to bleed again in that moment.", "Tay bạn rời chỗ đó một lần. Vết thương thật thì ngay lúc đó là máu chảy lại.", "skds-parents", "icrc-first-aid"),
+    unsure: text("It could not be seen whether your hands left the place.", "Chưa thấy rõ tay bạn có rời chỗ đó hay không."),
   },
 
   "pad-places": {
@@ -118,9 +106,9 @@ const HANDS = {
   one: said("You pushed with one hand. For a small child that is right, as long as the chest goes down by a third.", "Bạn ép bằng một tay. Với trẻ nhỏ vậy là đúng, miễn là ngực lún được một phần ba.", "rcuk-children"),
   two: said("You pushed with both hands. That is right for any child over one year.", "Bạn ép bằng hai tay. Với trẻ trên một tuổi vậy là đúng.", "rcuk-children"),
   hidden: text("It could not be seen whether one hand or two were at work.", "Chưa thấy rõ bạn ép bằng một tay hay hai tay."),
-  held: text("Both hands were on the towel.", "Cả hai tay đều đè trên khăn."),
-  alone: said("One hand was on the towel and the other somewhere else. Press with both.", "Một tay đè trên khăn, tay kia ở chỗ khác. Hãy đè bằng cả hai tay.", "acs-bleeding"),
-  noHands: text("It could not be seen whether both hands were pressing.", "Chưa thấy rõ bạn có đè bằng cả hai tay hay không."),
+  held: text("Both hands were on the towel.", "Cả hai tay đều đặt trên khăn."),
+  alone: said("One hand was on the towel and the other somewhere else. Press with both.", "Một tay đặt trên khăn, tay kia ở chỗ khác. Hãy đè bằng cả hai tay.", "acs-bleeding"),
+  noHands: text("It could not be seen whether both hands were on the towel.", "Chưa thấy rõ cả hai tay bạn có đặt trên khăn hay không."),
 };
 
 const fill = (line: Line, finding: Pick<Finding, "value" | "goal" | "unit">): Line => {
@@ -140,7 +128,7 @@ export function tell(finding: Finding, practice: PracticeId, way: Way = "camera"
     if (practice === "wound-pressure") return { id, mood: value === 2 ? "good" : value === 1 ? "change" : "unknown", text: value === 2 ? HANDS.held : value === 1 ? HANDS.alone : HANDS.noHands };
     return { id, mood, text: value === null ? HANDS.hidden : value >= 2 ? HANDS.two : HANDS.one };
   }
-  const lines: Lines = id === "count" ? COUNT[PUSHES.includes(practice) ? "push" : practice === "abdominal-thrusts" ? "pull" : "blow"] : LINES[id];
+  const lines: Lines = id === "count" ? COUNT[PUSHES.includes(practice) ? "push" : "blow"] : LINES[id as keyof typeof LINES];
   if (verdict === "unsure") {
     if (id === "count" && way === "phone") return { id, mood, text: PHONE_COUNT };
     if (id === "count" && practice === "baby-compressions") return { id, mood, text: BABY_COUNT };
@@ -161,7 +149,8 @@ const FIRST: Record<PracticeId, FindingId[]> = {
   "defibrillator-round": ["hands-off", "restart", "pad-places", "rate", "straight-arms", "count"],
   "wound-pressure": ["lifted", "held-time", "hands"],
   "back-blows": ["count", "swung"],
-  "abdominal-thrusts": ["count", "sharp"],
+  // This one only leads: nothing is measured, and the learner answers a question.
+  "abdominal-thrusts": [],
 };
 
 /** A rest up to so many seconds happens once. A wrong speed goes through every push, so it is told before it. Our own choice. */
@@ -180,9 +169,9 @@ const WELL: Record<PracticeId, Text> = {
   "child-compressions": text("The right speed and no long pause.", "Đúng tốc độ, không ngưng lâu lần nào."),
   "baby-compressions": text("The right speed and no long pause.", "Đúng tốc độ, không ngưng lâu lần nào."),
   "defibrillator-round": text("Pads down, hands away, shock, and back to the chest. The whole round was right.", "Dán đủ, tránh ra, sốc, rồi ép lại liền. Trọn vòng đều đúng."),
-  "wound-pressure": text("You pressed the whole time and never let go.", "Bạn đè suốt và không buông tay lần nào."),
+  "wound-pressure": text("Both hands stayed on the place for the whole time.", "Cả hai tay ở đúng chỗ suốt thời gian đó."),
   "back-blows": text("Five separate blows with a real swing.", "Đủ năm cái, cái nào cũng vung tay thật."),
-  "abdominal-thrusts": text("Five separate pulls, short and sharp.", "Đủ năm lần giật, lần nào cũng ngắn và dứt khoát."),
+  "abdominal-thrusts": text("You have been through all five pulls.", "Bạn đã làm đủ năm lần giật."),
 };
 
 /** Added to it when the learner has done it himself, and not when an example was watched. */
@@ -197,6 +186,32 @@ function praiseOf(practice: PracticeId, example: boolean): Text {
   const more = example ? undefined : HANDS_KNOW[practice];
   return more ? text(`${well.en} ${more.en}`, `${well.vi} ${more.vi}`) : well;
 }
+
+/** After a practice that only gave the signal. */
+const LED = text("The site has only given you the signal. It has not watched, so nobody but you can say how it went.", "Trang web chỉ báo cho bạn lúc nào làm, chứ không nhìn. Vì vậy chỉ mình bạn biết đã làm được hay chưa.");
+
+const LEAN = said("Kneel close and lean over your straight arms. Then your weight presses, and the bleeding has a chance to stop.", "Quỳ sát vào, duỗi thẳng tay rồi chồm người lên trên. Như vậy sức nặng của người đè giúp, máu mới cầm được.", "acs-bleeding");
+const PULL = said("Do not squeeze slowly. Pull inwards and upwards in one fast movement, then let go, and once more.", "Đừng siết từ từ. Hãy giật một cái thật nhanh vào trong và lên trên, thả ra, rồi làm lại.", "rcuk-children", "sja-choking");
+const SWING = said("Take the whole arm back and hit the middle with the heel of your hand. A pat does nothing.", "Vung cả cánh tay ra sau rồi dùng gót bàn tay vỗ vào giữa. Vỗ nhẹ không ăn thua.", "brc-choking");
+/** What the learner hears after answering what nothing here could see. */
+const ANSWERS: Record<QuestionCode, Record<AnswerCode, Line>> = {
+  "pulled-up": {
+    yes: said("Then that was right. Short and sharp is what drives the thing out.", "Vậy là đúng. Giật ngắn và dứt khoát thì vật đó mới văng ra được.", "rcuk-children", "sja-choking"),
+    partly: PULL,
+    no: PULL,
+  },
+  "swung-through": {
+    yes: said("Then that was right. The force of the blow comes from the swing.", "Vậy là đúng. Lực của cái vỗ nằm ở chỗ vung tay.", "brc-choking"),
+    partly: SWING,
+    no: SWING,
+  },
+  leaned: {
+    yes: said("Then that was right. Hard and steady pressure is what stops the blood.", "Vậy là đúng. Đè mạnh và liên tục thì máu mới cầm.", "acs-bleeding"),
+    partly: LEAN,
+    no: LEAN,
+  },
+};
+export const answered = (question: QuestionCode, answer: AnswerCode): { mood: "good" | "change"; text: Line } => ({ mood: answer === "yes" ? "good" : "change", text: ANSWERS[question][answer] });
 
 const NOTHING_SEEN = text("Not enough could be seen this time to say how it went. Check the light and the place of the camera, and try again.", "Lần này chưa thấy đủ rõ để nói bạn làm tốt hay chưa. Coi lại ánh sáng và chỗ đặt camera rồi thử lại.");
 const NOTHING_FELT = text("Not enough could be felt this time to say how it went. Lay the phone flat under the middle of the cushion and try again.", "Lần này chưa cảm nhận đủ rõ để nói bạn làm tốt hay chưa. Đặt điện thoại nằm phẳng dưới cái gối, ngay chính giữa, rồi thử lại.");
@@ -232,7 +247,7 @@ export function after(result: PracticeResult, example = false): After {
   const known = praise !== undefined;
   const seen = Math.round(result.seen * 100);
   return {
-    first: change ?? praise ?? { id: null, mood: "unknown", text: result.way === "phone" ? NOTHING_FELT : NOTHING_SEEN },
+    first: change ?? praise ?? { id: null, mood: "unknown", text: result.way === "led" ? LED : result.way === "phone" ? NOTHING_FELT : NOTHING_SEEN },
     all,
     guess:
       (known || change) && result.seen < 0.7
@@ -289,4 +304,4 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
 
 /** For the tests: every sentence of this file. */
-export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, HANDS_KNOW, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
+export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, HANDS_KNOW, LED, ANSWERS, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };

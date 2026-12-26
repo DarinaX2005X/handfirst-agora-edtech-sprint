@@ -185,7 +185,7 @@ export const backBlows: Lesson = {
   ],
   home: {
     things: text("A firm cushion and a chair with a back", "Một cái gối cứng và cái ghế có lưng dựa"),
-    prepare: text("Stand the cushion up against the back of the chair. That is the back you hit.", "Dựng cái gối đứng dựa vào lưng ghế. Coi đó là cái lưng để vỗ."),
+    prepare: text("Put the chair beside you and stand the cushion up against its back. That is the back you hit.", "Đặt cái ghế bên cạnh bạn, dựng cái gối đứng dựa vào lưng ghế. Coi đó là cái lưng để vỗ."),
     safety: text("Practise on the cushion only, never on a person who is not choking.", "Chỉ tập trên gối, tuyệt đối không tập trên người đang khỏe."),
   },
 };

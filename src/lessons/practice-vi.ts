@@ -90,7 +90,7 @@ export const sayVi: Same<typeof say> = {
     hands: "Số tay trên ngực",
     swung: "Cái vỗ có vung tay",
     sharp: "Lần giật dứt khoát",
-    "held-time": "Thời gian tay còn ở đúng chỗ",
+    "held-time": "Tay ở đúng chỗ",
     lifted: "Số lần tay rời ra",
     "pad-places": "Miếng dán đúng chỗ",
     "time-to-shock": "Từ lần ép cuối tới lúc sốc",
