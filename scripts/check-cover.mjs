@@ -155,7 +155,12 @@ const onEachOther = () => {
     const holder = button?.parentElement;
     const from = button?.offsetParent === holder ? 0 : holder?.offsetLeft;
     if (control && getComputedStyle(button).display !== "inline" && button.offsetLeft - from + button.offsetWidth > holder.offsetWidth + 2) found.add(`"${text.slice(0, 40)}" pushes its button out of the box`);
+    // The nearest box with a colour of its own is the field in which the words stand.
+    let field = of;
+    while (field !== document.body && getComputedStyle(field).backgroundColor === "rgba(0, 0, 0, 0)") field = field.parentElement;
+    const ground = field.getBoundingClientRect();
     for (const r of range.getClientRects()) {
+      if (r.left < ground.left - 1 || r.right > ground.right + 1) found.add(`"${text.slice(0, 40)}" runs out of its field`);
       if (control && (r.left < control.left - 2 || r.right > control.right + 2)) found.add(`"${text.slice(0, 40)}" does not fit into its button`);
       const base = r.top + ((r.bottom - r.top) * m.fontBoundingBoxAscent) / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
       all.push({ of, text: text.slice(0, 40), left: r.left + 1, right: r.right - 1, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent });
@@ -169,22 +174,43 @@ const onEachOther = () => {
   return [...found].slice(0, 6);
 };
 
+/** A learner who has done a lot: words like "Done 45 days ago" are longer than the ones a new visitor sees. */
+const LEARNED = [
+  ["compressions", [100, 96, 85, 45]],
+  ["defibrillator-round", [1]],
+  ["child-compressions", [60, 55, 12]],
+  ["back-blows", [9]],
+  ["wound-pressure", [0]],
+  ["call", [40, 30]],
+];
+const learnedMarks = () => LEARNED.flatMap(([topic, days]) => days.map((d) => ({ topic, how: topic === "call" ? "call" : "lesson", good: true, at: Date.now() - d * 864e5 })));
+
 async function texts(lang) {
-  const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
-  const page = await context.newPage();
+  const sizes = [...SIZES, [1600, 840], [1190, 700], [1181, 700], [900, 700], [861, 700], [820, 1100], [640, 900], [360, 640]];
   let looks = 0;
-  for (const path of TEXTS) {
-    await page.goto(`${base}${lang === "vi" ? "/vi" : ""}${path}`, { waitUntil: "load" });
-    await page.evaluate(() => document.fonts.ready);
-    for (const [width, height] of [...SIZES, [1600, 840], [820, 1100], [360, 640]]) {
-      await page.setViewportSize({ width, height });
-      await page.waitForTimeout(150);
-      looks++;
-      for (const w of await page.evaluate(onEachOther)) expect(false, `${lang} ${path || "/"} at ${width}x${height}: ${w}`);
+  for (const [marks, paths] of [[null, TEXTS], [learnedMarks(), ["", "/lessons", "/lessons/cardiac-arrest"]]]) {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
+    if (marks) {
+      await context.addInitScript((all) => {
+        localStorage.setItem("handfirst.learned.1", JSON.stringify(all));
+        localStorage.setItem("handfirst.steps.1", JSON.stringify({ "baby-compressions": { step: "breath", done: ["found", "call"], at: Date.now() } }));
+      }, marks);
     }
+    const page = await context.newPage();
+    for (const path of paths) {
+      await page.goto(`${base}${lang === "vi" ? "/vi" : ""}${path}`, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      if (marks) await page.waitForTimeout(600);
+      for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        looks++;
+        for (const w of await page.evaluate(onEachOther)) expect(false, `${lang} ${path || "/"}${marks ? " with much learned" : ""} at ${width}x${height}: ${w}`);
+      }
+    }
+    await context.close();
   }
   console.log(`     ${lang}: looked at all texts ${looks} times`);
-  await context.close();
 }
 
 /** Somebody who already goes somewhere while the ground still falls must not find the name lying over the page. */

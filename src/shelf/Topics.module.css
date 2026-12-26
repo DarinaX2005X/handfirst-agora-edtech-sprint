@@ -108,11 +108,12 @@
   height: 20px;
 }
 
+/* "Done 45 days ago" is wider than a narrow card. The strip has room for two lines. */
 .plate b {
   font-size: 1rem;
   font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
+  line-height: 1.06;
+  text-wrap: balance;
 }
 
 .steps {
