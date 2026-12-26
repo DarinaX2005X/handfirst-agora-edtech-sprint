@@ -23,7 +23,7 @@ export default async function Layout({ children, params }: { children: ReactNode
   const { lang } = await params;
   if (!LANGS.includes(lang as Lang)) notFound();
   return (
-    <html lang={lang}>
+    <html data-scroll-behavior="smooth" lang={lang}>
       <body>
         {/* The first thing a visitor sees should not have to wait for the styles. */}
         <link rel="preload" as="image" href="/hands.webp" fetchPriority="high" />

@@ -226,6 +226,7 @@ export const vi: Words = {
     learn: "Bài học",
     site: "Trên trang này",
     trainers: "Cho giảng viên",
+    together: "Tập chung",
     numbers: "Số cấp cứu",
     made: "Chỉ tập trên gối, đừng bao giờ tập trên người khỏe mạnh.",
   },

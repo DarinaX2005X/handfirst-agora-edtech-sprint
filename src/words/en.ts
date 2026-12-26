@@ -220,6 +220,7 @@ export const en = {
     learn: "Learn",
     site: "On this site",
     trainers: "For trainers",
+    together: "Practise together",
     numbers: "Ambulance",
     made: "Practise on a cushion, never on a healthy person.",
   },
