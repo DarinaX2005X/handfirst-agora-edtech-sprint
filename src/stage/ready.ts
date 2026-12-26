@@ -1,12 +1,12 @@
 import { kept } from "./keep";
-import type { Inside } from "./scenes/inside";
-import type { Watch } from "./scenes/watch";
+import { Inside } from "./scenes/inside";
+import { Watch } from "./scenes/watch";
 
 /** Scenes that stand on more than one page. */
 
 export const insideScene = () =>
   kept("inside", async () => {
-    const s = new (await import("./scenes/inside")).Inside();
+    const s = new Inside();
     await s.load();
     return s;
   });
@@ -15,7 +15,7 @@ export const insideStates = (scene: Inside) => [() => scene.push(6, 0.1), () => 
 
 export const watchScene = () =>
   kept("watch", async () => {
-    const s = new (await import("./scenes/watch")).Watch();
+    const s = new Watch();
     await s.load();
     return s;
   });

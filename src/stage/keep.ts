@@ -17,7 +17,7 @@ export function kept<T>(name: string, make: () => Promise<T>): Promise<T> {
 }
 
 /** Draws every state of a scene once, out of sight, unless that has been done already. */
-export async function warmUp(shot: Shot, states: (() => void)[], draw = () => Studio.get().render(shot, 960, 600)) {
+export async function warmUp(shot: Shot, states: (() => void)[], draw = () => Studio.get().render(shot, 960, 600), whole = true) {
   if (warm.has(shot)) return;
   await Studio.get().prepare(shot);
   for (const state of states) {
@@ -25,5 +25,6 @@ export async function warmUp(shot: Shot, states: (() => void)[], draw = () => St
     draw();
     await new Promise((done) => setTimeout(done, 0));
   }
-  warm.add(shot);
+  // Whoever needs only a part of the states leaves the others to the page that shows them.
+  if (whole) warm.add(shot);
 }

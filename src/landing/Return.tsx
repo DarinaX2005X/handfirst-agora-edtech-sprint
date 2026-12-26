@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { stand } from "@/lib/pace";
-import type { Pad } from "@/stage/scenes/pad";
 import { Spring } from "@/stage/spring";
 import { kept } from "@/stage/keep";
 import { useStage } from "@/stage/useStage";
@@ -14,6 +13,7 @@ import { useWords } from "@/words";
 import { unit } from "@/words/count";
 import { Way } from "@/words/way";
 import { aimAt } from "./frame";
+import { Pad } from "./scenes";
 import styles from "./Return.module.css";
 
 const TIMES = 10;
@@ -33,7 +33,7 @@ export function Return() {
     "again",
     canvas,
     async () => {
-      const scene = await kept("pad", async () => new (await import("@/stage/scenes/pad")).Pad());
+      const scene = await kept("pad", async () => new Pad());
       const spring = new Spring(620, 22);
       let quiet = 0;
       const frame = (dt: number, now: number) => {

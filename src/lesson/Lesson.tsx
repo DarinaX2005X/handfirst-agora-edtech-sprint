@@ -81,12 +81,20 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     const stay = stays()[lesson.id];
     const there = location.hash === "#hands" ? last : lesson.steps.findIndex((s) => s.id === stay?.step);
-    if (there < 0) return;
-    here.current = there;
-    setTimeout(() => {
-      setAt(there);
-      if (stay) setDone(new Set(stay.done.filter((id) => lesson.steps.some((s) => s.id === id))));
-    }, 0);
+    if (there >= 0) {
+      here.current = there;
+      setTimeout(() => {
+        setAt(there);
+        if (stay) setDone(new Set(stay.done.filter((id) => lesson.steps.some((s) => s.id === id))));
+      }, 0);
+    }
+    const hands = () => {
+      if (location.hash !== "#hands") return;
+      here.current = last;
+      setAt(last);
+    };
+    addEventListener("hashchange", hands);
+    return () => removeEventListener("hashchange", hands);
   }, [last, lesson]);
   const learned = done.size >= lesson.steps.length;
   useEffect(() => {
@@ -155,7 +163,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
                   {step.wrong && <p>{say(step.wrong)}</p>}
                 </details>
               ) : null}
-              <Aloud said={step.must ? [step.line, step.must] : step.line} />
+              <Aloud said={step.must ? [step.line, step.must] : step.line} pack={`lesson-${lesson.id}`} />
               {step.line.sources.length > 0 && (
                 <div className={styles.source}>
                   <SourceLine of={step.must ? [...new Set([...step.line.sources, ...step.must.sources])] : step.line.sources} />

@@ -1,5 +1,6 @@
 import { langOf } from "@/words/address";
 import { letters } from "@/words/letters";
+import { pageIsReady } from "@/words/way";
 import { settle, sleep } from "./play";
 
 /**
@@ -49,6 +50,8 @@ async function work() {
   settle();
   tell({ part: 1, name: null, open: true });
   sleep(false);
+  // The first moments after opening belong to the movement on the screen.
+  setTimeout(pageIsReady, 1600);
 }
 
 /** Builds one part of the page when its turn has come. */
@@ -62,7 +65,10 @@ export function build(name: string, make: (step: (part: number) => void) => Prom
 export function onArrival(listener: Listener) {
   listeners.add(listener);
   // A page without anything to prepare opens at once. All sections have announced themselves by now.
-  if (!running && !waiting.length && !progress.open) progress = { part: 1, name: null, open: true };
+  if (!running && !waiting.length && !progress.open) {
+    progress = { part: 1, name: null, open: true };
+    setTimeout(pageIsReady, 400);
+  }
   listener(progress);
   return () => {
     listeners.delete(listener);

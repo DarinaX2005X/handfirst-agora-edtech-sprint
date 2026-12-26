@@ -90,4 +90,20 @@ async function still(name: string): Promise<string> {
   p.restore();
   return out.toDataURL("image/webp", 0.88);
 }
-Object.assign(window, { still });
+/** All of them on one sheet, four in a row, large enough for a sharp card on every screen. */
+async function sheet(pictures: string[]): Promise<string> {
+  const [w, h] = [448, 392];
+  const out = document.createElement("canvas");
+  out.width = w * 4;
+  out.height = h * Math.ceil(pictures.length / 4);
+  const p = out.getContext("2d")!;
+  p.imageSmoothingQuality = "high";
+  for (const [i, data] of pictures.entries()) {
+    const one = new Image();
+    one.src = data;
+    await one.decode();
+    p.drawImage(one, (i % 4) * w, Math.floor(i / 4) * h, w, h);
+  }
+  return out.toDataURL("image/webp", 0.84);
+}
+Object.assign(window, { still, sheet });

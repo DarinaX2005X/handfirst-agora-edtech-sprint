@@ -4,7 +4,7 @@
  *
  *   node scripts/stills.mjs [address] [name]
  */
-import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
@@ -13,7 +13,8 @@ const only = process.argv[3];
 const root = new URL("..", import.meta.url).pathname.replace(/^\/(\w:)/, "$1");
 const out = `${root}public/shelf`;
 mkdirSync(out, { recursive: true });
-const NAMES = ["compressions", "defibrillator-round", "child-compressions", "baby-compressions", "back-blows", "abdominal-thrusts", "baby-choking", "wound-pressure", "recovery-position", "call", "together", "game"];
+/** The same order as SHEET in src/data/shelf.ts. */
+const NAMES = ["compressions", "defibrillator-round", "child-compressions", "baby-compressions", "back-blows", "abdominal-thrusts", "baby-choking", "wound-pressure", "recovery-position", "call", "game", "together"];
 
 const { outputFiles } = await build({
   entryPoints: [`${root}scripts/stills/draw.ts`],
@@ -34,7 +35,11 @@ for (const name of NAMES) {
   const data = await page.evaluate((n) => window.still(n), name);
   writeFileSync(`${out}/${name}.webp`, Buffer.from(data.split(",")[1], "base64"));
 }
+// The page of lessons shows them all at once, so there they come as one file.
+const all = NAMES.map((n) => `data:image/webp;base64,${readFileSync(`${out}/${n}.webp`).toString("base64")}`);
+const sheet = await page.evaluate((list) => window.sheet(list), all);
+writeFileSync(`${out}/all.webp`, Buffer.from(sheet.split(",")[1], "base64"));
 await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
 
-console.log(NAMES.map((n) => `${n} ${(statSync(`${out}/${n}.webp`).size / 1024).toFixed(0)} KB`).join(", "));
+console.log([...NAMES, "all"].map((n) => `${n} ${(statSync(`${out}/${n}.webp`).size / 1024).toFixed(0)} KB`).join(", "));
 process.exit(0);

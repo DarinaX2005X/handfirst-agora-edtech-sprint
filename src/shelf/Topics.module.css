@@ -78,12 +78,14 @@
   --side: var(--wall-dark);
 }
 
-.slab img {
+/* One of twelve pictures on one sheet. */
+.picture {
   position: relative;
   z-index: 1;
   display: block;
-  width: 100%;
-  height: auto;
+  aspect-ratio: 640 / 560;
+  background-size: 400% 300%;
+  background-position: calc(var(--x) * 100% / 3) calc(var(--y) * 50%);
 }
 
 .plate {

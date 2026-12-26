@@ -79,6 +79,7 @@ for (const right of [true, false]) {
 
   if (right) {
     // Whoever leaves a lesson in the middle finds it there again, on this page and in the lesson.
+    await page.evaluate(() => localStorage.setItem("handfirst.learned.1", "[]"));
     await open(page, "/lessons/cardiac-arrest");
     const next = () => page.locator("main ~ nav > button").last().click();
     await next();

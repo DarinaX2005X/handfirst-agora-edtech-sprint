@@ -12,6 +12,8 @@ type Made<S extends Shot> = {
   fit?: (w: number, h: number) => void;
   /** Every state the scene can show later. Each is drawn once while the page is being made ready. */
   states?: (() => void)[];
+  /** These are not all states of the scene. The page that shows the others makes them ready itself. */
+  partly?: boolean;
 };
 
 /**
@@ -33,7 +35,7 @@ export function useStage<S extends Shot>(
     let stop: (() => void) | undefined;
     build(name, async (step) => {
       if (gone) return;
-      const { scene, frame, fit, states = [] } = await maker.current();
+      const { scene, frame, fit, states = [], partly } = await maker.current();
       step(0.4);
       if (gone) return;
       const box = [Math.max(64, c.clientWidth), Math.max(64, c.clientHeight)] as const;
@@ -42,10 +44,15 @@ export function useStage<S extends Shot>(
         state();
         step(0.4 + (0.6 * i) / states.length);
       });
-      await warmUp(scene, all, () => {
-        Studio.get().reserve(...box);
-        Studio.get().render(scene, ...box);
-      });
+      await warmUp(
+        scene,
+        all,
+        () => {
+          Studio.get().reserve(...box);
+          Studio.get().render(scene, ...box);
+        },
+        !partly,
+      );
       if (gone) return;
       stop = play(c, scene, frame, fit).stop;
       c.dataset.ready = "true";

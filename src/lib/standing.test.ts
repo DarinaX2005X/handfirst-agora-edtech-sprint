@@ -54,3 +54,10 @@ describe("the one thing for now", () => {
     expect(stateOf("call", s, stays)).toEqual({ kind: "new" });
   });
 });
+
+it("cuts the pictures of the cards out of the sheet in the order in which the script lays them there", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { SHEET } = await import("@/data/shelf");
+  const names = /const NAMES = (\[[^\]]+\])/.exec(readFileSync("scripts/stills.mjs", "utf8"))![1];
+  expect(JSON.parse(names)).toEqual([...SHEET]);
+});

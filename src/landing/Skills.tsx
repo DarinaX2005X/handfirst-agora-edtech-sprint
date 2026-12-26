@@ -14,6 +14,7 @@ import { Switch } from "@/ui/Switch";
 import { useWords } from "@/words";
 import { Way } from "@/words/way";
 import { aimAt } from "./frame";
+import { Skills as Scene } from "./scenes";
 import styles from "./Skills.module.css";
 
 /** Lessons for which nothing can check a practice yet. */
@@ -37,7 +38,6 @@ export function Skills() {
     canvas,
     async () => {
       const scene = await kept("skills", async () => {
-        const { Skills: Scene } = await import("@/stage/scenes/skills");
         const s = new Scene();
         await s.load();
         return s;

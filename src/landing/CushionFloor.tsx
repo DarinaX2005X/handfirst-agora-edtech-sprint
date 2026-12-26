@@ -7,6 +7,7 @@ import { useStage } from "@/stage/useStage";
 import { useWords } from "@/words";
 import styles from "./CushionFloor.module.css";
 import { aimAt } from "./frame";
+import { Rescue } from "./scenes";
 
 /** The floor of the first screen with a cushion on it. It can be pushed. */
 export function CushionFloor({ from = 0.42 }: { from?: number }) {
@@ -15,7 +16,7 @@ export function CushionFloor({ from = 0.42 }: { from?: number }) {
   const hand = useRef({ held: false, since: -1e9, landed: true });
 
   useStage("closing", canvas, async () => {
-    const scene = await kept("after", async () => new (await import("@/stage/scenes/rescue")).Rescue(true));
+    const scene = await kept("after", async () => new Rescue(true));
     const spring = new Spring(620, 24);
     let quiet = 0;
     const frame = (dt: number, now: number) => {

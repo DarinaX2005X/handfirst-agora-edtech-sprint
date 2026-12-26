@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { CLASSES_OPEN } from "@/data/open";
-import { type Card, GROUPS, type Place } from "@/data/shelf";
+import { type Card, GROUPS, type Place, SHEET, SHEET_AT } from "@/data/shelf";
 import { type Standing, type State, stateOf } from "@/lib/standing";
 import type { Stays } from "@/lib/steps";
 import { useWords } from "@/words";
@@ -60,9 +60,7 @@ function One({ place, card, state, day }: { place: Place; card?: Card; state: St
     <li>
       <Way href={card?.href ?? WAYS[place as "call" | "game" | "together"]} className={styles.card}>
         <span className={styles.slab} data-state={state?.kind ?? "open"}>
-          {/* Finished pictures of a fixed size, all of them loaded before the page opens. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/shelf/${place}.webp`} alt="" width={640} height={560} />
+          <i className={styles.picture} style={{ "--x": SHEET.indexOf(place) % 4, "--y": Math.floor(SHEET.indexOf(place) / 4), backgroundImage: `url(${SHEET_AT})` } as CSSProperties} />
           <span className={styles.plate}>
             {state && state.kind !== "step" && <Sign kind={state.kind} />}
             <b>{says}</b>

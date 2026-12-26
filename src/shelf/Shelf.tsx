@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { Card } from "@/data/shelf";
+import { preload } from "react-dom";
+import { type Card, SHEET_AT } from "@/data/shelf";
 import type { Topic } from "@/lessons/checks/types";
 import { bytesIn, joined, unpack } from "@/lib/carry";
 import { adopt, forget, listen, snapshot } from "@/lib/learned";
@@ -29,6 +30,7 @@ const NOWHERE: Stays = {};
 export function Shelf({ cards }: { cards: Card[] }) {
   // Both of them live in almost every room, whichever one the banner will show.
   early("lan", "minh");
+  preload(SHEET_AT, { as: "image" });
   const words = useWords();
   const lang = useLang();
   const all = useSyncExternalStore(listen, snapshot, () => NONE);
@@ -55,16 +57,13 @@ export function Shelf({ cards }: { cards: Card[] }) {
   const [asked, setAsked] = useState<Topic | null>(null);
   // A question that has been asked stays, also when another tab answers one meanwhile.
   if (here && !asked && state.now.kind === "due") setAsked(state.now.topic);
-  const root = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
 
   // The pictures of the cards are here before the page opens, so that none of them comes in late.
   useEffect(() => {
-    const pictures = [...root.current!.querySelectorAll<HTMLImageElement>("img")];
-    build("shelf", async (step) => {
-      let done = 0;
-      await Promise.all(pictures.map((p) => p.decode().catch(() => undefined).then(() => step(++done / pictures.length))));
-    });
+    const sheet = new Image();
+    sheet.src = SHEET_AT;
+    build("shelf", () => sheet.decode().catch(() => undefined));
   }, []);
 
   /** What an address has brought along from another device: how much was new here, or null when it was damaged. */
@@ -97,7 +96,7 @@ export function Shelf({ cards }: { cards: Card[] }) {
     setAsked(null);
   };
   return (
-    <div className={styles.page} ref={root}>
+    <div className={styles.page}>
       <Ways cards={cards} clean={here && !state.blank ? clean : null} />
       <main className={styles.body}>
         <div className={styles.middle}>
@@ -113,7 +112,7 @@ export function Shelf({ cards }: { cards: Card[] }) {
             <Now state={here ? state : null} cards={cards} topic={chosen ?? asked} stay={setChosen} pick={pick} day={day} met={all.flatMap((m) => m.check ?? [])} />
           </div>
           <div className={styles.facts}>
-            <Facts state={here ? state : null} day={day} />
+            <Facts state={here ? state : null} first={cards[0]?.minutes ?? 5} day={day} />
           </div>
           <div className={styles.cards}>
             <Topics cards={cards} stays={stays} state={state} day={day} />

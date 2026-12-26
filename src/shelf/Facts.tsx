@@ -7,7 +7,7 @@ import { agree } from "@/words/count";
 import styles from "./Facts.module.css";
 
 /** Three true things about where somebody stands. Whoever is new reads here what he needs. */
-export function Facts({ state, day }: { state: Standing | null; day: (days: number) => string }) {
+export function Facts({ state, first, day }: { state: Standing | null; first: number; day: (days: number) => string }) {
   const words = useWords();
   const t = words.shelf;
   // What is due is being asked right above, so here stands the one after it.
@@ -15,7 +15,7 @@ export function Facts({ state, day }: { state: Standing | null; day: (days: numb
   const facts: [value: string, line: string][] =
     !state || !state.days
       ? [
-          [t.needTime, t.needTimeLine],
+          [t.needTime.replace("{n}", `${first}`), t.needTimeLine],
           [t.needThing, t.needThingLine],
           [t.needNothing, t.needNothingLine],
         ]

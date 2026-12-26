@@ -30,6 +30,10 @@ export const GROUPS: readonly { id: "breath" | "choking" | "bleeding" | "waking"
   { id: "all", places: ["game", "together"] },
 ];
 
+/** The pictures of all cards lie in one file, four in a row, in this order (`scripts/stills.mjs` makes it). */
+export const SHEET: readonly Place[] = ["compressions", "defibrillator-round", "child-compressions", "baby-compressions", "back-blows", "abdominal-thrusts", "baby-choking", "wound-pressure", "recovery-position", "call", "game", "together"];
+export const SHEET_AT = "/shelf/all.webp";
+
 /** What the page of lessons has to know of a lesson, without its texts: they are many, and nobody reads them there. */
 export interface Card {
   id: LessonId;

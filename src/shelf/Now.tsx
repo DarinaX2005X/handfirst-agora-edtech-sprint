@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Card, pageOf } from "@/data/shelf";
-import { ROOMS } from "@/lesson/rooms";
+import { CAST, ROOMS } from "@/lesson/rooms";
 import type { Topic } from "@/lessons/checks/types";
 import type { LessonId } from "@/lessons/types";
 import type { Standing } from "@/lib/standing";
+import { early } from "@/stage/early";
 import { kept } from "@/stage/keep";
 import { stillWanted, useStage } from "@/stage/useStage";
 import { Action, ActionLink } from "@/ui/Action";
@@ -48,6 +49,13 @@ export function Now({ state, cards, topic, stay, pick, day, met }: Props) {
   useEffect(() => {
     wish.current = about;
   });
+  // Everybody of the room is asked for at once, and not only when its turn has come.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!state || asked.current) return;
+    asked.current = true;
+    early(...(CAST[about.lesson === "call" ? "compressions" : about.lesson] ?? []).filter((f) => f !== "heart" && f !== "brain"));
+  }, [state, about.lesson]);
   const [living, setLiving] = useState<LessonId | null>(null);
   const [round, setRound] = useState(0);
   useStage("shelf", canvas, async () => {
@@ -74,7 +82,8 @@ export function Now({ state, cards, topic, stay, pick, day, met }: Props) {
       fit: (w, h) => {
         part = w / h;
       },
-      states: [...scene.states(), begin],
+      states: [begin],
+      partly: true,
     };
   });
   const shown = living === about.lesson;
