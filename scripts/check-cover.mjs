@@ -67,6 +67,8 @@ const look = (page, lesson) =>
 async function sizes(page, where, lesson) {
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
+    // A busy browser may take long for its next pictures, and only with them it tells the page about the new size.
+    await page.evaluate(() => new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(go)))));
     await page.waitForTimeout(320);
     for (const at of ["top", "end", "top"]) {
       await page.evaluate((end) => scrollTo({ top: end ? 1e6 : 0, behavior: "instant" }), at === "end");

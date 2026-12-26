@@ -18,4 +18,4 @@ const OPEN: Partial<Record<LessonId, string>> = {
 export const lessonAt = (id: LessonId): string | null => OPEN[id] ?? null;
 
 /** The pages for classes, trainers and groups. As long as this is false, nothing on the site leads to them. */
-export const CLASSES_OPEN: boolean = false;
+export const CLASSES_OPEN: boolean = true;
