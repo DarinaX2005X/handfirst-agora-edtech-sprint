@@ -30,6 +30,10 @@ export const DISPATCHER = {
   "ask.hurt": say("calm", "Is anybody hurt or unwell? Who is it, and what do you see?", "Có ai bị thương hay thấy khó chịu trong người không? Ai vậy, bạn thấy sao?"),
   "ask.awake": say("calm", "{Is} {he} awake? {Does} {he} answer you?", "Người bệnh còn tỉnh không? Gọi có trả lời không?", "erc-everyone", "rcuk-bls"),
   "ask.awake.again": say("firm", "Shake {his} shoulders and ask loudly: can you hear me? What {does} {he} do?", "Lay hai vai người bệnh rồi hỏi to: có nghe không? Người bệnh phản ứng sao?", "sja-cpr"),
+  /** A baby is never shaken. */
+  "ask.awake.baby": say("firm", "Call the baby by its name and tap the sole of its foot. Do not shake it. What does it do?", "Gọi tên bé và búng nhẹ vào lòng bàn chân. Đừng lắc bé. Bé phản ứng sao?", "sja-baby-check", "rcuk-children", "skds-parents"),
+  /** For a child, and for everybody after a fall or a crash. */
+  "ask.awake.child": say("firm", "Touch {his} arm and call {him} loudly. Do not shake {him}. What {does} {he} do?", "Chạm nhẹ vào tay và gọi thật to. Đừng lay. Người đó phản ứng sao?", "rcuk-children", "sja-spine"),
   "ask.breathing": say("calm", "{Is} {he} breathing normally?", "Người bệnh thở có bình thường không?", "erc-everyone", "rcuk-bls"),
   "ask.breathing.how": say("firm", "How {does} {he} breathe? Evenly, or only a gasp now and then?", "Thở ra sao? Thở đều, hay lâu lâu mới ngáp một cái?", "rcuk-bls", "erc-everyone"),
   "ask.breathing.look": say("firm", "Look at {his} chest for ten seconds. Does it rise and fall?", "Nhìn ngực người bệnh trong mười giây. Ngực có lên xuống không?", "sja-cpr"),
@@ -130,6 +134,8 @@ export const DISPATCHER = {
   "heart.swap": say("firm", "Change over when somebody can help, every two minutes at the latest. No pause.", "Có người phụ thì thay phiên, trễ nhất hai phút đổi một lần. Đừng để hở lúc nào.", "msd-cpr", "sja-cpr", "skds-cardiac-arrest", "rcuk-children"),
   "heart.child": say("firm", "For a child push with one hand, or with both if one is not enough. Push down a third of the chest.", "Trẻ em thì ép bằng một tay, không đủ sâu thì hai tay. Ép lún xuống một phần ba ngực.", "rcuk-children", "erc-everyone"),
   "heart.child.breaths": say("firm", "If you can do it, give five breaths first. Blow until the chest rises. If you cannot, only push.", "Nếu làm được thì thổi ngạt năm hơi trước, thổi tới khi thấy ngực nhô lên. Không được thì chỉ ép tim.", "rcuk-children", "sja-child-cpr"),
+  /** The caller says that the breaths are done. For a baby and for a child. */
+  "heart.breaths.done": say("firm", "Good. Now push, fast, thirty times. Then two breaths, and push again.", "Tốt. Giờ ép nhanh ba mươi cái. Rồi thổi hai hơi và ép tiếp.", "rcuk-children", "sja-child-cpr", "sja-baby-cpr"),
   /** The first step for a baby, in place of heart.2. */
   "heart.baby.lay": say("firm", "Lay the baby on its back on something firm, a table or the floor. The face looks straight up.", "Đặt bé nằm ngửa trên chỗ phẳng và cứng, như mặt bàn hay sàn nhà. Mặt bé hướng thẳng lên trần.", "sja-baby-cpr", "rcuk-children"),
   "heart.baby": say("firm", "Put both thumbs side by side in the middle of the chest, with your fingers around the body. Push down a third of the chest, almost twice a second.", "Đặt hai ngón cái kế nhau vô giữa ngực bé, các ngón kia ôm quanh người. Ấn lún một phần ba ngực, mỗi giây gần hai cái.", "rcuk-children", "sja-baby-cpr"),
