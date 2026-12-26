@@ -1,0 +1,95 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { Kind } from "./types";
+
+/**
+ * What this device knows about classes: the keys to those somebody teaches or has joined. There is no
+ * account, so the keys live here and in the links that people keep.
+ */
+export interface Taught {
+  key: string;
+  name: string;
+  day: string;
+  ends: number;
+  /** The trainer has put the address somewhere safe. */
+  safe?: boolean;
+}
+export interface Joined {
+  /** Place and own key, as the server wants them. */
+  token: string;
+  place: string;
+  /** The link or the code through which this person came in; "me" for the square of another device. */
+  door: string;
+  kind: Kind;
+  name: string;
+  lead: string;
+  me: string;
+  ends: number;
+  /** Practices this person wants to keep to themselves, as "practice moment". */
+  kept?: string[];
+  /** Those that have been shown. */
+  shown?: string[];
+}
+interface Mine {
+  taught: Taught[];
+  joined: Joined[];
+}
+
+const KEY = "handfirst.classes.1";
+const NONE: Mine = { taught: [], joined: [] };
+let text: string | null = null;
+let last: Mine = NONE;
+
+export function mine(): Mine {
+  let now: string | null = null;
+  try {
+    now = localStorage.getItem(KEY);
+  } catch {
+    return last;
+  }
+  if (now === text) return last;
+  text = now;
+  try {
+    const m = JSON.parse(now ?? "{}") as Partial<Mine>;
+    const alive = <T extends { ends: number }>(all: T[] | undefined) => (Array.isArray(all) ? all.filter((x) => x.ends > Date.now()) : []);
+    last = { taught: alive(m.taught), joined: alive(m.joined) };
+  } catch {
+    last = NONE;
+  }
+  return last;
+}
+
+function save(next: Mine) {
+  last = next;
+  text = JSON.stringify(next);
+  try {
+    localStorage.setItem(KEY, text);
+  } catch {
+    // A private window may keep nothing. The page still works for as long as it is open.
+  }
+  dispatchEvent(new Event("handfirst-classes"));
+}
+
+const put = <T>(all: T[], one: T, same: (x: T) => boolean) => (all.some(same) ? all.map((x) => (same(x) ? { ...x, ...one } : x)) : [one, ...all]);
+
+export const teach = (one: Taught) => save({ ...mine(), taught: put(mine().taught, one, (x) => x.key === one.key) });
+export const teachNoMore = (key: string) => save({ ...mine(), taught: mine().taught.filter((x) => x.key !== key) });
+export const belong = (one: Joined) => save({ ...mine(), joined: put(mine().joined, one, (x) => x.place === one.place) });
+export const belongNoMore = (place: string) => save({ ...mine(), joined: mine().joined.filter((x) => x.place !== place) });
+
+const listen = (changed: () => void) => {
+  addEventListener("handfirst-classes", changed);
+  addEventListener("storage", changed);
+  return () => {
+    removeEventListener("handfirst-classes", changed);
+    removeEventListener("storage", changed);
+  };
+};
+export const useMine = () => useSyncExternalStore(listen, mine, () => NONE);
+
+/** A secret of 128 bits. Works on a plain http address in the home network too. */
+export function newKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}

@@ -1,0 +1,87 @@
+.room {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 640px;
+  background: var(--wall);
+  overflow: clip;
+}
+
+.room[data-low] {
+  min-height: 560px;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wall {
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, 5svh, 56px) var(--edge) 0;
+  margin-bottom: 340px;
+}
+
+/* Name cards, folded and put on the floor before each cushion. */
+.cards li {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, 0);
+}
+
+.cards button,
+.cards p {
+  display: block;
+  max-width: 100%;
+  padding: 0.18em 0.62em 0.28em;
+  border-radius: 0.38em;
+  background: var(--paper);
+  box-shadow: 0 0.22em 0 #d99a98;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  transition: transform 0.25s var(--spring);
+}
+
+.cards span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cards em {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.cards li[data-looked] {
+  z-index: 3;
+  max-width: none !important;
+}
+
+.cards li[data-looked] > * {
+  transform: translateY(-3px) scale(1.08);
+}
+
+@media (max-width: 760px) {
+  .room {
+    min-height: 600px;
+  }
+
+  .wall {
+    padding-top: 26px;
+    margin-bottom: 380px;
+  }
+}
+
+@media print {
+  .room {
+    display: none;
+  }
+}

@@ -1,0 +1,39 @@
+.numbers p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+
+.numbers strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4375rem;
+  line-height: 1.1;
+}
+
+.numbers dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 2px 26px;
+  margin-top: 8px;
+}
+
+.numbers dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.45;
+}
+
+.numbers dt {
+  opacity: 0.85;
+}
+
+.numbers dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

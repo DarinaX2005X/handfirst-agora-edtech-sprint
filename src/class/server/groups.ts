@@ -111,8 +111,9 @@ async function placeOfCode(code: string): Promise<string> {
 const about = ({ kind, name, lead, day, skills, note, next, made, ends }: Kept) => ({ kind, name, lead, day, skills, note, next, made, ends });
 const open = ({ id, name, since, shown }: Person): Person => ({ id, name, since, shown });
 
-const door = (group: Kept): Door => ({
+const door = (group: Kept, place: string): Door => ({
   ...about(group),
+  place,
   people: group.people.length,
   practised: group.people.filter((p) => p.shown.length).length,
   full: group.people.length >= MOST[group.kind],
@@ -120,10 +121,10 @@ const door = (group: Kept): Door => ({
 
 const leadView = (group: Kept): LeadView => ({ ...about(group), invitation: group.invitation, code: group.code ?? "", people: group.people.map(open) });
 
-function myView(group: Kept, me: Person): MyView {
+function myView(group: Kept, me: Person, place: string): MyView {
   const family = group.kind === "family";
   return {
-    ...door(group),
+    ...door(group, place),
     invitation: family ? group.invitation : null,
     me: open(me),
     maker: family && group.people[0]?.id === me.id,
@@ -154,7 +155,7 @@ export async function make(input: Input): Promise<LeadView | MyView> {
   if (found) {
     const { group } = found;
     if (group.kind !== kind) throw new Refused("nothing");
-    return kind === "class" ? leadView(group) : myView(group, whoHas(group, key));
+    return kind === "class" ? leadView(group) : myView(group, whoHas(group, key), place);
   }
   const fresh: Kept =
     kind === "class"
@@ -195,7 +196,7 @@ export async function make(input: Input): Promise<LeadView | MyView> {
     await closeDoor(store, fresh);
     return make(input);
   }
-  return kind === "class" ? leadView(fresh) : myView(fresh, fresh.people[0]);
+  return kind === "class" ? leadView(fresh) : myView(fresh, fresh.people[0], place);
 }
 
 const person = (name: string, key: string, now: number): Kept["people"][number] => ({
@@ -215,14 +216,15 @@ function whoHas(group: Kept, key: string): Kept["people"][number] {
 }
 
 export async function look(code: string): Promise<Door> {
-  const { group } = await read(await placeOfCode(code));
+  const place = await placeOfCode(code);
+  const { group } = await read(place);
   // A code that was replaced leads nowhere, even while it is still being deleted.
   if (!opens(group, code)) throw new Refused("nothing");
-  return door(group);
+  return door(group, place);
 }
 
 /** Lets somebody in. Whoever sends it twice is in it once. */
-export async function join(code: string, input: Input): Promise<{ place: string; view: MyView }> {
+export async function join(code: string, input: Input): Promise<{ view: MyView }> {
   const key = clean.key(input.key);
   const name = clean.line(input.name, 30);
   const place = await placeOfCode(code);
@@ -236,7 +238,7 @@ export async function join(code: string, input: Input): Promise<{ place: string;
     group.people.push(me);
     return me;
   });
-  return { place, view: myView(group, out) };
+  return { view: myView(group, out, place) };
 }
 
 /** The trainer's key opens the class, and nothing else does. */
@@ -302,7 +304,7 @@ function mine(token: string) {
 export async function me(token: string): Promise<MyView> {
   const { place, find } = mine(token);
   const { group } = await read(place);
-  return myView(group, find(group));
+  return myView(group, find(group), place);
 }
 
 export async function myChange(token: string, input: Input): Promise<MyView> {
@@ -341,7 +343,7 @@ export async function myChange(token: string, input: Input): Promise<MyView> {
     return me;
   });
   if (old) await closeDoor(theStore(), old);
-  return myView(group, out);
+  return myView(group, out, place);
 }
 
 /** Leaves and takes everything along. The last one of a family closes the door. */

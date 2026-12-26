@@ -1,0 +1,22 @@
+.refused {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.refused h1 {
+  font-size: clamp(2.375rem, 5vw, 4.25rem);
+}
+
+.refused p {
+  margin-top: 16px;
+  font-size: 1.25rem;
+}
+
+.refused div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+}

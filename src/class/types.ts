@@ -58,6 +58,8 @@ export interface About {
 
 /** What anybody sees who opens the link of a class. No names of learners. */
 export interface Door extends About {
+  /** Which class this is, so that a device knows whether it is in it already. It opens nothing. */
+  place: string;
   /** How many are in it, and how many of them have shown a practice. */
   people: number;
   practised: number;

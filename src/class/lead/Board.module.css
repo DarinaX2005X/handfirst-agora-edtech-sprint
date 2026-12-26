@@ -1,0 +1,86 @@
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 22px;
+  align-items: center;
+  padding: 22px 22px 24px 26px;
+  border-radius: 26px;
+  background: var(--floor-deep);
+}
+
+.words {
+  container-type: inline-size;
+}
+
+.words p {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--paper-deep);
+}
+
+.words b {
+  color: var(--paper);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.code {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--display);
+  font-weight: 900;
+  /* Nine signs in one line, as wide as there is room. */
+  font-size: min(22.5cqi, 6.5rem);
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.qr {
+  width: 118px;
+  border-radius: 12px;
+}
+
+.outs {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.outs > * {
+  flex: 1 1 auto;
+}
+
+/* While nobody has come in, the code is what the trainer needs. */
+.board[data-large] {
+  padding: 30px 32px 34px 34px;
+  gap: 24px 34px;
+}
+
+.board[data-large] .words p {
+  font-size: 1.3125rem;
+}
+
+.board[data-large] .qr {
+  width: clamp(130px, 13vw, 196px);
+}
+
+@media (max-width: 480px) {
+  .board[data-large] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .board[data-large] .qr {
+    width: 168px;
+  }
+
+  .board {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .qr {
+    width: 92px;
+  }
+}

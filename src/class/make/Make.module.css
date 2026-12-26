@@ -1,0 +1,152 @@
+.make {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  background: var(--paper);
+}
+
+.form {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+  padding: 56px clamp(28px, 4vw, 72px) 72px var(--edge);
+  color: var(--ink);
+}
+
+.form h1 {
+  font-size: clamp(2.75rem, 5vw, 4.75rem);
+}
+
+.line {
+  margin-top: -12px;
+  font-size: 1.25rem;
+}
+
+.form fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.form legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 650;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Pressed in means chosen, as with every slab on the site. */
+.skills button {
+  min-height: 54px;
+  padding: 6px 20px 10px;
+  border-radius: var(--round);
+  background: var(--paper-deep);
+  box-shadow: 0 6px 0 #eab0a8;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: left;
+  transition: transform 0.25s var(--spring), box-shadow 0.25s var(--spring), background-color 0.15s;
+}
+
+.skills button[aria-pressed="true"] {
+  background: var(--fruit);
+  box-shadow: 0 1px 0 #c9562c;
+  transform: translateY(5px);
+}
+
+.wrong {
+  width: fit-content;
+  padding: 8px 14px 10px;
+  border-radius: 10px;
+  background: var(--fruit);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.small {
+  font-size: 1.0625rem;
+}
+
+.side {
+  position: relative;
+}
+
+.side > section {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-height: 100%;
+}
+
+.board {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 34px 38px 38px;
+  border-radius: 26px;
+  background: var(--floor-deep);
+}
+
+.board h2 {
+  font-size: clamp(2.25rem, 3.8vw, 3.75rem);
+  overflow-wrap: anywhere;
+}
+
+.board h2[data-like] {
+  opacity: 0.45;
+}
+
+.board p {
+  margin-top: 16px;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.board ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.board li {
+  padding: 9px 16px 11px;
+  border-radius: 11px;
+  background: var(--floor);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.board strong {
+  display: block;
+  margin-top: 20px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.875rem;
+  line-height: 1.05;
+  color: var(--leaf);
+}
+
+@media (max-width: 960px) {
+  .make {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form {
+    padding: 36px var(--edge) 48px;
+  }
+
+  .side > section {
+    position: relative;
+    height: auto;
+  }
+
+  .board {
+    padding: 24px 22px 28px;
+  }
+}

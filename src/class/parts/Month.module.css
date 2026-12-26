@@ -1,0 +1,88 @@
+.month {
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--slot, #ffd3ca);
+  color: var(--slot-ink, var(--ink));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top p {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4375rem;
+  line-height: 1;
+}
+
+.top button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  border-radius: 11px;
+}
+
+.top button:hover {
+  background: color-mix(in srgb, var(--slot-ink, var(--ink)) 12%, transparent);
+}
+
+.top button[disabled] {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.top svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.names,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.names {
+  margin: 10px 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.days button,
+.days span {
+  height: 44px;
+}
+
+.days button {
+  border-radius: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.25s var(--spring), background-color 0.15s;
+}
+
+.days button:hover {
+  background: color-mix(in srgb, var(--slot-ink, var(--ink)) 12%, transparent);
+}
+
+.days button[aria-pressed="true"] {
+  background: var(--fruit);
+  box-shadow: 0 4px 0 #c9562c;
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.days button[disabled] {
+  opacity: 0.32;
+  pointer-events: none;
+}

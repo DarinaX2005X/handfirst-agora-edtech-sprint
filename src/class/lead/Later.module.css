@@ -1,0 +1,115 @@
+.later {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px clamp(32px, 5vw, 88px);
+  align-items: start;
+  padding: 104px var(--edge);
+  background: var(--floor);
+}
+
+.later h2 {
+  font-size: clamp(2.375rem, 4.1vw, 3.875rem);
+}
+
+.line {
+  max-width: 50ch;
+  margin-top: 20px;
+  font-size: 1.4375rem;
+  line-height: 1.4;
+}
+
+.away {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+  margin-top: 34px;
+}
+
+.away li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 18px 15px;
+  border-radius: 14px;
+  background: var(--fruit);
+  color: var(--ink);
+}
+
+.away strong {
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.away span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  padding: 26px 28px 30px;
+  border-radius: 26px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.message h3 {
+  font-size: 1.625rem;
+}
+
+.message > p {
+  margin: 14px 0 22px;
+  font-size: 1.1875rem;
+  overflow-wrap: anywhere;
+}
+
+.next {
+  margin-top: 34px;
+}
+
+.next > button {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border-radius: var(--round);
+  background: var(--paper-deep);
+  font-weight: 650;
+  font-size: 1.1875rem;
+  text-align: left;
+}
+
+.month {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin-top: 10px;
+}
+
+.month > :first-child {
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  .later {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 72px var(--edge);
+    gap: 36px;
+  }
+
+  .line {
+    font-size: 1.25rem;
+  }
+
+  .message {
+    padding: 22px 20px 26px;
+  }
+}
+
+@media print {
+  .later {
+    display: none;
+  }
+}

@@ -1,0 +1,52 @@
+.enter {
+  background: var(--wall);
+}
+
+.form {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.form h1 {
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+}
+
+.form label {
+  font-size: 1.3125rem;
+}
+
+.form input {
+  width: min(100%, 620px);
+  padding: 0.16em 0.2em 0.1em;
+  border: 0;
+  border-radius: 24px;
+  background: var(--floor-deep);
+  box-shadow: inset 0 8px 0 #2a0615;
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3rem, 9vw, 6.25rem);
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.form input::placeholder {
+  color: color-mix(in srgb, var(--paper) 22%, transparent);
+}
+
+.form button {
+  min-width: 260px;
+}
+
+.wrong {
+  padding: 10px 18px 12px;
+  border-radius: 14px;
+  background: var(--fruit);
+  color: var(--ink);
+  line-height: 1.4;
+}
