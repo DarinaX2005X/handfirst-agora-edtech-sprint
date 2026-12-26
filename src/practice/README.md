@@ -106,8 +106,8 @@ bends the arms.
 
 Accelerations of 16,108 compressions, recorded in four hours on the chests of five patients during
 real resuscitation: 97.8 to 100 % are found, and the rate over ten seconds is within 0.1 a minute at
-the median. The rules were set with these recordings. The sensor lay on the chest there; for a phone
-under a cushion, which moves less, a movement four times smaller is enough.
+the median. The rules were set with these recordings. The sensor lay on the chest there. A phone
+under a cushion moves less, so there the code accepts a movement four times smaller.
 
 ### The other practices
 
