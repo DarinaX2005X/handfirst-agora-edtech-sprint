@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCall, LINES, SITUATIONS, type Call, type Lang } from ".";
+import { createCall, LINES, SITUATIONS, type Call, type Choice, type Lang } from ".";
 import { inForm } from "./lines";
 import type { LineId } from "./lines";
 
@@ -104,12 +104,14 @@ describe("the dispatcher", () => {
 describe("situations", () => {
   it.each(SITUATIONS.flatMap((s) => (["en", "vi"] as const).map((lang) => [s.id, lang] as const)))("%s can be finished in %s with the good choices alone", async (id, lang) => {
     const s = SITUATIONS.find((x) => x.id === id)!;
-    const call = createCall({ lang, situation: id, now: () => 0 });
+    let seed = 829327351;
+    const call = createCall({ lang, situation: id, now: () => 0, random: () => (seed = (seed * 16807) % 2147483647) / 2147483647 });
     call.start();
     const place = s.truth.place[lang];
     for (let i = 0; i < 30 && !call.state.mayHangUp; i++) {
-      const offered = (call as unknown as { offered: { worth: string }[] }).offered;
-      const n = Math.max(0, offered.findIndex((c) => c.worth === "good"));
+      const { offered } = call as unknown as { offered: Choice[] };
+      const says = (r: RegExp) => offered.findIndex((c) => c.worth === "good" && r.test(c.text.en));
+      const n = [says(/doing it|Nothing has changed/), says(/^(?!I do not know yet|I look at the sign)/), says(/I do not know yet/), 0].find((k) => k >= 0)!;
       if (!call.state.choices[n]) break;
       await call.choose(call.state.choices[n].id);
     }
@@ -124,10 +126,10 @@ describe("situations", () => {
     expect(r.better).toContain(place);
   });
 
-  it("offers three things and does not tell which are good", async () => {
+  it("offers four things and does not tell which are true", async () => {
     const call = createCall({ lang: "en", situation: "father", now: () => 0 });
     call.start();
-    expect(call.state.choices).toHaveLength(3);
+    expect(call.state.choices).toHaveLength(4);
     expect(Object.keys(call.state.choices[0])).toEqual(["id", "text"]);
   });
 });

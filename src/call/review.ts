@@ -27,6 +27,10 @@ export interface Review {
   placeAfter: number | null;
   /** Hung up although the dispatcher had asked to stay. */
   hungUpEarly: boolean;
+  /** The address with which the ambulance was sent at last, and when it was sure, in milliseconds. */
+  place: { says: string; right: boolean | null; sureAfter: number | null } | null;
+  /** What a wrong address has cost, in one sentence. Null: nothing. */
+  cost: string | null;
   /** Changes of the situation, and whether the learner told them. */
   changes: { id: string; see: string; told: boolean }[];
 }
@@ -42,6 +46,9 @@ export interface ReviewInput {
   /** Facts as they were first said, before the situation changed. */
   first: Partial<Record<FactId, { value: unknown; right: boolean | null }>>;
   chosen: { choice: Choice; text: string }[];
+  place: Review["place"];
+  /** The address at which the crew found nobody. */
+  astray: string | null;
 }
 
 const NEEDED: FactId[] = ["place", "happened", "awake", "breathing", "age", "phone"];
@@ -54,7 +61,11 @@ export function review(x: ReviewInput): Review {
       const k = x.mind.known[fact] as Known | undefined;
       const usable = k && !(fact === "place" && !x.mind.known.place?.value.enough);
       if (!usable) return { fact, when: "never", said: k?.quote || null, right: null };
-      return { fact, when: k.how, said: k.quote || null, right: x.first[fact]?.right ?? null };
+      return {
+        fact, when: k.how, said: k.quote || null,
+        // An address that was corrected in time has cost nothing.
+        right: fact === "place" ? (x.place?.right ?? null) : (x.first[fact]?.right ?? null),
+      };
     });
   const weakest = x.chosen.find((c) => c.choice.worth === "bad") ?? x.chosen.find((c) => c.choice.worth === "weak") ?? null;
   return {
@@ -63,6 +74,8 @@ export function review(x: ReviewInput): Review {
     weakest: weakest && { said: weakest.text, why: weakest.choice.why[x.lang] },
     placeAfter: x.placeAt,
     hungUpEarly: x.hungUp,
+    place: x.place,
+    cost: costOf(x),
     changes: x.shown,
   };
 }
@@ -97,6 +110,13 @@ const STATE: { awake: Record<string, Text | undefined>; breath: Record<string, T
     odd: { en: "only gasp{s} now and then", vi: "lâu lâu mới ngáp một cái" }, none: { en: "{does} not breathe", vi: "không thở" },
   },
 };
+
+function costOf({ astray, place, lang }: ReviewInput): string | null {
+  const vi = lang === "vi";
+  if (astray && place?.right) return vi ? `Xe chạy tới ${astray} trước, rồi mới quay qua chỗ bạn.` : `The ambulance went to ${astray} first, and only then to you.`;
+  const wrong = place?.right === false ? place.says : astray;
+  return wrong ? (vi ? `Xe chạy tới ${wrong}, và đội cấp cứu phải đi kiếm bạn.` : `The ambulance went to ${wrong}, and the crew had to search for you.`) : null;
+}
 
 /** The sentence for the learner's own case. In a free call it is put together from what is known. */
 function betterWords({ mind: m, situation: s, lang, own, shown }: ReviewInput): string {

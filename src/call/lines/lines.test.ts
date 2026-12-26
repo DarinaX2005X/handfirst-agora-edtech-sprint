@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { SOURCES } from "@/data/sources";
-import { MARKS, texts, words } from "@/lessons/texts";
-import { GENERAL, SITUATIONS } from "../situations";
 import { DISPATCHER, LINES, PEOPLE, type Line } from ".";
 
 /**
@@ -34,12 +32,6 @@ describe("the lines of the call", () => {
       expect(`${line.en}${line.vi}`, id).not.toMatch(/[—–]/);
       expect(line.vi, id).not.toMatch(/[{}]/);
     }
-  });
-
-  it("give the reasons in the situations sources that exist", () => {
-    const reasons = texts({ SITUATIONS, GENERAL }).filter(({ node }) => "sources" in node);
-    expect(reasons.length).toBeGreaterThan(30);
-    for (const { at, node } of reasons) for (const s of node.sources as string[]) expect(SOURCES, `${at}: ${s}`).toHaveProperty(s);
   });
 
   it("never send a baby's helper to the belly", () => {

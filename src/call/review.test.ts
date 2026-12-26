@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createCall } from "./call";
-import { fill, GENERAL, SITUATIONS, type Situation, type Truth } from "./situations";
+import { SITUATIONS, type Choice, type Situation, type Truth } from "./situations";
 import type { Lang } from "./types";
 
 /** "One good way to say it all" has to fit what stands on the notes at the end of the call. */
@@ -8,19 +8,17 @@ vi.setConfig({ testTimeout: 60000 });
 const LANGS: Lang[] = ["en", "vi"];
 const ALL: readonly Situation[] = SITUATIONS;
 
-/** Chooses only good answers until the crew has come, and hangs up. */
+/** Chooses only true answers until the crew has come, and hangs up. */
 async function through(lang: Lang, id: string) {
   let now = 0;
-  const call = createCall({ lang, situation: id, now: () => (now += 1000) });
+  let seed = 5;
+  const call = createCall({ lang, situation: id, now: () => (now += 1000), random: () => (seed = (seed * 16807) % 2147483647) / 2147483647 });
   call.start();
-  const s = ALL.find((x) => x.id === id)!;
-  const good = new Set([...Object.values(s.say).flat(), ...s.changes.flatMap((c) => c.say), ...Object.values(GENERAL).flat()].filter((c) => c!.worth === "good").map((c) => fill(c!.text[lang], lang, s.truth.place, null)));
-  for (let i = 0; i < 40 && !call.state.mayHangUp; i++) {
-    const { choices } = call.state;
-    const c = choices.find((x) => good.has(x.text)) ?? choices.find((x) => /^(yes, that is right|đúng rồi)/i.test(x.text));
-    if (c) await call.choose(c.id);
-    else if (choices.length) await call.choose(choices[0].id);
-    else call.quiet();
+  for (let i = 0; i < 50 && !call.state.mayHangUp; i++) {
+    const { offered } = call as unknown as { offered: Choice[] };
+    const doing = offered.findIndex((c) => /doing it|Nothing has changed/.test(c.text.en));
+    const true_ = offered.findIndex((c) => c.worth === "good" && !/do not know yet|sign once more/.test(c.text.en));
+    await call.choose(call.state.choices[Math.max(0, doing >= 0 ? doing : true_ >= 0 ? true_ : offered.findIndex((c) => c.worth === "good"))].id);
   }
   if (call.hangUp() === "stay") call.hangUp();
   return call.state.review!;
@@ -70,14 +68,17 @@ describe("the example of a free call", () => {
 });
 
 describe("the buttons of a free call", () => {
-  it("never offer an empty place, and three things for the age", async () => {
+  it("never offer an empty place, and always four things of one kind", async () => {
     const call = createCall({ lang: "en", situation: null, now: () => 0 });
     call.start();
-    expect(call.state.choices.map((c) => c.text)).toEqual(expect.arrayContaining(["At home", "Please hurry"]));
-    expect(call.state.choices.map((c) => c.text)).not.toContain("home");
-    for (const s of ["my son is choking", "44 park road"]) await call.say(s);
+    expect(call.state.choices.map((c) => c.text)).toEqual(expect.arrayContaining(["At home", "At work", "Out in the street", "In a shop"]));
+    await call.choose(call.state.choices.find((c) => c.text === "At home")!.id);
+    // Only the caller knows the address, so the buttons tell how one finds it out.
+    expect(call.state.asks).toBe("find-out");
+    expect(call.state.choices.map((c) => c.text)).toContain("I look for a sign");
+    for (const s of ["44 park road my son is choking"]) await call.say(s);
     expect(call.state.asking).toBe("age");
-    expect(call.state.choices).toHaveLength(3);
+    expect(call.state.choices.map((c) => c.text).sort()).toEqual(["A baby", "A child", "A grown-up", "An old person"]);
   });
   it("write down only what is a place", async () => {
     for (const words of ["I can swim, should I go in?", "the cars have stopped", "pushing", "please help me"]) {

@@ -13,6 +13,8 @@ export const DISPATCHER = {
   "place.again": say("calm", "I need the place. Without it nobody can come. Where are you?", "Tôi cần địa chỉ. Không có địa chỉ thì xe không tới được. Bạn đang ở đâu?", "nhs-call", "center-115"),
   "place.number": say("calm", "Which house number? If you do not see one, what is right beside you?", "Số nhà mấy? Nếu không thấy số thì ngay bên cạnh bạn có gì?", "nhs-call"),
   "place.name": say("calm", "What is it called? Read me a sign that you can see.", "Chỗ đó tên gì? Bạn đọc cho tôi một bảng hiệu mà bạn nhìn thấy."),
+  "place.street": say("calm", "And which street is it? Look for a plate or a sign.", "Còn đường nào? Bạn coi bảng tên đường hay bảng hiệu.", "nhs-call"),
+  "place.lost": say("urgent", "The crew has reached this address and does not find you. Look at the signs once more: which street is it?", "Xe tới địa chỉ đó rồi mà không thấy bạn. Bạn nhìn kỹ bảng hiệu lại đi: đường nào vậy?", "nhs-call"),
   "place.home": say("calm", "At home, good. Which street and which number?", "Ở nhà, được rồi. Đường nào, số nhà mấy?"),
   "place.around": say("calm", "Look around you. A shop sign, a house number, a crossing: read to me what you see.", "Bạn nhìn quanh đi. Bảng hiệu, số nhà, ngã tư: thấy gì thì đọc cho tôi.", "nhs-call"),
   "place.ask-somebody": say("calm", "Ask somebody beside you for the address, or open the map on your phone. I stay here.", "Bạn hỏi người bên cạnh địa chỉ, hoặc mở bản đồ trên điện thoại. Tôi vẫn giữ máy."),

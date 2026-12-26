@@ -1,3 +1,4 @@
+import { apart, join, NO_HALVES, placeOf, type Halves } from "./address";
 import { clean, inContext } from "./context";
 import type { Form, LineId } from "./lines";
 import { group } from "./understand/en";
@@ -64,6 +65,10 @@ export interface Mind {
   /** What was dangerous and is over: it may still be named as the reason of a cough. */
   settled: Set<DangerId>;
   callerPregnant: boolean;
+  /** The caller is looking for the answer right now. */
+  patient: boolean;
+  /** The address on the notes in its two halves, as far as they were told apart. */
+  halves: Halves;
   /** The ill person is the child that was born in this call. */
   newborn: boolean;
   /** The first pen has been given, and it is no better yet. */
@@ -90,7 +95,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), pen: false, naloxone: false, swallowed: false, spine: false, callerPregnant: false, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), pen: false, naloxone: false, swallowed: false, spine: false, callerPregnant: false, patient: false, halves: { ...NO_HALVES }, newborn: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -325,7 +330,8 @@ export function planFor(m: Mind): PlanId | null {
   const out = awake?.value === "no";
   const b = breathing?.value;
   const choking = problems.includes("choking") && !m.events.includes("thing-out");
-  if (b === "none" && awake?.value !== "yes" && awake?.value !== "dazed" && !choking) return "heart";
+  // Somebody who only moans while the chest lies still makes the sounds of a heart that has stopped.
+  if (b === "none" && awake?.value !== "yes" && !choking) return "heart";
   if (out && (b === "none" || b === "odd" || (b === "hard" && !problems.includes("seizure")))) return "heart";
   if (out && m.givenUp.has("breathing") && !b) return "heart";
   // Whoever was choking and does not answer any more: push, without looking at the breathing first.
@@ -409,7 +415,54 @@ const SWALLOWED = { en: /\b(?:took|taken|takes|swallow\w*|drank|drunk|drinks?|at
 const YEARS = /^[\s,.]*(?:(?:he|she|they)(?:'s| is| are)|about|around|maybe|like|dạ|khoảng|tầm|chừng|cỡ|chắc|\s)*(\d{1,3})(?:ish)?(?:\s*(?:or so|i think|years?(?: old)?|tuổi|ạ|gì đó))*[\s.!]*$/iu;
 /** First the village, then the house in it: the second answer does not wipe out the first. */
 const AREA = /(?:^| )(?:quận|huyện|xã|phường|thị trấn|thành phố|củ chi|hóc môn|bình chánh|nhà bè|cần giờ|gò vấp|thủ đức|bình thạnh|tân bình|tân phú)(?= |$)/iu;
-const HOUSE = /^[\s,.]*(?:(?:it'?s|it is|number|no\.?|house|nhà|số|dạ|là)[\s,]+)*(\d{1,4}[a-z]?(?:\/\d{1,4}[a-z]?){0,3})[\s,.]*(?:ạ|nha|nhé|á|i think)?[\s.!]*$/iu;
+const HOUSE = /^[\s,.]*(?:(?:no|sorry|wait|it'?s|it is|number|no\.?|house|không|không phải|nhầm|là|nhà|số|dạ)[\s,.]+)*(\d{1,4}[a-z]?(?:\/\d{1,4}[a-z]?){0,3})[\s,.]*(?:ạ|nha|nhé|á|i think|not \d+|chứ không phải \d+)?[\s.!]*$/iu;
+const AMISS = {
+  en: [/\b(?:street|road)\b.*\b(?:wrong|another|different|other)\b|\bwrong (?:street|road)\b|\b(?:another|different|other) (?:street|road)\b/, /\b(?:number|house|crossing|shop|class|room)\b.*\b(?:wrong|another|different|other)\b|\b(?:wrong|another|different|other) (?:house )?(?:number|house|crossing|shop|class|room)\b/, /\b(?:both|everything|all)\b.*\bwrong\b/],
+  vi: [/(?:đường|phố|trường)(?: \S+){0,4} (?:khác|sai|nhầm)|(?:sai|nhầm)(?: \S+)? (?:đường|phố|trường)/, /(?:số|ngã tư|quán|lớp|phòng)(?: \S+){0,4} (?:khác|sai|nhầm)|(?:sai|nhầm)(?: \S+)? (?:số|ngã tư|quán|lớp|phòng)/, /sai (?:hết|cả)|cả hai.*sai/],
+} as const;
+
+/**
+ * Whoever is asked for the number tells the number and not the street once more, and whoever hears a wrong
+ * number read back says "no, 86". Each half of the address is kept until somebody corrects just that one.
+ */
+function halfAddress(m: Mind, u: Understanding): Understanding {
+  const said = u.said ?? "";
+  const place = m.known.place?.value;
+  const readBack = m.check === "confirm" || m.lastSaid.includes("place.read");
+  if (place && !m.halves.street && !m.halves.number && !m.halves.near) m.halves = place.enough ? apart(place.says, m.lang) : place.lacks === "name" && /^(?:number|số)?\s*\d/i.test(place.says) ? { ...NO_HALVES, number: place.says.replace(/^\D+/, "") } : { ...NO_HALVES, street: place.says };
+  if (readBack && !u.sure && !u.part && !u.amiss) {
+    const t = clean(said);
+    const n = AMISS[m.lang].findIndex((r) => r.test(t));
+    if (n >= 0) u = { ...u, amiss: (["street", "number", "all"] as const)[n] };
+  }
+  if (u.amiss && m.check === "confirm") return { ...u, facts: {}, acts: u.acts.includes("no") ? u.acts : [...u.acts, "no"], unknown: [], who: null };
+  const house = !u.sure && !u.part && place && ((m.asking === "place" && !place.enough) || (readBack && !u.facts.place?.value.enough)) ? HOUSE.exec(said)?.[1] : undefined;
+  // The number is known, and now the street comes: it completes the address instead of taking its place.
+  const told = u.facts.place?.value;
+  const street = !u.sure && !u.part && !house && told && !told.enough && told.lacks === "number" && (m.halves.number || m.halves.near) && !m.halves.street ? told.says : undefined;
+  const part = u.part ?? (house ? { kind: "number" as const, says: house } : street ? { kind: "street" as const, says: street } : undefined);
+  if (!part) {
+    // A whole address in one breath replaces both halves.
+    if (u.facts.place) m.halves = { ...NO_HALVES };
+    return u;
+  }
+  m.halves = { ...m.halves, [part.kind]: part.says, ...(part.kind === "number" ? { near: null } : part.kind === "near" ? { number: null } : {}) };
+  delete m.known.place;
+  const value = placeOf(m.halves, m.lang);
+  return { ...u, part, facts: { ...u.facts, place: { value, quote: value.says } }, unknown: u.unknown.filter((f) => f !== "place"), acts: u.acts.filter((a) => a !== "no"), who: null };
+}
+
+/** The crew stands somewhere else. What was on the notes is worth nothing any more. */
+export function lost(m: Mind): Say[] {
+  delete m.known.place;
+  m.halves = { ...NO_HALVES };
+  m.placeSure = false;
+  m.givenUp.delete("place");
+  m.check = null;
+  m.asking = "place";
+  m.asked.place = 1;
+  return remember(m, ["place.lost"]);
+}
 const SPINE = {
   en: /\b(?:hit|hits|hurt|hurts|injur\w+|broke\w*|bang\w*|landed|cracked|smashed|bump\w*)\b.*\b(?:head|neck|back|spine|skull)\b|\b(?:head|neck|back|spine|skull)\b.*\b(?:hurt|hurts|injur\w+|broke\w*|bleed\w*|wound|pain)\b/,
   vi: /(?:đập|té|ngã|trúng|gãy|đau|chấn thương|bể|va|u)(?: \S+){0,2} (?:đầu|cổ|lưng|gáy|cột sống)|(?:đầu|cổ|lưng|gáy|cột sống)(?: \S+){0,2} (?:đau|gãy|chảy máu|bị thương|đập)/,
@@ -426,9 +479,10 @@ function question(m: Mind, f: FactId): LineId {
   switch (f) {
     case "place": {
       const p = m.known.place?.value;
+      if (p && !p.enough && !m.halves.street && (m.halves.number || m.halves.near) && !m.lastSaid.includes("place.street")) return "place.street";
       // The same words twice help nobody who did not know the answer to them.
       if (p && !p.enough && m.lastSaid.includes("place.around")) return (m.said["place.again"] ?? 0) <= (m.said["place.ask-somebody"] ?? 0) ? "place.again" : "place.ask-somebody";
-      if (p && !p.enough && n < 4) return p.lacks === "number" && !m.said["place.number"] ? "place.number" : /nhà|\bnha\b|bếp|home|house|kitchen|bathroom|bedroom|garden|flat|apartment/i.test(p.says) && !m.said["place.home"] ? "place.home" : p.lacks === "name" && !m.said["place.name"] ? "place.name" : "place.around";
+      if (p && !p.enough && n < 4) return p.lacks === "number" && (!m.said["place.number"] || (m.halves.street && !m.lastSaid.includes("place.number"))) ? "place.number" : /nhà|\bnha\b|bếp|home|house|kitchen|bathroom|bedroom|garden|flat|apartment/i.test(p.says) && !m.said["place.home"] ? "place.home" : p.lacks === "name" && !m.said["place.name"] ? "place.name" : "place.around";
       return n === 0 ? "hello" : (["place.around", "place.again", "place.ask-somebody", "calm.2"] as const)[n % 4];
     }
     case "happened": return wasInDanger(m) ? "ask.hurt" : n % 2 === 0 ? "ask.happened" : "ask.happened.again";
@@ -494,7 +548,7 @@ function aside(m: Mind, say: Say[]): Say[] {
 
 export function hear(m: Mind, u: Understanding): Answer {
   const problemsBefore = m.known.happened?.value ?? [];
-  u = inContext(u, {
+  if (!u.sure) u = inContext(u, {
     lang: m.lang,
     choking: problemsBefore.includes("choking") && !m.events.includes("thing-out"),
     fitting: m.plan === "fit",
@@ -513,13 +567,11 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (SPINE[m.lang].test(clean(u.said ?? ""))) m.spine = true;
   if (FUMES[m.lang].test(clean(u.said ?? ""))) m.swallowed = false;
   else if (SWALLOWED[m.lang].test(clean(u.said ?? ""))) m.swallowed = true;
-  // "Twenty-five", when the street is known and the house is missing.
-  const street = m.known.place?.value;
   // "Seventy-one", when nobody has asked for a number: what is still missing is the age.
-  const years = m.known.place?.value.enough && !m.known.age && !["age", "people", "phone", "place"].includes(m.asking ?? "") && !Object.keys(u.facts).length ? Number(YEARS.exec(u.said ?? "")?.[1] ?? NaN) : NaN;
+  const years = !u.part && m.known.place?.value.enough && !m.known.age && !["age", "people", "phone", "place"].includes(m.asking ?? "") && !Object.keys(u.facts).length ? Number(YEARS.exec(u.said ?? "")?.[1] ?? NaN) : NaN;
   if (years > 0 && years < 110) u = { ...u, facts: { age: { value: { years, group: group(years) }, quote: (u.said ?? "").trim() } } };
-  const house = m.asking === "place" && street && !street.enough ? HOUSE.exec(u.said ?? "")?.[1] : undefined;
-  if (house && street) u = { ...u, facts: { place: { value: { says: m.lang === "vi" ? `số ${house} ${street.says}` : `${house} ${street.says}`, enough: true, lacks: null }, quote: `${street.says}, ${house}` } }, unknown: [], who: null };
+  u = halfAddress(m, u);
+  m.patient = !!u.sure && u.unknown.length > 0;
   m.turn++;
   m.silences = 0;
   m.cutNumber = !!u.cutNumber;
@@ -636,7 +688,8 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (has("helper-here") || has("doctor-here")) m.helper = true;
   if (has("aed-here")) m.aed = "here";
   if (has("no-aed")) m.aed = "none";
-  for (const f of u.unknown) if ((m.asked[f] ?? 0) >= PATIENCE[f]) m.givenUp.add(f);
+  // Whoever presses "I do not know yet" has been told how to look, and is asked once more.
+  for (const f of u.unknown) if ((m.asked[f] ?? 0) >= PATIENCE[f] + (u.sure ? 1 : 0)) m.givenUp.add(f);
 
   /* The crew has come: the only moment in which the dispatcher ends the call. */
   if (has("crew-here")) {
@@ -673,9 +726,23 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (problems.includes("electricity") && !m.checks.power && !m.self && !m.unsafe) m.unsafe = "power";
 
   /* 2. The address: read it back once, as soon as it can be found. */
+  // Only the half that is wrong is asked for again.
+  if (u.amiss && u.amiss !== "all" && m.known.place) {
+    if (u.amiss === "street") m.halves.street = null;
+    else m.halves.number = m.halves.near = null;
+    if (m.halves.street || m.halves.number || m.halves.near) {
+      const value = placeOf(m.halves, m.lang);
+      m.known.place = { ...m.known.place!, value, quote: value.says };
+      m.placeSure = false;
+      m.asking = "place";
+      m.asked.place = 1;
+      return out([u.amiss === "street" ? "place.street" : "place.number"]);
+    }
+  }
   if (checked === "confirm") {
     // "No, he does not wake up" is about him. Only a no that stands alone throws the address away.
     if (has("no") && !u.facts.place && !Object.keys(u.facts).length) {
+      m.halves = { ...NO_HALVES };
       delete m.known.place;
       m.placeSure = false;
       m.asking = "place";
@@ -706,7 +773,7 @@ export function hear(m: Mind, u: Understanding): Answer {
   }
   // A street and a sign are better than nothing: after some questions the crew starts with what there is.
   let taken = false;
-  if (place && !place.enough && place.lacks !== "all" && (m.asked.place ?? 0) >= 4) {
+  if (place && !place.enough && place.lacks !== "all" && !u.sure && (m.asked.place ?? 0) >= 4) {
     place.enough = true;
     taken = true;
   }
@@ -765,7 +832,7 @@ export function hear(m: Mind, u: Understanding): Answer {
       m.fears++;
       put(m.fears === 1 ? "calm.1" : m.fears === 2 ? "calm.2" : "calm.3");
       if (m.fears >= 3) put("place.around");
-    } else if (u.unknown.includes("place")) put("place.ask-somebody");
+    } else if (u.unknown.includes("place")) put(m.said["place.around"] && !m.lastSaid.includes("place.ask-somebody") ? "place.ask-somebody" : "place.around");
     else put(question(m, "place"));
     m.asked.place = (m.asked.place ?? 0) + 1;
     m.asking = "place";
@@ -1030,7 +1097,7 @@ function ask(m: Mind, say: Say[], f: FactId, fresh: FactId[], conflict: FactId |
   if (!asks) say.push(q);
   m.asked[f] = (m.asked[f] ?? 0) + 1;
   m.asking = f;
-  if ((m.asked[f] ?? 0) > PATIENCE[f]) m.givenUp.add(f);
+  if ((m.asked[f] ?? 0) > PATIENCE[f] + (m.patient ? 1 : 0)) m.givenUp.add(f);
   return { say: remember(m, say), fresh, conflict };
 }
 
@@ -1052,7 +1119,7 @@ function merge(m: Mind, u: Understanding, change: ActId[]): { fresh: FactId[]; c
     }
     if (!old) {
       // The place was asked with the first words. Said right then, it still counts as given at once.
-      const how = m.asking === f && !(f === "place" && m.turn === 1) ? "asked" : (m.asked[f] ?? 0) > 0 && f !== "place" ? "asked" : m.turn === 1 || (m.asked[f] ?? 0) === 0 ? "at-once" : "asked";
+      const how = f === "place" && u.part && m.turn <= 2 ? "at-once" : m.asking === f && !(f === "place" && m.turn === 1) ? "asked" : (m.asked[f] ?? 0) > 0 && f !== "place" ? "asked" : m.turn === 1 || (m.asked[f] ?? 0) === 0 ? "at-once" : "asked";
       (m.known as Record<string, unknown>)[f] = { ...heard, turn: m.turn, how, changed: false };
       fresh.push(f);
       continue;

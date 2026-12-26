@@ -321,7 +321,7 @@ const DANGER: Rule<DangerId>[] = [
   ["(?:in the )?middle of (?:the |a )?(?:road|street|highway|motorway|junction)|on a busy road|busy (?:road|street)", "traffic"],
   ["(?<!fire )(?:smoke|flames|flame)", "fire"],
   ["(?:on fire|a fire|the fire|big fire|there is fire|fire is|house fire|caught fire|catching fire)", "fire"],
-  ["(?:house|car|cars|building|kitchen|curtains|curtain|room|truck|bus|shop|flat|roof|bed|engine|it|one|tree|grass|bike) (?:{be} |{adv} )*burning", "fire"],
+  ["(?:house|car|cars|building|kitchen|curtains|curtain|room|truck|bus|shop|flat|roof|bed|engine|it|one|tree|grass|bike|something) (?:{be} |{adv} )*burning", "fire"],
   ["(?:wire|wires|cable|cables|power line|electricity|power|current) (?:{be} |{adv} )*(?:hanging|live|sparking|down|on|lying|loose|touching|in the water|making)", "electricity"],
   ["(?:making )?sparks|stuck to (?:it|the wire|the cable|the machine)|live wire|live cable", "electricity"],
   ["(?:water|river|sea|flood|tide) (?:{be} |{adv} |level )*(?:rising|going up|coming|rise|getting higher|deep|higher|at our|up to|to our)", "water"],

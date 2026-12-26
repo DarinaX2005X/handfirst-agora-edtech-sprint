@@ -194,6 +194,12 @@ export interface Understanding {
   from?: DangerId[];
   /** A phone number was begun and is too short to be one. */
   cutNumber?: boolean;
+  /** One half of the address: a button says it, or "number 86" when the street is known. */
+  part?: { kind: "street" | "number" | "near"; says: string };
+  /** "No, the street is another one": which half has to be told again. */
+  amiss?: "street" | "number" | "all";
+  /** The meaning was given with the words and not guessed from them. */
+  sure?: boolean;
 }
 
 export interface Who {
