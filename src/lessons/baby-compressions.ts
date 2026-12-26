@@ -76,7 +76,7 @@ export const babyCompressions: Lesson = {
     // Close to the baby's face and belly. Three scenes: chest and belly move evenly; one gasp; nothing.
     {
       id: "breath",
-      name: text("Breathing", "Nhịp thở"),
+      name: text("Look, listen", "Nhịp thở"),
       title: text("Does it breathe normally?", "Bé thở bình thường không?"),
       line: said("Put your ear above the mouth and look along the chest. Take ten seconds at most.", "Kề tai sát miệng bé, mắt nhìn dọc theo ngực. Tối đa mười giây.", "sja-baby-check", "rcuk-children"),
       must: said("If you cannot tell, do not wait. Go on with the breaths.", "Nhìn không ra thì đừng chờ. Thổi ngạt cho bé luôn.", "rcuk-children"),

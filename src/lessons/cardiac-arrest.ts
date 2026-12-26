@@ -90,7 +90,7 @@ export const cardiacArrest: Lesson = {
     },
     {
       id: "breath",
-      name: { en: "Breathing", vi: "Nhịp thở" },
+      name: { en: "Look, listen", vi: "Nhịp thở" },
       title: { en: "Is he breathing normally?", vi: "Anh ấy thở bình thường không?" },
       line: {
         en: "He has to lie on his back. Put one hand on his forehead and two fingers under his chin, and tilt the head back. Look at the chest for up to ten seconds, and listen.",

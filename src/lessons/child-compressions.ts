@@ -58,7 +58,7 @@ export const childCompressions: Lesson = {
     // Close to the girl's face and chest. One hand lies on her forehead, two fingers lift the chin. Three scenes: the chest moves evenly; one gasp with the mouth; nothing moves.
     {
       id: "breath",
-      name: text("Breathing", "Nhịp thở"),
+      name: text("Look, listen", "Nhịp thở"),
       title: text("Does she breathe normally?", "Bé thở bình thường không?"),
       line: said(
         "Tilt her head back a little and lift the bone of the chin with two fingers. Hold your ear close to her mouth and look along her chest, ten seconds at most.",
