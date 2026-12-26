@@ -121,7 +121,7 @@ const TO = 160;
 const part = (rate: number) => (Math.min(TO, Math.max(FROM, rate)) - FROM) / (TO - FROM);
 
 /** The whole class on one scale: every learner is a bar at the speed at which they pushed. */
-function Speeds({ of }: { of?: Stands }) {
+export function Speeds({ of }: { of?: Stands }) {
   const t = useClassWords().lead.begin;
   const bars = useMemo(() => {
     const levels = new Map<number, number>();

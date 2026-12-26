@@ -1,0 +1,512 @@
+.words h2,
+.home h2,
+.parts h2,
+.limits h2 {
+  font-size: clamp(2.375rem, 4.1vw, 3.875rem);
+}
+
+.words p {
+  margin-top: 20px;
+  font-size: 1.3125rem;
+  line-height: 1.45;
+}
+
+.example {
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------ first screen */
+
+.first {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px clamp(32px, 5vw, 88px);
+  align-items: start;
+}
+
+.first h1 {
+  grid-column: 1 / -1;
+  /* As large as the words allow, in both languages. */
+  font-size: min(148vw / var(--n), 21svh);
+  line-height: 0.84;
+  margin-left: -0.03em;
+  white-space: nowrap;
+}
+
+.line {
+  max-width: 44ch;
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 26px;
+}
+
+.look {
+  justify-self: end;
+  width: min(100%, 540px);
+  padding: 20px 24px 22px;
+  border-radius: 26px;
+  background: var(--wall-deep);
+}
+
+.look > div:first-child {
+  width: 100%;
+}
+
+.look .example {
+  margin-top: 16px;
+}
+
+/* ------------------------------------------------------------------- begin */
+
+.begin {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px clamp(32px, 5vw, 88px);
+  align-items: center;
+  padding: 112px var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.answer {
+  position: relative;
+}
+
+.scale {
+  padding: 30px 32px 86px;
+  border-radius: 30px;
+  background: var(--floor-deep);
+  color: var(--paper);
+}
+
+.scale h3 {
+  font-size: 2rem;
+}
+
+.scale > p {
+  margin: 6px 0 24px;
+}
+
+.scale > .example {
+  margin: 18px 0 0;
+}
+
+.answer blockquote {
+  position: relative;
+  width: min(560px, 88%);
+  margin: -58px 0 0 auto;
+  padding: 20px 26px 25px;
+  border-radius: 20px;
+  background: var(--shirt-deep);
+  box-shadow: 0 9px 0 #7e0f2e;
+  color: var(--paper);
+}
+
+.answer blockquote h3 {
+  font-size: 1.25rem;
+  color: var(--paper-deep);
+}
+
+.answer blockquote p {
+  margin-top: 6px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* -------------------------------------------------------------------- home */
+
+.home {
+  display: grid;
+  gap: 48px;
+  padding: 112px var(--edge);
+  background: #a8143a;
+}
+
+.home > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 20px clamp(28px, 5vw, 88px);
+  align-items: end;
+}
+
+.home p {
+  font-size: 1.25rem;
+}
+
+.waiting {
+  aspect-ratio: 16 / 9;
+  border-radius: 30px;
+  background: var(--floor-deep);
+}
+
+/* ------------------------------------------------------------------- parts */
+
+.parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px clamp(20px, 2.4vw, 40px);
+  padding: 112px var(--edge);
+  background: var(--wall);
+}
+
+.parts h2 {
+  grid-column: 1 / -1;
+  max-width: 20ch;
+}
+
+.parts > div {
+  padding: 30px 32px 36px;
+  border-radius: 30px;
+  background: var(--wall-dark);
+}
+
+.parts > div[data-you] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.parts h3 {
+  font-size: 1.875rem;
+  margin-bottom: 20px;
+}
+
+.parts li {
+  padding: 14px 20px 17px;
+  border-radius: 14px;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.parts li + li {
+  margin-top: 8px;
+}
+
+.parts li {
+  background: var(--wall-deep);
+}
+
+.parts [data-you] li {
+  background: var(--fruit);
+}
+
+.parts > p {
+  grid-column: 1 / -1;
+  max-width: 72ch;
+  font-size: 1.1875rem;
+}
+
+/* -------------------------------------------------------------------- year */
+
+.year {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px clamp(32px, 5vw, 88px);
+  align-items: center;
+  padding: 112px var(--edge);
+  background: var(--floor);
+}
+
+.year li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 26px;
+  align-items: end;
+}
+
+.year li + li {
+  margin-top: 24px;
+}
+
+.year li p {
+  grid-column: 1 / -1;
+  font-weight: 650;
+}
+
+.year li div {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+}
+
+.year i {
+  height: 56px;
+  border-radius: 9px;
+  background: var(--floor-light);
+}
+
+.year i[data-on] {
+  background: var(--fruit);
+}
+
+.year li:first-child i[data-on] {
+  background: var(--leaf);
+}
+
+.year strong {
+  min-width: 2.6ch;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3rem, 5.2vw, 5rem);
+  line-height: 0.8;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.year li:first-child strong {
+  color: var(--leaf);
+}
+
+.year figcaption {
+  margin-top: 28px;
+  font-size: 1.0625rem;
+}
+
+.year figcaption p + p {
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------------------- price */
+
+.price {
+  display: grid;
+  gap: 48px;
+  padding: 112px var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.price .words {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 20px clamp(28px, 5vw, 88px);
+  align-items: end;
+}
+
+.price .words p {
+  margin: 0;
+}
+
+.price ul {
+  display: grid;
+  grid-template-columns: 5fr 4fr 4fr;
+  gap: 20px;
+}
+
+.price li {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 32px 36px;
+  border-radius: 26px;
+  background: var(--paper-deep);
+}
+
+.price li[data-first] {
+  background: var(--fruit);
+}
+
+.price h3 {
+  font-size: 1.625rem;
+}
+
+.price strong {
+  margin-top: 26px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.75rem, 4.7vw, 4.75rem);
+  line-height: 0.9;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.price em {
+  margin-top: 10px;
+  font-style: normal;
+  font-weight: 650;
+  font-size: 1.3125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.price li p {
+  margin-top: 12px;
+  font-size: 1.125rem;
+}
+
+.price li a {
+  margin-top: 28px;
+}
+
+.sum {
+  max-width: 84ch;
+  font-size: 1.1875rem;
+}
+
+/* ------------------------------------------------------------------ limits */
+
+.limits {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 48px clamp(32px, 5vw, 88px);
+  align-items: start;
+  padding: 112px var(--edge);
+  background: var(--wall-deep);
+}
+
+.limits dl {
+  margin-top: 34px;
+}
+
+.limits dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 6px 32px;
+  padding: 20px 24px 23px;
+  border-radius: 16px;
+}
+
+.limits dl div:nth-child(odd) {
+  background: var(--wall-dark);
+}
+
+.limits dt {
+  font-family: var(--display);
+  font-weight: 750;
+  font-size: 1.5rem;
+  line-height: 1.08;
+}
+
+.privacy {
+  padding: 28px 30px 34px;
+  border-radius: 26px;
+  background: var(--wall);
+}
+
+.privacy h3 {
+  font-size: 1.75rem;
+  margin-bottom: 14px;
+}
+
+.privacy p {
+  font-size: 1.1875rem;
+}
+
+/* --------------------------------------------------------------------- end */
+
+.end {
+  position: relative;
+  height: clamp(660px, 88svh, 820px);
+  background: var(--wall);
+  overflow: clip;
+}
+
+/* Named, because the moving picture puts a box of its own beside it. */
+.call {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--edge));
+  margin: 0 auto;
+  padding-top: 84px;
+  text-align: center;
+}
+
+.call h2 {
+  font-size: clamp(2.625rem, 5.4vw, 5rem);
+}
+
+.call p {
+  max-width: 48ch;
+  margin-bottom: 8px;
+  font-size: 1.3125rem;
+}
+
+@media (max-width: 1100px) {
+  .first,
+  .begin,
+  .year,
+  .limits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .look {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 860px) {
+  .begin,
+  .home,
+  .parts,
+  .year,
+  .price,
+  .limits {
+    padding: 72px var(--edge);
+  }
+
+  .home > div:first-child,
+  .parts,
+  .price .words,
+  .price ul,
+  .limits dl div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .first h1 {
+    font-size: calc(186vw / var(--n));
+  }
+
+  .look > div:first-child {
+    display: grid;
+  }
+
+  .look button {
+    padding-inline: 2px;
+    font-size: 0.9375rem;
+  }
+
+  .line,
+  .words p {
+    font-size: 1.1875rem;
+  }
+
+  .look {
+    width: 100%;
+    padding: 16px 16px 18px;
+  }
+
+  .scale {
+    padding: 22px 20px 82px;
+  }
+
+  .answer blockquote {
+    width: 94%;
+  }
+
+  .parts > div {
+    padding: 24px 20px 26px;
+  }
+
+  .year i {
+    height: 40px;
+    border-radius: 7px;
+  }
+
+  .year li {
+    gap: 8px 14px;
+  }
+
+  .limits dl div {
+    padding: 16px 18px 20px;
+  }
+}

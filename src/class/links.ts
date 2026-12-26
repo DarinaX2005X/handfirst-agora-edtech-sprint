@@ -1,8 +1,7 @@
-import type { Lang } from "@/words";
+import { at, type Lang } from "@/words/address";
 import type { Joined } from "./mine";
 
-/** English pages stand at the plain address, Vietnamese ones at the same address under /vi. */
-export const at = (lang: Lang, path: string) => (lang === "vi" ? `/vi${path}` : path);
+export { at };
 
 /**
  * The trainer's page with the key in its address: only for the trainer to keep. The key stands behind the #,
