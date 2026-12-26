@@ -378,3 +378,9 @@ it("the house does not wipe out the village", async () => {
   expect(last(all).lines).toContain("place.read");
   expect(last(all).text).toMatch(/Ấp Tiền số 8.*Tân Thông Hội/i);
 });
+
+it("a woman who talks again after the food came out is not asked whether she is awake", async () => {
+  const s = last(await call("en", "I'm at 44 Park Road. A woman about 30 is choking and can't breathe.", "She isn't pregnant.", "The food came out! She is breathing normally now and talking to me."));
+  expect(s.lines, s.text).toContain("choke.out");
+  expect(has(s, /^ask\.(?:awake|breathing)/), s.text).toBe(false);
+});

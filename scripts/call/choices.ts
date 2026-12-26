@@ -19,5 +19,5 @@ for (const s of SITUATIONS as readonly Situation[]) {
     const list = answersTo({ topic, situation: s, truth: s.truth, form: s.form, amiss: null, hidden: !!s.hidden?.[topic], random: Math.random });
     console.log(`  ${topic}${s.hidden?.[topic] ? " (hidden)" : ""}: ${list.map((c) => `${c.worth === "good" ? "+" : "-"} ${c.text[lang]}`).join(" | ")}`);
   }
-  for (const c of s.changes) console.log(`  ${c.id}: ${c.say.map((x) => `${x.worth === "good" ? "+" : "-"} ${x.text[lang]}`).join(" | ")}`);
+  for (const c of s.changes) console.log(`  when ${c.see[lang]}\n    news: ${c.news?.text[lang] ?? c.say?.[0].text[lang]}`);
 }

@@ -4,7 +4,7 @@ import { hangsUp, hear, lost, mind, missing, open, quiet, type Known, type Mind,
 import { spoken, type Form, type MoodId, type Spoken } from "./lines";
 import { review, type Review } from "./review";
 import { ARRIVAL, fill, situation as byId, type Choice, type Moment, type Situation, type SituationChange, type Truth } from "./situations";
-import type { ActId, FactId, FactValues, Lang, Understanding } from "./types";
+import type { ActId, FactId, FactValues, Lang, Text, Understanding } from "./types";
 import { understandWith } from "./understand";
 import { prettyPlace } from "./understand/pretty";
 import { samePlace } from "./understand/score";
@@ -51,11 +51,15 @@ export interface FactView {
   /** Given in the turn that has just passed. */
   fresh: boolean;
   enough: boolean;
+  /** The dispatcher still believes it, and it is not so any more: something has changed, and nobody has told it. */
+  was: boolean;
 }
 
 export interface OfferedChoice {
   id: string;
   text: string;
+  /** What has just happened. It belongs above the answers to the question, set apart from them. */
+  news?: true;
 }
 
 export interface CallState {
@@ -69,7 +73,10 @@ export interface CallState {
   asking: FactId | null;
   /** What still has to be told, the next question first. */
   open: FactId[];
-  /** Four answers of one kind to what is asked now, in a new order each time. Nothing here tells which is true. */
+  /**
+   * Four answers of one kind to what is asked now, in a new order each time. Nothing here tells which is true.
+   * When something has happened that nobody has told yet, the news stands before them.
+   */
   choices: OfferedChoice[];
   /** What these answers are about, so that a screen can lay out four numbers differently from four sentences. */
   asks: Topic | null;
@@ -117,6 +124,7 @@ export function createCall(options: CallOptions): Call {
 }
 
 const isSomewhere = (p: FactValues["place"]) => p.enough || p.lacks !== "all" || /home|house|flat|kitchen|garden|nhà|bếp|\bnha\b/iu.test(p.says);
+const WORSE: ActId[] = ["passed-out", "stopped-breathing", "got-worse"];
 const nothing = (): Understanding => ({ facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 });
 
 class OneCall implements Call {
@@ -139,7 +147,12 @@ class OneCall implements Call {
   private astray: string | null = null;
   private waiting: SituationChange[] = [];
   private shown: { change: SituationChange; told: boolean }[] = [];
-  private active: SituationChange | null = null;
+  /** What has happened and has not been told, the latest first. */
+  private untold: SituationChange[] = [];
+  private ignored = 0;
+  private outdated = new Set<FactId>();
+  private hidden: Partial<Record<Topic, Text>> = {};
+  private crew: { fact: FactId | null; question: string | null } | null = null;
   private first: Partial<Record<FactId, { value: unknown; right: boolean | null }>> = {};
   private chosen: { choice: Choice; text: string }[] = [];
   private offered: Choice[] = [];
@@ -162,6 +175,7 @@ class OneCall implements Call {
     this.random = o.random ?? Math.random;
     this.looks = o.looks ?? "self";
     this.waiting = [...(this.situation?.changes ?? [])];
+    this.hidden = { ...this.situation?.hidden };
     this.state.scene = this.situation?.see[o.lang] ?? null;
   }
 
@@ -245,8 +259,12 @@ class OneCall implements Call {
 
   private take(text: string, way: Way, u: Understanding, choice?: Choice) {
     const m = this.mind;
-    const known = { ...m.known };
+    const news = choice?.worth === "bad" ? null : this.newsIn(u);
+    if (news) u = this.asNews(u, news);
+    const question = this.question();
+    const fact = m.asking;
     const answer = hear(m, { ...u, said: text });
+    if (m.over) this.crew = { fact, question };
     const at = this.at();
     // A wrong address is none: only from the right one on somebody knows where to go.
     if (!m.known.place?.value.enough || this.placeRight() === false) this.placeAt = null;
@@ -259,8 +277,6 @@ class OneCall implements Call {
       if (!this.first[f]) this.first[f] = { value: m.known[f]?.value, right };
       this.emit({ type: "fact", fact: f, value: m.known[f]?.value, right });
     }
-    // What is not true leaves the change open: it can still be told.
-    if (choice?.worth !== "bad") this.told(u, known);
     const looks = this.topic;
     this.set({
       log: [...this.state.log, { by: "learner", at, text, way, understood: Object.keys(u.facts) as FactId[], acts: u.acts }],
@@ -268,29 +284,53 @@ class OneCall implements Call {
     this.speak(answer.say, answer.fresh);
     const unsure = u.acts.includes("dont-know") || u.unknown.length > 0 || (looks === "confirm" && u.acts.includes("hold-on"));
     // Somebody was told to stop the cars: whatever the caller answers, he sees now what has come of it.
-    if (looks && !m.over && this.looks === "self" && (unsure || (looks === "safe" && !this.looked.has("safe") && !!this.situation?.hidden?.safe))) this.look(looks);
+    if (looks && !m.over && this.looks === "self" && (unsure || (looks === "safe" && !this.looked.has("safe") && !!this.hidden.safe))) this.look(looks);
     if (m.over) this.set({ mayHangUp: true, choices: [], asks: null });
     else this.goOn();
   }
 
-  /** Whether the learner has told what has just changed. */
-  private told(u: Understanding, before: Mind["known"]) {
-    const a = this.active;
-    if (!a) return;
-    const byAct = a.tells.some((t) => u.acts.includes(t));
-    const byFact = (Object.keys(a.truth) as (keyof Truth)[]).some((f) => {
-      const v = u.facts[f as FactId]?.value;
-      return v !== undefined && JSON.stringify(v) === JSON.stringify(a.truth[f]) && JSON.stringify(before[f as FactId]?.value) !== JSON.stringify(v);
-    });
-    if (byAct || byFact) {
-      this.shown.find((s) => s.change === a)!.told = true;
-      this.active = null;
+  /** Which news this sentence tells, if any: by naming it, or by telling the state that has come of it. */
+  private newsIn(u: Understanding): SituationChange | null {
+    const known = this.mind.known;
+    return (
+      this.untold.find((c) => {
+        if (c.tells.some((t) => u.acts.includes(t))) return true;
+        if (c.truth.awake === "no" && u.facts.happened?.value.includes("collapse") && known.happened) return true;
+        return (Object.keys(c.truth) as FactId[]).some((f) => {
+          const v = u.facts[f]?.value;
+          return v !== undefined && JSON.stringify(v) === JSON.stringify(c.truth[f as keyof Truth]) && JSON.stringify(known[f]?.value) !== JSON.stringify(v);
+        });
+      }) ?? null
+    );
+  }
+
+  private asNews(u: Understanding, c: SituationChange): Understanding {
+    const m = this.mind;
+    this.untold = this.untold.filter((x) => x !== c);
+    this.shown.find((s) => s.change === c)!.told = true;
+    // What the change has touched has to be told anew. The dispatcher asks for it after the news.
+    for (const f of Object.keys(c.truth) as FactId[]) {
+      this.outdated.delete(f);
+      if (u.facts[f] || !m.known[f]) continue;
+      delete m.known[f];
+      m.asked[f] = 0;
+      m.givenUp.delete(f);
     }
+    return { ...u, news: true, acts: c.tells.some((t) => u.acts.includes(t)) || !c.tells.length ? u.acts : [...u.acts, c.tells[0]] };
+  }
+
+  /** The question that stands on the screen, in the words of the dispatcher. */
+  private question(): string | null {
+    const parts = this.state.now?.parts ?? [];
+    const last = parts.filter((p): p is Spoken => "id" in p && p.text.includes("?")).at(-1);
+    return last ? (last.text.match(/[^.!?]*\?(?=[^?]*$)/u)?.[0].trim() ?? last.text) : null;
   }
 
   /** The situation goes on: something changes, or the crew arrives. */
   private goOn() {
-    if (!this.situation || this.active) return;
+    if (!this.situation || this.untold.some((c) => c.id === ARRIVAL.id)) return;
+    // Whoever does not tell what has happened is given some time. Then the scene goes on without it.
+    if (this.untold.length && ++this.ignored < 6) return;
     const next = this.waiting[0];
     // After a wrong answer the dispatcher may have nothing left to tell. The scene goes on all the same.
     const idle = (this.mind.said["end.wait"] ?? 0) > 0 && this.mind.asking === null ? ++this.idle : 0;
@@ -322,11 +362,13 @@ class OneCall implements Call {
   look(topic: Topic) {
     const s = this.situation;
     if (!s || this.state.stage !== "talking") return;
-    const text = s.hidden?.[topic]?.[this.lang] ?? (this.shown.length && !["street", "number", "near", "confirm", "age"].includes(topic) ? null : s.see[this.lang]);
+    const text = this.hidden[topic]?.[this.lang] ?? (this.shown.length && !["street", "number", "near", "confirm", "age"].includes(topic) ? null : s.see[this.lang]);
     this.looked.add(topic);
     if (topic === "confirm") this.looked.add("number");
+    // The cars stand still, and the dispatcher still thinks that they drive.
+    if (topic === "safe" && this.mind.known.danger?.value.length) this.outdated.add("danger");
     if (text && text !== this.state.scene) {
-      this.set({ scene: text, log: [...this.state.log, { by: "scene", at: this.at(), id: `look-${topic}`, text }] });
+      this.set({ scene: text, facts: this.facts(), log: [...this.state.log, { by: "scene", at: this.at(), id: `look-${topic}`, text }] });
       this.emit({ type: "scene", id: `look-${topic}`, text });
     }
     this.offer();
@@ -337,13 +379,34 @@ class OneCall implements Call {
   }
 
   change(change: SituationChange) {
-    this.active = change;
+    if (this.state.stage !== "talking" || this.mind.over) return;
+    const before = this.truth;
+    this.untold.unshift(change);
+    this.ignored = 0;
     this.shown.push({ change, told: false });
     if (this.truth) this.truth = { ...this.truth, ...change.truth };
+    for (const f of Object.keys(change.truth) as (keyof Truth & FactId)[]) {
+      const believed = this.mind.known[f]?.value;
+      if (believed !== undefined && JSON.stringify(change.truth[f]) !== JSON.stringify(before?.[f]) && JSON.stringify(believed) !== JSON.stringify(change.truth[f])) this.outdated.add(f);
+      // Now it can be seen from where one stands, unless the change says something else.
+      delete this.hidden[f as Topic];
+      this.looked.delete(f as Topic);
+    }
+    Object.assign(this.hidden, change.hidden);
     const text = change.see[this.lang];
-    this.set({ scene: text, log: [...this.state.log, { by: "scene", at: this.at(), id: change.id, text }] });
+    this.set({ scene: text, facts: this.facts(), log: [...this.state.log, { by: "scene", at: this.at(), id: change.id, text }] });
     this.offer();
     this.emit({ type: "scene", id: change.id, text });
+  }
+
+  /** The news on its button: "Wait, she has just fallen down!" */
+  private news(): Choice | null {
+    const c = this.untold[0];
+    const own: Pick<Choice, "text" | "means"> | undefined = c?.news ?? c?.say?.[0];
+    if (!c || !own) return null;
+    const small = (x: string) => x[0].toLowerCase() + x.slice(1);
+    const text = c.news ? own.text : { en: `Wait, ${small(own.text.en)}!`, vi: `Khoan, ${small(own.text.vi)}!` };
+    return { text, means: own.means ?? { acts: c.tells.slice(0, 1) }, worth: "good", why: { en: "", vi: "" } };
   }
 
   quiet() {
@@ -371,6 +434,7 @@ class OneCall implements Call {
       chosen: this.chosen,
       place: this.mind.known.place?.value.enough ? { says: prettyPlace(this.mind.known.place.value.says, this.lang), right: this.placeRight(), sureAfter: this.sureAt } : null,
       astray: this.astray,
+      crew: this.crew,
     });
     this.ticket++;
     this.set({ stage: "ended", review: result, choices: [], asks: null, asking: null });
@@ -393,11 +457,21 @@ class OneCall implements Call {
       asking: m.asking,
       open: order,
       helping: m.plan !== null && m.told > 0,
-      // What was said when the place was asked for is no address as long as nobody could find it.
-      facts: (Object.keys(m.known) as FactId[]).filter((f) => m.known[f]!.quote && (f !== "place" || isSomewhere(m.known.place!.value))).map((f) => ({ fact: f, short: f === "place" ? prettyPlace(m.known.place!.value.says, this.lang) : shortOf(f, m.known[f]!.value as FactValues[typeof f], this.lang), fresh: fresh.includes(f), enough: f !== "place" || !!m.known.place?.value.enough })),
+      facts: this.facts(fresh),
     });
     this.offer();
     this.emit({ type: "dispatcher", utterance });
+  }
+
+  private facts(fresh: FactId[] = []): FactView[] {
+    const m = this.mind;
+    for (const f of fresh) this.outdated.delete(f);
+    return (
+      (Object.keys(m.known) as FactId[])
+        // What was said when the place was asked for is no address as long as nobody could find it.
+        .filter((f) => m.known[f]!.quote && (f !== "place" || isSomewhere(m.known.place!.value)))
+        .map((f) => ({ fact: f, short: f === "place" ? prettyPlace(m.known.place!.value.says, this.lang) : shortOf(f, m.known[f]!.value as FactValues[typeof f], this.lang), fresh: fresh.includes(f), enough: f !== "place" || !!m.known.place?.value.enough, was: this.outdated.has(f) }))
+    );
   }
 
   private words(text: string): string {
@@ -413,12 +487,11 @@ class OneCall implements Call {
   /** What the next answer is about. */
   private about(): Topic {
     const m = this.mind;
-    if (this.active) return "change";
     if (m.check) return m.check;
     if (m.asking && m.asking !== "place") return m.asking;
     if (!m.asking) {
-      const last = m.lastSaid.filter((s): s is Exclude<Say, object> => typeof s === "string").at(-1);
-      return (last && QUESTION_OF[last]) ?? (m.plan ? "doing" : "wait");
+      const last = this.state.now?.parts.flatMap((p) => ("id" in p ? [p.id as string] : [])).at(-1);
+      return (last ? QUESTION_OF[last] : undefined) ?? (m.plan ? "doing" : "wait");
     }
     const { street, number, near } = m.halves;
     const place = m.known.place?.value;
@@ -440,19 +513,18 @@ class OneCall implements Call {
     }
     const s = this.situation;
     const topic = (this.topic = this.about());
-    const now: Moment = { asking: m.asking, check: m.check, turn: m.turn, place: m.known.place?.value ?? null, change: this.active?.id ?? null, helping: m.plan !== null && m.told > 0 };
+    const now: Moment = { asking: m.asking, check: m.check, turn: m.turn, place: m.known.place?.value ?? null, change: this.untold[0]?.id ?? null, helping: m.plan !== null && m.told > 0 };
     let list = s?.choices?.(now)?.slice(0, 4);
-    if (!list && topic === "change") list = this.active!.say;
     if (!list && m.asking && !m.check) list = m.turn === 0 ? (s?.say?.first ?? s?.say?.[m.asking]) : s?.say?.[m.asking];
-    this.offered = list
+    const answers = list
       ? shuffled(list, this.random)
-      : answersTo({ topic, situation: this.address() || !["street", "number", "near"].includes(topic) ? s : null, truth: this.truth, form: s?.form ?? "n", amiss: this.amiss(), hidden: !!s?.hidden?.[topic] && !this.looked.has(topic) && this.situationUnchanged(topic), random: this.random });
-    this.set({ asks: topic, choices: this.offered.map((c, i) => ({ id: `${m.turn}.${this.state.log.length}-${i}`, text: this.words(c.text[this.lang]) })) });
-  }
-
-  /** After something has changed the caller sees the state of the person without looking closer. */
-  private situationUnchanged(topic: Topic) {
-    return topic === "awake" || topic === "breathing" ? !this.shown.some((x) => x.change.truth[topic]) : true;
+      : answersTo({
+          topic, situation: this.address() || !["street", "number", "near"].includes(topic) ? s : null, truth: this.truth, form: s?.form ?? "n", amiss: this.amiss(),
+          hidden: !!this.hidden[topic] && !this.looked.has(topic), worse: this.untold.some((c) => c.tells.some((t) => WORSE.includes(t))), random: this.random,
+        });
+    const news = this.news();
+    this.offered = news ? [news, ...answers] : answers;
+    this.set({ asks: topic, choices: this.offered.map((c, i) => ({ id: `${m.turn}.${this.state.log.length}-${i}`, text: this.words(c.text[this.lang]), ...(c === news && { news: true as const }) })) });
   }
 
   private placeRight(): boolean | null {

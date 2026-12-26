@@ -198,6 +198,8 @@ export interface Understanding {
   part?: { kind: "street" | "number" | "near"; says: string };
   /** "No, the street is another one": which half has to be told again. */
   amiss?: "street" | "number" | "all";
+  /** It tells what has just changed, in the middle of a question about something else. */
+  news?: boolean;
   /** The meaning was given with the words and not guessed from them. */
   sure?: boolean;
 }

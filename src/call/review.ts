@@ -10,7 +10,8 @@ import { shortOf } from "./words";
 
 export interface FactReview {
   fact: FactId;
-  when: "at-once" | "asked" | "never";
+  /** "no-time": the crew came before it could be asked or answered. */
+  when: "at-once" | "asked" | "never" | "no-time";
   /** The caller's own words. */
   said: string | null;
   /** Against what was to be seen. Null: nothing to compare with. */
@@ -29,6 +30,8 @@ export interface Review {
   hungUpEarly: boolean;
   /** The address with which the ambulance was sent at last, and when it was sure, in milliseconds. */
   place: { says: string; right: boolean | null; sureAfter: number | null } | null;
+  /** The question that was still open when the crew came, in the words of the dispatcher. */
+  stillAsked: string | null;
   /** What a wrong address has cost, in one sentence. Null: nothing. */
   cost: string | null;
   /** Changes of the situation, and whether the learner told them. */
@@ -49,6 +52,8 @@ export interface ReviewInput {
   place: Review["place"];
   /** The address at which the crew found nobody. */
   astray: string | null;
+  /** The crew has come and ended the call, perhaps in the middle of a question. */
+  crew: { fact: FactId | null; question: string | null } | null;
 }
 
 const NEEDED: FactId[] = ["place", "happened", "awake", "breathing", "age", "phone"];
@@ -60,7 +65,9 @@ export function review(x: ReviewInput): Review {
     .map((fact): FactReview => {
       const k = x.mind.known[fact] as Known | undefined;
       const usable = k && !(fact === "place" && !x.mind.known.place?.value.enough);
-      if (!usable) return { fact, when: "never", said: k?.quote || null, right: null };
+      // What nobody had time to ask is not missing. What was asked and passed over is.
+      const open = x.crew && (x.crew.fact === fact || !(x.mind.asked[fact] ?? 0));
+      if (!usable) return { fact, when: open ? "no-time" : "never", said: k?.quote || null, right: null };
       return {
         fact, when: k.how, said: k.quote || null,
         // An address that was corrected in time has cost nothing.
@@ -76,6 +83,7 @@ export function review(x: ReviewInput): Review {
     hungUpEarly: x.hungUp,
     place: x.place,
     cost: costOf(x),
+    stillAsked: x.crew?.question ?? null,
     changes: x.shown,
   };
 }

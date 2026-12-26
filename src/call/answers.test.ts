@@ -179,6 +179,9 @@ async function through(lang: Lang, id: string, wrong: (topic: Topic, n: number) 
     if (k < 0) k = 0;
     // While he pushes he says that he does it, and does not ask for a repetition.
     if (topic === "doing" || topic === "wait") k = Math.max(0, list.findIndex((c) => /doing it|Nothing has changed/.test(c.text.en)));
+    // What has just happened is told at once.
+    const news = call.state.choices.findIndex((c) => c.news);
+    if (news >= 0) k = news;
     seen.push(`${topic}: ${call.state.choices[k].text}`);
     await call.choose(call.state.choices[k].id);
     seen.push(`   D ${says(call)}`);
@@ -212,10 +215,6 @@ describe.each(LANGS)("a whole call with the buttons alone (%s)", (lang) => {
     const always = await through(lang, id, (topic) => topic === "street" || topic === "confirm");
     expect(always.review.placeAfter).toBeNull();
     expect(always.review.cost, always.seen.join("\n")).toMatch(lang === "en" ? /had to search for you\.$/ : /phải đi kiếm bạn\.$/);
-  });
-  it.each(ALL.filter((s) => s.changes.length).map((s) => s.id))("%s: what is told wrong can still be told right", async (id) => {
-    const { review, seen, s } = await through(lang, id, (topic, n) => topic === "change" && n === 1);
-    expect(review.changes[0], seen.join("\n")).toMatchObject({ id: s.changes[0].id, told: true });
   });
 });
 

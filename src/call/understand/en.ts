@@ -175,6 +175,8 @@ const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
   ["(?:barely|hardly|not really|only just|slightly) (?:conscious|awake|responding|responsive|responds|respond|answering|reacting|answers)", "dazed"],
   ["(?:opens|open|opened) (?:{poss} )?eyes ~6 (?:back to sleep|sleeps again|closes them again|falls asleep)", "dazed"],
   ["(?<!not )(?<!not really )(?<!not {adv} )(?<!half )(?<!barely )(?<!of )(?<!partly )(?:awake|conscious|responsive|alert)", "yes"],
+  // "She breathes normally and is talking to me": who it is was said before.
+  ["(?<!not )and (?:is |s )?(?:{adv} )*(?:talking|speaking|answering|smiling|laughing)(?: (?:to|with|at))? (?:me|us|again|normally)", "yes"],
   ["(?:{he}) (?:is |are |can |s )?(?:{adv} )*(?:talk|talking|talks|answers|answering|crying|cries|cry|screaming|screams|scream|speaking|responding|yelling|shouting|shouts|joking|nodding|nods|nodded|laughing|complaining)", "yes"],
   ["(?<!not )(?<!nobody )(?:woke|wakes|waking|came) (?:up|round|to|around)(?: again)?", "yes"],
   ["(?:opened|opens|opening) (?:{poss} )?eyes", "yes", "weak"],

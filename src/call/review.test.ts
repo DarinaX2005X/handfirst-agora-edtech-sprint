@@ -18,7 +18,8 @@ async function through(lang: Lang, id: string) {
     const { offered } = call as unknown as { offered: Choice[] };
     const doing = offered.findIndex((c) => /doing it|Nothing has changed/.test(c.text.en));
     const true_ = offered.findIndex((c) => c.worth === "good" && !/do not know yet|sign once more/.test(c.text.en));
-    await call.choose(call.state.choices[Math.max(0, doing >= 0 ? doing : true_ >= 0 ? true_ : offered.findIndex((c) => c.worth === "good"))].id);
+    const news = call.state.choices.find((c) => c.news);
+    await call.choose(news ? news.id : call.state.choices[Math.max(0, doing >= 0 ? doing : true_ >= 0 ? true_ : offered.findIndex((c) => c.worth === "good"))].id);
   }
   if (call.hangUp() === "stay") call.hangUp();
   return call.state.review!;

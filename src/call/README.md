@@ -43,9 +43,10 @@ What to show:
 | `state.turn` | `dispatcher`, `learner` or `nobody` |
 | `state.ear` | `stage` (`asking`: the browser asks for the microphone; `listening`), `voice` (somebody speaks right now), `words` so far |
 | `state.failure` | Speaking does not work here. `FAILURE_WORDS[failure][lang]` says it, and typing goes on |
-| `call.facts` | What the dispatcher has written down: `fact`, `short`, `fresh`. Names in `FACT_NAMES` |
+| `call.facts` | What the dispatcher has been told: `fact`, `short`, `fresh`, and `was` when it is not so any more and nobody has said it yet. Names in `FACT_NAMES` |
 | `call.open` | What is still missing |
 | `call.choices` | Four answers of one kind to what is asked now, in a new order every time. Nothing tells which is true |
+| the first of them with `news` | Something has just happened: "Wait, she has just fallen down!" It stands apart, above the four. Whoever presses or says it makes the dispatcher drop his question; he comes back to it later |
 | `call.asks` | What they are about: `street`, `number`, `near`, `awake`, `age`, `change`, … Four numbers can be laid out differently from four sentences |
 | `call.log` | Everything that was said |
 | `call.review` | After the end, see below |
@@ -55,7 +56,8 @@ own address into a situation; `own: ""` says that it is his own and still unknow
 
 ### The end
 
-`call.review.facts` has one entry for each fact that was needed: `when` is `"at-once"`, `"asked"` or `"never"`,
+`call.review.facts` has one entry for each fact that was needed: `when` is `"at-once"`, `"asked"`, `"never"`, or
+`"no-time"` when the crew came before it (`stillAsked` is the question they interrupted),
 `said` are the learner's own words, `right` is false when it was not what could be seen (a gasp taken for
 breathing). `better` is one good way to say it all, with the place and the person of this call, as things stood at
 its end: whoever choked and passed out is not "awake" any more. `placeAfter`:
@@ -92,6 +94,11 @@ const mine: Situation = {
   hidden: { awake, breathing },                       // what nobody can know before looking closer, and what one sees then
 };
 ```
+
+A change (`changes`, or `call.change()` at any moment) brings its `news` in the words of the caller, what it makes true
+and, if somebody has to look closer again, what is `hidden`. The four answers go on belonging to the question.
+`news.test.ts` lets every change happen at every moment of every emergency and compares the buttons with the question
+on the screen.
 
 What is missing in `asks` is made from `truth`: ages, states of the person, dangers, numbers of people. As long as
 something is hidden, "I do not know yet" is the right answer, and the dispatcher tells how to find it out. In a

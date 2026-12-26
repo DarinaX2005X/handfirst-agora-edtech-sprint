@@ -7,7 +7,7 @@ const told = (facts: Partial<Review["facts"][number]>[], placeAfter: number | nu
   better: "",
   weakest: null,
   placeAfter,
-  hungUpEarly: false, place: null, cost: null,
+  hungUpEarly: false, place: null, cost: null, stillAsked: null,
   changes: [],
 });
 

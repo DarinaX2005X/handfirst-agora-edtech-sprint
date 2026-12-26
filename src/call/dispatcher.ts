@@ -1,6 +1,6 @@
 import { apart, join, NO_HALVES, placeOf, type Halves } from "./address";
 import { clean, inContext } from "./context";
-import type { Form, LineId } from "./lines";
+import { lineText, type Form, type LineId } from "./lines";
 import { group } from "./understand/en";
 import { prettyPlace } from "./understand/pretty";
 import type { ActId, Age, Body, Check, DangerId, FactId, FactValues, Heard, Lang, ProblemId, Understanding } from "./types";
@@ -168,7 +168,9 @@ export function stepsOf(m: Mind, plan: PlanId): LineId[] {
   switch (plan) {
     case "heart": {
       const chair: LineId[] = m.body.wheelchair ? ["heart.chair"] : [];
-      const end: LineId[] = ["heart.count", "heart.aed", "heart.on", "heart.swap"];
+      const small = kind === "baby" || (kind === "child" && (m.known.age?.value.years ?? 0) < 8);
+      const machine: LineId[] = m.aed === "here" ? ["aed.on", ...(small ? ["aed.child" as const] : [])] : ["heart.aed"];
+      const end: LineId[] = ["heart.count", ...machine, "heart.on", "heart.swap"];
       if (kind === "baby") return ["heart.baby.lay", "heart.child.breaths", "heart.baby", ...end];
       // Nobody has told the age although it was asked: the way for a child is safe for both.
       if (kind === "child" || unsure) return [...chair, "heart.2", "heart.child.breaths", "heart.child", "heart.4", ...end];
@@ -546,7 +548,24 @@ function aside(m: Mind, say: Say[]): Say[] {
   return say;
 }
 
+/** The question that is still open, to say it once more: "Which number can I call …?" */
+function openQuestion(m: Mind): Say[] {
+  if (m.check && m.check !== "confirm") return [checkLine(m, m.check)];
+  const n = m.lastSaid.findLastIndex((s) => typeof s === "string" && lineText(s, "en").includes("?"));
+  if (n < 0) return [];
+  return m.lastSaid[n] === "place.right" ? m.lastSaid.slice(Math.max(0, n - 2)) : [m.lastSaid[n]];
+}
+
 export function hear(m: Mind, u: Understanding): Answer {
+  // News stops every question. It was not answered, so it does not count as asked, and comes back later.
+  if (u.news) {
+    const f = m.asking;
+    if (f && !u.facts[f]) {
+      m.asked[f] = Math.max(0, (m.asked[f] ?? 1) - 1);
+      m.givenUp.delete(f);
+    }
+    if (m.check && m.check !== "confirm") m.checks[m.check] = Math.max(0, (m.checks[m.check] ?? 1) - 1);
+  }
   const problemsBefore = m.known.happened?.value ?? [];
   if (!u.sure) u = inContext(u, {
     lang: m.lang,
@@ -587,7 +606,7 @@ export function hear(m: Mind, u: Understanding): Answer {
 
   /* Small things that need no thinking. */
   if (has("repeat")) return { say: remember(m, ["again.short", ...m.lastSaid.filter((s) => s !== "again.short")]), fresh: [], conflict: null };
-  if (has("hold-on") && empty) return { say: aside(m, ["wait.for-you"]), fresh: [], conflict: null };
+  if (has("hold-on") && empty) return { say: aside(m, ["wait.for-you", ...openQuestion(m)]), fresh: [], conflict: null };
   m.check = null;
 
   // While a child is being born, "the baby" is not the one who is ill: it must not make a baby of the mother.
@@ -749,7 +768,8 @@ export function hear(m: Mind, u: Understanding): Answer {
       m.asked.place = (m.asked.place ?? 0) + 1;
       return out(["place.wrong"]);
     }
-    if (!u.facts.place) {
+    // Whoever tells news has not said yes to the address. It is read back once more.
+    if (!u.facts.place && !u.news) {
       m.placeSure = true;
       if (!m.said["place.sent"]) put("place.sent");
     }
@@ -907,6 +927,7 @@ export function hear(m: Mind, u: Understanding): Answer {
     // On a small child the pads lie in front and behind. Of a son whose age nobody tells it is not known.
     const kind = kindOf(m);
     if (kind === "baby" || (kind === "child" && (m.known.age?.value.years ?? 0) < 8)) put("aed.child");
+    for (const l of ["aed.on", "aed.child"] as const) m.done.add(l);
   }
   if (pushing && has("no-aed")) put("aed.none");
   if (pushing && has("aed-shock")) put("aed.shock");
@@ -948,6 +969,8 @@ export function hear(m: Mind, u: Understanding): Answer {
     m.fears++;
     put(m.plan ? "calm.hands" : "calm.3");
   }
+  // Nobody tells news into the void, also when nothing follows from it at once.
+  if (u.news && !say.length && has("aed-here")) put("thanks");
   return next(m, say, fresh, conflict);
 }
 
@@ -1029,6 +1052,17 @@ function next(m: Mind, say: Say[], fresh: FactId[], conflict: FactId | null): An
   const noAir = m.body.cough !== null || ["none", "hard"].includes(m.known.breathing?.value ?? "");
   if (m.plan === "choking" && !noAir && !m.checks.cough) return checkNow("cough");
 
+  // The reading back was interrupted. Nobody waits for it while somebody is dying.
+  const at = m.known.place?.value;
+  if (at?.enough && !m.placeSure) {
+    if (m.plan === null || !URGENT.has(m.plan)) {
+      say.push("place.read", { slot: "place", text: prettyPlace(at.says, m.lang) });
+      return checkNow("confirm");
+    }
+    m.placeSure = true;
+    if (!m.said["place.sent"]) put("place.sent");
+  }
+
   const open = missing(m);
   const steps = m.plan ? stepsOf(m, m.plan).filter((s) => !m.done.has(s) && !(s === "heart.aed" && m.aed !== "unknown")) : [];
   const urgent = m.plan !== null && URGENT.has(m.plan);
@@ -1056,6 +1090,8 @@ function next(m: Mind, say: Say[], fresh: FactId[], conflict: FactId | null): An
       // Two sentences at a time, so that they can be done.
       const many = m.plan === "heart" && say.length < 2 ? 2 : 1;
       for (const s of steps.slice(0, many)) {
+        // "Is there a defibrillator near you?" waits for an answer. No order comes after it.
+        if (say.includes("heart.aed")) break;
         if (s === "heart.aed") m.aed = "asked";
         for (const line of [s, ...(COVERS[s] ?? [])]) m.done.add(line);
         m.told++;
@@ -1187,7 +1223,10 @@ export function quiet(m: Mind): Say[] {
     return aside(m, [checkLine(m, m.unsafe)]);
   }
   if (m.plan === "heart" && m.placeSure) {
-    // Whoever pushes has no breath to talk: count along and go on with the instructions.
+    // Whoever pushes has no breath to talk: count along and go on with the instructions. The question comes back.
+    if (m.asking) m.asked[m.asking] = Math.max(0, (m.asked[m.asking] ?? 1) - 1);
+    m.asking = null;
+    m.check = null;
     const s = stepsOf(m, "heart").find((x) => !m.done.has(x) && !(x === "heart.aed" && m.aed !== "unknown"));
     if (s) {
       m.done.add(s);
@@ -1197,9 +1236,9 @@ export function quiet(m: Mind): Say[] {
     }
     return remember(m, [m.silences % 2 ? "heart.count" : "good"]);
   }
-  return aside(m, [m.silences === 1 ? "still.there" : "still.there.2"]);
+  return aside(m, [m.silences === 1 ? "still.there" : "still.there.2", ...openQuestion(m)]);
 }
 
 export function hangsUp(m: Mind): Say[] {
-  return remember(m, ["stay"]);
+  return aside(m, ["stay", ...openQuestion(m)]);
 }

@@ -49,8 +49,14 @@ export interface SituationChange {
   truth: Partial<Truth>;
   /** What the caller does by telling it. */
   tells: ActId[];
-  /** What one would say. */
-  say: Choice[];
+  /**
+   * The news in the words of the caller: "Wait, she has just fallen down!" It stands on a button of its own, above
+   * the answers to the question that is being asked. Without it the first of `say` is taken.
+   */
+  news?: Answer;
+  say?: Choice[];
+  /** What one can know about it only after looking, trying or asking. */
+  hidden?: Partial<Record<Topic, Text>>;
   /** One good way to say it all from now on, when the state of the person is another one. */
   better?: Text;
 }
@@ -91,17 +97,7 @@ const street = (en: string, vi: string): Answer => ({ text: t(en, vi), means: { 
 const number = (n: string): Answer => ({ text: t(`Number ${n}`, `Số ${n}`), means: { number: n } });
 const near = (en: string, vi: string, sayEn = en, sayVi = vi): Answer => ({ text: t(en, vi), means: { near: t(sayEn, sayVi) } });
 
-/** What has just happened, told in four ways. Only the first is what one sees. */
-type Told = [en: string, vi: string, means: Means];
-const tell = (right: Told, ...wrong: Told[]): Choice[] =>
-  [right, ...wrong].map(([en, vi, means], i) => ({ text: t(en, vi), worth: i ? "bad" : "good", why: i ? t(`What there was to see: ${right[0]}.`, `Điều nhìn thấy được là: ${right[1]}.`) : t("", ""), means }));
-const CAME = {
-  neighbour: ["A neighbour is here and can help", "Có anh hàng xóm qua phụ rồi", { acts: ["helper-here"] }],
-  machine: ["Somebody has brought a defibrillator", "Có người đem máy sốc tim tới rồi", { acts: ["aed-here"] }],
-  doctor: ["A doctor is here and takes over", "Có bác sĩ tới làm thay rồi", { acts: ["doctor-here"] }],
-  nobody: ["Nobody has come, I am still alone", "Chưa ai tới, vẫn có mình tôi", { acts: ["alone"] }],
-  crew: ["The crew is here, two people with bags", "Xe cấp cứu tới rồi, hai người mang túi", { acts: ["crew-here"] }],
-} satisfies Record<string, Told>;
+const tell = (en: string, vi: string, means: Means): Answer => ({ text: t(en, vi), means });
 
 const at = {
   father: { street: t("Lý Chính Thắng Street", "đường Lý Chính Thắng"), number: t("84", "84") },
@@ -133,7 +129,7 @@ export const SITUATIONS = [
         see: t("Your neighbour runs in through the open door.", "Anh hàng xóm chạy vô, cửa đang mở sẵn."),
         truth: {},
         tells: ["helper-here"],
-        say: tell(CAME.neighbour, CAME.machine, CAME.doctor, CAME.nobody),
+        news: tell("Wait, my neighbour has just come in!", "Khoan, anh hàng xóm vừa chạy qua nè!", { acts: ["helper-here"] }),
       },
     ],
     asks: {
@@ -166,7 +162,7 @@ export const SITUATIONS = [
         see: t("A young man comes running with a defibrillator in his hands.", "Một bạn trẻ chạy tới, trên tay cầm máy sốc tim."),
         truth: {},
         tells: ["aed-here"],
-        say: tell(CAME.machine, CAME.neighbour, CAME.doctor, CAME.nobody),
+        news: tell("Wait, somebody has brought a defibrillator!", "Khoan, có người đem máy sốc tim tới nè!", { acts: ["aed-here"] }),
       },
     ],
     asks: {
@@ -196,12 +192,7 @@ export const SITUATIONS = [
         truth: { awake: "no", breathing: "none" },
         better: t("I am at {place}. A woman of about thirty was choking on food. Now she has passed out, she does not react and does not breathe. My number is this one.", "Tôi ở {place}. Có chị khoảng ba mươi tuổi bị mắc nghẹn đồ ăn. Giờ chị ngất rồi, không phản ứng, không thở. Số của tôi là số này."),
         tells: ["passed-out", "stopped-breathing"],
-        say: tell(
-          ["She has passed out and does not breathe", "Chị ấy ngất rồi, không thở nữa", { facts: { awake: "no", breathing: "none" }, acts: ["passed-out", "stopped-breathing"] }],
-          ["The food is out and she breathes again", "Đồ ăn văng ra, chị thở lại rồi", { facts: { breathing: "yes" }, acts: ["thing-out"] }],
-          ["She coughs loudly and gets some air", "Chị ho to, thở được chút rồi", { acts: ["got-better"], body: { cough: "strong" } }],
-          ["She still stands and gets no air", "Chị vẫn đứng, chưa thở được", { acts: ["no-change"] }],
-        ),
+        news: tell("Wait, she has just fallen down!", "Khoan, chị ấy vừa ngã xuống rồi!", { acts: ["passed-out"] }),
       },
     ],
     asks: {
@@ -235,12 +226,7 @@ export const SITUATIONS = [
         truth: { awake: "dazed" },
         better: t("I am at {place}. Two motorbikes have crashed, two people are hurt. One is bleeding heavily from the thigh, and the blood comes through the cloth. He is pale and confused now. My number is this one.", "Tôi ở {place}. Hai xe máy tông nhau, hai người bị thương. Một người chảy máu ở đùi nhiều lắm, máu thấm qua cả vải. Giờ mặt tái, nói lơ mơ. Số của tôi là số này."),
         tells: ["got-worse"],
-        say: tell(
-          ["The cloth is soaked, and he gets slow and pale", "Áo ướt đẫm máu, anh ấy tái và lừ đừ", { facts: { awake: "dazed" }, acts: ["got-worse"] }],
-          ["The cloth stays dry, and he talks to me", "Áo vẫn khô, anh ấy vẫn nói chuyện", { acts: ["ok"] }],
-          ["The bleeding has stopped, and he sits up", "Hết chảy máu, anh ấy ngồi dậy rồi", { facts: { bleeding: "none" }, acts: ["got-better"] }],
-          ["The cloth is soaked, but he talks as before", "Áo ướt đẫm máu, mà anh vẫn nói như thường", { acts: ["no-change"] }],
-        ),
+        news: tell("Wait, the blood is coming through the cloth!", "Khoan, máu thấm qua áo rồi!", { acts: ["got-worse"] }),
       },
     ],
     asks: {
@@ -306,12 +292,7 @@ export const SITUATIONS = [
         truth: { breathing: "normal" },
         better: t("I am at {place}. A boy, nine, had a seizure. The jerking has stopped. He breathes evenly, but he does not wake up. My number is this one.", "Tôi ở {place}. Một bé trai chín tuổi bị co giật, giờ hết giật rồi. Bé thở đều nhưng chưa tỉnh. Số của tôi là số này."),
         tells: ["fit-over"],
-        say: tell(
-          ["The shaking is over, he breathes evenly and sleeps on", "Hết giật rồi, bé thở đều mà chưa tỉnh", { facts: { awake: "no", breathing: "normal" }, acts: ["fit-over"] }],
-          ["The shaking is over, he is awake and talks to me", "Hết giật rồi, bé tỉnh, nói chuyện được", { facts: { awake: "yes", breathing: "normal" }, acts: ["fit-over", "woke-up"] }],
-          ["The shaking is over, his chest does not move", "Hết giật rồi, ngực bé không nhúc nhích", { facts: { awake: "no", breathing: "none" }, acts: ["fit-over", "stopped-breathing"] }],
-          ["He is still shaking all over, as before", "Bé vẫn còn giật toàn thân như hồi nãy", { facts: { happened: ["seizure"] }, acts: ["no-change"] }],
-        ),
+        news: tell("Wait, the shaking has just stopped!", "Khoan, bé vừa hết giật rồi!", { acts: ["fit-over"] }),
       },
     ],
     asks: {
@@ -343,12 +324,7 @@ export const SITUATIONS = [
         truth: { awake: "no", breathing: "none" },
         better: t("I am at {place}. My colleague, 54, had strong pain in the chest. Now she does not answer any more and does not breathe. My number is this one.", "Tôi ở {place}. Chị đồng nghiệp 54 tuổi đau ngực dữ lắm. Giờ gọi không trả lời nữa, không thở. Số của tôi là số này."),
         tells: ["stopped-breathing", "passed-out"],
-        say: tell(
-          ["She does not answer and does not breathe", "Gọi không trả lời, ngực không nhúc nhích", { facts: { awake: "no", breathing: "none" }, acts: ["passed-out", "stopped-breathing"] }],
-          ["She has fallen asleep and breathes evenly", "Chị ngủ rồi, thở đều", { facts: { awake: "no", breathing: "normal" }, acts: ["passed-out"] }],
-          ["She is awake, and the pain is getting better", "Chị còn tỉnh, bớt đau rồi", { acts: ["got-better"] }],
-          ["She is awake, and the pain is getting worse", "Chị còn tỉnh, đau dữ hơn", { acts: ["got-worse"] }],
-        ),
+        news: tell("Wait, she does not answer me any more!", "Khoan, chị ấy hết trả lời tôi rồi!", { acts: ["passed-out"] }),
       },
     ],
     asks: {
@@ -366,7 +342,7 @@ export const ARRIVAL: SituationChange = {
   see: t("You hear the siren. Two people with bags come up to you.", "Bạn nghe tiếng còi hụ. Hai người mang túi cứu thương đi tới."),
   truth: {},
   tells: ["crew-here"],
-  say: tell(CAME.crew, CAME.neighbour, CAME.machine, CAME.nobody),
+  news: tell("Wait, the crew is here!", "Khoan, xe cấp cứu tới rồi!", { acts: ["crew-here"] }),
 };
 
 export type SituationId = (typeof SITUATIONS)[number]["id"];

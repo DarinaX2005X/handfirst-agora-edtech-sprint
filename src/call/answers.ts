@@ -9,7 +9,7 @@ import type { ActId, Body, Check, FactId, FactValues, ProblemId, Text } from "./
  */
 
 /** What is asked right now. A screen may lay out four numbers in another way than four sentences. */
-export type Topic = PartKind | Exclude<FactId, "place"> | Check | "change" | "doing" | "wait" | "somewhere" | "find-out" | "face" | "since" | "illness" | "now" | "aed";
+export type Topic = PartKind | Exclude<FactId, "place"> | Check | "doing" | "wait" | "somewhere" | "find-out" | "face" | "since" | "illness" | "now" | "aed";
 
 /** What a button means, so that nobody has to guess it from its words. */
 export interface Means {
@@ -144,7 +144,7 @@ const AED = [
   a("I am alone, nobody can go", "Có mình tôi, không ai đi được", undefined, ["alone"]),
 ];
 /** The question of a line that is about no fact on the notes. */
-export const QUESTION_OF: Record<string, Topic> = { "stroke.1": "face", "ask.last-well": "since", "ask.illness": "illness", "self.illness": "illness", "ask.changed": "now", "self.changed": "now", "heart.aed": "aed", "end.wait": "wait", "self.wait": "wait", "people.helper": "wait" };
+export const QUESTION_OF: Record<string, Topic> = { "stroke.1": "face", "ask.last-well": "since", "ask.illness": "illness", "self.illness": "illness", "ask.changed": "now", "self.changed": "now", "heart.aed": "aed", "end.wait": "wait", "self.wait": "wait", "people.helper": "wait", "still.there": "now", "still.there.2": "now" };
 /** A free call: nobody but the caller knows the place, so the buttons only say how one finds out. */
 const SOMEWHERE: Answer[] = [a("At home", "Ở nhà"), a("At work", "Ở chỗ làm"), a("Out in the street", "Ở ngoài đường"), a("In a shop", "Trong cửa hàng")];
 const FIND_OUT: Answer[] = [
@@ -176,6 +176,8 @@ export interface Asked {
   amiss: Means["amiss"] | null;
   /** The caller cannot see it from where he stands, and has not looked yet. */
   hidden: boolean;
+  /** Something has got worse, and nobody has told it. */
+  worse?: boolean;
   random: Random;
 }
 
@@ -218,7 +220,7 @@ function states(x: Asked): readonly Answer[] {
     case "face": return FACE;
     case "since": return SINCE;
     case "illness": return ILLNESS;
-    case "now": return NOW;
+    case "now": return x.worse ? first(NOW, NOW[2]) : NOW;
     case "aed": return AED;
     default: return [];
   }

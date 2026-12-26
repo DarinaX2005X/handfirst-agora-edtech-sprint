@@ -111,7 +111,7 @@ describe("situations", () => {
     for (let i = 0; i < 30 && !call.state.mayHangUp; i++) {
       const { offered } = call as unknown as { offered: Choice[] };
       const says = (r: RegExp) => offered.findIndex((c) => c.worth === "good" && r.test(c.text.en));
-      const n = [says(/doing it|Nothing has changed/), says(/^(?!I do not know yet|I look at the sign)/), says(/I do not know yet/), 0].find((k) => k >= 0)!;
+      const n = [call.state.choices.findIndex((c) => c.news), says(/doing it|Nothing has changed/), says(/^(?!I do not know yet|I look at the sign)/), says(/I do not know yet/), 0].find((k) => k >= 0)!;
       if (!call.state.choices[n]) break;
       await call.choose(call.state.choices[n].id);
     }

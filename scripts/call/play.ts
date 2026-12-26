@@ -10,7 +10,7 @@ const [lang, id, seedy] = [process.argv[2] as "en" | "vi", process.argv[3], Numb
   for (let i = 0; i < 40 && !call.state.mayHangUp; i++) {
     const { offered } = call as unknown as { offered: Choice[] };
     const says = (r: RegExp) => offered.findIndex((c) => c.worth === "good" && r.test(c.text.en));
-    const n = [says(/doing it|Nothing has changed/), says(/^(?!I do not know yet|I look at the sign)/), says(/I do not know yet/), 0].find((k) => k >= 0)!;
+    const n = [call.state.choices.findIndex((c) => c.news), says(/doing it|Nothing has changed/), says(/^(?!I do not know yet|I look at the sign)/), says(/I do not know yet/), 0].find((k) => k >= 0)!;
     console.log(`  ? ${call.state.asks}: ${call.state.choices.map((c, k) => (k === n ? "[" + c.text + "]" : c.text)).join(" | ")}`);
     await call.choose(call.state.choices[n].id);
   }
