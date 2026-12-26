@@ -44,6 +44,11 @@ export const UI = {
   speak: t("Speak", "Nói"),
   speakNow: t("Speak now", "Bạn nói đi"),
   waitTurn: t("The microphone opens when the dispatcher has finished", "Tổng đài nói xong thì micro sẽ mở"),
+  strained: t(
+    "This computer draws the street slowly. It helps to close other programs, or to turn on graphics acceleration in the settings of the browser. You can go on playing.",
+    "Máy này vẽ con phố hơi chậm. Tắt bớt chương trình khác, hoặc bật tăng tốc đồ họa trong cài đặt trình duyệt thì sẽ nhanh hơn. Bạn vẫn chơi tiếp được.",
+  ),
+  goOn: t("Go on", "Chơi tiếp"),
   soundOff: t("Turn the sound off", "Tắt tiếng"),
   soundOn: t("Turn the sound on", "Bật tiếng"),
   microphoneOn: t("The microphone is on", "Micro đang bật"),

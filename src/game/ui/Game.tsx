@@ -24,6 +24,7 @@ import type { Level } from "../play/types";
 import { End } from "./End";
 import styles from "./Game.module.css";
 import { HEAD, Hud, inOrder, type Hung } from "./Hud";
+import { Pace } from "./pace";
 import { UI } from "./words";
 
 /** The most pixels one picture may have; fewer when the device cannot keep up. */
@@ -57,6 +58,7 @@ export function Game() {
   const [back, setBack] = useState<LookBack | null>(null);
   const seen = useRef<LookBack | null>(null);
   const [level, setLevel] = useState<Level>("easy");
+  const [strained, setStrained] = useState(false);
   const view = useSyncExternalStore(run?.subscribe ?? nothing, () => run?.view ?? null, () => null);
 
   useEffect(() => {
@@ -108,15 +110,14 @@ export function Game() {
     const home = canvas.parentElement;
     const style = canvas.style.cssText;
     box.append(canvas);
-    let quality = 1, late = 0, drawn = 0, last = performance.now(), request = 0, asked = true;
-    // Whatever else kept the machine busy may be over: after some quiet seconds the picture grows again.
-    let calm = 0, grown = -1e9, patience = 7000;
+    const pace = new Pace();
+    let last = performance.now(), request = 0, asked = true, told = false;
     let w = 0, h = 0;
     const size = () => {
       asked = false;
       w = box.clientWidth;
       h = box.clientHeight;
-      const most = location.search.includes("fine") ? 4_000_000 : BUDGET * quality;
+      const most = location.search.includes("fine") ? 4_000_000 : BUDGET * pace.share;
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(most / (w * h)));
       stage.picture.size(w * ratio, h * ratio);
       stage.wide = w / h > 1.1;
@@ -135,11 +136,11 @@ export function Game() {
       if (asked) size();
       const r = live.current;
       const dt = Math.min(0.05, gap / 1000);
-      if (seen.current) seen.current.update(dt);
+      if (seen.current) seen.current.update(Math.min(0.3, gap / 1000));
       else if (!r) stage.idle(dt);
       else
         try {
-          r.update(dt);
+          r.advance(gap / 1000);
         } catch (error) {
           // A run that breaks goes out through the same door as every other one, back to the entrance.
           r.end();
@@ -150,19 +151,13 @@ export function Game() {
         }
       hang(stage, hung.current, w, h);
       if (r) listen(stage, dt);
-      if (++drawn > 30) late = gap > 21 && gap < 200 ? late + 1 : Math.max(0, late - 0.34);
-      calm = gap > 21 ? 0 : calm + gap;
-      if (late > 16 && quality > 0.4) {
-        quality *= 0.8;
-        late = drawn = calm = 0;
+      if (pace.step(gap, now)) {
         asked = true;
-        // It was made larger a moment ago and did not hold: the next try comes later.
-        if (now - grown < 6000) patience *= 2;
-      } else if (quality < 1 && calm > patience) {
-        quality = Math.min(1, quality * 1.25);
-        late = drawn = calm = 0;
-        grown = now;
-        asked = true;
+        stage.light = pace.light;
+      }
+      if (pace.strained && !told) {
+        told = true;
+        setStrained(true);
       }
     };
     request = requestAnimationFrame(loop);
@@ -358,6 +353,12 @@ export function Game() {
             </div>
             <Action wide onClick={() => start(level)}>{text(UI.start)}</Action>
           </section>
+        </div>
+      )}
+      {strained && (
+        <div className={styles.strained} role="status">
+          <p>{text(UI.strained)}</p>
+          <button type="button" onClick={() => setStrained(false)}>{text(UI.goOn)}</button>
         </div>
       )}
       <div className={styles.top} style={{ pointerEvents: "none" }}>

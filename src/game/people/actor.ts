@@ -215,7 +215,7 @@ export class Actor {
         dx /= d;
         dz /= d;
         for (const o of others) {
-          if (o === this || !o.visible) continue;
+          if (o === this || o === this.ignores || !o.visible) continue;
           const ox = this.root.x - o.root.x, oz = this.root.z - o.root.z;
           const r = Math.hypot(ox, oz);
           if (r < 0.75 && r > 0.01 && this.stuck < 0.7) {
@@ -228,8 +228,10 @@ export class Actor {
         const yaw = Math.atan2(dx, dz);
         const off = Math.abs(near(this.root.yaw, yaw));
         this.turnTo(yaw, dt, 7);
-        this.speed += (this.wish * slow * Math.max(0.15, 1 - off * 0.7) - this.speed) * Math.min(1, dt * 6);
-        const nx = this.root.x + Math.sin(this.root.yaw) * this.speed * dt, nz = this.root.z + Math.cos(this.root.yaw) * this.speed * dt;
+        // The player's own legs obey at once, whichever way the body looks.
+        this.speed += (this.wish * slow * (this.brisk ? 1 : Math.max(0.15, 1 - off * 0.7)) - this.speed) * Math.min(1, dt * (this.brisk ? 16 : 6));
+        const to = this.brisk ? yaw : this.root.yaw;
+        const nx = this.root.x + Math.sin(to) * this.speed * dt, nz = this.root.z + Math.cos(to) * this.speed * dt;
         this.root.x = nx;
         this.root.z = nz;
       }
@@ -257,6 +259,10 @@ export class Actor {
     this.watch(dt);
     this.live(dt);
   }
+  /** Starts and turns without any delay. */
+  brisk = false;
+  /** Whom this person walks past without giving way. */
+  ignores: Actor | null = null;
   private stepped = 0;
   private readonly last: Stance = stance();
 
@@ -322,15 +328,15 @@ export class Actor {
   }
 
   /** Puts the person into the pictures of this frame, as fine as the distance asks for. */
-  show(crowd: Crowd, eye: THREE.Vector3, ahead: THREE.Vector3, centre: THREE.Vector3) {
+  show(crowd: Crowd, eye: THREE.Vector3, ahead: THREE.Vector3, centre: THREE.Vector3, light = 0) {
     if (!this.visible) return;
     const dx = this.root.x - eye.x, dz = this.root.z - eye.z;
     const d = Math.hypot(dx, dz);
     // Whoever stands well behind the eyes is not drawn.
     if (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12) {
-      crowd.show(this.row, this.figure, d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
-      if (d < 12) crowd.show(this.row, this.figure, 2, LAYER.mirror);
+      crowd.show(this.row, this.figure, light > 1 ? (d < 3.4 ? 1 : 2) : d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
+      if (d < 12 && !light) crowd.show(this.row, this.figure, 2, LAYER.mirror);
     }
-    if (Math.hypot(this.root.x - centre.x, this.root.z - centre.z) < 7.2) crowd.show(this.row, this.figure, d < 3.4 ? 1 : 2, LAYER.shadow);
+    if (Math.hypot(this.root.x - centre.x, this.root.z - centre.z) < 7.2) crowd.show(this.row, this.figure, d < 3.4 && light < 2 ? 1 : 2, LAYER.shadow);
   }
 }

@@ -91,8 +91,8 @@ const W_ = {
   tired: t("Your arms get weak. Let somebody take over.", "Tay bạn yếu dần rồi. Để người khác vào thay."),
 
   /* the guide on the easy level */
-  gWait: t("You are on the way home. Drag to look around, click where you want to go.", "Bạn đang trên đường về. Kéo để nhìn quanh, bấm vào chỗ muốn tới."),
-  gWaitTouch: t("You are on the way home. Drag to look around, tap where you want to go.", "Bạn đang trên đường về. Kéo để nhìn quanh, chạm vào chỗ muốn tới."),
+  gWait: t("Somebody near you will need help. Click on the lit stones to walk on, drag to look around.", "Sắp có người gần bạn cần giúp. Bấm vào mấy viên gạch đang sáng để đi tiếp, kéo để nhìn quanh."),
+  gWaitTouch: t("Somebody near you will need help. Tap the lit stones to walk on, drag to look around.", "Sắp có người gần bạn cần giúp. Chạm vào mấy viên gạch đang sáng để đi tiếp, kéo để nhìn quanh."),
   gRhythmTouch: t("Tap anywhere with the beat, almost twice a second.", "Chạm vào màn hình theo nhịp, gần hai lần mỗi giây."),
   gLook: t("Look for danger first, then go to him.", "Nhìn quanh coi có nguy hiểm không, rồi tới gần."),
   gGo: t("Go to him.", "Tới chỗ chú ấy."),
@@ -226,7 +226,7 @@ const A_ = {
   leaveSeller: t("She can wait. Go to the man", "Cô chờ được. Tới chỗ anh kia"),
   talk: t("Speak to him", "Nói chuyện với anh ấy"),
   more: t("Put gauze on top and press on", "Đắp thêm gạc rồi đè tiếp"),
-  band: t("Put the tourniquet above the wound", "Cột ga rô phía trên vết thương"),
+  band: t("Put the tourniquet between the wound and the body", "Cột ga rô giữa vết thương và thân người"),
   time: t("Note the time", "Ghi lại giờ"),
   letGo: t("Take your hands away", "Bỏ tay ra"),
   askTraffic: t("Stop the traffic", "Chặn xe lại"),
@@ -238,7 +238,7 @@ const A_ = {
   meSeller: t("Where does it hurt? Are you bleeding?", "Cô đau ở đâu? Có chảy máu không?"),
   meTalk: t("I am here. I hold your arm. Look at me.", "Em đây. Em giữ tay anh nha. Nhìn em nè."),
   mePress: t("This will hurt. I press now.", "Sẽ đau đó. Em đè nha."),
-  meBand: t("Five centimetres above the wound, and tight until it stops.", "Trên vết thương năm phân, xoắn chặt tới khi ngưng chảy."),
+  meBand: t("Five centimetres from the wound, towards the body, and tight until it stops.", "Cách vết thương năm phân, về phía thân người, xoắn chặt tới khi ngưng chảy."),
   meTime: t("Tourniquet at {time}. Nobody loosens it.", "Cột ga rô lúc {time}. Không ai được nới ra."),
   mePull: t("I pull my hands out now. Keep pressing.", "Em rút tay ra đây. Cứ đè tiếp nha."),
 

@@ -279,6 +279,36 @@
   font-weight: 650;
 }
 
+/* Said once, and only when nothing else could be done about it. */
+.strained {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: min(620px, calc(100vw - 2 * var(--edge)));
+  padding: 14px 16px 15px 20px;
+  border-radius: 16px;
+  background: #fff6f0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.35;
+  transform: translateX(-50%);
+}
+
+.strained button {
+  min-height: 44px;
+  padding: 0 18px 2px;
+  border-radius: 12px;
+  background: #15907f;
+  box-shadow: 0 4px 0 #0a4c45;
+  color: #fff6f0;
+  font-weight: 700;
+}
+
 .sound {
   display: grid;
   place-items: center;

@@ -26,7 +26,7 @@ export type Paving = {
 const KIND = { pavement: 0, road: 1, concrete: 2, cobbles: 3 };
 
 /** Pavement with flowered tiles, the road and its wet patches, in which the lights of the street stand on their heads. */
-export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: string, mirror: { map: { value: THREE.Texture | null }; matrix: { value: THREE.Matrix4 } }) {
+export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: string, mirror: { map: { value: THREE.Texture | null }; matrix: { value: THREE.Matrix4 }; on: { value: number } }) {
   const g = new THREE.BufferGeometry();
   const pos: number[] = [];
   const kind: number[] = [];
@@ -66,6 +66,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
       uniform vec3 deep, mid, high, hot, dark, road, concrete, paintLine;
       uniform float wet;
       uniform float waves;
+      uniform float mirrored;
       uniform vec4 rings[4];
       ${AIR_GLSL}
       float fill(float d) { float w = fwidth(d) * 0.75; return 1.0 - smoothstep(-w, w, d); }
@@ -177,7 +178,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
         vec3 seen = vec3(0.0);
         float reach = 0.055 * rough / (0.4 + far * 0.12);
         for (int i = 0; i < 4; i++) seen += texture(mirror, uv + vec2(0.0, (float(i) - 1.2) * reach)).rgb;
-        seen *= 0.25;
+        seen = mix(airOf(reflect(-v, n)), seen * 0.25, mirrored);
         float edge = 1.0 - max(v.y, 0.0);
         float sheen = mix(0.05, 0.92, edge * edge * edge) * mix(0.28, 1.0, puddle) * damp;
         vec3 res = mix(lit, seen, clamp(sheen, 0.0, 0.94));
@@ -189,6 +190,7 @@ export function groundOf(air: Air, floors: Floor[], paving: Paving, marks: strin
       spots: { value: noise() },
       mirror: mirror.map,
       mirrorMatrix: mirror.matrix,
+      mirrored: mirror.on,
       deep: color(paving.tile.deep),
       mid: color(paving.tile.mid),
       high: color(paving.tile.high),

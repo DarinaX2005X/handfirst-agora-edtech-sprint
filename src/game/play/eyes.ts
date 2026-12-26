@@ -62,10 +62,12 @@ export class Eyes {
   }
 
   turn(dx: number, dy: number) {
+    // Something has happened there: for a moment nobody can look away, however much the hand pulls.
+    if (this.call && this.call.force >= 1) return;
     this.yaw -= dx;
     this.pitch = Math.max(-1.35, Math.min(1.15, this.pitch - dy));
     this.touched = this.time;
-    if (this.call && this.call.force < 1) this.call = null;
+    this.call = null;
     this.hold = null;
   }
 

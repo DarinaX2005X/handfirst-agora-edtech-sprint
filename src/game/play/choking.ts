@@ -4,7 +4,7 @@ import type { Actor } from "../people/actor";
 import { collapse, HITS } from "../people/falls";
 import { between, hold, through } from "../people/moves";
 import { BONE, stance, type Stance } from "../people/rig";
-import { ramp, Run } from "./run";
+import { ramp, Run, WALK } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
 import type { Account, Level, Option, Text, View } from "./types";
@@ -66,18 +66,20 @@ export class Choking extends Run {
   /* -------------------------------------------------------------- it begins */
 
   protected wait() {
-    if (this.now > 3 && !this.joke) {
+    if (this.now > 1.6 && !this.joke) {
       this.joke = true;
       this.speak("eater", C.laughs, 3.4);
       this.later(3.2, () => this.speak("friend", C.friendLaughs, 2.6));
     }
-    if (this.now > 8.6) this.swallow();
+    if (this.now > 5) this.makeRoom(STAND.x, STAND.z, 1);
+    if (this.now > 7) this.swallow();
   }
   private joke = false;
 
   private swallow() {
     const him = this.him;
     this.phase = "down";
+    this.begun = true;
     this.fallAt = this.now;
     this.body.begin({ plug: 0.32 });
     this.stage.film.begin();
@@ -88,6 +90,9 @@ export class Choking extends Run {
     him.order({ move: hold("eating", 0), for: 0.6, fade: 0.25 }, { move: hold("sitting", 0), for: 0.7, fade: 0.3 }, { go: [STAND.x, STAND.z], speed: 0.9 }, { face: STAND.yaw }, { run: () => this.stands() });
     him.mouth = 0.3;
     him.over = (p, dt) => this.sway(p, dt);
+    this.him.ignores = this.stage.me;
+    // One hears somebody cough and looks there, as anybody would. What it means one has to see oneself.
+    this.later(1.1, () => this.summon([STAND.x - 0.3, 1.25, STAND.z], 1.9));
     this.later(1.8, () => this.speak("friend", C.friendWonders, 3));
     this.later(COUGHS, () => this.stuck());
     this.later(SCREAM, () => this.body.awake && this.body.plug > 0 && this.alarm());
@@ -411,7 +416,7 @@ export class Choking extends Run {
     const [x, z] = [STAND.x + 0.72, STAND.z + 0.42];
     this.mode = "going";
     this.stage.eyes.attend([this.him.root.x, 1.35, this.him.root.z], 2, 0.7);
-    this.stage.me.order({ go: [x, z], speed: 2.3 }, { run: () => {
+    this.stage.me.order({ go: [x, z], speed: WALK }, { run: () => {
       this.mode = "free";
       this.stage.eyes.attend([this.him.root.x, 1.35, this.him.root.z], 1.5, 1);
       this.touch();

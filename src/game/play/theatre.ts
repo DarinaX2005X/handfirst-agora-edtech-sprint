@@ -152,6 +152,7 @@ export class Theatre {
     this.shell = figures.get("bun")!;
     this.me = new Actor(this.crowd, figures.get("me")!, ME, { x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, { rest: hold("stand", 0.2) });
     this.me.attention = 0;
+    this.me.brisk = true;
     for (const p of this.cast) this.put(p);
     for (const r of place.riders) {
       const a = new Actor(this.crowd, figures.get(r.figure)!, r.look, { x: 0, z: 0, yaw: 0, size: r.size }, { rest: hold("riding", 0) });
@@ -221,6 +222,17 @@ export class Theatre {
     lamp: new THREE.Color("#FFD79A"), warm: new THREE.Color("#FFB45E"), mint: new THREE.Color("#7DFFE0"), smoke: new THREE.Color("#C9B6C9"), dust: new THREE.Color("#C8A79A"), red: new THREE.Color("#FF2A3C"), blue: new THREE.Color("#3C7BFF"), head: new THREE.Color("#FFE9BE"),
   };
 
+  /** Lets time pass without drawing: for a machine that is too slow for all pictures. */
+  pass(dt: number) {
+    this.time += dt;
+    for (const r of this.air.uniforms.rings.value) r.z += dt;
+    this.loose.update(dt);
+    this.traffic.update(dt);
+    this.tram?.update(dt, this.traffic.stare);
+    for (const a of this.everyone) a.write(this.crowd);
+    this.me.write(this.crowd);
+  }
+
   /** Moves everything that lives by itself and draws one picture. `dt` is already slowed when time is slow. */
   frame(dt: number) {
     this.time += dt;
@@ -244,7 +256,7 @@ export class Theatre {
     this.tram?.draw();
 
     for (const a of this.everyone) a.write(crowd);
-    for (const a of this.everyone) a.show(crowd, p, eyes.ahead, this.centre);
+    for (const a of this.everyone) a.show(crowd, p, eyes.ahead, this.centre, this.light);
     this.me.write(crowd);
     if (this.outside) crowd.show(this.me.row, this.shell, 1, LAYER.eye);
     else crowd.show(this.me.row, this.me.figure, 0, LAYER.eye);
@@ -255,7 +267,8 @@ export class Theatre {
       if (!a) return;
       Object.assign(a.root, { x: r.x, y: r.y, z: r.z, yaw: r.yaw });
       a.write(crowd);
-      a.show(crowd, p, eyes.ahead, this.centre);
+      if (this.light > 1 && Math.abs(r.x - p.x) > 14) return;
+      a.show(crowd, p, eyes.ahead, this.centre, this.light);
       this.wardrobe.wear(crowd, a, "helmet", place.riders[i].helmet);
     });
     crowd.end();
@@ -331,12 +344,14 @@ export class Theatre {
     glows.end();
     cam.aspect = this.picture.width / Math.max(1, this.picture.height);
     cam.updateProjectionMatrix();
-    this.picture.render({ scene: this.scene, camera: cam, air: this.air, field, centre: this.centre, dry: place.paving.wet === 0 && rain.value < 0.01 }, this.feel, this.time);
+    this.picture.render({ scene: this.scene, camera: cam, air: this.air, field, centre: this.centre, dry: this.light > 0 || (place.paving.wet === 0 && rain.value < 0.01), light: this.light }, this.feel, this.time);
   }
 
   phoneInHand = false;
   /** Somebody has taken the defibrillator out of its cabinet. */
   aedGone = false;
+  /** What is left out on a slow machine: 0 nothing, 1 mirrors and blur, 2 also fine bodies and those far away. */
+  light = 0;
   /** Whether the player touches the picture instead of using a mouse and keys. */
   fingers = false;
   /** Things that are only held while somebody does what they are for. */

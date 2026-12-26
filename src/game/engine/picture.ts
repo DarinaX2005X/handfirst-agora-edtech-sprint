@@ -35,7 +35,7 @@ export type Stage = {
   air: Air;
   field: Field;
   /** The middle of what throws shadows. */
-  centre: THREE.Vector3; /** Nothing on the ground mirrors anything. */ dry?: boolean };
+  centre: THREE.Vector3; /** Nothing on the ground mirrors anything. */ dry?: boolean; /** 1: no blur, 2: shadows only now and then. */ light?: number };
 
 const STEPS = 5;
 const COMPACT = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } as const;
@@ -48,7 +48,7 @@ const SCREEN = /* glsl */ `
 /** Draws the stage: shadows, the wet ground, the picture itself, and all that happens to it afterwards. */
 export class Picture {
   readonly renderer: THREE.WebGLRenderer;
-  readonly mirror = { map: { value: null as THREE.Texture | null }, matrix: { value: new THREE.Matrix4() } };
+  readonly mirror = { map: { value: null as THREE.Texture | null }, matrix: { value: new THREE.Matrix4() }, on: { value: 1 } };
   /** Edges are smoothed by the graphics card with this many samples, or by the last pass when it is 0. */
   samples = 0;
   private main!: THREE.WebGLRenderTarget;
@@ -304,7 +304,8 @@ export class Picture {
     // Shadows and the wet ground take turns: each of them is thirty pictures a second old at most,
     // and both know from where they were seen, so nothing slips.
     this.turn++;
-    if (stage.dry || this.turn % 2 || this.turn < 3) {
+    const light = stage.light ?? 0;
+    if (light > 1 ? this.turn % 4 === 1 : stage.dry || this.turn % 2 || this.turn < 3) {
       c?.start("shadow");
       this.aim(stage);
       this.sun.layers.set(LAYER.shadow);
@@ -352,13 +353,14 @@ export class Picture {
     }
 
     c?.stop();
-    if (f.blur > 0.01) {
+    const blur = light ? 0 : f.blur;
+    if (blur > 0.01) {
       c?.start("blur");
       p.halve.uniforms.map.value = this.main.texture;
       p.halve.uniforms.depth.value = this.main.depthTexture;
       (p.halve.uniforms.reach.value as THREE.Vector2).set(camera.near, camera.far);
       p.halve.uniforms.focus.value = f.focus;
-      p.halve.uniforms.blur.value = f.blur * 2.2;
+      p.halve.uniforms.blur.value = blur * 2.2;
       this.run(p.halve, this.soft);
       set(p.gather, this.soft.texture, this.soft.width, this.soft.height);
       this.run(p.gather, this.bokeh);
@@ -374,6 +376,8 @@ export class Picture {
     l.uniforms.aspect.value = this.width / this.height;
     l.uniforms.smoothing.value = this.samples ? 0 : 1;
     for (const k of ["narrow", "rush", "pulse", "flash", "blur", "swim", "dark"] as const) l.uniforms[k].value = f[k];
+    l.uniforms.blur.value = blur;
+    this.mirror.on.value = stage.dry ? 0 : 1;
     r.setRenderTarget(null);
     r.setViewport(0, this.studio.size.h - this.height, this.width, this.height);
     r.setScissor(0, this.studio.size.h - this.height, this.width, this.height);

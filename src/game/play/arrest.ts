@@ -26,6 +26,10 @@ export class Arrest extends Run {
     const { x, z } = this.frame;
     const walk = (a: Actor, to: [number, number], wait: number, yaw: number, stays: Move) =>
       a.order({ until: () => this.now > wait }, { go: to, speed: 1.12 }, { face: yaw }, { run: () => void (a === this.him && (this.arrived = true)) }, { move: stays, for: 900 });
+    // They are nearly there already, and they do not make way for whoever stands in theirs.
+    Object.assign(this.him.root, { x: x - 4.4, z: 3.95 });
+    Object.assign(this.daughter.root, { x: x - 5.2, z: 3.5 });
+    this.him.ignores = this.daughter.ignores = s.me;
     walk(this.him, [x + 0.02, z + 1.09], 0.3, 0, hold("stand", 0.2));
     walk(this.daughter, [x - 0.95, z + 0.95], 0.5, 0.35, hold("standOther", 0.2));
     this.daughter.gaze = { x, y: 1.5, z: z + 1 };
@@ -45,8 +49,10 @@ export class Arrest extends Run {
     }
   }
 
-  /** It happens when both stand there and the player can see it, or after a while in any case. */
+  /** It happens as soon as he stands there and the player looks that way, and soon in any case. */
   protected wait() {
+    const { x, z } = this.frame;
+    if (this.arrived || this.now > 3) this.makeRoom(x, z + 0.4, 1.3);
     if (!this.arrived) return;
     if (this.stood < 0) this.stood = this.now;
     const e = this.stage.eyes;
@@ -55,12 +61,13 @@ export class Arrest extends Run {
     const d = Math.hypot(dx, dz);
     const sees = d < 9 && (dx * e.ahead.x + dz * e.ahead.z) / Math.max(0.01, d) > 0.75;
     const t = this.now - this.stood;
-    if ((t > 1.6 && sees) || t > 8) this.fall();
+    if ((t > 1.2 && sees) || t > 2.4) this.fall();
   }
 
   private fall() {
     const s = this.stage, him = this.him;
     this.phase = "down";
+    this.begun = true;
     this.fallAt = this.shockAt = this.now;
     this.body.begin({ heart: true });
     him.order();
@@ -74,10 +81,11 @@ export class Arrest extends Run {
     him.chest = this.spot(0, 0.2, 0);
     this.downAt = this.now + 2.3;
     him.over = (p, dt) => this.lie(p, dt);
-    s.eyes.attend(this.spot(0.9, 1.1, 0), 1.5, 0.85);
+    this.makeRoom(this.frame.x, this.frame.z, 1.5);
+    this.summon(this.spot(0.9, 1.1, 0), 1.5);
     this.later(1.2, () => {
       this.paceGoal = 0.34;
-      s.eyes.attend(this.spot(0.3, 0.35, 0), 1.6, 0.9);
+      this.summon(this.spot(0.3, 0.35, 0), 1.6);
       s.eyes.zoom = 0.82;
     });
     this.later(1.35, () => (him.eyesShut = 1));
@@ -266,7 +274,6 @@ export class Arrest extends Run {
   }
 
   protected guide(): Text | null {
-    if (this.phase === "before") return (this.stage.fingers ? W.gWaitTouch : W.gWait);
     if (this.phase !== "down" || this.now - this.fallAt < 3 || this.question || this.mode === "busy") return null;
     switch (this.step()) {
       case "look": return W.gLook;

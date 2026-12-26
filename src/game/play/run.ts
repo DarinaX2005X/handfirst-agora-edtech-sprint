@@ -18,6 +18,13 @@ import { CALL, fill, NAMES, speakAs, W, WHY } from "./words";
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Seconds after which somebody calls without having been asked, and after which a call without an address counts as lost. */
 const UNASKED = 70;
+/** How far along the street one can go before it happens. */
+const NEAR = [-6, 10.5] as const;
+/** Metres a second. Faster than anybody strolls: whoever clicks wants to be there. */
+export const WALK = 3;
+/** The longest step in which people still move sensibly, and the longest time that is made up for between two pictures. */
+const STEP = 0.05;
+const MISSED = 1;
 const LOST = 130;
 
 /** 0 up to `a`, 1 from `b` on, and softly in between. */
@@ -224,7 +231,16 @@ export abstract class Run {
     for (const f of this.watchers) f();
   }
 
-  update(real: number) {
+  /**
+   * So many seconds have passed. A slow machine draws fewer pictures, but nothing in the street takes longer:
+   * the time between two pictures is walked through in small steps, and only the last one is drawn.
+   */
+  advance(seconds: number) {
+    const all = Math.min(MISSED, seconds), n = Math.ceil(all / STEP);
+    for (let i = 1; i <= n && !this.over; i++) this.update(all / n, i === n);
+  }
+
+  update(real: number, drawn = true) {
     if (this.over) return;
     const s = this.stage;
     this.pace += (this.paceGoal - this.pace) * (1 - Math.exp(-real * 7));
@@ -238,8 +254,11 @@ export abstract class Run {
         // It may have been the end, and with it all other plans are gone.
         if (this.over) break;
       }
-    if (this.phase === "before") this.wait(dt);
-    else this.happen(dt);
+    if (this.phase === "before") {
+      this.wait(dt);
+      this.stones(dt);
+    } else this.happen(dt);
+    this.find(dt);
     this.move(dt);
     this.pushing(dt);
     this.helper(dt);
@@ -260,7 +279,8 @@ export abstract class Run {
     s.eyes.update(real, s.me, s.crowd, walked, s.wide, this.armsSeen);
     if (this.phase === "before") s.centre.set(s.me.root.x - 2.6, 0.6, 2.6);
     else s.centre.set(this.frame.x, 0.6, this.frame.z);
-    s.frame(dt);
+    if (drawn) s.frame(dt);
+    else s.pass(dt);
     this.remember(dt);
 
     const n = this.bubbles.length;
@@ -332,7 +352,7 @@ export abstract class Run {
       options: this.offers(),
       bubbles: this.bubbles,
       question: this.question,
-      guide: this.level === "easy" ? this.guide() : null,
+      guide: this.phase === "before" ? (this.begun ? null : this.stage.fingers ? W.gWaitTouch : W.gWait) : this.level === "easy" ? this.guide() : null,
       doing: this.doing,
       phone: this.call && this.call.stage !== "ended" ? this.call.view(this.mode === "phone" || this.stage.phoneInHand) : null,
       push: this.mode === "push" || other ? { count: this.hands.pushes.length, rate: this.hands.rate(this.now), note: this.mode === "push" ? this.note : null, tired: this.tired > 0.55, other: this.mode !== "push" } : null,
@@ -535,10 +555,74 @@ export abstract class Run {
     this.keys.z = z;
   }
 
+  /* --------------------------------------------------------- it finds the player */
+
+  /** The first sign of it. From now on it has to be seen. */
+  begun = false;
+  /** Until then nobody walks on: the feet have stopped with the fright. */
+  private still = -1;
+  private seenFor = 0;
+  private unseen = 0;
+  private stone = 0;
+
+  /** Whatever the player does: what happens is heard, the feet stop, and the head turns there. */
+  protected summon(at: [number, number, number], seconds: number) {
+    if (this.mode === "going") this.mode = "free";
+    if (this.mode === "free") this.stage.me.order();
+    this.stage.eyes.attend(at, seconds, 1);
+    this.unseen = 0;
+    this.still = this.now + Math.min(seconds, 1.2);
+  }
+
+  /** Until it has really been seen, it calls again and again. */
+  private find(dt: number) {
+    if (!this.begun || this.seenFor > 1 || this.phase === "crew") return;
+    if (this.mode !== "free" && this.mode !== "going") {
+      this.seenFor = 2;
+      return;
+    }
+    const e = this.stage.eyes, p = e.camera.position, r = this.him.root;
+    const dx = r.x - p.x, dz = r.z - p.z;
+    const sees = (dx * e.ahead.x + dz * e.ahead.z) / Math.max(0.01, Math.hypot(dx, dz)) > 0.8;
+    if (sees) this.seenFor += dt;
+    else this.unseen += dt;
+    if (this.unseen > 2.6) this.summon([r.x, Math.max(0.5, this.him.pose[1]), r.z], 1.6);
+  }
+
+  /** Somebody or something needs the ground on which the player stands: he steps aside. */
+  protected makeRoom(x: number, z: number, wide: number) {
+    const me = this.stage.me.root;
+    const dx = me.x - x, dz = me.z - z, d = Math.hypot(dx, dz);
+    if (d > wide || (this.mode !== "free" && this.mode !== "going")) return;
+    for (let k = 0; k < 16; k++) {
+      // Straight away from it if that is free, else further round.
+      const a = Math.atan2(dx, dz || -0.01) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.4;
+      const [gx, gz] = [x + Math.sin(a) * (wide + 0.25), z + Math.cos(a) * (wide + 0.25)];
+      if (!this.stage.ways.free(gx, gz)) continue;
+      this.mode = "free";
+      this.stage.me.order({ go: [gx, gz], speed: 2.6 });
+      return;
+    }
+  }
+
+  /** Before anything happens nobody gets so far away that it could happen without him. */
+  private within(x: number) {
+    return this.phase === "before" ? Math.min(NEAR[1], Math.max(NEAR[0], x)) : x;
+  }
+
+  /** Where to click first: the stones ahead light up, one step after the other. */
+  private stones(dt: number) {
+    this.stone -= dt;
+    if (this.stone > 0 || this.begun) return;
+    this.stone = 1.15;
+    const me = this.stage.me.root;
+    this.stage.wave(Math.max(-3, me.x - 2.7), Math.min(3.6, Math.max(2.6, me.z)), 1.5);
+  }
+
   protected move(dt: number) {
     const s = this.stage, me = s.me;
     const { x, z } = this.keys;
-    if ((!x && !z) || this.over) return;
+    if ((!x && !z) || this.over || this.now < this.still) return;
     if (this.mode === "kneel" && z < 0) this.rise();
     if (this.mode === "going") {
       me.order();
@@ -546,17 +630,17 @@ export abstract class Run {
     }
     if (this.mode !== "free") return;
     const yaw = s.eyes.yaw;
-    const l = (1.9 * dt) / (Math.hypot(x, z) || 1);
+    const l = (WALK * dt) / (Math.hypot(x, z) || 1);
     const vx = (Math.sin(yaw) * z - Math.cos(yaw) * x) * l, vz = (Math.cos(yaw) * z + Math.sin(yaw) * x) * l;
     me.root.yaw = yaw;
-    if (s.ways.free(me.root.x + vx, me.root.z)) me.root.x += vx;
+    if (s.ways.free(me.root.x + vx, me.root.z) && this.within(me.root.x + vx) === me.root.x + vx) me.root.x += vx;
     if (s.ways.free(me.root.x, me.root.z + vz)) me.root.z += vz;
   }
 
   walkTo(x: number, z: number) {
-    if (this.over || (this.mode !== "free" && this.mode !== "going")) return;
+    if (this.over || this.now < this.still || (this.mode !== "free" && this.mode !== "going")) return;
     this.mode = "going";
-    this.stage.me.order({ go: [x, z], speed: 1.9 }, { run: () => void (this.mode = "free") });
+    this.stage.me.order({ go: [this.within(x), z], speed: WALK }, { run: () => void (this.mode = "free") });
     this.touch();
   }
 
@@ -565,7 +649,7 @@ export abstract class Run {
     this.mode = "going";
     this.stage.eyes.attend(this.spot(0, 0.3, 0), 2.4, 0.6);
     const [x, z] = this.seat;
-    this.stage.me.order({ go: this.at(x, z - 0.95), speed: 2.3 }, { run: () => this.kneel() });
+    this.stage.me.order({ go: this.at(x, z - 0.95), speed: WALK }, { run: () => this.kneel() });
     this.touch();
   }
 

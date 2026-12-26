@@ -1,39 +1,19 @@
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-import * as THREE from "three";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { FIGURES, loadFigure, type Figure, type FigureName } from "../people/figures";
+import { beforeAll, describe, expect, it } from "vitest";
 import { lisbon } from "../places/lisbon";
-import type { Place } from "../places/place";
 import { saigon } from "../places/saigon";
 import { Accident } from "./accident";
 import { Arrest } from "./arrest";
 import { Choking } from "./choking";
 import { LookBack } from "./lookback";
 import type { Run } from "./run";
-import { Theatre } from "./theatre";
+import { loadPeople, stageOf } from "./stage.testing";
+import type { Theatre } from "./theatre";
 
 /**
  * Every emergency is played from the first second to the look back, by somebody who knows what to do and by
  * somebody who only stands there. No picture is drawn, so it takes seconds and needs no graphics card.
  */
-const figures = new Map<FigureName, Figure>();
-
-beforeAll(async () => {
-  vi.stubGlobal("fetch", async (url: string) => {
-    const file = gunzipSync(readFileSync(`public${url}`));
-    return { ok: true, body: { pipeThrough: () => new Blob([new Uint8Array(file)]).stream() } };
-  });
-  for (const n of FIGURES) figures.set(n, await loadFigure(n));
-  vi.unstubAllGlobals();
-}, 60000);
-
-/** The stage with everybody on it, and nothing that draws. */
-function stageOf(place: Place): Theatre {
-  const picture = { mirror: { map: { value: null }, matrix: { value: new THREE.Matrix4() } }, width: 1600, height: 900, render: () => undefined };
-  const Open = Theatre as unknown as new (p: unknown, place: Place, f: typeof figures) => Theatre;
-  return new Open(picture, place, figures);
-}
+beforeAll(loadPeople, 60000);
 
 const STEP = 1 / 15;
 type Hands = (r: Run) => void;

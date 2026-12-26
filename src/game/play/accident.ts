@@ -4,7 +4,7 @@ import type { Actor, Task } from "../people/actor";
 import { between, hold, through } from "../people/moves";
 import { ends } from "../people/poses";
 import { BONE, stance, type Stance } from "../people/rig";
-import { ramp, Run, type Add } from "./run";
+import { ramp, Run, WALK, type Add } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
 import type { Account, ActId, Level, Option, Text, View } from "./types";
@@ -104,18 +104,22 @@ export class Accident extends Run {
       Object.assign(this.him.root, { x: b.x, y: b.y, z: b.z, yaw: b.yaw });
       if (b.x < 5.6) {
         this.crashAt = this.now;
+        this.begun = true;
         this.noise?.("crash");
         this.stood = this.now;
         s.film.begin();
         this.speak("seller", A.screech, 1.2, "shout");
         this.shockAt = this.now - 0.7;
         this.paceGoal = 0.42;
-        s.eyes.attend([1.9, 0.6, 4.4], 2, 0.85);
+        this.summon([1.9, 0.6, 4.4], 2);
         s.eyes.zoom = 0.86;
         this.seller.play(hold("stepping", 2), 0.2);
       }
       return;
     }
+    // Where the two come to lie nobody else can stand.
+    this.makeRoom(LIES.x, LIES.z, 1.7);
+    this.makeRoom(SELLER.x, SELLER.z, 1.2);
     const t = this.now - this.crashAt;
     this.slide(t);
     if (!this.thrown) {
@@ -510,7 +514,7 @@ export class Accident extends Run {
     if (this.mode !== "free" && this.mode !== "going") return;
     this.mode = "going";
     this.stage.eyes.attend([SELLER.x, 0.7, SELLER.z], 2, 0.7);
-    this.stage.me.order({ go: [SELLER.x + 0.75, SELLER.z - 0.75], speed: 2.3 }, {
+    this.stage.me.order({ go: [SELLER.x + 0.75, SELLER.z - 0.75], speed: WALK }, {
       run: () => {
         this.mode = "free";
         this.atSeller = true;
@@ -590,7 +594,7 @@ export class Accident extends Run {
     this.mode = "going";
     const s = this.stage;
     s.eyes.attend([FAINTS.x, 0.4, FAINTS.z], 2.6, 0.8);
-    s.me.order({ go: [FAINTS.x + 0.05, FAINTS.z - 0.95], speed: 2.3 }, {
+    s.me.order({ go: [FAINTS.x + 0.05, FAINTS.z - 0.95], speed: WALK }, {
       run: () => {
         s.me.enter(FAINTS, hold("kneeling", 0.25), 0.8);
         s.eyes.bend(true);
