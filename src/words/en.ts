@@ -218,6 +218,13 @@ export const en = {
     line: "Put it on the floor, kneel down and give the first hundred pushes.",
     scene: "The same floor as at the top of the page. The man is gone, and a cushion lies in his place.",
   },
+  more: {
+    title: "Good to know",
+    others: "On somebody else",
+    advice: "What people around you may shout",
+    stop: "When to stop",
+    signs: "How to tell that it is this",
+  },
   progress: {
     title: "What your hands still know",
     line: "A cushion is full when you have just practised. It sinks from day to day, and a flat one asks for your hands.",

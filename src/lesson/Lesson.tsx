@@ -16,6 +16,7 @@ import { SourceLine } from "@/ui/SourceLine";
 import { useText, useWords } from "@/words";
 import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
+import { More } from "./More";
 import { AtHome, Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
 import { CAST, ROOMS } from "./rooms";
@@ -166,6 +167,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
           <span />
         )}
       </nav>
+      {!step && !covered && <More lesson={lesson} />}
     </Room.Provider>
   );
 }

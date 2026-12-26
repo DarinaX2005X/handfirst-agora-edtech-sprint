@@ -224,6 +224,13 @@ export const vi: Words = {
     line: "Đặt gối xuống sàn, quỳ xuống và ép một trăm lần đầu tiên.",
     scene: "Vẫn là sàn nhà ở đầu trang. Người đàn ông không còn đó nữa, chỗ của anh giờ là một cái gối.",
   },
+  more: {
+    title: "Nên biết thêm",
+    others: "Với người khác thì sao",
+    advice: "Người xung quanh có thể kêu bạn làm gì",
+    stop: "Khi nào thì ngưng",
+    signs: "Làm sao biết đúng là trường hợp này",
+  },
   progress: {
     title: "Tay bạn còn nhớ gì",
     line: "Vừa tập xong thì gối căng tròn. Mỗi ngày gối xẹp xuống một chút, gối nào xẹp là tới lúc tập lại.",
