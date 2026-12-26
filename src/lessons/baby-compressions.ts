@@ -41,7 +41,7 @@ export const babyCompressions: Lesson = {
       title: text("Call and stay with it", "Gọi mà không rời bé"),
       line: said(
         "Call, put the phone on speaker and lay it beside the baby. If you are alone and no phone is within reach, go on with the next steps: five breaths and one minute of pushes. Only then carry the baby with you to a phone.",
-        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Nếu có một mình mà không có điện thoại trong tầm tay thì cứ làm tiếp các bước sau: thổi năm hơi, ép tim một phút. Xong mới bế bé theo đi tìm điện thoại.",
+        "Gọi cấp cứu, bật loa ngoài rồi để máy kế bên bé. Nếu có một mình mà không có điện thoại trong tầm tay thì thổi năm hơi, ép tim một phút, rồi mới bế bé theo đi tìm.",
         "rcuk-children",
         "sja-baby-cpr",
       ),

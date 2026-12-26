@@ -724,7 +724,7 @@ const BY_VI: Record<string, string> = {
   "Gia đình & Xã hội, Vietnam Ministry of Health": "Báo Gia đình & Xã hội, Bộ Y tế",
   "Nguyễn Tri Phương Hospital, Ho Chi Minh City": "Bệnh viện Nguyễn Tri Phương, TP.HCM",
   "VOH with Gia Định People's Hospital, Ho Chi Minh City": "VOH và Bệnh viện Nhân dân Gia Định, TP.HCM",
-  "Emergency Center 115 of Ho Chi Minh City, in Tuổi Trẻ": "Trung tâm Cấp cứu 115 TP.HCM, trên báo Tuổi Trẻ",
+  "Emergency Center 115 of Ho Chi Minh City, in Tuổi Trẻ": "Trung tâm Cấp cứu 115 TP.HCM",
   "Vietnam National Children's Hospital": "Bệnh viện Nhi Trung ương",
   "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
   "World Health Organization": "WHO",

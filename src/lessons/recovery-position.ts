@@ -19,7 +19,7 @@ export const recoveryPosition: Lesson = {
       title: text("Who is turned over?", "Ai cần lật nằm nghiêng?"),
       line: said(
         "Nobody here answers, so each of them needs an ambulance. The side is only for somebody who breathes normally. Look at each one and decide.",
-        "Mấy người này đều gọi không trả lời, nên ai cũng phải gọi cấp cứu. Nằm nghiêng chỉ dành cho người còn thở bình thường. Nhìn từng người rồi quyết định.",
+        "Mấy người này gọi không ai trả lời, nên người nào cũng cần xe cấp cứu. Nằm nghiêng chỉ dành cho người còn thở bình thường. Nhìn từng người rồi quyết định.",
         "rcuk-bls",
         "rcuk-first-aid",
         "sja-recovery",
