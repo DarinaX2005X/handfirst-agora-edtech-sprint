@@ -7,6 +7,7 @@ const OPEN: Partial<Record<LessonId, string>> = {
   "defibrillator-round": "/lessons/defibrillator",
   "wound-pressure": "/lessons/bleeding",
   "back-blows": "/lessons/back-blows",
+  "abdominal-thrusts": "/lessons/abdominal-thrusts",
 };
 
 /** The address of a lesson, or null as long as it has none. */

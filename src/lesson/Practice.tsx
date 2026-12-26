@@ -16,19 +16,20 @@ import { useText, useWords } from "@/words";
 import { useSay } from "@/words/say";
 import { ByBeat } from "./ByBeat";
 import { CameraSession } from "./camera";
+import { Led } from "./Led";
 import styles from "./Practice.module.css";
 import { Result } from "./Result";
 import { Square } from "./Square";
 
 /** `beat` measures nothing: it keeps the time for somebody whose hands nothing here can see. */
-type Way = "camera" | "phone" | "example" | "beat";
+type Way = "camera" | "phone" | "led" | "example" | "beat";
 type Mode = { way: "camera"; session: CameraSession } | { way: Exclude<Way, "camera"> };
 type Pick = (way: Way) => void;
 
 const isPhone = () => matchMedia("(pointer: coarse)").matches;
 const never = () => () => undefined;
 const BEATS: PracticeId[] = ["compressions", "child-compressions", "baby-compressions"];
-const WITHOUT_EXAMPLE: PracticeId[] = ["baby-compressions"];
+const WITHOUT_EXAMPLE: PracticeId[] = ["baby-compressions", "abdominal-thrusts"];
 
 /** The practice of a lesson, when code can check it. */
 export const practiceOf = (lesson: Lesson): PracticeId | null =>
@@ -50,6 +51,7 @@ export function Practice({ lesson, id, onCover }: { lesson: Lesson; id: Practice
   if (!mode) return <Choice lesson={lesson} id={id} pick={pick} />;
   if (mode.way === "camera") return <Camera id={id} session={mode.session} back={back} pick={pick} />;
   if (mode.way === "example") return <Example id={id} back={back} />;
+  if (mode.way === "led") return <Led id={id} back={back} />;
   if (mode.way === "beat") return <ByBeat id={id} back={back} />;
   return <UnderCushion id={id} back={back} pick={pick} />;
 }
@@ -73,14 +75,23 @@ function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: Pi
         ))}
       </ul>
       <ul className={styles.ways}>
-        <li>
-          <Action wide size="large" onClick={() => pick("camera")}>
-            {t.camera}
-          </Action>
-          <p>
-            {id === "baby-compressions" ? t.cameraClose : phone ? t.cameraPhone : t.cameraLine} {t.private} {t.loads} {info.loads} {t.mb}.
-          </p>
-        </li>
+        {info.ways.includes("camera") ? (
+          <li>
+            <Action wide size="large" onClick={() => pick("camera")}>
+              {t.camera}
+            </Action>
+            <p>
+              {id === "baby-compressions" ? t.cameraClose : phone ? t.cameraPhone : t.cameraLine} {t.private} {t.loads} {info.loads} {t.mb}.
+            </p>
+          </li>
+        ) : (
+          <li>
+            <Action wide size="large" onClick={() => pick("led")}>
+              {t.led}
+            </Action>
+            <p>{t.ledLine}</p>
+          </li>
+        )}
         {info.ways.includes("phone") && (
           <li>
             {phone ? (
@@ -101,6 +112,11 @@ function Choice({ lesson, id, pick }: { lesson: Lesson; id: PracticeId; pick: Pi
         {!WITHOUT_EXAMPLE.includes(id) && (
           <button type="button" className={styles.link} onClick={() => pick("example")}>
             {t.example}
+          </button>
+        )}
+        {info.ways.includes("camera") && info.ways.includes("led") && (
+          <button type="button" className={styles.link} onClick={() => pick("led")}>
+            {t.ledToo}
           </button>
         )}
         {BEATS.includes(id) && (
@@ -137,6 +153,7 @@ function Running({ practice, state, picture, back, again, stop, example, aspect,
   useEffect(() => {
     if (example || !state.result || kept.current === state.result) return;
     kept.current = state.result;
+    // A practice that ends with a question is kept with the answer to it.
     if (finished(state.result)) keep(state.result);
   }, [state.result, example]);
 

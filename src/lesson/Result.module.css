@@ -85,6 +85,46 @@
   font-size: 1em;
 }
 
+/* Only the learner knows the answer to this. */
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 32px;
+  padding: 20px 28px 24px;
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.ask[data-mood="good"] {
+  background: var(--leaf);
+}
+
+.ask[data-mood="change"] {
+  background: var(--fruit);
+}
+
+.ask h2 {
+  flex: 1 1 20rem;
+  font-family: var(--text);
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.28;
+  text-transform: none;
+}
+
+.ask p {
+  flex: 1 1 24rem;
+  font-size: 1.1875rem;
+}
+
+.ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));

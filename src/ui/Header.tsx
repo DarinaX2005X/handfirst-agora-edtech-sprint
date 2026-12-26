@@ -29,11 +29,26 @@ export function Header({ opening }: { opening?: boolean }) {
         <span aria-hidden="true">{words.name}</span>
       </Way>
       <nav aria-label={t.label} className={styles.nav}>
-        <Way href="/#skills">{t.skills}</Way>
-        <Way href="/#learn">{t.learn}</Way>
-        <Way href="/#call">{t.call}</Way>
-        <Way href="/#game">{t.game}</Way>
-        <Way href="/#sources">{t.sources}</Way>
+        {(
+          [
+            ["skills", t.skills],
+            ["learn", t.learn],
+            ["call", t.call],
+            ["game", t.game],
+            ["sources", t.sources],
+          ] as const
+        ).map(([id, name]) =>
+          // On the first page itself an ordinary jump: nothing has to be loaded or drawn anew for it.
+          opening ? (
+            <a key={id} href={`#${id}`}>
+              {name}
+            </a>
+          ) : (
+            <Way key={id} href={`/#${id}`}>
+              {name}
+            </Way>
+          ),
+        )}
       </nav>
       <div className={styles.end}>
         <LangSwitch />

@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Offer } from "@/class/Offer";
-import { after } from "@/lessons/after";
-import { finished, type Run, runs } from "@/lib/runs";
-import type { Finding, PracticeResult } from "@/practice/types";
+import { after, answered } from "@/lessons/after";
+import { finished, keep, type Run, runs } from "@/lib/runs";
+import type { AnswerCode, Finding, PracticeResult } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { Beats } from "@/ui/Beats";
 import { useDecimal, useText, useWords } from "@/words";
@@ -15,7 +15,9 @@ import styles from "./Result.module.css";
 type Props = { result: PracticeResult; example?: boolean; again: () => void; back: () => void };
 
 /** Numbers a beginner can do something with. Everything else is told in a sentence. */
-const BIG = ["count", "rate", "held-time", "time-to-shock", "restart", "swung", "sharp"];
+const BIG = ["count", "rate", "held-time", "time-to-shock", "restart", "swung"];
+
+const ANSWERS: AnswerCode[] = ["yes", "partly", "no"];
 
 /** What was measured, the one thing to change, and what nothing here can measure. */
 export function Result({ result, example, again, back }: Props) {
@@ -39,6 +41,7 @@ export function Result({ result, example, again, back }: Props) {
     told.all.filter((x) => x.mood === mood && x.id !== told.first.id).map((x) => text(x.text));
   const change = group("change");
   const good = group("good");
+  const blind = [...group("unknown"), ...told.notMeasured.map((x) => text(x.text))];
   const numbers = result.findings.filter((f) => f.value !== null && BIG.includes(f.id)).slice(0, 3);
   return (
     <section className={styles.result} aria-labelledby="result-title">
@@ -65,11 +68,12 @@ export function Result({ result, example, again, back }: Props) {
         </dl>
       </header>
       {!example && <Offer result={result} />}
+      {result.ask && !example && <Ask result={result} />}
       {result.reps.length > 5 && <Beats reps={result.reps} label={words.board.beats} />}
       <div className={styles.columns}>
         {change.length > 0 && <Sentences title={r.change} look={styles.change} items={change} />}
         {good.length > 0 && <Sentences title={r.good} look={styles.good} items={good} />}
-        <Sentences title={r.blind} look={styles.blind} items={[...group("unknown"), ...told.notMeasured.map((x) => text(x.text))]} />
+        {blind.length > 0 && <Sentences title={r.blind} look={styles.blind} items={blind} />}
       </div>
       <footer>
         <Action onClick={again}>{t.again}</Action>
@@ -81,6 +85,38 @@ export function Result({ result, example, again, back }: Props) {
         </Way>
       </footer>
     </section>
+  );
+}
+
+/** What nothing here can see: the learner says it, and gets the one sentence that helps. */
+function Ask({ result }: { result: PracticeResult }) {
+  const text = useText();
+  const say = useSay();
+  const [answer, setAnswer] = useState<AnswerCode | null>(null);
+  const question = result.ask!;
+  const told = answer && answered(question, answer);
+  return (
+    <div className={styles.ask} data-mood={told ? told.mood : undefined}>
+      <h2>{say.ask[question]}</h2>
+      {told ? (
+        <p role="status">{text(told.text)}</p>
+      ) : (
+        <div>
+          {ANSWERS.map((a) => (
+            <Action
+              key={a}
+              tone="floor"
+              onClick={() => {
+                setAnswer(a);
+                if (result.way === "led" && finished(result)) keep(result, a === "yes");
+              }}
+            >
+              {say.answer[a]}
+            </Action>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

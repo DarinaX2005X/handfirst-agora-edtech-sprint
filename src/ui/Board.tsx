@@ -40,6 +40,8 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
     () =>
       practice.onEvent((e) => {
         if (e.type === "step" && loud) knock(true);
+        // The true list of what was done until now. It comes once the person is known.
+        if (e.type === "recount") return setReps(e.reps);
         if (e.type !== "rep") return;
         setReps((all) => (e.n === 1 ? [e] : [...all, e]));
         if (loud) knock(e.quality === "good" || e.quality === "unsure");
@@ -71,7 +73,7 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
             {live}
           </p>
         )}
-        <p className={styles.hint} data-calm={calm || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
+        <p className={styles.hint} data-calm={calm || undefined} data-trouble={!!trouble || undefined} data-on={(!!alert && !cover) || undefined} aria-live="polite">
           {alert}
         </p>
       </figure>

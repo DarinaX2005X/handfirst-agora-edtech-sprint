@@ -7,4 +7,5 @@ export const ROOMS: Partial<Record<LessonId, () => Promise<LessonScene>>> = {
   "defibrillator-round": async () => new (await import("@/stage/scenes/defibrillator")).DefibrillatorRoom(),
   "wound-pressure": async () => new (await import("@/stage/scenes/bleeding")).BleedingRoom(),
   "back-blows": async () => new (await import("@/stage/scenes/choking")).ChokingRoom(),
+  "abdominal-thrusts": async () => new (await import("@/stage/scenes/thrusts")).ThrustRoom(),
 };

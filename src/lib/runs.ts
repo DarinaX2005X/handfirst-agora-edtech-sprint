@@ -26,6 +26,8 @@ const ENOUGH: Record<PracticeId, (value: (id: FindingId) => number, result: Prac
 };
 
 export function finished(result: PracticeResult): boolean {
+  // Where the site only leads, whoever has stayed to the end has practised.
+  if (result.way === "led") return result.lasted > 0;
   return ENOUGH[result.practice]((id) => result.findings.find((f) => f.id === id)?.value ?? 0, result);
 }
 
@@ -38,12 +40,13 @@ export function runs(): Run[] {
   }
 }
 
-export function keep(result: PracticeResult): void {
+/** `good` is given where only the learner can say how it went. */
+export function keep(result: PracticeResult, good?: boolean): void {
   const run: Run = {
     practice: result.practice,
     at: Date.now(),
     way: result.way,
-    good: result.findings.every((f) => f.verdict !== "not-yet"),
+    good: good ?? result.findings.every((f) => f.verdict !== "not-yet"),
     values: Object.fromEntries(result.findings.map((f) => [f.id, f.value])),
   };
   try {
