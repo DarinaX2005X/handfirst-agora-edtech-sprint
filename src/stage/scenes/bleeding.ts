@@ -6,92 +6,63 @@ import { type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
 import type { HandPose, Pose } from "../pose";
 import { foldedTowel, stool } from "../props";
-import { BYSTANDERS, lying } from "./poses";
+import { BYSTANDERS, lying, pressing } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
 type Picture = "wounds" | "wound-press" | "wound-call" | "wound-glass" | "wound-soaked" | "wound-pale" | "wound-band";
 
 const VIEWS: Record<Picture, View> = {
   wounds: { from: [0.75, 1.05, 1.7], at: [0.24, 0.26, 0.3], fov: 27 },
-  "wound-press": { from: [0.45, 1.1, 3.0], at: [0.32, 0.5, 0.1], fov: 29 },
-  "wound-call": { from: [0.5, 1.35, 3.7], at: [0.34, 0.74, -0.1], fov: 31 },
-  "wound-glass": { from: [0.35, 1.25, 1.35], at: [0.3, 0.38, 0.36], fov: 24 },
-  "wound-soaked": { from: [0.4, 1.15, 1.75], at: [0.32, 0.42, 0.3], fov: 25 },
+  "wound-press": { from: [-0.95, 1.2, 2.6], at: [0.34, 0.46, 0.22], fov: 28 },
+  "wound-call": { from: [-0.95, 1.4, 3.3], at: [0.36, 0.72, -0.08], fov: 32 },
+  "wound-glass": { from: [-0.42, 1.15, 1.55], at: [0.34, 0.33, 0.25], fov: 23 },
+  "wound-soaked": { from: [-0.5, 1.15, 1.75], at: [0.34, 0.38, 0.25], fov: 25 },
   "wound-pale": { from: [-0.45, 1.5, 3.1], at: [-0.12, 0.42, -0.1], fov: 32 },
-  "wound-band": { from: [0.42, 1.1, 1.45], at: [0.2, 0.37, 0.36], fov: 24 },
+  "wound-band": { from: [0.02, 1.35, 0.62], at: [-0.1, 0.1, -0.42], fov: 29 },
 };
 
 const MAN: Palette = { ...LOOKS.minh, top: ["#8FD0F2", "#3F7FB5"], trim: ["#C9E9FA", "#6FA9D0"], trousers: ["#4B2A46", "#22101F"], shoe: ["#FFF3E6", "#D9A9A0"] };
+/** Another man, in whose arm a piece of glass sticks. */
+const OTHER: Palette = { ...LOOKS.minh, top: ["#FFD27A", "#D9893F"], trim: ["#FFE9B8", "#E0A85C"], trousers: ["#2A6F6C", "#123A40"], shoe: ["#FFF3E6", "#D9A9A0"] };
 /** The same man when much blood is missing. */
 const PALE: Palette = { ...MAN, skin: ["#E6C6AE", "#A9786A"], lips: ["#A98A86", "#7A5C5C"] };
 const WOMAN: Palette = { ...LOOKS.lan, top: ["#FFB13D", "#C9562C"], trim: ["#FFD27A", "#D9893F"], trousers: ["#3C5F8A", "#1E2F55"], shoe: ["#FFF3E6", "#D9A9A0"] };
 
 const EASY: HandPose["bend"] = [0.3, 0.3, 0.36, 0.42, 0.48];
-const FLAT: HandPose["bend"] = [0.15, 0.04, 0.02, 0.04, 0.08];
 const knees = (back = 0): Pick<Pose, "footL" | "footR"> => ({
   footL: { at: [0.14, 0.09, -0.34 - back], toe: [0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [0.16, -0.2, 1] },
   footR: { at: [-0.14, 0.09, -0.34 - back], toe: [-0.05, -0.7, -0.6], sole: [0, 0.65, -0.75], knee: [-0.16, -0.2, 1] },
 });
 
-/** Sitting on the floor against something, the hurt forearm held out at the side of the viewer. */
+/** Sitting on the floor, the hurt forearm laid on the thigh, so that a weight on it finds something firm below. */
 const sitting = (weak = 0): Pose => ({
   hips: [0, 0.13, 0],
-  turn: [0, -0.3, 0],
-  spine: [0, 0.16, 0],
-  chest: [0, 0.1, 0],
-  neck: [-0.05, 0.14 + weak * 0.2, 0],
-  head: [-0.1, 0.22 + weak * 0.25, -0.06],
+  turn: [0, 0.03, 0],
+  spine: [0, 0.35, 0],
+  chest: [0, 0.12, 0],
+  neck: [-0.05, 0.04 + weak * 0.2, 0],
+  head: [-0.1, 0.12 + weak * 0.25, -0.06],
   shoulders: [0.02, 0.02],
-  handL: { at: [0.32, 0.07, 0.14], fingers: [0.5, -0.35, 0.8], palm: [0, -1, -0.1], elbow: [1, 0.1, -0.7], bend: EASY },
-  handR: { at: [-0.29, 0.39, 0.41], fingers: [0.12, -0.12, 1], palm: [0.1, -1, 0], elbow: [-1, -0.5, -0.5], bend: EASY, spread: 0.3 },
-  footL: { at: [0.13, 0.09, 0.86], toe: [0.2, 0.92, 0.3], sole: [0, -0.3, 1], knee: [0.15, 1, 0.2] },
-  footR: { at: [-0.12, 0.09, 0.8], toe: [-0.2, 0.92, 0.3], sole: [0, -0.3, 1], knee: [-0.1, 1, 0.2] },
+  handL: { at: [0.3, 0.07, 0.1], fingers: [0.5, -0.35, 0.8], palm: [0, -1, -0.1], elbow: [1, 0.1, -0.7], bend: EASY },
+  handR: { at: [-0.171, 0.313, 0.42], fingers: [0.145, 0.017, 0.989], palm: [-0.425, -0.902, 0.078], elbow: [0, 0.342, -0.67], bend: EASY, spread: 0.3 },
+  footL: { at: [0.16, 0.09, 0.79], toe: [0.2, 0.92, 0.3], sole: [0, -0.3, 1], knee: [0.3, 1, 0.2] },
+  footR: { at: [-0.2, 0.09, 0.763], toe: [-0.2, 0.92, 0.3], sole: [0, -0.3, 1], knee: [-0.42, 1, 0.2] },
 });
 
-/** Kneeling before him, both hands on the wound, the weight above them. `press` 0: just above it, 1: all the weight. */
-const pressing = (press: number, glance = 0): Pose => {
-  const y = 0.55 - press * 0.075;
-  return {
-    hips: [0, 0.47 + press * 0.01, 0.12],
-    turn: [glance * 0.12, 0.5 + press * 0.08, 0],
-    spine: [0, 0.14, 0],
-    chest: [glance * 0.1, 0.08, 0],
-    neck: [glance * 0.5, -0.1 - Math.abs(glance) * 0.22, 0],
-    head: [glance * 0.7, -0.06 - Math.abs(glance) * 0.3, 0],
-    shoulders: [0.08, 0.08],
-    handL: { at: [0.085, y + 0.035, 0.64], fingers: [-0.88, -0.2, 0.42], palm: [-0.05, -1, -0.1], elbow: [1, 0, -0.35], bend: [0.3, 0.3, 0.32, 0.34, 0.36], spread: 0.4 },
-    handR: { at: [-0.05, y, 0.64], fingers: [0.86, -0.18, 0.48], palm: [0.05, -1, -0.1], elbow: [-1, 0, -0.35], bend: FLAT, spread: 0.4 },
-    ...knees(),
-  };
-};
+/** On the back, the hurt arm laid out to the side of the one who presses, the inner side up. */
+const OUT: HandPose = { at: [-0.02, 0.05, 0.655], fingers: [0.25, -0.05, 0.95], palm: [0.05, 1, 0.05], elbow: [0.5, -0.6, 0.6], bend: EASY, spread: 0.3 };
 
-/** One hand on each side of what stands in the wound. */
-const beside: Pose = {
-  ...pressing(0.7),
-  handL: { at: [0.13, 0.5, 0.5], fingers: [-0.28, -0.42, 0.86], palm: [-0.8, -0.6, 0], elbow: [1, 0.1, -0.35], bend: [0.35, 0.2, 0.22, 0.26, 0.3], spread: 0.3 },
-  handR: { at: [-0.12, 0.5, 0.5], fingers: [0.28, -0.42, 0.86], palm: [0.8, -0.6, 0], elbow: [-1, 0.1, -0.35], bend: [0.35, 0.2, 0.22, 0.26, 0.3], spread: 0.3 },
+/** The hands in the air above the place, before they press. */
+const above = (p: Pose): Pose => {
+  const up = (h: HandPose): HandPose => ({ ...h, at: [h.at[0], h.at[1] + 0.07, h.at[2] - 0.02] });
+  return { ...p, turn: [0, p.turn[1] - 0.14, 0], handL: up(p.handL), handR: up(p.handR) };
 };
-const back: Pose = {
-  ...pressing(0),
-  turn: [0, 0.3, 0],
-  handL: { at: [0.26, 0.6, 0.3], fingers: [-0.3, -0.2, 0.9], palm: [-0.3, -1, 0], elbow: [1, 0, -0.35], bend: EASY },
-  handR: { at: [-0.26, 0.6, 0.3], fingers: [0.3, -0.2, 0.9], palm: [0.3, -1, 0], elbow: [-1, 0, -0.35], bend: EASY },
-};
+/** Turned to somebody at her right while the hands stay where they are. */
+const calls = (p: Pose): Pose => ({ ...p, neck: [-0.3, -0.12, 0], head: [-0.42, -0.14, 0] });
 
-const P = {
+export const P = {
   sits: sitting(0),
   weak: sitting(1),
-  over: pressing(0),
-  press: pressing(1),
-  up: pressing(1, -0.55),
-  /** The same weight on an arm that lies low beside him. */
-  deep: (() => {
-    const p = pressing(1);
-    const sink = (h: HandPose): HandPose => ({ ...h, at: [h.at[0], h.at[1] - 0.2, h.at[2] - 0.02] });
-    return { ...p, turn: [0, 0.72, 0], spine: [0, 0.2, 0], handL: sink(p.handL), handR: sink(p.handR) } as Pose;
-  })(),
-  beside,
-  back,
   afraid: BYSTANDERS.afraid(0),
   afraid2: BYSTANDERS.afraid(1),
   calling: BYSTANDERS.calling(0),
@@ -101,10 +72,38 @@ const P = {
     ...lying,
     footL: { at: [0.98, 0.4, -0.1], toe: [0.25, 0.92, -0.3], sole: [1, 0.1, 0], knee: [0.1, 1, -0.2] },
     footR: { at: [0.98, 0.4, 0.12], toe: [0.25, 0.92, 0.4], sole: [1, 0.1, 0], knee: [0.1, 1, 0.2] },
-    handR: { at: [0.13, 0.2, 0.3], fingers: [0.9, 0.05, 0.1], palm: [0, -1, 0.1], elbow: [-0.3, -0.1, 1], bend: EASY },
+    handR: OUT,
   } as Pose,
-  flat: { ...lying, handR: { at: [0.13, 0.2, 0.3], fingers: [0.9, 0.05, 0.1], palm: [0, -1, 0.1], elbow: [-0.3, -0.1, 1], bend: EASY } } as Pose,
+  flat: { ...lying, handR: OUT } as Pose,
 };
+
+/** The wound lies this far down the forearm, the band this far, from the elbow to the wrist. Between both there is a hand's breadth. */
+const WOUND = 0.76;
+const BAND = 0.26;
+/** What lies on the wound is this high; the hands press on top of it. */
+const CLOTH = 0.062;
+
+/** Kneeling back with both hands on her own knees, so that the arm can be seen. */
+const WAITS: Pose = {
+  hips: [0, 0.42, -0.05],
+  turn: [0, 0.3, 0],
+  spine: [0, 0.18, 0],
+  chest: [0, 0.12, 0],
+  neck: [0, 0.08, 0],
+  head: [0, 0.1, 0],
+  shoulders: [0.03, 0.03],
+  handL: { at: [0.17, 0.33, 0.22], fingers: [-0.1, -0.5, 0.85], palm: [0, -0.9, -0.5], elbow: [1, 0, -0.4], bend: EASY },
+  handR: { at: [-0.17, 0.33, 0.22], fingers: [0.1, -0.5, 0.85], palm: [0, -0.9, -0.5], elbow: [-1, 0, -0.4], bend: EASY },
+  ...knees(0.05),
+};
+
+/** How she is turned to the one who sits: beside his leg, looking at the arm. */
+const KNEELS = -2.18;
+/** And beside the arm of the one who lies, on the side of his hand, so that her fingers point away from the band. */
+const KNEELS_LOW = Math.PI / 2;
+/** Where the second helper kneels, and which way she looks. */
+const TIES = new THREE.Vector3(0.47, 0, -0.44);
+const TIES_TURN = -1.6;
 
 const RED = ["#C2142F", "#7E0C22"] as const;
 /** How many drops can be in the air at once. */
@@ -117,7 +116,16 @@ export class BleedingRoom extends Room implements LessonScene {
   private lan!: Actor;
   private mai!: Actor;
   private man!: Actor;
+  /** The one with the glass in his arm. */
+  private other!: Actor;
   private pale!: Actor;
+  private her!: Record<"over" | "press" | "calls" | "deep" | "beside" | "back" | "ties" | "turns" | "waits", Pose>;
+  /** For each body where on the forearm things lie. */
+  private readonly arms = new Map<Actor, ReturnType<BleedingRoom["arm"]>>();
+  /** Where she kneels: before the arm of the one who sits, and beside the one who lies. */
+  private readonly place = { sits: new THREE.Vector3(), lies: new THREE.Vector3() };
+  private readonly graze = new THREE.Group();
+  private readonly cut: THREE.Mesh;
   private readonly wound = new THREE.Group();
   private readonly towel: THREE.Group;
   private readonly second: THREE.Group;
@@ -131,8 +139,6 @@ export class BleedingRoom extends Room implements LessonScene {
   private readonly drops: THREE.InstancedMesh;
   private readonly seat: THREE.Group;
   private readonly jacket: THREE.Mesh;
-  /** The towel on the arm of the lying man. */
-  private readonly other: THREE.Group;
   private readonly counter = new THREE.Group();
   private readonly fly: Drop[] = Array.from({ length: DROPS }, () => ({ at: new THREE.Vector3(), way: new THREE.Vector3(), alive: false }));
 
@@ -167,17 +173,29 @@ export class BleedingRoom extends Room implements LessonScene {
     this.counter.add(front, top);
     this.put(this.counter, -0.42, 0, -0.25);
     const shard = thingFor("#C9F1F7", "#6FB9CC", light, 0.8);
-    for (const [x, z, r, s] of [[0.95, 0.75, 0.4, 1], [0.72, 0.9, 2.1, 0.7], [1.25, 0.5, 1.2, 0.8]]) {
+    for (const [x, z, r, s] of [[-0.06, 1.12, 0.4, 1], [0.2, 1.28, 2.1, 0.7], [-0.24, 1.36, 1.2, 0.8]]) {
       const piece = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * s, 0.075 * s, 0.006, 3), shard);
       piece.rotation.y = r;
       this.put(piece, x, 0.004, z);
     }
 
-    const cut = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12).scale(0.034, 0.006, 0.011), red);
-    this.wound.add(cut);
-    this.towel = foldedTowel(light, 0.17, 0.12);
-    this.second = foldedTowel(light, 0.15, 0.11);
-    this.stain = new THREE.Mesh(blot(0.05, 0.036, 1.7), thingFor(RED[0], RED[1], light));
+    this.cut = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12).scale(0.03, 0.006, 0.01), red);
+    // A graze is no cut: a rough red patch with a few small drops.
+    const rough = thingFor("#E2674F", "#A33B36", light);
+    for (const [x, z, a, r] of [[0, 0, 0.02, 0.3], [-0.021, 0.006, 0.012, 1.1], [0.02, -0.007, 0.013, 2.4], [0.006, 0.012, 0.01, 3.2]]) {
+      const patch = new THREE.Mesh(blot(a, a * 0.55, r), rough);
+      patch.position.set(x, -0.0035, z);
+      this.graze.add(patch);
+    }
+    for (const [x, z] of [[-0.014, 0.002], [0.004, -0.004], [0.018, 0.004], [0.008, 0.011]]) {
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(0.0026, 10, 8), red);
+      bead.position.set(x, 0.0008, z);
+      this.graze.add(bead);
+    }
+    this.wound.add(this.cut, this.graze);
+    this.towel = foldedTowel(light, 0.105, 0.12);
+    this.second = foldedTowel(light, 0.1, 0.112);
+    this.stain = new THREE.Mesh(blot(0.036, 0.034, 1.7), thingFor(RED[0], RED[1], light));
     this.glass = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.03, 0.13, 3).scale(1, 1, 0.3), shard);
     this.glass.position.set(0, 0.055, 0);
     this.glass.rotation.set(0.12, 0.3, -0.2);
@@ -198,64 +216,121 @@ export class BleedingRoom extends Room implements LessonScene {
     this.drops = this.put(new THREE.InstancedMesh(new THREE.SphereGeometry(0.0052, 10, 8), thingFor(RED[0], RED[1], light), DROPS), 0, 0, 0);
     this.drops.frustumCulled = false;
     this.seat = this.put(stool(light), 0.98, 0, 0);
-    this.jacket = this.put(new THREE.Mesh(draped(0.6, 0.3, 0.245), thingFor("#FF5B5C", "#B3173E", light)), -0.2, 0, 0.12);
+    this.jacket = this.put(new THREE.Mesh(draped(0.56, 0.24, 0.245), thingFor("#FF5B5C", "#B3173E", light)), -0.42, 0, 0.12);
     (this.jacket.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
-    this.other = this.put(foldedTowel(light, 0.16, 0.12), -0.25, 0.235, -0.165);
   }
 
   async load() {
-    const [lan, mai, man, pale] = await Promise.all([this.join("lan", LOOKS.lan), this.join("mai", WOMAN), this.join("minh", MAN), this.join("minh", PALE)]);
-    this.lan = new Actor(lan, P.press);
-    this.mai = new Actor(mai, P.afraid);
+    const [lan, mai, man, other, pale] = await Promise.all([this.join("lan", LOOKS.lan), this.join("mai", WOMAN), this.join("minh", MAN), this.join("nam", OTHER), this.join("minh", PALE)]);
     this.man = new Actor(man, P.sits);
+    this.other = new Actor(other, P.sits);
     this.pale = new Actor(pale, P.low);
-    const arm = this.arm(man);
-    man.bones[bone("lowerR")].add(this.wound, this.band);
-    // The wound lies in the middle of the forearm, on the side that looks up; the band above it, towards the elbow.
+    for (const p of [man, other]) {
+      p.mesh.position.set(0, 0, 0.1);
+      p.mesh.rotation.y = Math.PI / 2;
+    }
+    // He lies with the head to the right, so that the hurt arm is on the side where she kneels.
+    pale.mesh.position.set(-0.1, 0, 0.12);
+    pale.mesh.rotation.y = Math.PI;
+    for (const who of [this.man, this.other]) this.arms.set(who, this.arm(who, new THREE.Vector3(0, 1, 0.45)));
+    this.arms.set(this.pale, this.arm(this.pale, new THREE.Vector3(0, 1, 0.12)));
+
+    // Her hands are laid onto the wounds as they really are: the same straight arms as on a chest, at another height.
+    const sits = this.arms.get(this.man)!.world;
+    const lies = this.arms.get(this.pale)!.world;
+    const press = pressing(0.5, sits.y + CLOTH + 0.0275);
+    const deep = pressing(0.5, lies.y + CLOTH + 0.0275);
+    this.place.sits.copy(sits);
+    this.place.lies.copy(lies);
+    this.her = { over: above(press), press, calls: calls(press), deep, beside: this.around(lan, press), back: { ...above(above(press)), neck: [0, -0.1, 0] }, ties: this.tying(mai, 0), turns: this.tying(mai, 1), waits: WAITS };
+    this.lan = new Actor(lan, press);
+    this.mai = new Actor(mai, P.afraid);
+    this.set("wounds", true);
+    this.tick(0);
+  }
+
+  /** Where on the forearm of somebody things lie, measured on him as he sits or lies. `sight` is the side that looks up. */
+  private arm(who: Actor, sight: THREE.Vector3) {
+    const { mesh, bones } = who.person;
+    who.tick(1);
+    mesh.updateMatrixWorld(true);
+    const elbow = bones[bone("lowerR")];
+    const a = elbow.getWorldPosition(new THREE.Vector3());
+    const b = bones[bone("handR")].getWorldPosition(new THREE.Vector3());
+    const along = b.clone().sub(a).normalize();
+    const up = sight.clone().addScaledVector(along, -sight.dot(along)).normalize();
+    const inside = elbow.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const local = (at: THREE.Vector3) => elbow.worldToLocal(at.clone());
+    const basis = (x: THREE.Vector3, y: THREE.Vector3) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))).premultiply(inside);
+    const world = a.clone().lerp(b, WOUND).addScaledVector(up, 0.034);
+    const ring = a.clone().lerp(b, BAND);
+    return { world, ring, along, wound: local(world), turn: basis(along, up), band: local(ring), around: basis(up.clone().cross(along).negate(), along) };
+  }
+
+  /** One hand on each side of what stands in the wound, close to its edges, pushing them towards it. */
+  private around(lan: Person, press: Pose): Pose {
+    const { along } = this.arms.get(this.other)!;
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -KNEELS);
+    const way = along.clone().applyQuaternion(turn).setY(0).normalize();
+    const y = press.handR.at[1] - 0.026;
+    // Across the arm, away from her.
+    const over = new THREE.Vector3(-way.z, 0, way.x).multiplyScalar(way.x < 0 ? -1 : 1);
+    const hand = (side: 1 | -1, own: HandPose): HandPose => {
+      // One hand towards his wrist and one towards his elbow, each with its inner edge close to the wound.
+      const s = side * (way.x < 0 ? -1 : 1);
+      const at = way.clone().multiplyScalar(0.078 * s).addScaledVector(over, -0.075);
+      const f = over.clone().addScaledVector(way, 0.18 * s);
+      return { ...own, at: [at.x, y, at.z], fingers: [f.x, -0.14, f.z], palm: [way.x * -0.45 * s, -1, way.z * -0.45 * s - 0.12], bend: [0.1, 0.24, 0.26, 0.28, 0.3], spread: 0.1 };
+    };
+    return { ...press, turn: [0, press.turn[1] + 0.02, 0], handL: hand(1, press.handL), handR: hand(-1, press.handR) };
+  }
+
+  /** The second helper at the arm of the lying man: she ties the band, and then turns the stick. */
+  private tying(mai: Person, turned: 0 | 1): Pose {
+    const { ring } = this.arms.get(this.pale)!;
+    mai.mesh.position.copy(TIES);
+    mai.mesh.rotation.y = TIES_TURN;
+    mai.mesh.updateMatrixWorld(true);
+    const at = mai.mesh.worldToLocal(ring.clone());
+    const side = turned ? 0.055 : 0.075;
+    return {
+      hips: [0, 0.42, 0],
+      turn: [0, 0.72, 0],
+      spine: [0, 0.24, 0],
+      chest: [0, 0.16, 0],
+      neck: [0, 0, 0],
+      head: [0, 0.04, 0],
+      shoulders: [0.05, 0.05],
+      handL: { at: [at.x + side, at.y + 0.115, at.z - 0.085], fingers: [-0.35, -0.55, 0.75], palm: [-0.75, -0.5, -0.4], elbow: [1, 0.3, -0.3], bend: [0.45, 0.55, 0.6, 0.65, 0.7] },
+      handR: { at: [at.x - side, at.y + 0.115 + turned * 0.02, at.z - 0.085], fingers: [0.35, -0.55, 0.75], palm: [0.75, -0.5, -0.4], elbow: [-1, 0.3, -0.3], bend: [0.45, 0.55, 0.6, 0.65, 0.7] },
+      ...knees(),
+    };
+  }
+
+  /** The things on the wound go to the arm that is seen. */
+  private onto(who: Actor) {
+    const arm = this.arms.get(who)!;
+    who.person.bones[bone("lowerR")].add(this.wound, this.band);
     this.wound.position.copy(arm.wound);
     this.wound.quaternion.copy(arm.turn);
     this.band.position.copy(arm.band);
     this.band.quaternion.copy(arm.around);
     for (const o of [this.wound, this.band]) o.traverse((m) => m.layers.enable(1));
-    this.set("wounds", true);
-    this.tick(0);
-  }
-
-  /** Where on the forearm things lie, measured on the man as he sits. */
-  private arm(man: Person) {
-    const seat = man.mesh;
-    seat.position.set(0, 0, 0.1);
-    seat.rotation.y = Math.PI / 2;
-    this.man.tick(1);
-    seat.updateMatrixWorld(true);
-    const elbow = man.bones[bone("lowerR")];
-    const a = elbow.getWorldPosition(new THREE.Vector3());
-    const b = man.bones[bone("handR")].getWorldPosition(new THREE.Vector3());
-    const along = b.clone().sub(a).normalize();
-    const up = new THREE.Vector3(0, 1, 0.55).normalize();
-    up.addScaledVector(along, -up.dot(along)).normalize();
-    const inside = elbow.getWorldQuaternion(new THREE.Quaternion()).invert();
-    const local = (at: THREE.Vector3) => elbow.worldToLocal(at.clone());
-    const basis = (x: THREE.Vector3, y: THREE.Vector3) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))).premultiply(inside);
-    return {
-      wound: local(a.clone().lerp(b, 0.6).addScaledVector(up, 0.036)),
-      turn: basis(along, up),
-      band: local(a.clone().lerp(b, 0.2)),
-      around: basis(up.clone().cross(along).negate(), along),
-    };
   }
 
   protected set(picture: string, atOnce: boolean) {
     const m = picture as Picture;
-    const lies = m === "wound-pale";
+    const lies = m === "wound-pale" || m === "wound-band";
     this.lies = lies;
     this.holding = false;
     this.held = 0;
     this.step = 0;
     this.turned = 0;
-    this.covered = this.raised = false;
+    // What was right one step before has been done: he lies, covered, with his legs up.
+    this.covered = this.raised = m === "wound-band";
+    this.onto(lies ? this.pale : m === "wound-glass" ? this.other : this.man);
     this.kind = m === "wounds" ? "drops" : "pool";
-    this.flowTo = m === "wound-band" ? 0.9 : m === "wound-press" ? 0.8 : m === "wounds" ? 0.3 : 0;
+    this.flowTo = m === "wound-press" ? 0.8 : m === "wounds" ? 0.3 : 0;
     this.wideTo = m === "wounds" || m === "wound-glass" ? 0 : m === "wound-band" ? 0.9 : 0.6;
     this.soakedTo = m === "wound-soaked" || m === "wound-band" ? 1 : lies ? 0.6 : 0;
     if (atOnce) {
@@ -264,10 +339,12 @@ export class BleedingRoom extends Room implements LessonScene {
       this.soaked = this.soakedTo;
       for (const d of this.fly) d.alive = false;
     }
-    this.lan.to(m === "wound-press" ? P.over : m === "wound-call" ? P.up : m === "wound-glass" ? P.back : lies ? P.deep : P.press, m === "wound-press" ? P.press : undefined, atOnce);
-    this.mai.to(P.afraid, P.afraid2, atOnce);
-    this.pale.to(P.flat, undefined, atOnce);
-    this.man.to(m === "wound-band" || m === "wound-soaked" ? P.weak : P.sits, undefined, atOnce);
+    const h = this.her;
+    this.lan.to(m === "wound-press" ? h.over : m === "wound-call" ? h.calls : m === "wound-glass" ? h.back : lies ? h.deep : h.press, m === "wound-press" ? h.press : undefined, atOnce);
+    if (m === "wound-band") this.mai.to(h.waits, h.waits, atOnce);
+    else this.mai.to(P.afraid, P.afraid2, atOnce);
+    this.pale.to(m === "wound-band" ? P.low : P.flat, undefined, atOnce);
+    this.man.to(m === "wound-soaked" ? P.weak : P.sits, undefined, atOnce);
   }
 
   states() {
@@ -316,7 +393,7 @@ export class BleedingRoom extends Room implements LessonScene {
   picked(i: number) {
     const m = this.picture as Picture;
     if (m === "wound-call" && i === 0) this.mai.to(P.calling, P.calling2);
-    if (m === "wound-glass" && i === 0) this.lan.to(P.beside);
+    if (m === "wound-glass" && i === 0) this.lan.to(this.her.beside);
     if (m === "wound-soaked" && i === 0) this.step = 1;
     if (m === "wound-pale" && i === 0) {
       this.pale.to(P.low);
@@ -325,8 +402,11 @@ export class BleedingRoom extends Room implements LessonScene {
     if (m === "wound-pale" && i === 1) this.covered = true;
     if (m !== "wound-band") return;
     this.step = Math.max(this.step, i + 1);
+    // She ties and turns; once the stick is fixed and the time is written, her hands leave the arm.
+    if (i < 3) this.mai.to(this.her.ties, this.her.turns);
+    else this.mai.to(this.her.waits);
     // Only the turning stops the blood.
-    if (i === 2) this.flowTo = 0;
+    if (i === 2) this.wideTo = this.wide;
   }
 
   tick(dt: number, still = false) {
@@ -347,37 +427,29 @@ export class BleedingRoom extends Room implements LessonScene {
     this.soaked += (this.soakedTo - this.soaked) * ease(1.2);
     this.turned += ((this.step >= 3 ? 1 : 0) - this.turned) * ease(1.6);
 
-    const seated = this.man.person.mesh;
-    const low = this.pale.person.mesh;
-    seated.visible = this.counter.visible = !this.lies;
-    low.visible = this.lies;
-    this.man.tick(dt);
-    if (this.lies) {
-      // He lies with the head to the right, so that the hurt arm is on the side where she kneels.
-      low.rotation.y = Math.PI;
-      low.position.set(-0.1, 0, 0.12);
-      this.pale.tick(dt);
-    }
+    const glass = m === "wound-glass";
+    this.man.person.mesh.visible = !this.lies && !glass;
+    this.other.person.mesh.visible = glass;
+    this.counter.visible = !this.lies;
+    this.pale.person.mesh.visible = this.lies;
+    (this.lies ? this.pale : glass ? this.other : this.man).tick(dt);
 
     const lan = this.lan.person.mesh;
-    const alone = m === "wounds" || m === "wound-band";
-    lan.visible = !alone;
-    if (this.lies) {
-      lan.position.set(-0.13, 0, -0.78);
-      lan.rotation.y = 0;
-    } else {
-      lan.position.set(0.97, 0, 0.4);
-      lan.rotation.y = -Math.PI / 2;
-    }
+    lan.visible = m !== "wounds";
+    // The heel of her hand lies three centimetres to her right of the middle.
+    lan.rotation.y = this.lies ? KNEELS_LOW : KNEELS;
+    lan.position.set(0.03, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), lan.rotation.y).add(this.lies ? this.place.lies : this.place.sits).setY(0);
     const tremble = still ? 0 : Math.sin(this.clock * 2.1) * 0.03;
     this.lan.tick(dt, m === "wound-press" ? Math.min(1, this.held + (this.held > 0.9 ? tremble : 0)) : 0);
 
     const mai = this.mai.person.mesh;
+    const ties = m === "wound-band";
     mai.visible = m === "wound-call" || this.lies;
-    if (this.lies) mai.position.set(-1.5, 0, -0.55);
+    if (ties) mai.position.copy(TIES);
+    else if (this.lies) mai.position.set(-1.5, 0, -0.55);
     else mai.position.set(0.28, 0, -0.95);
-    mai.rotation.y = this.lies ? 0.9 : 0.12;
-    if (mai.visible) this.mai.tick(dt, still ? 0.4 : 0.5 + 0.5 * Math.sin(this.clock * 1.9));
+    mai.rotation.y = ties ? TIES_TURN : this.lies ? 0.9 : 0.12;
+    if (mai.visible) this.mai.tick(dt, ties ? (this.step >= 3 && this.turned < 0.97 && !still ? 0.5 + 0.5 * Math.sin(this.clock * 9) : 0) : still ? 0.4 : 0.5 + 0.5 * Math.sin(this.clock * 1.9));
 
     this.dress(m);
     this.bleed(dt, still);
@@ -386,15 +458,17 @@ export class BleedingRoom extends Room implements LessonScene {
 
   /** What lies on the wound and around the arm. */
   private dress(m: Picture) {
+    const graze = m === "wounds" && this.kind === "drops";
     const pressed = m !== "wounds" && m !== "wound-glass";
     const towel = pressed && !(m === "wound-press" && this.held < 0.04);
-    this.wound.visible = !this.lies;
+    this.graze.visible = graze;
+    this.cut.visible = !graze;
     this.towel.visible = towel || (m === "wounds" && this.kind === "pool");
     this.towel.position.y = 0.006 + (m === "wound-press" ? (1 - this.held) * 0.05 : 0);
-    this.second.visible = m === "wound-soaked" && this.step > 0;
+    this.second.visible = (m === "wound-soaked" && this.step > 0) || this.lies;
     this.second.position.y = 0.042;
-    this.stain.visible = this.towel.visible && !this.second.visible && this.soaked > 0.03;
-    this.stain.position.y = this.towel.position.y + 0.0375;
+    this.stain.visible = this.towel.visible && this.soaked > 0.03 && (!this.second.visible || m === "wound-band");
+    this.stain.position.y = (m === "wound-band" ? this.second.position.y : this.towel.position.y) + 0.0375;
     this.stain.scale.set(0.3 + this.soaked * 1.05, 1, 0.3 + this.soaked * 1.05);
     this.glass.visible = m === "wound-glass";
     this.band.visible = m === "wound-band" && this.step > 0;
@@ -402,12 +476,13 @@ export class BleedingRoom extends Room implements LessonScene {
     this.stick.rotation.z = Math.PI / 2 + this.turned * Math.PI * 3;
     this.tied.visible = this.step > 3;
     this.tag.visible = this.step > 4;
-    this.other.visible = this.lies;
     this.seat.visible = this.lies && this.raised;
     this.seat.position.set(-1.08, 0, 0.12);
     this.jacket.visible = this.lies && this.covered;
-    this.pool.visible = !this.lies && this.wide > 0.02;
+    this.pool.visible = m !== "wound-glass" && m !== "wound-pale" && this.wide > 0.02;
     this.pool.scale.set(this.wide, 1, this.wide);
+    const under = this.lies ? this.place.lies : this.place.sits;
+    this.pool.position.set(under.x + (this.lies ? 0 : 0.06), 0.003, under.z + (this.lies ? -0.02 : 0.2));
   }
 
   /** The blood that leaves the wound: single drops, a stream, or spurts in time with the heart. */

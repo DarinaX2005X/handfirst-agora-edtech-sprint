@@ -17,7 +17,7 @@ export function pressing(down: number, top = 0.25, glance = 0): Pose {
   const y = top - down * 0.055;
   const dip = down * 0.05;
   // Straight arms are as long as they are: for something low she comes down and leans further over it.
-  const low = Math.min(1.3, Math.max(-0.3, (0.25 - top) / 0.114));
+  const low = Math.min(1.3, Math.max(-1.3, (0.25 - top) / 0.114));
   return {
     hips: [0, 0.459 - low * 0.041 - down * (0.0105 - low * 0.0045), -0.331 - low * 0.052 - down * 0.012],
     // The left hand lies on top, so the left shoulder is a little higher; that keeps both elbows straight.
