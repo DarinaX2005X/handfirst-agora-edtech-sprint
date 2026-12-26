@@ -170,7 +170,7 @@ const vi: TeamWords = {
     list: [
       { what: "Không ai ngưng tay", why: "Ép tim rất mau mỏi, và tay yếu đi trước khi mình nhận ra. Vì vậy cứ một tới hai phút thì đổi người, gần như không để hở." },
       { what: "Mỗi người một việc", why: "La với tất cả mọi người thì không ai nghe. Hãy gọi tên một người, giao đúng một việc, và để người đó lặp lại." },
-      { what: "Vẫn ép trong lúc dán miếng dán", why: "Một người ép tiếp trong khi người kia dán. Tay chỉ rời ngực lúc máy đang phân tích nhịp tim và lúc sốc điện." },
+      { what: "Vừa dán vừa ép", why: "Một người ép tiếp trong khi người kia dán. Tay chỉ rời ngực lúc máy đang phân tích nhịp tim và lúc sốc điện." },
     ],
   },
 
@@ -202,9 +202,9 @@ const vi: TeamWords = {
     push: "ép tim",
     next: "vào thay",
     call: "gọi cấp cứu",
-    fetch: "đi lấy máy sốc tim",
-    door: "ra mở cửa",
-    watch: "canh nhịp ép",
+    fetch: "máy sốc tim",
+    door: "mở cửa",
+    watch: "canh nhịp",
     room: "giữ chỗ trống",
   },
 
