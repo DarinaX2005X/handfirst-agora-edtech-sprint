@@ -7,12 +7,10 @@ import type { Recording } from "@/practice/types";
 import { Board } from "@/ui/Board";
 import { ExamplePicture } from "@/ui/ExamplePicture";
 import { useWords } from "@/words";
-import { useSay } from "@/words/say";
 import styles from "./Camera.module.css";
 
 export function Camera() {
   const t = useWords().camera;
-  const say = useSay();
   const [example, setExample] = useState<Recording | null>(null);
   useEffect(() => {
     loadExample("compressions").then(setExample, (e) => console.error(e));
@@ -33,10 +31,8 @@ export function Camera() {
           <p>{t.privateLine}</p>
         </li>
         <li>
-          <h3>{t.blind}</h3>
-          <p>
-            {say.notMeasured.depth}. {say.notMeasured.release}. {say.notMeasured["place-on-chest"]}. {t.miss}
-          </p>
+          <h3>{t.yours}</h3>
+          <p>{t.yoursLine}</p>
         </li>
       </ul>
     </section>

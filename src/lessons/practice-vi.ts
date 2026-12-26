@@ -115,7 +115,7 @@ export const sayVi: Same<typeof say> = {
   ask: {
     "pulled-up": "Lần nào bạn cũng giật vào trong và lên trên, ngắn và dứt khoát chứ?",
     "swung-through": "Cái nào bạn cũng vung từ vai và vỗ trúng giữa gối chứ?",
-    leaned: "Camera không thấy được bạn đè mạnh cỡ nào. Bạn có dồn sức nặng của người lên đó suốt không?",
+    leaned: "Bạn có dồn sức nặng của người lên đó suốt không?",
   },
   answer: { yes: "Có", partly: "Có lần chưa được", no: "Không" },
   unit: { "per-minute": "lần mỗi phút", times: "", seconds: "giây", share: "%", degrees: "°", "metres-per-second": "m/s" },

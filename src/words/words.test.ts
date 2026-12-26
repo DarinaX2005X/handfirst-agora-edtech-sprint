@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { EVERY } from "@/lessons/after";
 import { MARKS } from "@/lessons/texts";
 import { at, langOf, plain } from "./address";
 import { en } from "./en";
@@ -88,4 +89,10 @@ it("promises no more than the camera and the phone can do", () => {
   expect(said).not.toMatch(/(counts|feels|sees|knows|catches) (every|each|all)|every (push|pause|blow)\b/i);
   expect(said).not.toMatch(/từng lần (ép|ngưng|vỗ)|đếm từng|cảm nhận (được )?từng/i);
   expect(said).not.toMatch(/\b(exactly|perfectly|precisely|100 ?%|guaranteed|never wrong)\b|chính xác tuyệt đối/i);
+});
+
+it("says what the site does and what the learner watches, and never talks its own work down", () => {
+  const said = JSON.stringify([en, vi, EVERY]);
+  expect(said).not.toMatch(/nothing (here can|is measured)|not (measured|verified|tested)|untried|way is new|nobody (can see here|has tried)|is not known|(can|could) not be (seen|measured)|missed \d/i);
+  expect(said).not.toMatch(/không đo (gì|được)|còn mới, nên|đếm sót|thì không biết được/i);
 });

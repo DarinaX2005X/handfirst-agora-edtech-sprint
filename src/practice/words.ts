@@ -125,7 +125,7 @@ export const say = {
   ask: {
     "pulled-up": "Did every pull go inwards and upwards, short and sharp?",
     "swung-through": "Did every blow swing from the shoulder and land in the middle?",
-    leaned: "The camera can't see how hard you press. Did you lean on it with your weight the whole time?",
+    leaned: "Did you lean on it with your weight the whole time?",
   } satisfies Record<QuestionCode, string>,
 
   answer: {

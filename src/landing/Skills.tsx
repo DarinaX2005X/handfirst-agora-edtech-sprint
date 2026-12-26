@@ -124,8 +124,8 @@ export function Skills() {
                 <dd>{now.checks}</dd>
               </div>
               <div>
-                <dt>{t.cannot}</dt>
-                <dd>{now.cannot}</dd>
+                <dt>{t.yours}</dt>
+                <dd>{now.yours}</dd>
               </div>
             </>
           )}

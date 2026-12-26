@@ -25,7 +25,7 @@ const PUSHES: PracticeId[] = ["compressions", "child-compressions", "baby-compre
 
 const COUNT: Record<"push" | "blow", Lines> = {
   push: {
-    good: text("{n} pushes were counted. The real number can be a little higher.", "Đếm được {n} lần ép. Con số thật có thể cao hơn một chút."),
+    good: text("{n} pushes were counted.", "Đếm được {n} lần ép."),
     unsure: text("Not one push was counted. Your face, your shoulders and your hands should all be in the picture, and then press straight down.", "Chưa đếm được lần ép nào. Phải thấy cả mặt, vai và bàn tay trong khung hình, rồi ép thẳng xuống."),
   },
   blow: {
@@ -44,49 +44,49 @@ const LINES: Record<Exclude<FindingId, "count" | "hands" | "sharp">, Lines> = {
     good: said("{n} pushes a minute. That is inside the range of 100 to 120.", "{n} lần mỗi phút. Vậy là nằm trong khoảng 100 tới 120.", "rcuk-bls"),
     low: said("{n} pushes a minute is too slow. Go faster, almost two a second.", "{n} lần mỗi phút là chậm quá. Ép nhanh hơn, gần hai lần mỗi giây.", "rcuk-bls"),
     high: said("{n} pushes a minute is too fast. Slow down, so that the chest has time to come up.", "{n} lần mỗi phút là nhanh quá. Chậm lại để ngực kịp nở lên.", "rcuk-bls"),
-    unsure: text("The speed could not be measured. Push at least ten times in a row.", "Chưa đo được tốc độ. Hãy ép liên tục ít nhất mười lần."),
+    unsure: text("Push at least ten times in a row, then you see your speed here.", "Hãy ép liên tục ít nhất mười lần, rồi ở đây bạn sẽ thấy tốc độ của mình."),
   },
   "in-rhythm": {
     good: text("You kept the right speed for {n} percent of the time.", "Bạn giữ đúng tốc độ được {n} phần trăm thời gian."),
     low: text("Only {n} percent of the pushes had the right speed. Count aloud to thirty and begin again, that keeps you steady.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ. Đếm to tới ba mươi rồi đếm lại, vậy sẽ đều hơn."),
-    unsure: text("It could not be seen how steady you were.", "Chưa thấy rõ bạn ép có đều hay không."),
+    unsure: text("Go on for longer, then you see here how steady you were.", "Ép lâu hơn chút nữa, rồi ở đây bạn sẽ thấy mình ép có đều không."),
   },
   "longest-pause": {
     good: said("Your longest pause was {n} seconds. The shorter, the better.", "Lần ngưng lâu nhất của bạn là {n} giây. Càng ngắn càng tốt.", "rcuk-bls"),
     none: text("You did not stop once.", "Bạn không ngưng lần nào."),
     high: said("Your hands rested for {n} seconds, and nothing here asks for a pause. Without breaths and without a machine the pushing never stops.", "Tay bạn nghỉ tới {n} giây, mà bài này không có lúc nào phải ngưng. Không thổi ngạt, không có máy sốc tim thì cứ ép liên tục.", "rcuk-bls", "rcuk-children"),
-    unsure: text("The pauses could not be measured.", "Chưa đo được các lần ngưng."),
+    unsure: text("Go on for longer, then you see your pauses here.", "Ép lâu hơn chút nữa, rồi ở đây bạn sẽ thấy những lần mình ngưng."),
   },
   "straight-arms": {
     good: text("For most of the pushes your elbows were straight, so your weight could do the work.", "Hầu hết các lần ép khuỷu tay bạn đều thẳng, nên bạn ép được bằng sức nặng của người."),
     low: said("Your elbows were bent. Straighten them and bring your shoulders right above your hands.", "Khuỷu tay bạn bị cong. Duỗi thẳng khuỷu tay và đưa vai lên ngay phía trên bàn tay.", "rcuk-bls"),
-    unsure: text("It could not be seen whether your arms were straight. That works only from the front, so look straight at the camera.", "Chưa thấy rõ tay bạn có thẳng hay không. Chỉ nhìn từ phía trước mới thấy được, nên hãy nhìn thẳng vào camera."),
+    unsure: text("Look straight at the camera, then you see here whether your arms were straight.", "Hãy quay thẳng mặt vào camera, rồi ở đây bạn sẽ thấy tay mình có thẳng không."),
   },
   swung: {
     good: text("{n} blows came with a real swing.", "{n} cái vỗ có vung tay đàng hoàng."),
     low: said("Only {n} blows had a real swing. A pat does nothing, so take the whole arm back and hit firmly.", "Chỉ có {n} cái là vung tay thật. Vỗ nhẹ không ăn thua, hãy vung cả cánh tay ra sau rồi vỗ mạnh.", "brc-choking"),
     one: said("Only one blow had a real swing. A pat does nothing, so take the whole arm back and hit firmly.", "Chỉ có một cái là vung tay thật. Vỗ nhẹ không ăn thua, hãy vung cả cánh tay ra sau rồi vỗ mạnh.", "brc-choking"),
     none: said("All of these were pats. Take the whole arm back and hit firmly.", "Mấy cái này đều là vỗ nhẹ. Hãy vung cả cánh tay ra sau rồi vỗ mạnh.", "brc-choking"),
-    unsure: text("The swing could not be seen.", "Chưa thấy rõ bạn vung tay thế nào."),
+    unsure: text("Sit so that the whole arm is in the picture, then you see your swing here.", "Ngồi sao cho cả cánh tay nằm trong khung hình, rồi ở đây bạn sẽ thấy mình vung tay ra sao."),
   },
 
   "held-time": {
     good: said("Your hands stayed on the place for {n} seconds. With a real person you go on pressing until the crew takes over.", "Tay bạn ở đúng chỗ được {n} giây. Với người thật thì phải đè tới khi xe cấp cứu tới thay.", "brc-bleeding"),
     low: said("Your hands stayed there for {n} of {goal} seconds. Lean over your hands, then your weight presses and your arms tire later.", "Tay bạn ở đó được {n} trên {goal} giây. Chồm người lên trên tay, sức nặng sẽ đè giúp và tay lâu mỏi hơn.", "acs-bleeding"),
-    unsure: text("Your hands could not be seen on the towel. Lay both of them on it, inside the mark.", "Chưa thấy tay bạn trên khăn. Đặt cả hai tay lên đó, ngay chỗ đánh dấu."),
+    unsure: text("The camera has not found your hands on the towel yet. Lay both of them on it, inside the mark.", "Camera chưa thấy tay bạn trên khăn. Đặt cả hai tay lên đó, ngay chỗ đánh dấu."),
   },
   lifted: {
     good: text("Your hands did not leave the place once.", "Tay bạn không rời chỗ đó lần nào."),
     high: said("Your hands left the place {n} times. A real wound may begin to bleed again each time.", "Tay bạn rời chỗ đó {n} lần. Vết thương thật thì mỗi lần như vậy máu có thể chảy lại.", "skds-parents", "icrc-first-aid"),
     one: said("Your hands left the place once. A real wound may begin to bleed again in such a moment.", "Tay bạn rời chỗ đó một lần. Vết thương thật thì ngay lúc đó máu có thể chảy lại.", "skds-parents", "icrc-first-aid"),
-    unsure: text("It could not be seen whether your hands left the place.", "Chưa thấy rõ tay bạn có rời chỗ đó hay không."),
+    unsure: text("Keep both hands inside the mark, then you see here whether they left it.", "Giữ cả hai tay trong chỗ đánh dấu, rồi ở đây bạn sẽ thấy tay có rời ra lần nào không."),
   },
 
   "pad-places": {
     good: said("Both pads are where they belong: below the right collarbone and on the left side below the armpit.", "Hai miếng dán nằm đúng chỗ: dưới xương đòn phải và bên sườn trái, dưới nách.", "rcuk-bls"),
     low: said("{n} of 2 pads were put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán {n} trên 2 miếng. Một miếng dưới xương đòn phải, miếng kia bên sườn trái, dưới nách.", "rcuk-bls"),
     one: said("Only one of the two pads was put down. One goes below the right collarbone, the other on the left side below the armpit.", "Mới dán một trong hai miếng. Một miếng dưới xương đòn phải, miếng kia bên sườn trái, dưới nách.", "rcuk-bls"),
-    unsure: said("You put both pads down, but the camera did not see exactly where. Check it yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng, nhưng camera chưa thấy rõ dán ở đâu. Tự kiểm lại: dưới xương đòn phải, và bên sườn trái, dưới nách.", "rcuk-bls"),
+    unsure: said("You put both pads down. Look at their places yourself: below the right collarbone, and on the left side below the armpit.", "Bạn đã dán đủ hai miếng. Bạn tự nhìn lại chỗ dán: dưới xương đòn phải, và bên sườn trái, dưới nách.", "rcuk-bls"),
   },
   "time-to-shock": {
     good: said("{n} seconds lay between your last push and the shock. If you are two, one goes on pushing while the other puts the pads on.", "Từ lần ép cuối tới lúc sốc là {n} giây. Nếu có hai người thì một người dán, người kia vẫn ép.", "rcuk-bls"),
@@ -109,10 +109,10 @@ const LINES: Record<Exclude<FindingId, "count" | "hands" | "sharp">, Lines> = {
 const HANDS = {
   one: said("You pushed with one hand. For a small child that is right, as long as the chest goes down by a third.", "Bạn ép bằng một tay. Với trẻ nhỏ vậy là đúng, miễn là ngực lún được một phần ba.", "rcuk-children"),
   two: said("You pushed with both hands. That is right for any child over one year.", "Bạn ép bằng hai tay. Với trẻ trên một tuổi vậy là đúng.", "rcuk-children"),
-  hidden: text("It could not be seen whether one hand or two were at work.", "Chưa thấy rõ bạn ép bằng một tay hay hai tay."),
+  hidden: said("One hand or two are both right for a child, as long as the chest goes down by a third.", "Với trẻ thì ép một tay hay hai tay đều được, miễn là ngực lún được một phần ba.", "rcuk-children"),
   held: text("Both hands were on the towel.", "Cả hai tay đều đặt trên khăn."),
   alone: said("One hand was on the towel and the other somewhere else. Press with both.", "Một tay đặt trên khăn, tay kia ở chỗ khác. Hãy đè bằng cả hai tay.", "acs-bleeding"),
-  noHands: text("It could not be seen whether both hands were on the towel.", "Chưa thấy rõ cả hai tay bạn có đặt trên khăn hay không."),
+  noHands: text("Look down for a moment: both hands belong on the towel.", "Bạn nhìn xuống một chút: cả hai tay đều phải đặt trên khăn."),
 };
 
 const fill = (line: Line, finding: Pick<Finding, "value" | "goal" | "unit">): Line => {
@@ -167,11 +167,11 @@ function order(result: PracticeResult): FindingId[] {
   return ["rate", ...ids.filter((id) => id !== "rate")];
 }
 
-/** When nothing has to be changed. Praise only for what was seen, and at once what nobody can see here. */
+/** When nothing has to be changed. Praise only for what was seen, and at once what the learner watches. */
 const WELL: Record<PracticeId, Text> = {
-  compressions: text("The right speed, and no long pause. Nobody can see here how deep you pushed: on an adult it has to be 5 to 6 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Ở đây không ai thấy được bạn ép sâu bao nhiêu: với người lớn phải lún 5 tới 6 cm."),
-  "child-compressions": text("The right speed, and no long pause. Nobody can see here how deep you pushed: on a child it has to be a third of the chest, about 5 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Ở đây không ai thấy được bạn ép sâu bao nhiêu: với trẻ em phải lún một phần ba bề dày ngực, khoảng 5 cm."),
-  "baby-compressions": text("The right speed, and no long pause. Nobody can see here how deep you pushed: on a baby it has to be a third of the chest, about 4 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Ở đây không ai thấy được bạn ép sâu bao nhiêu: với em bé phải lún một phần ba bề dày ngực, khoảng 4 cm."),
+  compressions: text("The right speed, and no long pause. Now watch the depth yourself: on an adult it has to be 5 to 6 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Giờ bạn tự để ý độ sâu: với người lớn phải lún 5 tới 6 cm."),
+  "child-compressions": text("The right speed, and no long pause. Now watch the depth yourself: on a child it has to be a third of the chest, about 5 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Giờ bạn tự để ý độ sâu: với trẻ em phải lún một phần ba bề dày ngực, khoảng 5 cm."),
+  "baby-compressions": text("The right speed, and no long pause. Now watch the depth yourself: on a baby it has to be a third of the chest, about 4 centimetres.", "Đúng tốc độ, không ngưng lâu lần nào. Giờ bạn tự để ý độ sâu: với em bé phải lún một phần ba bề dày ngực, khoảng 4 cm."),
   "defibrillator-round": text("Pads down, hands away, shock, and back to the chest without losing time.", "Dán đủ, tránh ra, sốc, rồi ép lại liền, không để mất thời gian."),
   "wound-pressure": text("Both hands stayed on the place for the whole time.", "Cả hai tay ở đúng chỗ suốt thời gian đó."),
   "back-blows": text("Five separate blows with a real swing.", "Đủ năm cái, cái nào cũng vung tay thật."),
@@ -179,7 +179,7 @@ const WELL: Record<PracticeId, Text> = {
 };
 
 /** After a practice that only gave the signal. */
-const LED = text("The site has only given you the signal. It has not watched, so nobody but you can say how it went.", "Trang web chỉ báo cho bạn lúc nào làm, chứ không nhìn. Vì vậy chỉ mình bạn biết đã làm được hay chưa.");
+const LED = text("The site has given you the signal. How it went, you can say best yourself.", "Trang web đã báo cho bạn lúc nào làm. Làm được tới đâu thì chính bạn là người biết rõ nhất.");
 
 const LEAN = said("Kneel close and lean over your straight arms. Then your weight presses, and the bleeding has a chance to stop.", "Quỳ sát vào, duỗi thẳng tay rồi chồm người lên trên. Như vậy sức nặng của người đè giúp, máu mới cầm được.", "acs-bleeding");
 const PULL = said("Do not squeeze slowly. Pull inwards and upwards in one fast movement, then let go, and once more.", "Đừng siết từ từ. Hãy giật một cái thật nhanh vào trong và lên trên, thả ra, rồi làm lại.", "rcuk-children", "sja-choking");
@@ -214,7 +214,7 @@ export interface After {
   all: Told[];
   /** Said when the picture was lost for a good part of the time. */
   guess: Text | null;
-  /** What the practice cannot know, and what to remember about it. */
+  /** What the learner watches himself. */
   notMeasured: { id: NotMeasured; text: Line }[];
 }
 
@@ -238,7 +238,7 @@ const ENDED = {
 const NOT_ALL: Lines = {
   good: said("{n} blows had a real swing, the others were only pats. Take the whole arm back each time.", "{n} cái có vung tay thật, mấy cái còn lại chỉ là vỗ nhẹ. Cái nào cũng phải vung cả cánh tay ra sau.", "brc-choking"),
   one: said("{n} blows had a real swing, and one was only a pat. Take the whole arm back each time.", "{n} cái có vung tay thật, còn một cái chỉ là vỗ nhẹ. Cái nào cũng phải vung cả cánh tay ra sau.", "brc-choking"),
-  unsure: text("The swing could not be seen.", "Chưa thấy rõ bạn vung tay thế nào."),
+  unsure: text("Sit so that the whole arm is in the picture, then you see your swing here.", "Ngồi sao cho cả cánh tay nằm trong khung hình, rồi ở đây bạn sẽ thấy mình vung tay ra sao."),
 };
 /** With a gap in between the seconds are a sum, and nobody may read them as one long hold. */
 const IN_ALL = text("In all your hands were on the place for {n} seconds.", "Cộng lại thì tay bạn ở đúng chỗ được {n} giây.");
@@ -317,20 +317,20 @@ export function after(result: PracticeResult): After {
     all,
     guess:
       (known || change) && result.seen < 0.7
-        ? text(`You were in the picture for only ${seen} percent of the time, so take these numbers as a guess.`, `Bạn chỉ nằm trong khung hình ${seen} phần trăm thời gian, nên mấy con số này chỉ là ước chừng.`)
+        ? text(`You were in the picture for ${seen} percent of the time, and the numbers stand for that part. Next time keep your face, shoulders and hands in it.`, `Bạn ở trong khung hình ${seen} phần trăm thời gian, và các con số là của phần đó. Lần sau nhớ giữ cả mặt, vai và bàn tay trong khung hình.`)
         : null,
     notMeasured: result.notMeasured.map((id) => ({ id, text: notMeasured(id, result.practice) })),
   };
 }
 
-/** What cannot be measured, with what to remember for a real person. */
+/** What the learner watches himself, with what it has to be on a real person. */
 export function notMeasured(id: NotMeasured, practice: PracticeId): Said | Text {
   if (id === "depth")
     return practice === "baby-compressions"
-      ? said("How deep you pushed is not known. On a baby it is a third of the chest, about four centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với em bé là một phần ba bề dày ngực, khoảng 4 cm.", "rcuk-children", "sja-baby-cpr")
+      ? said("Watch how deep you push. On a baby it is a third of the chest, about four centimetres.", "Để ý xem bạn ép sâu bao nhiêu. Với em bé là một phần ba bề dày ngực, khoảng 4 cm.", "rcuk-children", "sja-baby-cpr")
       : practice === "child-compressions"
-        ? said("How deep you pushed is not known. On a child it is a third of the chest, about five centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với trẻ em là một phần ba bề dày ngực, khoảng 5 cm.", "rcuk-children", "sja-child-cpr")
-        : said("How deep you pushed is not known. On an adult it has to be five to six centimetres.", "Bạn ép sâu bao nhiêu thì không biết được. Với người lớn phải sâu 5 tới 6 cm.", "rcuk-bls");
+        ? said("Watch how deep you push. On a child it is a third of the chest, about five centimetres.", "Để ý xem bạn ép sâu bao nhiêu. Với trẻ em là một phần ba bề dày ngực, khoảng 5 cm.", "rcuk-children", "sja-child-cpr")
+        : said("Watch how deep you push. On an adult it has to be five to six centimetres.", "Để ý xem bạn ép sâu bao nhiêu. Với người lớn phải sâu 5 tới 6 cm.", "rcuk-bls");
   if (id === "breaths" && practice === "child-compressions") return BREATHS.child;
   if (id === "breaths" && practice === "baby-compressions") return BREATHS.baby;
   if (id === "hand-part" && practice === "baby-compressions") return THUMBS;
@@ -339,22 +339,22 @@ export function notMeasured(id: NotMeasured, practice: PracticeId): Said | Text 
 
 /** Children get breaths before the first push, so the sentence for adults would be wrong here. */
 const BREATHS = {
-  child: said("Breaths are not part of this practice. A real child gets five breaths before the first push, and then two after every thirty pushes.", "Bài tập này không có thổi ngạt. Với trẻ thật thì thổi năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-child-cpr"),
-  baby: said("Breaths are not part of this practice. A real baby gets five small breaths before the first push, and then two after every thirty pushes.", "Bài tập này không có thổi ngạt. Với em bé thật thì thổi nhẹ năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-baby-cpr"),
+  child: said("Here you pushed without breaths. A real child gets five breaths before the first push, and then two after every thirty pushes.", "Ở đây bạn chỉ ép, không thổi ngạt. Với trẻ thật thì thổi năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-child-cpr"),
+  baby: said("Here you pushed without breaths. A real baby gets five small breaths before the first push, and then two after every thirty pushes.", "Ở đây bạn chỉ ép, không thổi ngạt. Với em bé thật thì thổi nhẹ năm hơi trước lần ép đầu tiên, rồi cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-children", "sja-baby-cpr"),
 };
 
-const THUMBS = said("Whether you pushed with your thumbs is not known. It should be both thumbs, side by side.", "Bạn có ép bằng ngón cái hay không thì không biết được. Đúng ra phải là hai ngón cái, đặt sát nhau.", "rcuk-children");
+const THUMBS = said("Watch that both thumbs push, side by side.", "Để ý ép bằng cả hai ngón cái, đặt sát nhau.", "rcuk-children");
 
 const BLIND: Record<Exclude<NotMeasured, "depth">, Said | Text> = {
-  force: text("How hard you pressed is not known. A cushion gives way more easily than a person.", "Bạn dùng lực mạnh bao nhiêu thì không biết được. Gối lún dễ hơn người thật."),
-  release: said("Whether you let go completely is not known. After each push the chest has to come all the way up.", "Bạn có thả lên hết hay không thì không biết được. Sau mỗi lần ép, ngực phải nở lên hết.", "rcuk-bls"),
-  "place-on-chest": said("The place is not checked on a cushion. On a person it is the lower half of the breastbone.", "Trên gối thì không kiểm được chỗ đặt tay. Trên người thật là nửa dưới xương ức.", "rcuk-bls"),
-  breaths: said("Breaths are not part of this practice. If you have learned them: two after every thirty pushes.", "Bài tập này không có thổi ngạt. Nếu bạn đã học: cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-bls"),
-  "place-on-back": said("The place is not checked on a cushion. On a person it is between the shoulder blades.", "Trên gối thì không kiểm được chỗ vỗ. Trên người thật là giữa hai bả vai.", "rcuk-first-aid", "sja-choking"),
-  "place-on-belly": said("The place is not checked on a cushion. On a person it is between the belly button and the breastbone. On a pregnant woman, or somebody you cannot reach around, it is the middle of the breastbone.", "Trên gối thì không kiểm được chỗ ép. Trên người thật là giữa rốn và xương ức. Với phụ nữ mang thai, hoặc người to quá ôm không hết, thì ở giữa xương ức.", "sja-choking", "medline-choking", "korea-bls"),
-  arms: said("The phone cannot see your arms. Keep them straight, with the shoulders above the hands.", "Điện thoại không thấy được tay bạn. Giữ hai tay thẳng, vai ngay phía trên bàn tay.", "rcuk-bls"),
-  "hand-part": said("Which part of the hand hit first is not known. It should be the heel.", "Phần nào của bàn tay chạm trước thì không biết được. Đúng ra phải là gót bàn tay.", "sja-choking"),
-  bleeding: said("Whether a real wound would have stopped bleeding is not known. If it goes on in spite of your pressure on an arm or a leg, a tourniquet comes next.", "Vết thương thật có cầm máu hay không thì không biết được. Nếu tay hoặc chân vẫn tuôn máu dù bạn đã đè, bước kế tiếp là ga rô.", "rcuk-first-aid"),
+  force: text("A person gives way less easily than a cushion, so it takes more strength there.", "Người thật không lún dễ như cái gối, nên phải dùng sức nhiều hơn."),
+  release: said("Watch that the cushion comes all the way up after each push. On a person it is the chest.", "Để ý cho cái gối phồng lên lại hết sau mỗi lần ép. Trên người thật thì đó là ngực.", "rcuk-bls"),
+  "place-on-chest": said("On a person your hands go on the lower half of the breastbone.", "Trên người thật, tay bạn đặt ở nửa dưới xương ức.", "rcuk-bls"),
+  breaths: said("Here you pushed without breaths. If you have learned them: two after every thirty pushes.", "Ở đây bạn chỉ ép, không thổi ngạt. Nếu bạn đã học: cứ ba mươi lần ép thì thổi hai hơi.", "rcuk-bls"),
+  "place-on-back": said("On a person you hit between the shoulder blades.", "Trên người thật, bạn vỗ vào giữa hai bả vai.", "rcuk-first-aid", "sja-choking"),
+  "place-on-belly": said("On a person your fist goes between the belly button and the breastbone. On a pregnant woman, or somebody you cannot reach around, it goes on the middle of the breastbone.", "Trên người thật, nắm tay đặt ở giữa rốn và xương ức. Với phụ nữ mang thai, hoặc người to quá ôm không hết, thì ở giữa xương ức.", "sja-choking", "medline-choking", "korea-bls"),
+  arms: said("Keep your arms straight, with the shoulders above the hands.", "Giữ hai tay thẳng, vai ngay phía trên bàn tay.", "rcuk-bls"),
+  "hand-part": said("Watch that the heel of your hand hits first.", "Để ý cho gót bàn tay chạm trước.", "sja-choking"),
+  bleeding: said("If a real wound goes on bleeding in spite of your pressure on an arm or a leg, a tourniquet comes next.", "Gặp vết thương thật, nếu tay hoặc chân vẫn tuôn máu dù bạn đã đè, bước kế tiếp là ga rô.", "rcuk-first-aid"),
   "real-person": text("A real person feels different from a cushion. In a course you can try it on a doll with a trainer.", "Người thật khác với cái gối. Ở lớp học, bạn được tập trên hình nộm có người hướng dẫn."),
 };
 

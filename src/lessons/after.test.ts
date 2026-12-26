@@ -86,7 +86,7 @@ describe("what a practice says afterwards", () => {
     const led: PracticeResult = { practice: "abdominal-thrusts", way: "led", lasted: 12500, findings: [], notMeasured: [], reps: [], pauses: [], seen: 0, next: null, ask: "pulled-up" };
     const { first, all, guess } = after(led);
     expect(first).toMatchObject({ id: null, mood: "unknown" });
-    expect(first.text.en).toContain("has not watched");
+    expect(first.text.en).toContain("you can say best yourself");
     expect(all).toEqual([]);
     expect(guess).toBeNull();
     for (const q of ["pulled-up", "swung-through", "leaned"] as const) {
@@ -111,8 +111,8 @@ describe("what a practice says afterwards", () => {
     expect(first).toMatchObject({ id: null, mood: "good" });
     expect(all.every((t) => t.mood === "good")).toBe(true);
     expect(guess).toBeNull();
-    // And says at once what it has not seen.
-    expect(first.text.en).toMatch(/Nobody can see here how deep/);
+    // And says at once what the learner watches himself.
+    expect(first.text.en).toMatch(/watch the depth yourself: on an adult it has to be 5 to 6/);
   });
 
   it("asks somebody who practised on a baby for the thumbs and not for the heel of the hand", () => {
