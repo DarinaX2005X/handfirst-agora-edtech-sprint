@@ -102,6 +102,7 @@ export class Drill {
   private shockAt: number | null = null;
   private due: number | null = null;
   private k = 0;
+  private whole = true;
   /** The tasks beside the cushion, and who has them. */
   private readonly spare = new Map<string, Job>();
 
@@ -196,6 +197,13 @@ export class Drill {
 
   end(at: number) {
     if (this.began !== null && this.ended === null) this.ended = Math.max(at, this.began);
+  }
+
+  /** Stopped by hand before the ambulance came. The way from the cushion to the button is nobody's gap. */
+  stop() {
+    if (this.ended !== null) return;
+    this.whole = false;
+    this.end(this.pushes.at(-1)?.at ?? this.now);
   }
 
   private free(who: string) {
@@ -298,6 +306,7 @@ export class Drill {
     const seconds = (ms: number) => Math.round(ms / 100) / 10;
     const long = gaps.filter((g) => g.length > STOP);
     return {
+      whole: this.whole,
       lasted: seconds(ended - began),
       still: seconds(long.reduce((sum, g) => sum + g.length, 0)),
       gaps: gaps.map((g) => ({ ...g, at: seconds(g.at), length: seconds(g.length) })),
@@ -323,6 +332,8 @@ export interface Gap {
 
 /** All times in seconds. */
 export interface Outcome {
+  /** False when somebody stopped the round: fewer seconds without a push are no better work then. */
+  whole: boolean;
   lasted: number;
   still: number;
   gaps: Gap[];

@@ -98,6 +98,7 @@ const en = {
 
   over: {
     title: "The ambulance is here",
+    stopped: "You stopped early",
     without: "seconds without a push",
     of: (s: string) => `of ${s} seconds in all`,
     unmeasured: "Nothing was measured this time. Talk about it, and then change the parts.",
@@ -244,6 +245,7 @@ const vi: TeamWords = {
 
   over: {
     title: "Xe cấp cứu tới rồi",
+    stopped: "Mọi người dừng giữa chừng",
     without: "giây không ai ép",
     of: (s: string) => `trong tổng cộng ${s} giây`,
     unmeasured: "Lần này không đo gì. Mọi người nói chuyện với nhau một chút rồi đổi vai.",

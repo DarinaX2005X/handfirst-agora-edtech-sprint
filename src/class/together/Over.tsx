@@ -41,10 +41,10 @@ export function Over({ outcome: o, people, measured, example, again }: { outcome
   const [sent, setSent] = useState<"no" | "going" | "yes">("no");
   const family = useMine().joined.find((g) => g.kind === "family");
   useEffect(() => {
-    if (!measured || example) return;
+    if (!measured || example || !o.whole) return;
     const show = setTimeout(() => setBefore(best(people.map((p) => p.name).sort().join(", "), o.still)), 0);
     return () => clearTimeout(show);
-  }, [measured, example, people, o.still]);
+  }, [measured, example, people, o.still, o.whole]);
   const at = (s: number) => `${(s / o.lasted) * 100}%`;
   // Whose turn it was, from the first push of each to the first push of the next one.
   const turns: { by: string; from: number; to: number }[] = [];
@@ -56,7 +56,7 @@ export function Over({ outcome: o, people, measured, example, again }: { outcome
   return (
     <div className={styles.over}>
       <section className={styles.first}>
-        <h1>{t.over.title}</h1>
+        <h1>{o.whole ? t.over.title : t.over.stopped}</h1>
         {measured ? (
           <>
             <p className={styles.number}>
@@ -130,7 +130,7 @@ export function Over({ outcome: o, people, measured, example, again }: { outcome
             <Action size="large" onClick={again}>
               {example ? t.start : t.over.again}
             </Action>
-            {family && measured && !example && (
+            {family && measured && o.whole && !example && (
               <Action
                 tone="paper"
                 disabled={sent !== "no"}

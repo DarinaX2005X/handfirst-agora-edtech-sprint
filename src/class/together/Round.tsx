@@ -366,7 +366,7 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
           onClick={() => {
             // Whoever stops in the middle still sees what has been measured until then.
             if (feed.kind === "none" || drill.marks().length < 20) return leave();
-            drill.end(feed.clock());
+            drill.stop();
             over(drill.outcome(), feed);
           }}
         >

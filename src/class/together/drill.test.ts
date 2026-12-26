@@ -39,6 +39,18 @@ describe("four people", () => {
     return { drill, seen };
   };
 
+  it("ends a stopped round with the last push, and says that it was not a whole one", () => {
+    expect(run().drill.outcome().whole).toBe(true);
+    const drill = new Drill(team, { turn: 30_000 });
+    play(drill, [[3, 21, 110, "left"]], [[0, "begin"]], 29);
+    drill.stop();
+    const o = drill.outcome();
+    expect(o.whole).toBe(false);
+    expect(o.lasted).toBeGreaterThan(20);
+    expect(o.lasted).toBeLessThan(21.5);
+    expect(o.still).toBe(3);
+  });
+
   it("gives everybody one task at each moment", () => {
     const { seen } = run();
     for (const now of seen) {
