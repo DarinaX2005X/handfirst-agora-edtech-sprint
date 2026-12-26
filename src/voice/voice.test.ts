@@ -5,15 +5,25 @@ const HELP = { en: "Help! He is not breathing!", vi: "Cứu với! Anh ấy khô
 
 describe("finding a recording", () => {
   beforeAll(async () => {
-    const manifest = { lines: { "shout/help": { en: { file: "a.mp3", ms: 1500, of: wordsId(HELP.en, "en") }, vi: { file: "b.mp3", ms: 1600, of: wordsId(HELP.vi, "vi") } } } };
-    vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => manifest }));
-    await loadManifest();
+    const made: Record<string, unknown> = {
+      "/voice/en.json": { "shout/help": [wordsId(HELP.en, "en"), 1500], "call/help": [`${wordsId(HELP.en, "en")}-2`, 1700] },
+      "/voice/vi.json": { "shout/help": [wordsId(HELP.vi, "vi"), 1600] },
+    };
+    vi.stubGlobal("fetch", async (url: string) => ({ ok: true, json: async () => made[url] }));
+    await Promise.all([loadManifest("en"), loadManifest("vi")]);
   });
 
   it("works by the key and by the words alone", () => {
-    expect(recordingOf(HELP.en, "en", "shout/help")?.file).toBe("a.mp3");
-    expect(recordingOf(HELP.vi, "vi")?.file).toBe("b.mp3");
+    const id = wordsId(HELP.en, "en");
+    expect(recordingOf(HELP.en, "en", "shout/help")?.file).toBe(`en/${id}.mp3`);
+    expect(recordingOf(HELP.en, "en")?.file).toBe(`en/${id}.mp3`);
+    expect(recordingOf(HELP.vi, "vi")?.ms).toBe(1600);
     expect(recordingOf(null, "en", "shout/help")?.ms).toBe(1500);
+  });
+
+  it("keeps two people apart who say the same words", () => {
+    expect(recordingOf(HELP.en, "en", "call/help")?.file).toMatch(/-2\.mp3$/);
+    expect(recordingOf(HELP.en, "en", "call/help")?.ms).toBe(1700);
   });
 
   it("stays silent when somebody has changed the sentence since", () => {

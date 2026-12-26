@@ -10,19 +10,44 @@ import type { Lang } from "@/call/types";
 export interface Recorded {
   file: string;
   ms: number;
-  /** `wordsId` of what is said in it. */
-  of: string;
 }
-export interface Manifest {
-  /** key, then language */
-  lines: Record<string, Partial<Record<Lang, Recorded>>>;
-}
+/** public/voice/en.json: the name of a line, then the name of its file and its length in milliseconds. */
+export type Manifest = Record<string, [id: string, ms: number]>;
 
 /** A short name for a sentence. tools/voice/speak.py makes the same one. */
 export function wordsId(text: string, lang: Lang): string {
   let h = 0x811c9dc5;
   for (const c of `${lang} ${text.normalize("NFC")}`) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193) >>> 0;
   return h.toString(36);
+}
+
+interface Known {
+  byKey: Map<string, [id: string, ms: number]>;
+  byWords: Map<string, [id: string, ms: number]>;
+}
+const known: Partial<Record<Lang, Known>> = {};
+const asked: Partial<Record<Lang, Promise<void>>> = {};
+
+/** What has been recorded in this language. */
+export function loadManifest(lang: Lang): Promise<void> {
+  return (asked[lang] ??= fetch(`/voice/${lang}.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : {}))
+    .catch(() => ({}))
+    .then((m: Manifest) => {
+      const all = Object.entries(m);
+      // Two people may say the same words. The second one's file has a number behind the name.
+      known[lang] = { byKey: new Map(all), byWords: new Map(all.map(([, r]): [string, [string, number]] => [r[0].split("-")[0], r]).reverse()) };
+    }));
+}
+
+/** The recording of a line, if it says these words. Without a key the words alone find it. */
+export function recordingOf(text: string | null, lang: Lang, key?: string): Recorded | null {
+  const k = known[lang];
+  if (!k) return null;
+  const words = text === null ? null : wordsId(text, lang);
+  const named = key ? k.byKey.get(key) : undefined;
+  const r = named && (words === null || named[0].split("-")[0] === words) ? named : words && k.byWords.get(words);
+  return r ? { file: `${lang}/${r[0]}.mp3`, ms: r[1] } : null;
 }
 
 /** One piece to say: a recorded line, or words that are only shown. */
@@ -44,57 +69,62 @@ export interface Voice {
   muted: boolean;
 }
 
-let manifest: Promise<Manifest> | null = null;
-let known: Manifest = { lines: {} };
-/** The same recordings, found by their words. */
-let spoken = new Map<string, Recorded>();
-
-export function loadManifest(): Promise<Manifest> {
-  manifest ??= fetch("/voice/manifest.json")
-    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : { lines: {} }))
-    .catch(() => ({ lines: {} }))
-    .then((m: Manifest) => {
-      known = m;
-      const all = Object.values(m.lines).flatMap((l) => Object.values(l));
-      spoken = new Map(all.map((r): [string, Recorded] => [r.of, r]));
-      return m;
-    });
-  return manifest;
-}
-
-/** The recording of a line, if it says these words. Without a key the words alone find it. */
-export function recordingOf(text: string | null, lang: Lang, key?: string): Recorded | null {
-  const of = text === null ? null : wordsId(text, lang);
-  const r = key ? known.lines[key]?.[lang] : undefined;
-  if (r && (of === null || r.of === of)) return r;
-  return (of && spoken.get(of)) || null;
-}
-
 /** One sound system for all voices: a browser allows only a few. */
 let context: AudioContext | null = null;
-const kept = new Map<string, Promise<AudioBuffer | null>>();
 
 function wake() {
-  void loadManifest();
   if (typeof AudioContext === "undefined") return;
   context ??= new AudioContext();
   if (context.state !== "running") void context.resume();
 }
 
-function load(r: Recorded | null): Promise<AudioBuffer | null> {
-  if (!r || !context) return Promise.resolve(null);
-  let p = kept.get(r.file);
+/** The files as they came, a few kilobytes each. This works before the first click, behind a loading screen. */
+const files = new Map<string, Promise<ArrayBuffer | null>>();
+const arrived = new Map<string, ArrayBuffer>();
+let running = 0;
+const waiting: (() => void)[] = [];
+
+function fetchFile(file: string): Promise<ArrayBuffer | null> {
+  let p = files.get(file);
   if (!p) {
-    p = fetch(`/voice/${r.file}`)
-      .then((x) => (x.ok ? x.arrayBuffer() : Promise.reject(new Error(String(x.status)))))
-      .then((b) => context!.decodeAudioData(b))
-      .catch(() => {
-        kept.delete(r.file);
-        return null;
+    p = turn()
+      .then(() => fetch(`/voice/${file}`))
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null)
+      .then((b) => {
+        running--;
+        waiting.shift()?.();
+        if (b) arrived.set(file, b);
+        else files.delete(file);
+        return b;
       });
-    kept.set(r.file, p);
+    files.set(file, p);
   }
   return p;
+}
+/** A whole street has hundreds of lines. Six at a time leave room for everything else that loads. */
+function turn(): Promise<void> {
+  if (running < 6) {
+    running++;
+    return Promise.resolve();
+  }
+  return new Promise((go) =>
+    waiting.push(() => {
+      running++;
+      go();
+    }),
+  );
+}
+
+/** Ready to sound. Only the last ones are kept: a minute of sound takes twenty times the room of its file. */
+const open = new Map<string, Promise<AudioBuffer | null>>();
+function decode(r: Recorded | null): Promise<AudioBuffer | null> {
+  if (!r || !context) return Promise.resolve(null);
+  const now = open.get(r.file) ?? fetchFile(r.file).then((b) => (b ? context!.decodeAudioData(b.slice(0)).catch(() => null) : null));
+  open.delete(r.file);
+  open.set(r.file, now);
+  if (open.size > 24) open.delete(open.keys().next().value!);
+  return now;
 }
 
 /** How long it takes to say this, for lines without a recording. */
@@ -114,22 +144,22 @@ class Player implements Voice {
   }
 
   has(key: string, lang: Lang) {
-    return !!known.lines[key]?.[lang];
+    return !!recordingOf(null, lang, key);
   }
 
   async ready(keys: string[], lang: Lang) {
-    await loadManifest();
-    await Promise.all(keys.map((k) => load(recordingOf(null, lang, k))));
+    await loadManifest(lang);
+    await Promise.all(keys.map((k) => recordingOf(null, lang, k)).map((r) => r && fetchFile(r.file)));
   }
 
   async play(parts: SayPart[], lang: Lang, onPart?: (index: number, ms: number) => void): Promise<boolean> {
     this.stop();
     const run = ++this.run;
-    await loadManifest();
+    await loadManifest(lang);
     if (context && context.state !== "running") await Promise.race([context.resume(), wait(300)]);
     // The next line is on its way while this one plays.
     const found = parts.map((p) => (p.voice ? recordingOf(p.text, lang, p.voice) : null));
-    const loaded = found.map((r) => (this.muted ? Promise.resolve(null) : load(r)));
+    const loaded = found.map((r) => (this.muted ? Promise.resolve(null) : decode(r)));
     for (let i = 0; i < parts.length; i++) {
       const buffer = await Promise.race([loaded[i], wait(2500).then(() => null)]);
       if (run !== this.run) return false;
@@ -235,7 +265,6 @@ interface Mouth {
 class People implements Crowd {
   private off = false;
   private mouths = new Map<string, Mouth>();
-  private buffers = new Map<string, AudioBuffer>();
 
   get muted() {
     return this.off;
@@ -250,14 +279,8 @@ class People implements Crowd {
   }
 
   async ready(texts: Record<Lang, string>[], lang: Lang) {
-    await loadManifest();
-    await Promise.all(
-      texts.map(async (t) => {
-        const r = recordingOf(t[lang], lang);
-        const b = await load(r);
-        if (r && b) this.buffers.set(r.file, b);
-      }),
-    );
+    await loadManifest(lang);
+    await Promise.all(texts.map((t) => recordingOf(t[lang], lang)).map((r) => r && fetchFile(r.file)));
   }
 
   hear(at: Spot, ahead: Spot) {
@@ -290,27 +313,26 @@ class People implements Crowd {
     this.hush(who);
     const r = recordingOf(text[lang], lang);
     if (this.off || !r || !context || context.state !== "running") return null;
-    const buffer = this.buffers.get(r.file);
-    if (!buffer) {
+    if (!arrived.has(r.file)) {
       // Too late for this time. The next time it is there.
-      void load(r).then((b) => b && this.buffers.set(r.file, b));
+      void fetchFile(r.file);
       return null;
     }
     sound("play");
     const where = typeof at === "function" ? at : () => at;
     const spot = where();
-    const source = context.createBufferSource();
-    const level = context.createGain();
+    const level = new GainNode(context, { gain: loud });
     // Two loudspeakers are enough for left and right, and cost next to nothing.
     const panner = new PannerNode(context, { panningModel: "equalpower", distanceModel: "inverse", refDistance: 2.2, rolloffFactor: 0.9, positionX: spot.x, positionZ: spot.z });
-    source.buffer = buffer;
-    level.gain.value = loud;
-    source.connect(level).connect(panner).connect(context.destination);
+    level.connect(panner).connect(context.destination);
     let end: (whole: boolean) => void = () => undefined;
     const done = new Promise<boolean>((resolve) => (end = resolve));
+    let source: AudioBufferSourceNode | null = null;
+    let over = false;
     const close = (whole: boolean) => {
+      if (over) return;
+      over = true;
       if (this.mouths.get(who) === mouth) this.mouths.delete(who);
-      source.onended = null;
       panner.disconnect();
       end(whole);
     };
@@ -318,18 +340,25 @@ class People implements Crowd {
       panner,
       at: where,
       stop: () => {
+        if (this.mouths.get(who) === mouth) this.mouths.delete(who);
+        if (!source) return close(false);
         // Cut off within a few hundredths of a second, without a click.
         const now = context!.currentTime;
         level.gain.setTargetAtTime(0, now, 0.015);
-        source.stop(now + 0.08);
-        if (this.mouths.get(who) === mouth) this.mouths.delete(who);
         source.onended = () => close(false);
+        source.stop(now + 0.08);
       },
     };
-    source.onended = () => close(true);
     this.mouths.set(who, mouth);
-    source.start();
-    return { ms: buffer.duration * 1000, stop: () => this.mouths.get(who) === mouth && mouth.stop(), done };
+    void decode(r).then((buffer) => {
+      if (over) return;
+      if (!buffer) return close(false);
+      source = new AudioBufferSourceNode(context!, { buffer });
+      source.connect(level);
+      source.onended = () => close(true);
+      source.start();
+    });
+    return { ms: r.ms, stop: () => this.mouths.get(who) === mouth && mouth.stop(), done };
   }
 
   hush(who?: string) {

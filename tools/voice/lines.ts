@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { hasForms, inForm, LINES, voiceKey, type Form, type Line, type LineId, type MoodId, type SpeakerId } from "@/call/lines";
 import type { Lang } from "@/call/types";
-import { C, W } from "@/game/play/words";
+import { A, C, fill, W } from "@/game/play/words";
 import { abdominalThrusts } from "@/lessons/abdominal-thrusts";
 import { babyChoking } from "@/lessons/baby-choking";
 import { babyCompressions } from "@/lessons/baby-compressions";
@@ -12,7 +12,7 @@ import { childCompressions } from "@/lessons/child-compressions";
 import { defibrillator } from "@/lessons/defibrillator";
 import { sayVi } from "@/lessons/practice-vi";
 import { recoveryPosition } from "@/lessons/recovery-position";
-import { PROFESSIONALS, SHOUTS } from "@/lessons/rules";
+import { PROFESSIONALS, SHOUTS, SPEAK_UP } from "@/lessons/rules";
 import { say as practice } from "@/practice/words";
 
 /**
@@ -23,15 +23,18 @@ import { say as practice } from "@/practice/words";
  * A key is the name under which `src/voice` plays a line. Whoever changes a text gets a new recording by
  * running speak.py again: only what has changed is spoken anew.
  */
-type Voice = SpeakerId | "machine" | "young-woman" | "eater";
+type Voice = SpeakerId | "me" | "machine" | "young-woman" | "eater";
 interface Spoken {
   key: string;
   lang: Lang;
   text: string;
+  /** The words on the screen, when they are not the same. */
+  shown?: string;
   who: Voice;
   mood: MoodId;
 }
 const out: Spoken[] = [];
+const labels: string[] = [];
 const both = (key: string, text: { en: string; vi: string }, who: Voice, mood: MoodId) => {
   for (const lang of ["en", "vi"] as const) out.push({ key, lang, text: text[lang], who, mood });
 };
@@ -55,39 +58,63 @@ for (const [id, en] of Object.entries(practice.hint)) {
   if (vi) both(`practice/${id}`, { en: `${en}.`, vi: `${vi}.` }, "teacher", "firm");
 }
 
-/* What people in the street shout, and who comes to help. */
+/* What people in the street shout, what the player answers, and who comes to help. */
 const SHOUTER: Record<string, Voice> = { "give-water": "woman", "take-my-motorbike": "man", "prick-fingers": "old-woman", "sit-him-up": "eater", "still-breathing": "young-woman" };
 const BY: Record<string, Voice> = { relative: "relative", "passer-by": "man", vendor: "woman" };
-for (const s of SHOUTS) both(`shout/${s.id}`, s.shout, SHOUTER[s.id] ?? BY[s.who], s.good ? "urgent" : "worried");
+for (const s of SHOUTS) {
+  both(`shout/${s.id}`, s.shout, SHOUTER[s.id] ?? BY[s.who], s.good ? "urgent" : "worried");
+  both(`shout/${s.id}/reply`, s.reply, "me", "firm");
+}
+for (const s of SPEAK_UP) both(`speak-up/${s.id}`, s.say, "me", "firm");
 for (const p of PROFESSIONALS) both(`professional/${p.id}`, p.says, p.id === "doctor" ? "doctor" : p.id === "nurse" ? "nurse" : "young-man", "firm");
 
-/* The game: the first word of a name says who speaks. What the player says himself has no voice. */
+/* The game: the first word of a name says who speaks. Everything else in there are labels and buttons. */
 const GAME: [RegExp, Voice, MoodId][] = [
+  [/^meStop/, "me", "afraid"],
+  [/^me(Shake|Help|Clear|Traffic|Motorbike|Cough)/, "me", "urgent"],
+  [/^me(Talk|Seller)/, "me", "warm"],
+  [/^me[A-Z]|^doctorAsk|^correct/, "me", "firm"],
   [/^daughter(Fall|Plead|Scream)/, "relative", "afraid"],
   [/^daughterBreath/, "relative", "relieved"],
   [/^daughter/, "relative", "worried"],
   [/^cook/, "woman", "worried"],
-  [/^yesMetro|^yesGo|^rider/, "man", "urgent"],
+  [/^rider(Weak|Cold|Thanks)/, "young-man", "weak"],
+  [/^yes(Metro|Go|Traffic|Kit)|^rider/, "man", "urgent"],
   [/^yes/, "woman", "urgent"],
   [/^noDoctor/, "man", "worried"],
   [/^nurse/, "nurse", "firm"],
   [/^pharmacy/, "woman", "urgent"],
   [/^caller/, "woman", "urgent"],
-  [/^machineHere/, "man", "relieved"],
+  [/^machineHere|^kitHere/, "man", "relieved"],
+  [/^thanks/, "crew", "warm"],
   [/^crew/, "crew", "firm"],
   [/^m[A-Z][a-z]+$/, "machine", "calm"],
+  [/^stopsHere/, "nurse", "relieved"],
   [/^friend(Scream|Down)/, "young-woman", "afraid"],
   [/^friendRelief/, "young-woman", "relieved"],
   [/^friend/, "young-woman", "warm"],
-  [/^laughs/, "young-man", "warm"],
+  [/^laughs/, "eater", "warm"],
+  [/^(answers|free)/, "eater", "weak"],
+  [/^seller(Scream|Again)/, "old-woman", "afraid"],
+  [/^seller/, "old-woman", "worried"],
+  [/^screech/, "woman", "afraid"],
 ];
-for (const [name, words] of [["street", W], ["table", C]] as const) {
-  for (const [id, text] of Object.entries(words) as [string, { en: string; vi: string }][]) {
-    if (/^me[A-Z]/.test(id)) continue;
-    const g = GAME.find(([re]) => re.test(id));
-    if (g && !/[{(]/.test(text.en)) both(`game/${name}/${id}`, text, g[1], g[2]);
+/** The time on the player's watch in src/game/play/accident.ts. */
+const CLOCK = "18:47";
+/** "(coughs) It went... " is a stage direction and what is said. */
+const said = (text: { en: string; vi: string }) => ({ en: spokenOnly(text.en), vi: spokenOnly(text.vi) });
+const spokenOnly = (t: string) => t.replace(/\([^)]*\)\s*/g, "").trim();
+for (const [name, words] of [["street", W], ["table", C], ["road", A]] as const) {
+  for (const [id, raw] of Object.entries(words) as [string, { en: string; vi: string }][]) {
+    const text = fill(raw, { time: CLOCK });
+    const g = name === "table" && id === "thanks" ? ([/./, "eater", "relieved"] as const) : GAME.find(([re]) => re.test(id));
+    if (!g || !said(text).en) {
+      if (!g) labels.push(`${name}/${id}`);
+      continue;
+    }
+    // The words on the screen name the recording, also when a part of them is only shown.
+    for (const lang of ["en", "vi"] as const) out.push({ key: `game/${name}/${id}`, lang, text: said(text)[lang], shown: text[lang], who: g[1], mood: g[2] });
   }
-  if ("thanks" in words) both(`game/${name}/thanks`, words.thanks, name === "street" ? "crew" : "eater", name === "street" ? "warm" : "relieved");
 }
 
 const file = process.argv[2];
@@ -101,3 +128,4 @@ const list = out.filter((x) => {
 if (file) writeFileSync(file, JSON.stringify(list, null, 1));
 const count = (f: (x: Spoken) => string) => Object.entries(list.reduce<Record<string, number>>((n, x) => ((n[f(x)] = (n[f(x)] ?? 0) + 1), n), {})).map(([k, n]) => `${k} ${n}`).join(", ");
 console.log(`${list.length} recordings, ${list.reduce((n, x) => n + x.text.length, 0)} letters\n${count((x) => x.lang)}\n${count((x) => x.who)}\n${count((x) => x.mood)}`);
+if (process.argv.includes("--labels")) console.log(`not spoken: ${labels.join(", ")}`);
