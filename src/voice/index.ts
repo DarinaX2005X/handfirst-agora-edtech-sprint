@@ -55,7 +55,8 @@ export function loadManifest(): Promise<Manifest> {
     .catch(() => ({ lines: {} }))
     .then((m) => {
       known = m;
-      spoken = new Map((Object.values(m.lines).flatMap((l) => Object.values(l)) as Recorded[]).map((r) => [r.of, r]));
+      const all = Object.values(m.lines).flatMap((l) => Object.values(l) as Recorded[]);
+      spoken = new Map(all.map((r): [string, Recorded] => [r.of, r]));
       return m;
     });
   return manifest;
