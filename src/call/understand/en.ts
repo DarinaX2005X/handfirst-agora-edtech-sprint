@@ -279,7 +279,7 @@ const PROBLEM: Rule<ProblemId>[] = [
   ["fall (?:down|over|and|in|on)|(?:he|she|they) fall", "fall"],
   ["(?:collapsed|collapse|collapses|collapsing|fainted|faint|faints|fainting|passed out|pass out|blacked out|keeled over)", "collapse"],
   ["(?:dropped|drops|drop|went) (?:down(?! the)|to the (?:floor|ground))", "collapse"],
-  ["(?:broken|broke|break|fractured|fracture|dislocated|twisted|snapped) (?:{poss} |left |right )*(?:{body})", "injury"],
+  ["(?:broken|broke|break|fractured|fracture|dislocated|twisted|snapped) (?:{poss} |a |an |one |both |two |left |right )*(?:{body})", "injury"],
   ["(?:{body}) (?:is |are |s |{adv} |may be |might be |looks |has )*(?:broken|broke|fractured|dislocated|cut|crushed|smashed|cut off)", "injury"],
   ["(?:bone|bones) (?:is |are |s )?(?:{adv} )*(?:outside|out|visible|sticking|coming)", "injury"],
   ["(?:hit|hits|banged|bumped|hurt|hurts|smashed|injured|cracked|knocked) (?:{poss} |own )?(?:{body})", "injury"],
@@ -378,7 +378,7 @@ export function understandEn(said: Said): Understanding {
 
   /* Who is ill. */
   const others = line.toks.some((k, i) => OTHER.test(k.t) && k.t !== "it" && k.t !== "one" && k.t !== "people" && k.t !== "nobody" && k.t !== "somebody" && !/^(is on|s on|is at|is not here|is in america)/.test(line.words(i + 1, i + 3)));
-  const own = line.has(w("(?:it is |its )?(?:myself|me who is hurt|only me|me my|about me)|i (?:am|have|had|broke|fell|slipped|think i broke|feel|cut|burned|got) (?:{adv} |a |an |my |had |hurt |been |having |the )*(?:{body}|pain|hurt|injured|sick|ill|fallen|chest|bleeding|dizzy|broken|fall|little|asthma|heart attack|stroke|allergic)|my (?:left |right )?(?:{body}) (?:is |s |{adv} )*(?:broken|broke|hurts|cut|bleeding|burned)|i (?:broke|cut|burned|slipped|fell)|this pain in my"));
+  const own = line.has(w("(?:it is |its )?(?:myself|me who is hurt|only me|me my|about me)|i (?:am|have|had|broke|fell|slipped|think i broke|feel|cut|burned|got) (?:{adv} |a |an |my |had |hurt |been |having |the |strong |bad |terrible |awful |horrible |big |sharp |stabbing |heavy |huge |severe |burning |crushing |this |some )*(?:{body}|pain|pains|pressure|hurt|injured|sick|ill|fallen|chest|bleeding|dizzy|broken|fall|little|asthma|heart attack|stroke|allergic)|my (?:left |right )?(?:{body}) (?:is |s |{adv} )*(?:broken|broke|hurts|cut|bleeding|burned)|i (?:broke|cut|burned|slipped|fell)|(?:pain|pains|pressure|ache|burning|tightness|weight|numbness|feeling) (?:{adv} )*(?:in|on|across|behind|around) my"));
   out.self = own && !line.has(w("my (?:hands|arms|heart|legs) (?:are|is|hurt) (?:{adv} )*(?:shaking|beating|tired|dead|racing)")) ? (others && !line.has(w("(?:myself|only me|me my|i live alone)")) ? null : true) : others ? false : null;
   if (said.self !== undefined && said.self !== null && out.self === null) out.self = said.self;
   const patientSelf = out.self === true || (said.self === true && !others);
@@ -561,10 +561,14 @@ export function understandEn(said: Said): Understanding {
     if (m.value === "violence" && /(attack)/.test(line.words(m.i, m.j)) && line.has(w("heart|asthma|panic"))) return false;
     return !doubt(m);
   });
+  // "He coughs from the smoke": this tells where it comes from, not that it is still there.
+  const reason = (m: Mark<DangerId>) => (m.value === "fire" || m.value === "gas") && /(?:^| )(?:cough|coughs|coughing|coughed|choking|chokes|sick|ill|dizzy|hurt|burned|burnt|breath|breathe|breathing|unconscious|headache|hoarse|throat|sore|died|collapsed|fainted|black) (?:[^ |]+ )?(?:from|of|by|because of|after|due to|with)(?: (?:the|all|that|this|so|much|too|some|a|lot|of))*$/.test(line.words(Math.max(0, m.i - 9), m.i));
   const safe = line.all(SAFE).filter((m) => !/not$/.test(line.words(Math.max(0, m.i - 1), m.i)));
   const off = line.all(OFF);
   const lastSafe = Math.max(-1, ...safe.map((m) => m.i), ...off.map((m) => m.i));
-  const live = dangers.filter((m) => m.i > lastSafe && !(off.length && m.value === "electricity"));
+  const caused = dangers.filter(reason);
+  if (caused.length && caused.length === dangers.length) out.from = [...new Set(caused.map((m) => m.value))];
+  const live = dangers.filter((m) => m.i > lastSafe && !caused.includes(m) && !(off.length && m.value === "electricity"));
   if (live.length) out.facts.danger = { value: [...new Set(live.map((m) => m.value))], quote: quote(live[0]) };
   else if (safe.length) out.facts.danger = { value: [], quote: quote(safe[safe.length - 1]) };
   else if (asked === "danger" && !out.unknown.includes("danger")) {

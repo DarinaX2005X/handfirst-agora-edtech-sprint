@@ -151,6 +151,8 @@ export interface Understanding {
   said?: string;
   /** 0 to 1: how much of the sentence is only fear. */
   panic: number;
+  /** A danger that is only named as the reason of the harm: "he coughs from the smoke". */
+  from?: DangerId[];
   /** A phone number was begun and is too short to be one. */
   cutNumber?: boolean;
 }

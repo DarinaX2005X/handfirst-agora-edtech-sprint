@@ -59,6 +59,8 @@ export interface Mind {
   /** Something here is dangerous for the caller. Until it is over nobody is told to kneel down. */
   unsafe: "power" | "safe" | null;
   danger: Set<DangerId>;
+  /** What was dangerous and is over: it may still be named as the reason of a cough. */
+  settled: Set<DangerId>;
   over: boolean;
   /** Facts that stay unknown however often one asks. */
   givenUp: Set<FactId>;
@@ -73,7 +75,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -444,11 +446,15 @@ export function hear(m: Mind, u: Understanding): Answer {
 
   /* 1. Danger for the caller comes before everything, and before it is over nobody kneels down. */
   const problems = m.known.happened?.value ?? [];
-  const dangers = u.facts.danger?.value ?? [];
+  const told = u.facts.danger?.value;
+  // "He coughs from the smoke": before anybody has said that they are out, the smoke may still be there.
+  const dangers = told ?? (u.from ?? []).filter((d) => !m.settled.has(d));
+  for (const d of told ?? []) m.settled.delete(d);
   const newDanger = dangers.filter((d) => !m.danger.has(d));
   for (const d of newDanger) m.danger.add(d);
   if (u.facts.danger && !dangers.length) {
     m.unsafe = null;
+    for (const d of [...m.danger, ...(u.from ?? [])]) m.settled.add(d);
     m.danger.clear();
     m.checks.power = Math.max(1, m.checks.power ?? 0);
   }
@@ -646,6 +652,7 @@ function protect(m: Mind, say: Say[], fresh: DangerId[], x: { fresh: FactId[]; c
   // cannot make a place safe calls for help and leaves it at that.
   if (!x.no && danger === "traffic" && (m.checks.safe ?? 0) >= 3) {
     m.unsafe = null;
+    for (const d of m.danger) m.settled.add(d);
     m.danger.clear();
     say.length = 0;
     return next(m, say, x.fresh, x.conflict);

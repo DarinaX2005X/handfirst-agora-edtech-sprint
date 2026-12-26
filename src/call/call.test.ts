@@ -132,6 +132,24 @@ describe("situations", () => {
   });
 });
 
+describe("after a fire", () => {
+  it("does not send them out again because somebody coughs from the smoke", async () => {
+    for (const [lang, ...said] of [
+      ["en", "there is a fire in our kitchen 16 maple avenue", "we are all out now but he coughs from the smoke", "he coughs from the smoke"],
+      ["vi", "cháy nhà rồi số 16 đường lê lợi quận 1", "ra ngoài hết rồi", "ảnh ho sặc sụa vì khói"],
+    ] as const) {
+      const call = await talk(lang, null, ...said);
+      const spoken = call.state.log.flatMap((e) => (e.by === "dispatcher" ? [e.utterance.text] : []));
+      const out = lang === "en" ? /Get out now/ : /Ra ngoài ngay/;
+      expect(spoken.filter((t) => out.test(t)), lang).toHaveLength(1);
+    }
+  });
+  it("still sends them out when smoke is all it has heard", async () => {
+    const call = await talk("en", null, "he coughs from the smoke we are at 16 maple avenue");
+    expect(call.state.log.some((e) => e.by === "dispatcher" && /Get out now/.test(e.utterance.text))).toBe(true);
+  });
+});
+
 describe("the look back", () => {
   it("tells what came at once, what after a question and what never", async () => {
     const call = await talk("en", "father", "my father has collapsed", "84 Lý Chính Thắng Street second floor", "yes", "no", "yes he is breathing", "he breathes fine");

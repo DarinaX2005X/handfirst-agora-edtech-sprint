@@ -319,7 +319,8 @@ export function understandVi(said: Said): Understanding {
   drop("seizure", seen.has("electricity") && !has("co giật|động kinh"));
   drop("collapse", seen.has("drowning"));
   drop("breathing-trouble", seen.has("drowning") || seen.has("choking"));
-  drop("choking", seen.has("drowning"));
+  // "Ho sặc sụa vì khói" is smoke in the lungs, not a piece in the throat.
+  drop("choking", seen.has("drowning") || (has("(?:vì|do|bởi|tại|từ|hít) (?:{adv} |phải |cái |đám )*(?:khói|gas|khí)") && !has("hóc|nghẹn|mắc|hột|hạt|xương|kẹo|thịt|cơm")));
   // What the rules do not know by name may still be described: see cues.ts.
   // Without tone marks every word may be five others: then the rules proper have to do.
   const bareText = line.toks.filter((k) => k.open).length > line.toks.length * 0.6;
@@ -350,10 +351,14 @@ export function understandVi(said: Said): Understanding {
     if (m.value === "violence" && after(line, m.i, "đánh") && has("đánh răng|đánh thức|đánh máy")) return false;
     return !inDoubt(m);
   });
+  // "Ho vì khói": this tells where it comes from, not that it is still there.
+  const reason = line.all(v("(?:ho|sặc|ngộp|ngạt|khó thở|chóng mặt|nhức đầu|bỏng|phỏng|mệt|xỉu|ngất) (?:{adv} |sụa |mặt )*(?:vì|do|bởi|tại|từ|sau khi hít|vì hít|do hít) (?:{adv} |phải |cái |đám )*(?:khói|lửa|cháy|gas|khí)|(?:hít|ngộp|ngạt|sặc) (?:{adv} |phải |trúng |nhiều |mấy )*(?:khói|gas|khí)"));
   const safe = line.all(v(SAFE)).filter((m) => !unsure.some((u) => u.i <= m.i && u.j >= m.i) && !inDoubt(m) && (asked === "danger" || inside(line, m.i, m.j, "an toàn|nguy hiểm|nguy|lửa|khói|gas|cháy|dập")) && !before(line, m.i, "không|chưa"));
   const off = line.all(v(OFF)).filter((m) => !before(line, m.i, "(?:chưa|không|chưa ai|không ai|ai)(?: ai)?") && !after(line, m.j, "không được|không nổi"));
   const lastSafe = Math.max(-1, ...safe.map((m) => m.i), ...off.map((m) => m.i));
-  const live = dangers.filter((m) => m.i > lastSafe && !(off.length && m.value === "electricity"));
+  const caused = dangers.filter((m) => reason.some((r) => r.i <= m.j && r.j >= m.i));
+  if (reason.length && caused.length === dangers.length) out.from = [reason.some((r) => /gas|khí/.test(line.words(r.i, r.j))) ? "gas" : "fire"];
+  const live = dangers.filter((m) => m.i > lastSafe && !caused.includes(m) && !(off.length && m.value === "electricity"));
   if (live.length) out.facts.danger = { value: [...new Set(live.map((m) => m.value))], quote: quote(live[0]) };
   else if (safe.length) out.facts.danger = { value: [], quote: quote(safe[safe.length - 1]) };
   else if (asked === "danger" && no) out.facts.danger = { value: [], quote: line.quote(0, Math.min(n, 3)) };
