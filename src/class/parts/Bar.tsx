@@ -14,7 +14,10 @@ export function Bar({ children }: { children?: ReactNode }) {
   const t = useClassWords();
   const lang = useLang();
   // Whoever comes here from the middle of another page begins at the top of this one.
-  useEffect(() => window.scrollTo({ top: 0, behavior: "instant" }), []);
+  useEffect(() => {
+    // In braces: scrolling gives a promise back, and an effect may not.
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
   return (
     <header className={styles.bar}>
       <Link href={at(lang, "/")} className={styles.home} aria-label={t.bar.home}>
