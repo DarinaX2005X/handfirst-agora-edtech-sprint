@@ -289,7 +289,7 @@ const A_ = {
   lookedHer: t("Looked after the one who had fallen silent", "Lo cho người vừa im bặt"),
   shakeSaid: t("Asked the woman who had fallen silent", "Hỏi cô vừa im bặt"),
   breathSaid: t("Checked her breathing", "Coi hơi thở của cô"),
-  silentMissed: t("The loud one had fallen silent", "Người la to đã im bặt"),
+  silentMissed: t("Look again at whoever falls silent", "Ai đột nhiên im bặt thì coi lại liền"),
   coveredHim: t("Covered him", "Đắp ấm cho anh ấy"),
   since: t("since the accident", "từ lúc tai nạn"),
   fPress: t("until hands were on the wound", "tới khi có tay đè vết thương"),
