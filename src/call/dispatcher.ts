@@ -265,7 +265,7 @@ export function matters(f: FactId, m: Mind): boolean {
   if (nobodyHurt(m)) return f === "place" || f === "phone";
   const p = m.known.happened?.value ?? [];
   // While somebody pushes, only what the crew needs is asked.
-  if (m.plan === "heart" && (f === "bleeding" || f === "danger")) return false;
+  if (m.plan === "heart" && (f === "bleeding" || f === "danger" || (f === "happened" && !m.known.happened))) return false;
   if (f === "people") return p.some((x) => CROWD.includes(x)) && !m.self;
   if (f === "bleeding") return p.some((x) => TRAUMA.includes(x)) || p.includes("bleeding") || m.known.bleeding?.value === "some";
   if (f === "danger") return p.some((x) => ["traffic", "poison", "drowning"].includes(x));
@@ -584,6 +584,15 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (has("afraid")) put(!pushing ? "calm.hands" : kindOf(m) === "baby" || kindOf(m) === "child" ? "heart.ribs.child" : "heart.ribs");
   if (pushing && has("aed-here")) put("aed.on");
   if (pushing && has("no-aed")) put("aed.none");
+  if (pushing && has("aed-shock")) put("aed.shock");
+  if (pushing && has("aed-no-shock")) put("aed.no-shock");
+  if (pushing && has("aed-clear")) put("aed.clear");
+  // Whoever pushes and sees no change loses heart. Not twice in a row the same words.
+  if (pushing && has("no-change") && !fresh.length && !has("tired") && !["aed-shock", "aed-no-shock", "aed-clear"].some((a) => has(a as ActId))) put(m.lastSaid.includes("heart.no-change") ? "heart.on" : "heart.no-change");
+  if (has("phone-dying") && m.known.place?.value.enough && !m.said["phone.dying"]) {
+    m.givenUp.add("phone");
+    put("phone.dying");
+  }
   if (has("helper-here") && !has("tired")) put(pushing ? (m.aed === "unknown" ? "heart.aed" : "heart.swap") : "people.helper");
   for (const s of say) if (typeof s === "string" && s.startsWith("heart.")) m.done.add(s);
   if (say.includes("heart.aed")) m.aed = "asked";

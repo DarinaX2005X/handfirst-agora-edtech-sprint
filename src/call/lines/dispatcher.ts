@@ -46,6 +46,7 @@ export const DISPATCHER = {
   /** After any other safe line. No instruction for the hands before the answer is yes. */
   "ask.safe": say("firm", "Are you in a safe place now, and the person who is hurt too?", "Bạn với người bị nạn đã ra chỗ an toàn hết chưa?", "sja-duties", "erc-everyone"),
   "ask.phone": say("calm", "Which number can I call if we are cut off?", "Nếu bị ngắt máy thì tôi gọi lại số nào?", "nhs-call", "center-115"),
+  "phone.dying": say("firm", "Then listen to me first. If your phone goes out, call again from another one. The ambulance is coming all the same.", "Vậy nghe tôi nói trước đã. Máy tắt thì mượn máy khác gọi lại. Xe cấp cứu vẫn đang tới."),
   "ask.phone.again": say("calm", "The number was not complete. Tell me the digits once more, slowly.", "Số chưa đủ. Bạn đọc lại từng số, chậm thôi."),
   "ask.last-well": say("calm", "When did it begin? When was {he} still well?", "Bắt đầu từ lúc nào? Lần cuối thấy người bệnh còn bình thường là mấy giờ?", "skds-stroke"),
   "ask.illness": say("calm", "{Does} {he} have an illness, or take any medicine?", "Người bệnh có bệnh gì, hay đang uống thuốc gì không?", "sja-questions"),
@@ -111,10 +112,14 @@ export const DISPATCHER = {
   "heart.drowned": say("firm", "If you can do it, give five breaths first. Blow until the chest rises. If you cannot, only push.", "Nếu làm được thì thổi ngạt năm hơi trước, thổi tới khi thấy ngực nhô lên. Không được thì chỉ ép tim.", "rcuk-first-aid", "erc-everyone"),
   "heart.ribs": say("warm", "To do nothing would be worse. A rib heals. Push on.", "Không làm gì mới là tệ nhất. Gãy xương sườn thì lành được. Ép tiếp đi.", "brc-not-breathing", "rcuk-bls", "brc-child-not-breathing"),
   "heart.ribs.child": say("warm", "The ribs of a small child are flexible and seldom break. To do nothing would be worse. Push on.", "Xương sườn trẻ nhỏ mềm nên ít khi gãy. Không làm gì mới là tệ nhất. Ép tiếp đi.", "brc-baby-not-breathing", "brc-child-not-breathing"),
+  "heart.no-change": say("warm", "You may see nothing change, and still it helps: every push moves the blood. Do not stop.", "Có thể bạn không thấy gì thay đổi, nhưng vẫn có ích: mỗi lần ép là máu được đẩy đi. Đừng ngưng.", "rcuk-questions", "msd-cpr"),
   "heart.tired": say("firm", "I know it is hard. Who can take over? Until then, do not stop.", "Tôi biết mệt lắm. Có ai thay được không? Chưa có thì đừng ngưng.", "sja-cpr", "rcuk-bls"),
   "heart.cannot": say("firm", "Then call out loudly for somebody who can. I explain it to them.", "Vậy bạn kêu to nhờ người khác làm. Tôi sẽ chỉ cho họ.", "rcuk-bls"),
   "heart.stop": say("firm", "Stop pushing and look. {Is} {he} breathing evenly?", "Ngưng ép rồi nhìn thử. Người bệnh thở đều chưa?", "rcuk-first-aid"),
   "aed.on": say("firm", "Switch the machine on and do what it says. Somebody goes on pushing until the pads are on.", "Bật máy lên rồi làm theo lời máy. Người kia vẫn ép tới khi dán xong miếng dán.", "rcuk-bls", "erc-everyone"),
+  "aed.shock": say("urgent", "Nobody may touch {him} now. Press the button, and then push on at once.", "Giờ không ai được chạm vào người bệnh. Bấm nút, xong ép tiếp liền.", "rcuk-bls", "erc-everyone"),
+  "aed.clear": say("firm", "Right, nobody touches {him} now. Listen to what the machine says next.", "Đúng rồi, giờ đừng ai chạm vào người bệnh. Nghe coi máy nói gì tiếp.", "rcuk-bls", "erc-everyone"),
+  "aed.no-shock": say("firm", "Then push on at once. The machine says when it is time to stop.", "Vậy ép tiếp liền. Khi nào cần ngưng máy sẽ báo.", "rcuk-bls", "erc-everyone"),
   "aed.none": say("firm", "Then your hands are the most important thing. Push on.", "Vậy đôi tay của bạn là quan trọng nhất. Ép tiếp đi.", "erc-everyone"),
 
   /* --------------------------------------------------- unconscious, breathes */

@@ -150,6 +150,35 @@ describe("after a fire", () => {
   });
 });
 
+describe("while somebody pushes", () => {
+  const START = {
+    en: ["my father has collapsed 16 maple avenue", "yes", "he does not wake up", "he does not breathe", "ok", "ok"],
+    vi: ["ba tôi ngất rồi số 16 đường lê lợi quận 1", "đúng rồi", "không tỉnh", "không thở", "rồi", "rồi"],
+  } as const;
+  const last = async (lang: Lang, ...said: string[]) => (await talk(lang, null, ...START[lang], ...said)).state.now!.text;
+
+  it.each([
+    ["en", "it says shock advised", /Press the button/, /does not|no shock/],
+    ["en", "no shock advised", /Then push on at once/, /button/],
+    ["en", "now the machine says no shock advised continue cpr", /Then push on at once/, /button/],
+    ["en", "it says stand clear analysing", /nobody touches him/, /button/],
+    ["vi", "máy kêu bấm nút", /Bấm nút/, /Vậy ép tiếp liền/],
+    ["vi", "máy nói không cần sốc", /Vậy ép tiếp liền/, /Bấm nút/],
+    ["vi", "máy kêu đừng chạm vào người bệnh", /đừng ai chạm/, /Bấm nút/],
+    ["en", "nothing is happening", /still it helps/, /What has happened/],
+    ["vi", "vẫn không thấy gì thay đổi", /vẫn có ích/, /Chuyện gì xảy ra/],
+  ] as const)("answers what the machine and the hands tell (%s: %s)", async (lang, said, right, wrong) => {
+    const text = await last(lang, said);
+    expect(text).toMatch(right);
+    expect(text).not.toMatch(wrong);
+  });
+  it("does not ask for the number of a phone that goes out", async () => {
+    const text = await last("en", "my phone is dying i have 2 percent");
+    expect(text).toMatch(/call again from another one/);
+    expect(text).not.toMatch(/Which number/);
+  });
+});
+
 describe("the look back", () => {
   it("tells what came at once, what after a question and what never", async () => {
     const call = await talk("en", "father", "my father has collapsed", "84 Lý Chính Thắng Street second floor", "yes", "no", "yes he is breathing", "he breathes fine");

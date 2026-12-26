@@ -65,7 +65,8 @@ export function differences(e: Example, u: Understanding): { fact: string; kind:
     for (const x of b) if (!a.includes(x)) out.push({ fact: `${name}:${x}`, kind: "made", want: "", got: x });
   };
   list("unknown", e.unknown ?? [], u.unknown);
-  list("act", e.acts ?? [], u.acts);
+  // These came after the sentences had been labelled.
+  list("act", e.acts ?? [], u.acts.filter((a) => !["aed-shock", "aed-no-shock", "aed-clear", "no-change", "phone-dying"].includes(a)));
   return out;
 }
 

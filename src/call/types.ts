@@ -97,6 +97,14 @@ export type ActId =
   | "doctor-here"
   | "aed-here"
   | "no-aed"
+  /** The machine has spoken: press the button, or go on pushing. */
+  | "aed-shock"
+  | "aed-no-shock"
+  /** "Do not touch the patient", "analysing". */
+  | "aed-clear"
+  /** "Nothing is happening": somebody works and sees no success. */
+  | "no-change"
+  | "phone-dying"
   | "crew-here"
   | "bye"
   /* changes during the call */
