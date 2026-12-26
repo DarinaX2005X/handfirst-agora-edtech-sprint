@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Lesson } from "@/lessons/types";
 import type { LessonScene } from "@/stage/scenes/room";
+import { early } from "@/stage/early";
 import { kept, warmUp } from "@/stage/keep";
 import { insideScene, insideStates, watchScene, watchStates } from "@/stage/ready";
 import { stillWanted, useStage } from "@/stage/useStage";
@@ -16,11 +17,12 @@ import { Way } from "@/words/way";
 import styles from "./Lesson.module.css";
 import { Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
-import { ROOMS } from "./rooms";
+import { CAST, ROOMS } from "./rooms";
 import { Task } from "./tasks";
 
 /** One lesson: its steps in one continuous scene, and the practice at the end of them. */
 export function LessonScreen({ lesson }: { lesson: Lesson }) {
+  early(...(CAST[lesson.id] ?? []));
   const words = useWords();
   const say = useText();
   const t = words.lesson;

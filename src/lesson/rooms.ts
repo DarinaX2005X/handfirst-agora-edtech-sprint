@@ -1,6 +1,17 @@
 import type { LessonId } from "@/lessons/types";
 import type { LessonScene } from "@/stage/scenes/room";
 
+import type { FigureName } from "@/stage/early";
+
+/** The people of each lesson, to be asked for together with the page. */
+export const CAST: Partial<Record<LessonId, FigureName[]>> = {
+  compressions: ["lan", "minh", "nam", "heart", "brain"],
+  "defibrillator-round": ["lan", "mai", "minh", "minh-bare"],
+  "wound-pressure": ["lan", "mai", "minh"],
+  "back-blows": ["lan", "mai", "nam", "minh"],
+  "abdominal-thrusts": ["lan", "nam", "mai", "minh"],
+};
+
 /** The picture in which a lesson takes place. Each one is loaded only with its own lesson. */
 export const ROOMS: Partial<Record<LessonId, () => Promise<LessonScene>>> = {
   compressions: async () => new (await import("@/stage/scenes/lesson")).LessonRoom(),

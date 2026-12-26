@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pace } from "@/lib/pace";
+import { early } from "@/stage/early";
 import { Rescue } from "@/stage/scenes/rescue";
 import { Spring, stroke } from "@/stage/spring";
 import { kept } from "@/stage/keep";
@@ -18,6 +19,7 @@ const HER_RATE = 110;
 const PATIENCE = 3200;
 
 export function Hero() {
+  early("lan", "minh", "minh-bare", "heart", "brain");
   const words = useWords();
   const t = words.hero;
   const canvas = useRef<HTMLCanvasElement>(null);

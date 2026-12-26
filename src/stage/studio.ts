@@ -63,6 +63,8 @@ export class Studio {
       premultipliedAlpha: true,
       powerPreference: "high-performance",
     });
+    // The report of errors makes the page stand still until the driver has finished each program.
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     this.renderer.setPixelRatio(1);
     this.renderer.autoClear = false;
     this.renderer.info.autoReset = false;
@@ -82,7 +84,17 @@ export class Studio {
 
   /** Compiles what a shot needs, so that its first frame does not stop the page. */
   async prepare(shot: Shot) {
-    await this.renderer.compileAsync(shot.scene, shot.camera);
+    const looks = this.renderer.compileAsync(shot.scene, shot.camera);
+    // The shadows are drawn with a material of their own. It is lent to every thing for this one moment.
+    const lent: [THREE.Mesh, THREE.Mesh["material"]][] = [];
+    shot.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      lent.push([o, o.material]);
+      o.material = this.depth;
+    });
+    const shadows = this.renderer.compileAsync(shot.scene, shot.lamp.camera);
+    for (const [mesh, own] of lent) mesh.material = own;
+    await Promise.all([looks, shadows]);
   }
 
   /** Draws a shot into the upper left corner of the buffer, w by h pixels. */
