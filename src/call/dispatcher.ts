@@ -1,3 +1,4 @@
+import { clean, inContext } from "./context";
 import type { Form, LineId } from "./lines";
 import { prettyPlace } from "./understand/pretty";
 import type { ActId, Age, Body, Check, DangerId, FactId, FactValues, Heard, Lang, ProblemId, Understanding } from "./types";
@@ -61,6 +62,8 @@ export interface Mind {
   danger: Set<DangerId>;
   /** What was dangerous and is over: it may still be named as the reason of a cough. */
   settled: Set<DangerId>;
+  /** Head, neck or back are hurt: nobody shakes this person. */
+  spine: boolean;
   /** The baby that was just born has cried. */
   cries: boolean;
   over: boolean;
@@ -77,7 +80,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), spine: false, cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -310,6 +313,7 @@ export function planFor(m: Mind): PlanId | null {
   return b === "hard" ? "air" : null;
 }
 
+const EARLY = new Set<PlanId>(["burn", "poison", "allergy"]);
 const URGENT = new Set<PlanId>(["heart", "choking", "cough", "blood", "fit", "birth"]);
 
 /* -------------------------------------------------------------- questions */
@@ -364,8 +368,14 @@ export function missing(m: Mind): FactId[] {
       return !b || (b === "yes" && m.known.awake?.value === "no" && (m.asked.breathing ?? 0) < 2);
     }
     return !m.known[f];
-  });
+  }).sort((a, b) => first(m, b) - first(m, a));
 }
+/** For somebody who does not wake up the breath decides, before anything else is asked. */
+const first = (m: Mind, f: FactId) => (f === "place" ? 2 : f === "breathing" && m.known.awake?.value === "no" ? 1 : 0);
+const SPINE = {
+  en: /\b(?:hit|hits|hurt|hurts|injur\w+|broke\w*|bang\w*|landed|cracked|smashed|bump\w*)\b.*\b(?:head|neck|back|spine|skull)\b|\b(?:head|neck|back|spine|skull)\b.*\b(?:hurt|hurts|injur\w+|broke\w*|bleed\w*|wound|pain)\b/,
+  vi: /(?:đập|té|ngã|trúng|gãy|đau|chấn thương|bể|va|u)(?: \S+){0,2} (?:đầu|cổ|lưng|gáy|cột sống)|(?:đầu|cổ|lưng|gáy|cột sống)(?: \S+){0,2} (?:đau|gãy|chảy máu|bị thương|đập)/,
+};
 
 /** The words for a question, which change when it is asked again. */
 function question(m: Mind, f: FactId): LineId {
@@ -382,7 +392,14 @@ function question(m: Mind, f: FactId): LineId {
       return n === 0 ? "hello" : (["place.around", "place.again", "place.ask-somebody", "calm.2"] as const)[n % 4];
     }
     case "happened": return wasInDanger(m) ? "ask.hurt" : n % 2 === 0 ? "ask.happened" : "ask.happened.again";
-    case "awake": return n === 0 ? "ask.awake" : "ask.awake.again";
+    case "awake": {
+      // Nobody shakes a baby, nor a child or somebody who has fallen.
+      const kind = kindOf(m);
+      if (kind === "baby") return "ask.awake.baby";
+      if (n === 0) return "ask.awake";
+      const fell = m.spine || m.known.happened?.value.some((p) => p === "fall" || p === "traffic" || p === "injury");
+      return fell || kind === "child" || (kind === "unknown" && relative(m)) ? "ask.awake.child" : "ask.awake.again";
+    }
     case "breathing": return m.known.breathing?.value === "yes" ? "ask.breathing.how" : n % 2 === 0 ? "ask.breathing" : "ask.breathing.look";
     case "people": return "ask.people";
     case "age": return "ask.age";
@@ -436,6 +453,20 @@ function aside(m: Mind, say: Say[]): Say[] {
 }
 
 export function hear(m: Mind, u: Understanding): Answer {
+  const problemsBefore = m.known.happened?.value ?? [];
+  u = inContext(u, {
+    lang: m.lang,
+    choking: problemsBefore.includes("choking") && !m.events.includes("thing-out"),
+    askedCough: m.check === "cough",
+    askedBreathing: m.asking === "breathing",
+    breaths: m.plan === "heart" && !!(m.said["heart.child.breaths"] || m.said["heart.drowned"]),
+    pushing: m.plan === "heart",
+    awake: m.known.awake?.value ?? null,
+    breathing: !!m.known.breathing,
+    water: m.danger.has("water") || !!m.said["safe.water"] || problemsBefore.includes("drowning") || !!u.facts.danger?.value.includes("water") || !!u.facts.happened?.value.includes("drowning"),
+    child: /^(?:con|bé|cháu|em bé|thằng|đứa)/iu.test(m.who ?? ""),
+  });
+  if (SPINE[m.lang].test(clean(u.said ?? ""))) m.spine = true;
   m.turn++;
   m.silences = 0;
   m.cutNumber = !!u.cutNumber;
@@ -469,7 +500,7 @@ export function hear(m: Mind, u: Understanding): Answer {
   }
 
   /* Who it is, and what about this person forbids the usual instructions. */
-  if (u.self === true && !m.known.awake) {
+  if (u.self === true && (!m.known.awake || /\b(?:it'?s|it is|i mean) me\b/.test(clean(u.said ?? "")))) {
     // Whoever tells about the own pain is awake and breathes.
     m.self = true;
     m.form = "n";
@@ -563,7 +594,8 @@ export function hear(m: Mind, u: Understanding): Answer {
 
   /* 2. The address: read it back once, as soon as it can be found. */
   if (checked === "confirm") {
-    if (has("no") && !u.facts.place) {
+    // "No, he does not wake up" is about him. Only a no that stands alone throws the address away.
+    if (has("no") && !u.facts.place && !Object.keys(u.facts).length) {
       delete m.known.place;
       m.placeSure = false;
       m.asking = "place";
@@ -582,6 +614,16 @@ export function hear(m: Mind, u: Understanding): Answer {
     return out(["place.two"]);
   }
   const place = m.known.place?.value;
+  // "I can swim, should I go in?" gets its no before anything else, as often as it is asked.
+  if (has("ask-water")) {
+    m.danger.add("water");
+    m.unsafe = "safe";
+    put("safe.water");
+    if (!place?.enough) put(question(m, "place"));
+    m.asking = place?.enough ? null : "place";
+    m.asked.place = (m.asked.place ?? 0) + (place?.enough ? 0 : 1);
+    return out();
+  }
   // A street and a sign are better than nothing: after some questions the crew starts with what there is.
   let taken = false;
   if (place && !place.enough && place.lacks !== "all" && (m.asked.place ?? 0) >= 4) {
@@ -609,6 +651,7 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (has("doctor-here")) put("people.doctor");
   // Whoever says that keeps somebody on the line, before any question.
   if (m.self && has("despair")) put("self.stay");
+  if (has("ask-vomit")) put("poison.1");
   if (has("ask-drink")) put(mayDrink(m, plan));
   if (has("ask-drive")) put(m.self ? "self.drive" : "may.drive");
   else if (has("ask-move")) put(mayMove(m, plan));
@@ -668,6 +711,14 @@ export function hear(m: Mind, u: Understanding): Answer {
     put("heart.stop");
     return out();
   }
+  if (has("breath-changed") && m.plan !== "heart") {
+    // What was known about it is old now. Look again before anything else.
+    delete m.known.breathing;
+    put("ask.breathing.how");
+    m.asking = "breathing";
+    m.asked.breathing = 1;
+    return out();
+  }
   if (has("fit-over") && !["normal", "none", "odd"].includes(m.known.breathing?.value ?? "")) {
     // What was said about the breathing during the seizure tells nothing now.
     delete m.known.breathing;
@@ -686,6 +737,7 @@ export function hear(m: Mind, u: Understanding): Answer {
   const pushing = m.plan === "heart";
   if (has("tired") || has("cannot")) put(pushing ? (has("cannot") && !has("tired") ? "heart.cannot" : m.helper ? "heart.swap" : "heart.tired") : "calm.hands");
   if (has("afraid")) put(!pushing ? "calm.hands" : kindOf(m) === "baby" || kindOf(m) === "child" ? "heart.ribs.child" : "heart.ribs");
+  if (pushing && has("breaths-done")) put("heart.breaths.done");
   if (pushing && has("aed-here")) {
     put("aed.on");
     // On a small child the pads lie in front and behind. Of a son whose age nobody tells it is not known.
@@ -822,6 +874,13 @@ function next(m: Mind, say: Say[], fresh: FactId[], conflict: FactId | null): An
 
   if (steps.length) {
     // First the hands, when it is about life. Otherwise the questions that decide, and then the hands.
+    // A burn is cooled and nobody vomits, whoever it is and however he is: that comes together with the next question.
+    if (EARLY.has(m.plan!) && open.length && m.done.size === 0 && !nextDependsOnAge(m, m.plan!)) {
+      m.done.add(steps[0]);
+      m.told++;
+      put(steps[0]);
+      return ask(m, say, open[0], fresh, conflict);
+    }
     const vital = open.filter((f) => f === "awake" || f === "breathing" || f === "danger" || f === "happened");
     if (urgent || !vital.length) {
       // Awake and breathing: now there is time to ask the age, when a baby or a child would be helped in another way.

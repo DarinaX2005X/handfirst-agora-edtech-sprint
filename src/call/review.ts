@@ -89,12 +89,23 @@ const IS: Record<ProblemId, Text> = {
   unwell: { en: "feel{s} very ill", vi: "mệt lắm" },
 };
 
+const upper = (t: string) => t.slice(0, 1).toUpperCase() + t.slice(1);
+const STATE: { awake: Record<string, Text | undefined>; breath: Record<string, Text | undefined> } = {
+  awake: { yes: { en: "{is} awake", vi: "còn tỉnh" }, no: { en: "{does} not answer", vi: "gọi không trả lời" }, dazed: { en: "{is} confused", vi: "nói lơ mơ" } },
+  breath: {
+    normal: { en: "breathe{s} normally", vi: "thở bình thường" }, yes: { en: "breathe{s}", vi: "còn thở" }, hard: { en: "fight{s} for air", vi: "khó thở lắm" },
+    odd: { en: "only gasp{s} now and then", vi: "lâu lâu mới ngáp một cái" }, none: { en: "{does} not breathe", vi: "không thở" },
+  },
+};
+
 /** The sentence for the learner's own case. In a free call it is put together from what is known. */
-function betterWords({ mind: m, situation: s, lang, own }: ReviewInput): string {
+function betterWords({ mind: m, situation: s, lang, own, shown }: ReviewInput): string {
   const vi = lang === "vi";
   const known = m.known.place?.value;
   const place = own ?? (known?.enough ? prettyPlace(known.says, lang) : null);
-  if (s) return fill(s.better[lang], lang, s.truth.place, s.truth.place ? null : (place ?? (vi ? "số nhà, tên đường" : "house number and street")));
+  // The last thing that has changed the state of the person: the sentence has to fit what stands on the notes now.
+  const now = s && [...shown].reverse().map((x) => s.changes.find((c) => c.id === x.id)?.better).find(Boolean);
+  if (s) return fill((now ?? s.better)[lang], lang, s.truth.place, s.truth.place ? null : (place ?? (vi ? "số nhà, tên đường" : "house number and street")));
   const parts: string[] = [];
   const at = place ?? (vi ? "số nhà, tên đường" : "house number and street");
   parts.push(vi ? `Tôi ở ${at}.` : `I am at ${at}.`);
@@ -109,17 +120,14 @@ function betterWords({ mind: m, situation: s, lang, own }: ReviewInput): string 
     const who = plain ? (vi ? "Người bệnh" : inForm("{He}", form)) : m.who!.slice(0, 1).toUpperCase() + m.who!.slice(1);
     // "My father has", but "they have".
     const verbs = (t: string) => (plain && form === "n" ? t.replace("{was}", "were").replace(/^has /, "have ") : t.replace("{was}", "was").replace("{is}", "is").replace("{has}", "has").replace("{s}", "s"));
-    if (what) parts.push(vi ? `${who}${age ? ` ${age}` : ""} ${IS[what].vi}.` : `${who}${age ? `, ${age},` : ""} ${inForm(verbs(IS[what].en), form)}.`);
-    const out = m.known.awake?.value === "no";
-    const breath = m.known.breathing?.value;
-    if (m.known.awake || breath) {
-      const none = breath === "none" || breath === "odd";
-      parts.push(
-        vi
-          ? `${out ? "Gọi không trả lời" : "Còn tỉnh"}${breath ? `, ${none ? "không thở bình thường" : "còn thở"}` : ""}.`
-          : inForm(`{He} ${out ? "{does} not answer" : "{is} awake"}${breath ? ` and ${none ? "{does} not breathe normally" : "breathe{s}"}` : ""}.`, form),
-      );
-    }
+    const before = what === "choking" && (m.known.awake?.value === "no" || m.events.includes("thing-out"));
+    if (before) parts.push(vi ? `${who}${age ? ` ${age}` : ""} bị mắc nghẹn${m.events.includes("thing-out") ? ", giờ văng ra rồi" : ", giờ ngất rồi"}.` : `${who}${age ? `, ${age},` : ""} ${plain && form === "n" ? "were" : "was"} choking${m.events.includes("thing-out") ? ", and it has come out" : ` and ${plain && form === "n" ? "have" : "has"} passed out`}.`);
+    else if (what) parts.push(vi ? `${who}${age ? ` ${age}` : ""} ${IS[what].vi}.` : `${who}${age ? `, ${age},` : ""} ${inForm(verbs(IS[what].en), form)}.`);
+    const state = STATE.awake[m.known.awake?.quote ? m.known.awake.value : ""];
+    const breath = STATE.breath[m.known.breathing?.quote ? m.known.breathing.value : ""];
+    const both = [state, breath].filter((x): x is Text => !!x);
+    // Only what somebody has really said, and always the last of it.
+    if (both.length) parts.push(vi ? `${upper(both.map((x) => x.vi).join(", "))}.` : inForm(`{He} ${both.map((x) => x.en).join(" and ")}.`, form));
     if (m.known.bleeding?.value === "heavy") parts.push(vi ? "Máu chảy nhiều lắm." : "There is a lot of blood.");
   }
   parts.push(vi ? "Số của tôi là số này." : "My number is this one.");

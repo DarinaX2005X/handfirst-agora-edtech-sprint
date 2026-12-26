@@ -129,6 +129,7 @@ const PROBLEM: Rule<ProblemId>[] = [
 ];
 
 const DANGER: Rule<DangerId>[] = [
+  ["(?:người|đứa|bé|con|thằng|nó|anh|chị|ông|bà|cháu|em) ~5 (?:chìm|đuối nước|vùng vẫy|chới với|trôi|bị cuốn) ~3 (?:dưới|ngoài|trong|giữa) (?:nước|sông|biển|hồ|ao|kênh|rạch|suối)|(?:đang|sắp) (?:chìm|đuối)", "water"],
   ["(?:xe|xe khác|xe cộ|ô tô|xe tải) (?:{adv} |cứ |vẫn |khác )*(?:phóng|chạy|vút) (?:{adv} )*(?:vù vù|ào ào|vèo vèo|qua|sát|ầm ầm)", "traffic"],
   ["điện (?:{adv} )*(?:chưa (?:{adv} |có )*(?:cúp|cắt|ngắt|tắt)|vẫn còn|còn chạy)|(?:chưa|không) (?:{adv} |ai |có )*(?:cúp|cắt|ngắt|tắt) (?:{adv} )*(?:điện|cầu dao)", "electricity"],
   ["(?:khí than|khói than|mùi (?:gas|ga|xăng|khí)|khí gas) (?:{adv} |còn )*(?:nồng nặc|nồng|nhiều|đầy)", "gas"],

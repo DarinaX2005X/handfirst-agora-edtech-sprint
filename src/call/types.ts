@@ -110,6 +110,12 @@ export type ActId =
   | "ask-drink"
   | "ask-move"
   | "ask-drive"
+  /** What only the dispatcher can hear, see context.ts: "his breathing changed", "the breaths are done". */
+  | "breath-changed"
+  | "breaths-done"
+  /** "I can swim, should I go in?", "should I make him throw up?" */
+  | "ask-water"
+  | "ask-vomit"
   /** "I do not want to live." */
   | "despair"
   /** "I am so cold", from somebody who lies outside. */

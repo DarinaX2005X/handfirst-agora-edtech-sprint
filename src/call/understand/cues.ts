@@ -106,7 +106,7 @@ export const VI_CUES: readonly Cue[] = [
   ["seizure", "gồng|gồng cứng|cứng đờ|cứng ngắc|co rút|co quắp|trợn ngược|trợn trắng", "giật|rung|run|bần bật|bọt|kinh|sùi|đùng đùng|người"],
   ["seizure", "bọt", "miệng|mép|xà bông", "run|giật|rung|kinh|co|trợn|cứng"],
   ["seizure", "kinh phong|làm kinh|lên kinh|động kinh|phong giật|sùi bọt|cắn (?:{adv} |cả |vào |trúng )*lưỡi|run bần bật|rung bần bật|co giật|(?:bé|con|cháu|đứa nhỏ|thằng nhỏ|con bé|thằng bé|nó|nhỏ) (?:{adv} |bị |lên |đang |cơn )*giật(?! (?:mình|túi|dây|đồ|điện))"],
-  ["burn", "nước sôi|nước nóng|dầu|dầu chiên|canh|cháo|bô|bô xe|ống pô|pô xe|bàn ủi|bàn là|lửa|cồn|bếp|nồi|chảo|hơi nước|than|pháo|axit|nóng quá|xăng", "bỏng|phỏng|rộp|phồng|đỏ rực|lột da|tróc da|bong da|cháy xém|xém|bắn|tạt|đổ (?:{adv} |lên |vào |xuống |trúng )*(?:người|tay|chân|mặt|lưng|đầu)|khóc thét|đỏ au"],
+  ["burn", "nước sôi|nước nóng|trà|trà nóng|cà phê|lẩu|phở|mì|nước lèo|dầu|dầu chiên|canh|cháo|bô|bô xe|ống pô|pô xe|bàn ủi|bàn là|lửa|cồn|bếp|nồi|chảo|hơi nước|than|pháo|axit|nóng quá|xăng", "bỏng|phỏng|rộp|phồng|đỏ rực|lột da|tróc da|bong da|cháy xém|xém|bắn|tạt|đổ (?:{adv} |lên |vào |xuống |trúng )*(?:người|tay|chân|mặt|lưng|đầu)|khóc thét|đỏ au|lên (?:người|mình|tay|chân|mặt|lưng|đầu|ngực|bụng)"],
   ["chest-pain", "ngực|lồng ngực|ức|tim", "tảng đá|thắt|bóp|nhói|nặng|đau|ran|buốt|tức|xoắn|co thắt|nghẹn|nhăn nhó|vã mồ hôi|mồ hôi vã|mồ hôi|lan"],
   ["chest-pain", "ôm (?:{adv} |lấy )*ngực|đau thắt|đặt stent|nhồi máu|đau tim|lên cơn tim"],
   ["breathing-trouble", "(?:lấy|hít|rướn) (?:{adv} |vào |được |từng |hơi |khí )*không (?:{adv} )*(?:được|nổi|vào|ra|kịp)|không (?:{adv} )*(?:lấy|hít) (?:{adv} )*(?:hơi|khí|nổi)|rút lõm|co lõm|thiếu không khí|thiếu dưỡng khí"],

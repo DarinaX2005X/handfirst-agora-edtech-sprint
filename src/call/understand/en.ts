@@ -185,6 +185,7 @@ const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
 ];
 
 const BREATHING: Rule<FactValues["breathing"]>[] = [
+  ["(?:do not|not) (?:{adv} )*(?:think|believe|sure|certain) (?:that |if |whether )?(?:{he}) (?:is |are |s |{adv} )*(?:still )?(?:{breath})|(?:might|may|must|could) not (?:be )?(?:{adv} )*(?:{breath})|can not (?:{adv} )*(?:see|hear|feel|notice) (?:{he}|any|a) (?:{adv} )*(?:{breath})|doubt (?:that |if )?(?:{he}) (?:is )?(?:{breath})", "none"],
   ["mirror ~4 (?:not|no) ~3 (?:fog|steam|mist)(?: up)?|(?:chest|belly|tummy) (?:is |s |{adv} )*(?:dead still|completely still|not (?:rising|going up)|flat and still)", "none"],
   ["(?:can not|not able to|could not) (?:{adv} )*(?:take|get|catch|draw) (?:{adv} |any |enough |in |{poss} )*(?:air|breath|oxygen)|(?:fighting|struggling|gulping|sucking|gasping|begging) for (?:every |each |any )?(?:breath|air)", "hard"],
   ["breathing (?:{adv} )*(?:same as (?:always|usual|before)|as (?:always|usual)|like (?:always|normal))|in and out (?:nice|steady|slow and steady|regular|evenly)", "normal"],
@@ -308,6 +309,7 @@ const PROBLEM: Rule<ProblemId>[] = [
 ];
 
 const DANGER: Rule<DangerId>[] = [
+  ["(?:{he}|there is|men|people|child|children|dog) ~6 (?:in|into|under) the (?:river|sea|lake|water|canal|pond|ocean|sewer)(?! (?:park|side|bank|road|street))|drowning(?: right)?(?: now)? (?:in|out)|(?:is|are) drowning", "water"],
   ["(?:cars|trucks|traffic|lorries|bikes|motorbikes|buses|vehicles|they) (?:{be} |{adv} |other |keep )*(?:racing|whizzing|flying|zooming|shooting|swerving|tearing) (?:past|by|around|towards)", "traffic"],
   ["(?:stinks|stink|reeks|reek|smells|smell) (?:strongly |badly |really )?of (?:gas|petrol|fumes)|(?:carbon monoxide|gas|co) (?:alarm|detector) (?:is |{adv} )*(?:beeping|going off|ringing|on|screaming)", "gas"],
   ["(?:water|waters|flood|river|tide|sea) (?:{be} |{adv} |already )*(?:halfway|half way|up to|risin|rising|at the|over the|in the house|coming in|knee deep|waist deep)", "water"],
@@ -392,7 +394,7 @@ export function understandEn(said: Said): Understanding {
 
   /* Who is ill. */
   const others = line.toks.some((k, i) => OTHER.test(k.t) && k.t !== "it" && k.t !== "one" && k.t !== "people" && k.t !== "nobody" && k.t !== "somebody" && !/^(is on|s on|is at|is not here|is in america)/.test(line.words(i + 1, i + 3)));
-  const own = line.has(w("(?:it is |its )?(?:myself|me who is hurt|only me|me my|about me)|i (?:am|have|had|broke|fell|slipped|think i broke|feel|cut|burned|got) (?:{adv} |a |an |my |had |hurt |been |having |the |strong |bad |terrible |awful |horrible |big |sharp |stabbing |heavy |huge |severe |burning |crushing |this |some )*(?:{body}|pain|pains|pressure|hurt|injured|sick|ill|fallen|chest|bleeding|dizzy|broken|fall|little|asthma|heart attack|stroke|allergic)|my (?:left |right )?(?:{body}) (?:is |s |{adv} )*(?:broken|broke|hurts|cut|bleeding|burned)|i (?:broke|cut|burned|slipped|fell)|(?:pain|pains|pressure|ache|burning|tightness|weight|numbness|feeling) (?:{adv} )*(?:in|on|across|behind|around) my|i (?:{adv} )*(?:took|have taken|swallowed|drank|ate|overdosed)(?: on)? ~5 (?:pills?|tablets?|bleach|medicine|medication|poison|berries|mushrooms|cleaner|paracetamol|drugs|something bad)"));
+  const own = line.has(w("(?:it is |its )?(?:myself|me who is hurt|only me|me my|about me)|i (?:am|have|had|broke|fell|slipped|think i broke|feel|cut|burned|got) (?:{adv} |a |an |my |had |hurt |been |having |the |strong |bad |terrible |awful |horrible |big |sharp |stabbing |heavy |huge |severe |burning |crushing |this |some )*(?:{body}|pain|pains|pressure|hurt|injured|sick|ill|fallen|chest|bleeding|dizzy|broken|fall|little|asthma|heart attack|stroke|allergic)|my (?:left |right )?(?:{body}) (?:is |s |{adv} )*(?:broken|broke|hurts|cut|bleeding|burned)|i (?:broke|cut|burned|slipped|fell)|(?:pain|pains|pressure|ache|burning|tightness|weight|numbness|feeling) (?:{adv} )*(?:in|on|across|behind|around) my|i (?:{adv} )*(?:got|was|been) (?:{adv} )*(?:stung|bitten|bit|burned|burnt|stabbed|shot|hit|run over)|my (?:tongue|throat|lips) (?:is |are |s |{adv} )*(?:swelling|swollen|closing|itching|numb|tight)|i (?:{adv} )*(?:took|have taken|swallowed|drank|ate|overdosed)(?: on)? ~5 (?:pills?|tablets?|bleach|medicine|medication|poison|berries|mushrooms|cleaner|paracetamol|drugs|something bad)"));
   out.self = own && !line.has(w("my (?:hands|arms|heart|legs) (?:are|is|hurt) (?:{adv} )*(?:shaking|beating|tired|dead|racing)")) ? (others && !line.has(w("(?:myself|only me|me my|i live alone)")) ? null : true) : others ? false : null;
   if (said.self !== undefined && said.self !== null && out.self === null) out.self = said.self;
   const patientSelf = out.self === true || (said.self === true && !others);

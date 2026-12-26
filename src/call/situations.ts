@@ -34,6 +34,8 @@ export interface SituationChange {
   tells: ActId[];
   /** What one would say. */
   say: Choice[];
+  /** One good way to say it all from now on, when the state of the person is another one. */
+  better?: Text;
 }
 
 export interface Situation {
@@ -187,6 +189,7 @@ export const SITUATIONS = [
         id: "limp", after: 3,
         see: t("Her knees give way. She slides to the floor and does not react any more.", "Chị khuỵu gối, trượt xuống sàn và không còn phản ứng nữa."),
         truth: { awake: "no", breathing: "none" },
+        better: t("I am at {place}. A woman of about thirty was choking on food. Now she has passed out, she does not react and does not breathe. My number is this one.", "Tôi ở {place}. Có chị khoảng ba mươi tuổi bị mắc nghẹn đồ ăn. Giờ chị ngất rồi, không phản ứng, không thở. Số của tôi là số này."),
         tells: ["passed-out", "stopped-breathing"],
         say: [
           good("She has passed out, she does not breathe", "Chị ấy ngất rồi, không thở nữa", "From this moment the blows end and the pushing on the chest begins.", "Từ lúc này không vỗ lưng nữa mà phải ép tim.", "rcuk-first-aid"),
@@ -237,6 +240,7 @@ export const SITUATIONS = [
         id: "pale", after: 3,
         see: t("You are pressing with a folded shirt. Blood comes through it. He has turned pale and answers slowly.", "Bạn đang đè bằng cái áo gấp lại. Máu thấm qua áo. Mặt anh ấy tái đi, trả lời chậm dần."),
         truth: { awake: "dazed" },
+        better: t("I am at {place}. Two motorbikes have crashed, two people are hurt. One is bleeding heavily from the thigh, and the blood comes through the cloth. He is pale and confused now. My number is this one.", "Tôi ở {place}. Hai xe máy tông nhau, hai người bị thương. Một người chảy máu ở đùi nhiều lắm, máu thấm qua cả vải. Giờ mặt tái, nói lơ mơ. Số của tôi là số này."),
         tells: ["got-worse"],
         say: [
           good("The blood comes through the cloth and he is getting pale and confused", "Máu thấm qua áo rồi, anh ấy tái mặt, nói lơ mơ", "Two changes in one sentence, both matter.", "Hai thay đổi trong một câu, cái nào cũng quan trọng."),
@@ -317,6 +321,7 @@ export const SITUATIONS = [
         id: "over", after: 2,
         see: t("The jerking stops. He lies still. His chest rises and falls evenly, but he does not wake up.", "Bé hết giật, nằm im. Ngực lên xuống đều, nhưng chưa tỉnh."),
         truth: { breathing: "normal" },
+        better: t("I am at {place}. A boy, nine, had a seizure. The jerking has stopped. He breathes evenly, but he does not wake up. My number is this one.", "Tôi ở {place}. Một bé trai chín tuổi bị co giật, giờ hết giật rồi. Bé thở đều nhưng chưa tỉnh. Số của tôi là số này."),
         tells: ["fit-over"],
         say: [
           good("The shaking has stopped, he breathes evenly but does not wake up", "Hết giật rồi, bé thở đều mà chưa tỉnh", "Exactly the three things that decide what comes next.", "Đúng ba điều quyết định bước kế tiếp.", "skds-seizure"),
@@ -357,6 +362,7 @@ export const SITUATIONS = [
         id: "stops", after: 2,
         see: t("She sinks to the side. She does not answer you any more, and her chest does not move.", "Chị ngả người sang một bên. Gọi không trả lời nữa, ngực không nhúc nhích."),
         truth: { awake: "no", breathing: "none" },
+        better: t("I am at {place}. My colleague, 54, had strong pain in the chest. Now she does not answer any more and does not breathe. My number is this one.", "Tôi ở {place}. Chị đồng nghiệp 54 tuổi đau ngực dữ lắm. Giờ gọi không trả lời nữa, không thở. Số của tôi là số này."),
         tells: ["stopped-breathing", "passed-out"],
         say: [
           good("She has stopped breathing, she does not answer any more", "Chị ấy ngưng thở rồi, gọi không trả lời nữa", "Say it at once and loudly. Everything changes now.", "Nói liền và nói to. Từ giờ mọi thứ khác hẳn."),
@@ -399,6 +405,25 @@ export const ARRIVAL: SituationChange = {
 export type SituationId = (typeof SITUATIONS)[number]["id"];
 
 /** Choices that fit everywhere. {place} is filled in. */
+/** In a free call nobody knows what the learner sees, so the buttons only offer what fits everywhere. */
+export const FREE: Partial<Record<FactId, Choice[]>> = {
+  place: [
+    weak("At home", "Ở nhà", "The dispatcher does not see where your phone is.", "Điều phối viên không thấy điện thoại bạn ở đâu."),
+    weak("I do not know the address", "Tôi không biết địa chỉ", "A shop sign, a crossing or the map on your phone help as well.", "Bảng hiệu, ngã tư hay bản đồ trên điện thoại cũng giúp được."),
+    bad("Please hurry", "Nhanh lên giùm", "Nobody can hurry to a place without a name.", "Chưa biết chỗ thì không ai nhanh được."),
+  ],
+  happened: [
+    good("Somebody has collapsed", "Có người ngã quỵ", "One sentence that tells what happened.", "Một câu nói rõ chuyện gì xảy ra."),
+    good("Somebody is choking", "Có người bị mắc nghẹn", "One sentence that tells what happened.", "Một câu nói rõ chuyện gì xảy ra."),
+    good("Somebody is bleeding badly", "Có người chảy máu nhiều lắm", "One sentence that tells what happened.", "Một câu nói rõ chuyện gì xảy ra."),
+  ],
+  age: [
+    good("A grown-up", "Người lớn", "A guess is enough to choose the right way to help.", "Áng chừng thôi cũng đủ để chọn cách giúp đúng."),
+    good("A child", "Trẻ em", "Children are helped in another way.", "Trẻ em thì giúp cách khác."),
+    good("A baby", "Em bé dưới một tuổi", "Babies are helped in another way.", "Em bé thì giúp cách khác."),
+  ],
+};
+
 export const GENERAL: Partial<Record<FactId | "doing" | "wait" | "confirm", Choice[]>> = {
   place: [
     good("{place}", "{place}", "Street, number, and the floor if there is one.", "Tên đường, số nhà, và lầu mấy nếu có."),
@@ -434,7 +459,7 @@ export const GENERAL: Partial<Record<FactId | "doing" | "wait" | "confirm", Choi
 
 const AWAKE: Record<Truth["awake"], Choice> = {
   yes: good("Yes, awake and answers me", "Còn tỉnh, gọi có trả lời", "Clear.", "Rõ ràng."),
-  no: good("No, does not react when I shake", "Không, lay cũng không phản ứng", "Clear.", "Rõ ràng."),
+  no: good("No, no reaction at all", "Không, không phản ứng gì hết", "Clear.", "Rõ ràng."),
   dazed: good("Awake, but confused and very sleepy", "Còn tỉnh mà lơ mơ, lừ đừ", "Between yes and no there is this, and it matters.", "Giữa có và không còn có mức này, và nó quan trọng.", "who-first-aid"),
 };
 const BREATHING: Record<Truth["breathing"], Choice> = {
@@ -499,6 +524,9 @@ export function situation(id: SituationId | string): Situation {
   return SITUATIONS.find((s) => s.id === id) ?? SITUATIONS[0];
 }
 
+/** At home, when the learner has not given an own address: whoever only presses buttons needs one to say. */
+export const AN_ADDRESS = t("84 Lý Chính Thắng Street, second floor", "số 84 đường Lý Chính Thắng, lầu hai");
+
 export function fill(text: string, lang: Lang, place: Text | null, own: string | null): string {
-  return text.replace("{place}", own ?? place?.[lang] ?? (lang === "vi" ? "nhà tôi" : "home"));
+  return text.replace("{place}", own ?? place?.[lang] ?? AN_ADDRESS[lang]);
 }

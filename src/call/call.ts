@@ -1,7 +1,7 @@
 import { hangsUp, hear, mind, missing, open, quiet, type Known, type Mind, type Say } from "./dispatcher";
 import { spoken, type Form, type MoodId, type Spoken } from "./lines";
 import { review, type Review } from "./review";
-import { ARRIVAL, fill, GENERAL, situation as byId, checkChoices, stateChoices, type Choice, type Situation, type SituationChange, type Truth } from "./situations";
+import { ARRIVAL, fill, FREE, GENERAL, situation as byId, checkChoices, stateChoices, type Choice, type Situation, type SituationChange, type Truth } from "./situations";
 import type { ActId, FactId, FactValues, Lang, Understanding } from "./types";
 import { understandWith } from "./understand";
 import { prettyPlace } from "./understand/pretty";
@@ -98,6 +98,7 @@ export function createCall(options: CallOptions): Call {
   return new OneCall(options);
 }
 
+const isSomewhere = (p: FactValues["place"]) => p.enough || p.lacks !== "all" || /home|house|flat|kitchen|garden|nhà|bếp|\bnha\b/iu.test(p.says);
 const nothing = (): Understanding => ({ facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 });
 
 class OneCall implements Call {
@@ -286,7 +287,8 @@ class OneCall implements Call {
       asking: m.asking,
       open: order,
       helping: m.plan !== null && m.told > 0,
-      facts: (Object.keys(m.known) as FactId[]).filter((f) => m.known[f]!.quote).map((f) => ({ fact: f, short: f === "place" ? prettyPlace(m.known.place!.value.says, this.lang) : shortOf(f, m.known[f]!.value as FactValues[typeof f], this.lang), fresh: fresh.includes(f), enough: f !== "place" || !!m.known.place?.value.enough })),
+      // What was said when the place was asked for is no address as long as nobody could find it.
+      facts: (Object.keys(m.known) as FactId[]).filter((f) => m.known[f]!.quote && (f !== "place" || isSomewhere(m.known.place!.value))).map((f) => ({ fact: f, short: f === "place" ? prettyPlace(m.known.place!.value.says, this.lang) : shortOf(f, m.known[f]!.value as FactValues[typeof f], this.lang), fresh: fresh.includes(f), enough: f !== "place" || !!m.known.place?.value.enough })),
     });
     this.offer();
     this.emit({ type: "dispatcher", utterance });
@@ -309,6 +311,7 @@ class OneCall implements Call {
     if (this.active) list = this.active.say;
     else if (m.check === "confirm") list = GENERAL.confirm!.filter((c) => !c.text.en.includes("{place}") || !this.placeIsRight());
     else if (m.check) list = checkChoices(m.check, this.truth);
+    else if (m.asking && !s && FREE[m.asking]) list = FREE[m.asking];
     else if (m.asking) list = m.turn === 0 && s?.say.first ? s.say.first : (s?.say[m.asking] ?? this.general(m.asking));
     else if (m.plan) list = GENERAL.doing;
     else list = GENERAL.wait;

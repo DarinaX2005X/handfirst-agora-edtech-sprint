@@ -1,0 +1,163 @@
+import { describe, expect, it, vi } from "vitest";
+import { createCall } from "./call";
+import type { Lang } from "./types";
+
+/**
+ * Sentences of three people who read the site with fresh eyes on 26 December and called in their own words.
+ * Each of them had got an answer that was wrong, and most of these answers could have done harm.
+ */
+vi.setConfig({ testTimeout: 60000 });
+
+type Say = { lines: string[]; text: string };
+/** Every answer of the dispatcher, one for each sentence and one for picking up. */
+async function call(lang: Lang, ...said: string[]): Promise<Say[]> {
+  const all: Say[] = [];
+  const c = createCall({ lang, situation: null, now: () => 0 });
+  c.onEvent((e) => e.type === "dispatcher" && all.push({ text: e.utterance.text, lines: e.utterance.parts.flatMap((p) => ("id" in p ? [p.id as string] : [])) }));
+  c.start();
+  for (const s of said) await c.say(s);
+  return all;
+}
+const last = (all: Say[]) => all[all.length - 1];
+const has = (s: Say, re: RegExp) => s.lines.some((l) => re.test(l));
+const EN = "44 park road";
+const VI = "số 16 đường lê lợi quận 1";
+const HEART = /^heart\./;
+const BLOWS = /^choke\.(back|child|baby|chair)$/;
+
+describe("choking", () => {
+  it.each(["no she can't say anything", "she can't say a word", "no she can't answer me", "no she doesn't say anything", "no", "she can't speak"])("without a word means blows, not compressions: %s", async (words) => {
+    const all = await call("en", "a woman is choking at the next table", EN, words);
+    expect(all.some((s) => has(s, HEART))).toBe(false);
+    const more = await call("en", "a woman is choking at the next table", EN, words, "ok", "about 30");
+    expect(more.some((s) => has(s, BLOWS)), more.map((s) => s.text).join("\n")).toBe(true);
+    expect(more.some((s) => has(s, HEART))).toBe(false);
+  });
+  it.each(["không nói được gì hết", "không trả lời được", "chị ấy không nói được tiếng nào"])("the same in Vietnamese: %s", async (words) => {
+    const all = await call("vi", "có chị kia bị mắc nghẹn", VI, words, "rồi", "khoảng 30");
+    expect(all.some((s) => has(s, BLOWS)), all.map((s) => s.text).join("\n")).toBe(true);
+    expect(all.some((s) => has(s, HEART))).toBe(false);
+  });
+
+  const BUSY = { en: ["my husband is choking he can't speak", EN, "ok", "ok"], vi: ["chồng tôi bị mắc nghẹn không nói được", VI, "rồi", "rồi"] } as const;
+  it.each([
+    ["en", "it's out, he can breathe"], ["en", "it's out"], ["en", "the food is out"], ["en", "he can breathe now"], ["en", "it worked"], ["en", "it came out"], ["en", "he can speak again"],
+    ["vi", "văng ra rồi, thở được rồi"], ["vi", "ra rồi"], ["vi", "nó ra rồi"], ["vi", "hết nghẹn rồi"], ["vi", "nói được rồi"],
+  ] as const)("ends when it is out (%s: %s)", async (lang, words) => {
+    const s = last(await call(lang, ...BUSY[lang], words));
+    expect(s.lines, s.text).toContain("choke.out");
+    expect(has(s, /^choke\.(?!out)/)).toBe(false);
+  });
+  it.each([
+    ["en", "he just collapsed on the floor"], ["en", "he's gone limp"], ["en", "he is floppy"], ["en", "his knees gave way he slid to the floor"], ["en", "he fell down"], ["en", "he slid down"],
+    ["vi", "ông gục xuống rồi"], ["vi", "ngã xuống đất rồi"], ["vi", "ảnh khuỵu xuống rồi"], ["vi", "ảnh xỉu rồi"],
+  ] as const)("becomes compressions when he goes down (%s: %s)", async (lang, words) => {
+    const all = await call(lang, ...BUSY[lang], words, "ok");
+    expect([...all[all.length - 2].lines, ...last(all).lines].some((l) => HEART.test(l)), all.slice(-2).map((s) => s.text).join("\n")).toBe(true);
+  });
+  it.each([["en", "my baby is choking she is 4 months old", "she's gone limp"], ["en", "my baby is choking she is 4 months old", "she went floppy"], ["vi", "bé nhà em 4 tháng bị mắc nghẹn", "bé mềm nhũn rồi"]] as const)("a baby that goes limp gets breaths and compressions (%s, %s)", async (lang, first, words) => {
+    const all = (await call(lang, first, lang === "en" ? EN : VI, "ok", "ok", words, "ok", "ok")).flatMap((s) => s.lines);
+    expect(all).toEqual(expect.arrayContaining(["heart.child.breaths", "heart.baby"]));
+  });
+  it.each([
+    ["en", "my mum is choking, she's coughing but it's getting weaker", null], ["en", "my mum is choking she coughs loudly", "she went silent"], ["en", "my mum is choking she coughs loudly", "she's quiet now"],
+    ["vi", "mẹ em bị mắc nghẹn còn ho to", "mẹ im rồi"], ["vi", "mẹ em bị mắc nghẹn mà ho yếu dần rồi", null],
+  ] as const)("a cough that dies away starts the blows (%s: %s, %s)", async (lang, first, then) => {
+    const all = await call(lang, first, lang === "en" ? EN : VI, ...(then ? [then] : []));
+    expect(last(all).lines.some((l) => BLOWS.test(l)), last(all).text).toBe(true);
+  });
+});
+
+describe("the breathing", () => {
+  it.each(["I don't think he's breathing", "I can't see him breathing", "I can't hear him breathing", "he might not be breathing", "I'm not sure he's breathing", "I don't think so"])("a doubt counts as no: %s", async (words) => {
+    const all = await call("en", "my father collapsed and doesn't answer", EN, "yes", words, "ok");
+    expect(all.slice(-2).some((s) => has(s, HEART)), all.slice(-2).map((s) => s.text).join("\n")).toBe(true);
+  });
+  it.each([
+    ["en", "his breathing got weird, big gaps"], ["en", "his breathing changed"], ["en", "I don't think he's breathing any more"], ["en", "his lips are blue"], ["en", "he's breathing differently now"],
+    ["vi", "thở khác rồi"], ["vi", "môi tím rồi"], ["vi", "thở lạ lắm"],
+  ] as const)("every change of it is looked at (%s: %s)", async (lang, words) => {
+    const START = { en: ["my father fainted", EN, "yes", "no he doesn't answer", "yes he breathes normally", "ok"], vi: ["ba tôi bị ngất", VI, "đúng rồi", "không trả lời", "thở bình thường", "rồi"] } as const;
+    const s = last(await call(lang, ...START[lang], words));
+    expect(has(s, /^(ask\.breathing|heart\.|clear\.|change\.)/), s.text).toBe(true);
+    expect(has(s, /^ask\.phone|^ask\.age/)).toBe(false);
+  });
+  it.each([["en", "she stopped breathing"], ["en", "her chest is not moving"], ["en", "she's not breathing any more"], ["vi", "chị ấy ngưng thở rồi"], ["vi", "ngực không nhúc nhích nữa"]] as const)("that stops is newer than an old awake (%s: %s)", async (lang, words) => {
+    const START = { en: ["my colleague has strong pain in her chest", EN, "yes", "yes she is awake", "yes"], vi: ["chị đồng nghiệp đau ngực dữ lắm", VI, "đúng rồi", "còn tỉnh", "thở được"] } as const;
+    const all = await call(lang, ...START[lang], words);
+    expect(has(last(all), HEART) || last(all).lines.includes("change.stopped"), last(all).text).toBe(true);
+    expect(last(all).lines).not.toContain("clear.talks");
+  });
+  it.each(["I've done five breaths", "done the breaths", "breaths done, pushing now", "five breaths done"])("a breath that was given is no news about the breathing: %s", async (words) => {
+    const s = last(await call("en", "my son is not breathing he is 6 years old", EN, "ok", words));
+    expect(has(s, /^clear\.|^ask\.breathing|^heart\.stop/), s.text).toBe(false);
+    expect(has(s, HEART), s.text).toBe(true);
+  });
+});
+
+describe("who it is about", () => {
+  it.each(["my neighbour is here", "my neighbour is here now", "my sister has come to help"])("a helper never takes the place of the father: %s", async (words) => {
+    const all = await call("en", "my dad collapsed", EN, "yes", "no", "no", "ok", words, "ok", "ok");
+    for (const l of ["heart.child", "heart.child.breaths", "heart.baby"]) expect(all.flatMap((s) => s.lines), all.map((s) => s.text).join("\n")).not.toContain(l);
+  });
+  it.each(["I got stung by a wasp and my tongue is swelling up", "i was stung by a bee my throat is closing up"])("the caller is the ill one: %s", async (words) => {
+    const all = await call("en", words, EN, "yes", "ok");
+    expect(all.flatMap((s) => s.lines), all.map((s) => s.text).join("\n")).toContain("self.allergy");
+    expect(all.map((s) => s.text).join(" ")).not.toMatch(/Shake|Are they awake/);
+  });
+  it("hears it also when it is said later", async () => {
+    const s = last(await call("en", "somebody was stung by a wasp and the tongue is swelling", EN, "yes", "I'm awake, it's me"));
+    expect(s.lines, s.text).toContain("self.allergy");
+  });
+});
+
+describe("a baby and a small child", () => {
+  it.each([["en", "my baby fell off the bed and hit her head she is four months old", EN, "I don't know, she's just staring"], ["vi", "bé nhà em 4 tháng té giường đập đầu", VI, "em không biết, bé cứ nhìn trân trân"]] as const)("is never shaken (%s)", async (lang, first, place, words) => {
+    const all = await call(lang, first, place, lang === "en" ? "yes" : "đúng rồi", words, words);
+    expect(all.map((s) => s.text).join(" ")).not.toMatch(/Shake|Lay hai vai/);
+    expect(all.flatMap((s) => s.lines)).toContain("ask.awake.baby");
+  });
+  it("whose waking fails is asked about the breath next", async () => {
+    const s = last(await call("en", "my baby won't wake up", EN, "yes"));
+    expect(has(s, /^ask\.breathing/), s.text).toBe(true);
+  });
+  it.each(["Con em bị đổ nước sôi lên tay, khóc quá trời", "Bé nhà em kéo đổ ly trà nóng lên người, khóc thét"])("with a scald is cooled right after the address: %s", async (words) => {
+    const all = await call("vi", words, VI, "đúng rồi");
+    expect(all.flatMap((s) => s.lines), all.map((s) => s.text).join("\n")).toContain("burn.1");
+    expect(all.map((s) => s.text).join(" ")).not.toMatch(/Lay hai vai|Chuyện gì xảy ra/);
+  });
+  it.each(["con tỉnh", "con khóc to lắm"])("that cries is awake: %s", async (words) => {
+    const all = await call("vi", "con em bị phỏng nước sôi", VI, "đúng rồi", words);
+    expect(all.map((s) => s.text).join(" ")).not.toMatch(/Lay hai vai/);
+  });
+  it("that drank bleach never vomits", async () => {
+    const all = await call("en", "my son drank bleach he is 3", EN, "yes");
+    expect(all.flatMap((s) => s.lines), all.map((s) => s.text).join("\n")).toContain("poison.1");
+    expect(last(await call("en", "my son drank bleach he is 3", EN, "should I make him throw up?")).lines).toContain("poison.1");
+  });
+});
+
+describe("somebody in the water", () => {
+  it.each([["en", "there's a man in the river, he's shouting for help"], ["en", "a man is drowning in the river"], ["en", "somebody is drowning in the lake"], ["vi", "có người đang chìm dưới sông"], ["vi", "có người bị đuối nước dưới sông kìa"]] as const)("the warning comes first (%s: %s)", async (lang, words) => {
+    expect((await call(lang, words))[1].lines).toContain("safe.water");
+  });
+  it.each([["en", "I can swim, should I go in?"], ["en", "should i jump in?"], ["en", "can i swim to him"], ["vi", "tôi nhảy xuống cứu được không"], ["vi", "em bơi ra cứu nha"]] as const)("and the question gets a no (%s: %s)", async (lang, words) => {
+    const s = last(await call(lang, lang === "en" ? "there's a man in the river" : "có người đang chìm dưới sông", words));
+    expect(s.lines, s.text).toContain("safe.water");
+  });
+  it("whoever is out of it already gets help", async () => {
+    const all = await call("en", "my son was pulled out of the river he is not breathing he is 7", EN, "yes it is safe", "ok");
+    expect(all.flatMap((s) => s.lines), all.map((s) => s.text).join("\n")).toContain("heart.child.breaths");
+  });
+});
+
+describe("a no that belongs to the person", () => {
+  it.each(["no he won't wake up", "no he doesn't answer", "no he is not awake"])("does not throw away the address: %s", async (words) => {
+    const all = await call("en", "my dad collapsed and he's only gasping", EN, words, "ok");
+    expect(all.flatMap((s) => s.lines)).not.toContain("place.wrong");
+    expect(all.slice(-2).some((s) => has(s, HEART)), all.map((s) => s.text).join("\n")).toBe(true);
+  });
+  it("still takes a plain no for a wrong address", async () => {
+    expect(last(await call("en", "my dad fell", EN, "no")).lines).toContain("place.wrong");
+  });
+});
