@@ -21,7 +21,7 @@ classes are gone.
 ## On Vercel
 
 A published site needs a database, because a file written there does not last. The free plan of Upstash
-Redis is enough for a long time. It takes about ten minutes and is done once.
+Redis is enough for a long time. This is done once.
 
 ### 1. See where the site runs
 
