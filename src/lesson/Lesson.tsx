@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { Lesson } from "@/lessons/types";
-import { LessonRoom } from "@/stage/scenes/lesson";
+import type { LessonScene } from "@/stage/scenes/room";
 import { kept, warmUp } from "@/stage/keep";
 import { insideScene, insideStates, watchScene, watchStates } from "@/stage/ready";
 import { stillWanted, useStage } from "@/stage/useStage";
@@ -15,6 +15,7 @@ import { useText, useWords } from "@/words";
 import styles from "./Lesson.module.css";
 import { Practice, practiceOf } from "./Practice";
 import { Room } from "./room";
+import { ROOMS } from "./rooms";
 import { Task } from "./tasks";
 
 /** One lesson: its steps in one continuous scene, and the practice at the end of them. */
@@ -24,7 +25,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
   const t = words.lesson;
   const canvas = useRef<HTMLCanvasElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const [room, setRoom] = useState<LessonRoom | null>(null);
+  const [room, setRoom] = useState<LessonScene | null>(null);
   const [at, setAt] = useState(0);
   /** The board of the practice lies over the room. */
   const [covered, setCovered] = useState(false);
@@ -38,14 +39,16 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     canvas,
     async () => {
       await document.fonts.load("800 60px 'Phudu Variable'");
-      const scene = await kept("lesson", async () => {
-        const s = new LessonRoom();
+      const scene = await kept(`lesson ${lesson.id}`, async () => {
+        const s = await ROOMS[lesson.id]!();
         await s.load();
         return s;
       });
       // The body from the inside and the board belong to this page as well.
-      const inside = await insideScene();
-      await warmUp(inside, insideStates(inside));
+      if (lesson.steps.some((s) => s.picture === "inside")) {
+        const inside = await insideScene();
+        await warmUp(inside, insideStates(inside));
+      }
       const watch = await watchScene();
       await warmUp(watch, watchStates(watch));
       const still = stillWanted();
@@ -98,7 +101,7 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
               <p className={styles.line}>{say(step.line)}</p>
             </div>
             <div className={styles.do}>
-              <Task task={step.task} done={finish} />
+              <Task task={step.task} picture={step.picture} done={finish} />
             </div>
             <div className={styles.foot}>
               {step.why || step.wrong ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NUMBERS } from "@/data/numbers";
 import { InsideView } from "@/landing/Inside";
 import type { Task as TaskData } from "@/lessons/types";
@@ -14,12 +14,14 @@ import styles from "./tasks.module.css";
 type Of<K extends TaskData["kind"]> = { task: Extract<TaskData, { kind: K }>; done: () => void };
 
 /** What the learner does in a step. */
-export function Task({ task, done }: { task: TaskData; done: () => void }) {
+export function Task({ task, picture, done }: { task: TaskData; picture: string; done: () => void }) {
+  const room = useRoom();
   switch (task.kind) {
     case "look":
       return <Look task={task} done={done} />;
     case "act":
-      return <Act task={task} done={done} />;
+      // Where the picture lets something be carried, the hands of the learner carry it.
+      return room?.carry && picture.endsWith("-pads") ? <Bring task={task} done={done} /> : <Act task={task} done={done} />;
     case "dial":
       return <Dial task={task} done={done} />;
     case "tell":
@@ -32,6 +34,10 @@ export function Task({ task, done }: { task: TaskData; done: () => void }) {
       return <Speed task={task} done={done} />;
     case "choose":
       return <Choose task={task} done={done} />;
+    case "react":
+      return <Moment task={task} done={done} />;
+    case "order":
+      return <Order task={task} done={done} />;
     default:
       return null;
   }
@@ -69,7 +75,7 @@ function Act({ task, done }: Of<"act">) {
           size="large"
           wide
           onClick={() => {
-            room?.jolt();
+            room?.jolt?.();
             setTimes(times + 1);
             if (times + 1 >= task.times) done();
           }}
@@ -94,7 +100,7 @@ function Dial({ task, done }: Of<"dial">) {
     (key: string) => {
       const next = key === "<" ? number.slice(0, -1) : (number + key).slice(0, 5);
       setNumber(next);
-      room?.dial(next);
+      room?.dial?.(next);
       if (NUMBERS.some((n) => n.number === next)) done();
     },
     [number, room, done],
@@ -152,7 +158,7 @@ function Tell({ task, done }: Of<"tell">) {
   const [picked, setPicked] = useState<0 | 1 | null>(null);
   const now = task.rounds[round];
   useEffect(() => {
-    room?.breathe(now.show);
+    room?.breathe?.(now.show);
   }, [room, now.show]);
   const pick = (choice: 0 | 1) => {
     setPicked(choice);
@@ -202,14 +208,14 @@ function Place({ task, done }: Of<"place">) {
   const [off, setOff] = useState<{ along: number; across: number } | null>(null);
   const right = !!off && Math.hypot(off.along, off.across) <= NEAR;
   const look = () => {
-    if (!room) return;
-    const now = room.off();
+    const now = room?.off?.();
+    if (!now) return;
     setOff(now);
     if (!pulled.current && Math.hypot(now.along, now.across) <= NEAR) done();
   };
   const pull = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    room?.reach((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+    room?.reach?.((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
     look();
   };
   const free = () => {
@@ -236,7 +242,7 @@ function Place({ task, done }: Of<"place">) {
           const by = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key];
           if (!by || !room) return;
           e.preventDefault();
-          room.move(by[0], by[1]);
+          room.move?.(by[0], by[1]);
           look();
         }}
       />
@@ -286,13 +292,13 @@ function Speed({ task, done }: Of<"pace">) {
   const over = held >= task.seconds;
 
   const down = useCallback(() => {
-    if (!room?.push()) return;
+    if (!room?.push?.()) return;
     navigator.vibrate?.(12);
     const now = performance.now();
     times.current.push(now);
     setRate(pace(times.current, now));
   }, [room]);
-  const up = useCallback(() => room?.release(), [room]);
+  const up = useCallback(() => room?.release?.(), [room]);
 
   useEffect(() => {
     let kept = 0;
@@ -360,10 +366,12 @@ function Speed({ task, done }: Of<"pace">) {
 
 function Choose({ task, done }: Of<"choose">) {
   const say = useText();
+  const room = useRoom();
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const pick = (i: number) => {
     const next = new Set(picked).add(i);
     setPicked(next);
+    room?.picked?.(i);
     if (task.options.every((o, k) => !o.right || next.has(k))) done();
   };
   return (
@@ -377,5 +385,160 @@ function Choose({ task, done }: Of<"choose">) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The learner carries things to their place on the body, one after the other. */
+function Bring({ task, done }: Of<"act">) {
+  const say = useText();
+  const t = useWords().lesson;
+  const carry = useRoom()!.carry!;
+  const held = useRef(false);
+  const [there, setThere] = useState(0);
+  const [far, setFar] = useState<number | null>(null);
+  const over = there >= task.times;
+  const placed = () => {
+    setFar(null);
+    setThere(there + 1);
+    if (there + 1 >= task.times) done();
+  };
+  const pull = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    carry.to((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+  };
+  const drop = () => {
+    if (!held.current) return;
+    held.current = false;
+    const miss = carry.drop();
+    if (miss === null) placed();
+    else setFar(miss);
+  };
+  return (
+    <>
+      {!over && (
+        <div
+          className={styles.touch}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            held.current = true;
+            pull(e);
+          }}
+          onPointerMove={(e) => held.current && pull(e)}
+          onPointerUp={drop}
+          onPointerCancel={drop}
+        />
+      )}
+      {over ? (
+        <Said>{say(task.done)}</Said>
+      ) : (
+        <>
+          <Said tone={far === null && there > 0 ? "good" : "off"}>
+            {far !== null ? t.padMissed.replace("{n}", `${far}`) : there > 0 && task.again ? say(task.again) : t.pullPad}
+          </Said>
+          {/* For whoever does not use a pointer. */}
+          <div className={styles.act}>
+            <Action
+              tone="floor"
+              wide
+              onClick={() => {
+                carry.put();
+                placed();
+              }}
+            >
+              {say(task.act)}
+            </Action>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Act now, or hold back? The picture shows whether the moment has come. */
+function Moment({ task, done }: Of<"react">) {
+  const say = useText();
+  const t = useWords().lesson;
+  const room = useRoom();
+  const [round, setRound] = useState(0);
+  const [pressed, setPressed] = useState<boolean | null>(null);
+  const now = task.rounds[round];
+  const last = round === task.rounds.length - 1;
+  useEffect(() => {
+    room?.breathe?.(now.show);
+  }, [room, now.show]);
+  const decide = (press: boolean) => {
+    setPressed(press);
+    // Only the right press happens in the picture.
+    if (press && now.press) room?.picked?.(round);
+    if (last) done();
+  };
+  if (pressed === null)
+    return (
+      <div className={styles.pair}>
+        <Action size="large" wide onClick={() => decide(true)}>
+          {say(task.act)}
+        </Action>
+        <Action tone="floor" size="large" wide onClick={() => decide(false)}>
+          {t.notYet}
+        </Action>
+      </div>
+    );
+  const right = pressed === now.press;
+  return (
+    <>
+      <Said tone={right ? "good" : "off"}>{say(right ? now.right : now.wrong)}</Said>
+      {!last && (
+        <div className={styles.act}>
+          <Action
+            tone="floor"
+            size="large"
+            wide
+            onClick={() => {
+              setRound(round + 1);
+              setPressed(null);
+            }}
+          >
+            {t.goOn}
+          </Action>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Always the same mixture, so that the server and the browser show the same. */
+const mixed = (n: number) =>
+  Array.from({ length: n }, (_, i) => i).sort((a, b) => (((a + 2) * 37) % 11) - (((b + 2) * 37) % 11));
+
+/** The steps lie there mixed up. Each right one happens at once in the picture. */
+function Order({ task, done }: Of<"order">) {
+  const say = useText();
+  const room = useRoom();
+  const n = task.items.length;
+  const [found, setFound] = useState(0);
+  const [slip, setSlip] = useState<number | null>(null);
+  const way = useMemo(() => mixed(n), [n]);
+  const pick = (i: number) => {
+    if (i < found) return;
+    if (i !== found) return setSlip(i);
+    setSlip(null);
+    setFound(found + 1);
+    room?.picked?.(i);
+    if (found + 1 >= n) done();
+  };
+  return (
+    <>
+      <ol className={styles.order}>
+        {way.map((i) => (
+          <li key={i} data-found={i < found || undefined} data-slip={slip === i || undefined}>
+            <button type="button" onClick={() => pick(i)} aria-disabled={i < found || undefined}>
+              <b aria-hidden="true">{i < found ? i + 1 : ""}</b>
+              <span>{say(task.items[i])}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {found >= n ? <Said>{say(task.done)}</Said> : slip !== null && <Said tone="off">{say(task.slip)}</Said>}
+    </>
   );
 }

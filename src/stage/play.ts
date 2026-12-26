@@ -187,6 +187,12 @@ export function play(still: HTMLCanvasElement, shot: Shot, frame: Frame, fit?: (
   photograph(v);
   if (live && views.has(live)) live.dirty = true;
   v.shape = new ResizeObserver(() => {
+    if (!v.still.clientWidth) {
+      // Its place on the page has gone. When it was out of sight already, nothing else says so.
+      v.part = 0;
+      if (v === live) leave();
+      return;
+    }
     if (v.still.clientWidth === v.w && v.still.clientHeight === v.h) return;
     clearTimeout(v.settle);
     v.settle = setTimeout(() => {

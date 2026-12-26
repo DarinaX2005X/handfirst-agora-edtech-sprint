@@ -200,8 +200,8 @@ export const en = {
   game: {
     before: "One ordinary evening",
     after: "somebody falls",
-    line: "The game puts your skills into a street in Ho Chi Minh City. People stand around and look at you, and you decide who calls, who runs for the defibrillator and who takes over when your arms get tired.",
-    play: "Play the easy level",
+    line: "The game puts your skills into a street in Ho Chi Minh City. Three levels are three different emergencies. People stand around and look at you, and you decide what happens next.",
+    play: "Play the game",
     again: "See it again",
     scene: "Three pictures from the game. A lively street in the evening. A man sinks to his knees and all colour leaves the street. He lies on the ground, and people stand around him.",
   },
@@ -242,6 +242,10 @@ export const en = {
   },
   lesson: {
     back: "Back",
+    pullPad: "Pull the pad to its place on his chest. You can also press the button.",
+    padMissed: "That is {n} cm away. The right places light up now.",
+    notYet: "Not yet",
+    goOn: "Look again",
     next: "Next",
     skip: "Skip",
     begin: "Begin",

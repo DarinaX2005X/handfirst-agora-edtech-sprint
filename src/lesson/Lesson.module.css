@@ -209,6 +209,17 @@
     height: 52px;
   }
 
+  .top p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+  }
+
+  .home {
+    flex-shrink: 0;
+  }
+
   .lesson {
     min-height: calc(100svh - 52px - 76px);
     grid-template-rows: auto 1fr;

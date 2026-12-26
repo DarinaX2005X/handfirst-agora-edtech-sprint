@@ -7,8 +7,9 @@ import { LOOKS } from "../people";
 import { solve, wear } from "../pose";
 import { defibrillator, dialled, mandarin, phone, stool } from "../props";
 import { Spring, stroke } from "../spring";
-import { CASTS, Lamp, type Shot } from "../studio";
+import { CASTS, Lamp } from "../studio";
 import { BYSTANDERS, dialling, lying, pressing, pressingAt, shaking, watching } from "./poses";
+import type { LessonScene } from "./room";
 
 export type Moment = "found" | "answer" | "call" | "breath" | "hands" | "speed" | "goon";
 export type Breathing = "normal" | "none" | "gasps";
@@ -30,7 +31,7 @@ const VIEWS: Record<Moment, View> = {
 const TARGET = { x: 0.012, z: 0 };
 
 /** One room for the whole lesson. The camera moves, and the people change what they do. */
-export class LessonRoom implements Shot {
+export class LessonRoom implements LessonScene {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(26, 1, 0.1, 40);
   readonly lamp = new Lamp(

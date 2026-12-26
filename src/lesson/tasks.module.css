@@ -259,3 +259,54 @@
   }
 }
 
+/* The steps of a round, mixed up. A found one takes its number and lies down. */
+.order {
+  display: grid;
+  gap: clamp(6px, 1.1svh, 10px);
+}
+
+.order button {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(44px, 6.6svh, 58px);
+  padding: 6px 18px 8px 12px;
+  border-radius: 14px;
+  background: var(--floor);
+  color: var(--paper);
+  text-align: left;
+  font-size: clamp(1.0625rem, 2.4svh, 1.25rem);
+  font-weight: 650;
+  line-height: 1.2;
+  transition: transform 0.35s var(--spring), background-color 0.2s, color 0.2s;
+}
+
+.order button:hover {
+  background: var(--floor-light);
+}
+
+.order button:active {
+  transform: scale(0.98);
+}
+
+.order b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.order li[data-found] button {
+  background: var(--leaf);
+  color: var(--ink);
+}
+
+.order li[data-slip] button {
+  background: var(--fruit);
+  color: var(--ink);
+}
+
+.order + .said {
+  margin-top: clamp(10px, 1.8svh, 18px);
+}

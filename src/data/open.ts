@@ -4,6 +4,7 @@ import { LESSON } from "@/ui/links";
 /** The lessons one can open today. Everything that leads to a lesson asks here, so nothing leads to a page that is missing. */
 const OPEN: Partial<Record<LessonId, string>> = {
   compressions: LESSON,
+  "defibrillator-round": "/lessons/defibrillator",
 };
 
 /** The address of a lesson, or null as long as it has none. */
