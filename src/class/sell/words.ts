@@ -36,10 +36,11 @@ const en = {
 
   year: {
     title: "Once a year is not much",
-    line: "In a trial people practised chest compressions for a few minutes, some of them often and some rarely. After twelve months the researchers looked at who still did them excellently.",
+    line: "In a trial, nurses who work in a hospital practised chest compressions for a few minutes at a time, some of them often and some rarely. Those who practised every month kept the skill best.",
+    share: "Of 167 practising hospital nurses, this share still did excellent compressions after twelve months:",
     every: ["Every month", "Every three months", "Every six months", "Once a year"],
     legend: "Each field is a month. The filled ones are those with a practice.",
-    honest: "These were 167 people who practised with a coach, on a manikin that measures. Nobody has shown yet that a cushion at home does the same.",
+    honest: "Excellent means that at least nine in ten pushes had the right depth, the right speed and a full release. The nurses had a coach and a manikin that measures, so this trial does not show that a cushion at home does the same.",
     source: "Source",
     after: "After your class the learners keep their link. You see who has not shown a practice for five weeks, and a message for their group is ready, with the day of your next course if you like.",
   },
@@ -106,10 +107,11 @@ const vi: Words = {
 
   year: {
     title: "Mỗi năm một lần thì ít quá",
-    line: "Trong một thử nghiệm, người ta tập ép tim mỗi lần vài phút, có nhóm tập dày, có nhóm tập thưa. Sau mười hai tháng, các nhà nghiên cứu coi ai vẫn ép xuất sắc.",
+    line: "Trong một thử nghiệm, các điều dưỡng đang làm việc ở bệnh viện tập ép tim mỗi lần vài phút, có nhóm tập dày, có nhóm tập thưa. Nhóm tập mỗi tháng giữ được tay nghề tốt nhất.",
+    share: "Trong 167 điều dưỡng đang làm việc ở bệnh viện, tỷ lệ vẫn ép tim xuất sắc sau mười hai tháng:",
     every: ["Mỗi tháng", "Ba tháng một lần", "Sáu tháng một lần", "Mỗi năm một lần"],
     legend: "Mỗi ô là một tháng. Ô tô màu là tháng có tập.",
-    honest: "Đó là 167 người tập có người hướng dẫn, trên hình nộm có đo. Chưa ai chứng minh được rằng tập với cái gối ở nhà cũng cho kết quả như vậy.",
+    honest: "Xuất sắc nghĩa là ít nhất chín trên mười lần ép đủ sâu, đúng nhịp và để ngực nở lên hết. Các điều dưỡng có người hướng dẫn và hình nộm có đo, nên thử nghiệm này không cho biết tập với cái gối ở nhà có được như vậy hay không.",
     source: "Nguồn",
     after: "Sau buổi học, học viên vẫn giữ đường dẫn. Bạn thấy ai đã năm tuần chưa cho coi lần tập nào, và có sẵn một tin nhắn cho nhóm của lớp, kèm ngày của lớp tiếp theo nếu bạn muốn.",
   },

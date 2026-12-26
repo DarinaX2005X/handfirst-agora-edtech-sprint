@@ -185,7 +185,10 @@ function Parts() {
   );
 }
 
-/** Share of people who still did excellent compressions after a year, by how often they had practised for a few minutes. */
+/**
+ * Share of the 167 nurses who still did excellent compressions after a year, by how often they had practised for a few minutes.
+ * Numbers: the abstract of the study. Who they were and what counts as excellent: clinicaltrials.gov, NCT02998307.
+ */
 const TRIAL = [
   { every: 1, share: 58 },
   { every: 3, share: 26 },
@@ -204,6 +207,7 @@ function Year() {
         <p>{t.after}</p>
       </div>
       <figure>
+        <p className={styles.share}>{t.share}</p>
         <ul>
           {TRIAL.map((x, i) => (
             <li key={x.every}>
