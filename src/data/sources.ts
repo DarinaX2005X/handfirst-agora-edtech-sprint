@@ -606,6 +606,12 @@ export const SOURCES = {
     date: "2025-10-27",
     url: "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-resuscitation-and-support-transition-infants-birth",
   },
+  "vnexpress-drowning": {
+    title: "4 trẻ đuối nước nguy kịch do sơ cứu sai cách",
+    by: "VnExpress with Vietnam National Children's Hospital",
+    date: "2024-08-14",
+    url: "https://vnexpress.net/4-tre-duoi-nuoc-nguy-kich-do-so-cuu-sai-cach-4780997.html",
+  },
   "vnexpress-stroke": {
     title: "Gọi cấp cứu đột quỵ thế nào",
     by: "VnExpress with Tâm Anh General Hospital, Ho Chi Minh City",
@@ -781,6 +787,7 @@ const BY_VI: Record<string, string> = {
   "Emergency Center 115 of Ho Chi Minh City, in Tuổi Trẻ": "Trung tâm Cấp cứu 115 TP.HCM",
   "Vietnam National Children's Hospital": "Bệnh viện Nhi Trung ương",
   "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
+  "VnExpress with Vietnam National Children's Hospital": "VnExpress và Bệnh viện Nhi Trung ương",
   "VnExpress with Tâm Anh General Hospital, Ho Chi Minh City": "VnExpress và Bệnh viện Đa khoa Tâm Anh, TP.HCM",
   "World Health Organization": "WHO",
   "UK Government, getting help abroad": "Chính phủ Anh (chỉ dẫn khi ở nước ngoài)",

@@ -149,6 +149,8 @@ export const DISPATCHER = {
   "heart.vomit": say("urgent", "Turn {him} onto {his} side, let it run out and wipe the mouth. Then at once onto the back again, and go on pushing.", "Lật nằm nghiêng cho chảy ra, lau sạch miệng. Rồi lật ngửa lại liền và ép tiếp.", "anzcor-drowning", "anzcor-airway"),
   /** Only froth: it comes again and again, and whoever wipes it stops pushing for nothing. */
   "heart.foam": say("firm", "Leave the foam, it will come again. Do not stop for it, go on pushing.", "Bọt thì cứ để, lau rồi cũng ra lại. Đừng ngưng, cứ ép tiếp.", "anzcor-drowning"),
+  /** Somebody wants to get the water out of a drowned person first. Before the pushing and in the middle of it; the next sentence is about the breaths or the pushing. */
+  "water.out": say("urgent", "No. Do not press on the belly, and do not carry {him} upside down. That only costs time: lay {him} flat on {his} back.", "Đừng. Đừng ép bụng, đừng dốc ngược hay vác lên vai chạy. Vậy chỉ mất thời gian, đặt nằm ngửa xuống liền.", "anzcor-drowning", "vnexpress-drowning", "korea-children"),
   "heart.stop": say("firm", "Stop pushing and look. {Is} {he} breathing evenly?", "Ngưng ép rồi nhìn thử. Người bệnh thở đều chưa?", "rcuk-first-aid"),
   "aed.on": say("firm", "Switch the machine on and do what it says. Somebody goes on pushing until the pads are on.", "Bật máy lên rồi làm theo lời máy. Người kia vẫn ép tới khi dán xong miếng dán.", "rcuk-bls", "rcuk-children", "sja-baby-cpr", "sja-child-cpr", "erc-everyone"),
   /** Some machines give the shock by themselves, so the button is pressed only when the machine asks for it. */
