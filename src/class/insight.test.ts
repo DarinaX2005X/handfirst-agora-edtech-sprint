@@ -50,8 +50,8 @@ describe("what is not right yet", () => {
     expect(standings([person("D")], "compressions")).toEqual([]);
   });
 
-  it("has a main number for every practice", () => {
-    for (const id of Object.keys(PRACTICES) as PracticeId[]) expect(MAIN[id]).toBeTruthy();
+  it("has a main number for every practice that is judged, and none for the others", () => {
+    for (const id of Object.keys(PRACTICES) as PracticeId[]) expect(!!MAIN[id]).toBe(RULES[id].length > 0);
   });
 });
 

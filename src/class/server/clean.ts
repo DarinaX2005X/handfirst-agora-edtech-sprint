@@ -1,5 +1,6 @@
 import { PRACTICES } from "@/practice/info";
 import type { FindingId, PracticeId } from "@/practice/types";
+import { MAIN } from "../insight";
 import type { Round, Shown } from "../types";
 import { Refused } from "./refused";
 
@@ -67,7 +68,7 @@ export function shown(value: unknown, now: number, withNumbers: boolean): Shown[
   return value.map((one: Partial<Shown> | null) => {
     if (!one || !isPractice(one.p) || !moment(one.at, now)) throw new Refused("wrong");
     const v: Shown["v"] = {};
-    if (withNumbers && one.v && typeof one.v === "object")
+    if (withNumbers && MAIN[one.p] && one.v && typeof one.v === "object")
       for (const [id, n] of Object.entries(one.v))
         if (Object.hasOwn(RANGE, id) && typeof n === "number" && n >= 0 && n <= RANGE[id as FindingId])
           v[id as FindingId] = Math.round(n * 100) / 100;

@@ -18,8 +18,8 @@ export interface Seat {
   is: "away" | "pushing" | "resting";
   /** The speed at which this person really pushed. */
   rate: number | null;
-  /** Was the last practice right? */
-  good: boolean;
+  /** Was the last practice right? Null when nothing in it can be measured: then there is no ring. */
+  good: boolean | null;
 }
 
 type Placed = Seat & {
@@ -320,7 +320,7 @@ export class ClassRoom implements Shot {
       this.give.setXYZW(i, 0, p.depth * p.here, 0, 0);
       m.compose(at.set(p.x, 0.004, p.z), turn, size.setScalar(1.5));
       this.rings.setMatrixAt(i, m);
-      this.ring.setXYZW(i, p.good ? 0 : 1, p.since, p.is === "pushing" ? p.here : 0, p.look);
+      this.ring.setXYZW(i, p.good ? 0 : 1, p.since, p.is === "pushing" && p.good !== null ? p.here : 0, p.look);
       const crowd = this.crowds[p.figure];
       if (!crowd || p.here < 0.01) return;
       const k = counts[p.figure]++;

@@ -145,6 +145,13 @@ describe("a class", () => {
   });
 });
 
+it("keeps no number of a practice that cannot be measured", async () => {
+  const { code } = (await make(aClass())) as LeadView;
+  const { place } = (await join(code, { key: key(7), name: "Tuấn" })).view;
+  await myChange(`${place}.${key(7)}`, { show: [{ p: "abdominal-thrusts", at: Date.now() - 5, way: "camera", v: { count: 5, sharp: 2 } }] });
+  expect((await lead(key(1))).people[0].shown[0]).toMatchObject({ p: "abdominal-thrusts", v: {} });
+});
+
 describe("a family", () => {
   it("shows that the others have practised, and nothing that was measured", async () => {
     const made = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;

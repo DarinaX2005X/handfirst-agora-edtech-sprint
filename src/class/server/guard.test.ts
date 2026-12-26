@@ -112,16 +112,15 @@ describe("guessing", () => {
     vi.stubEnv("VERCEL", "");
     const { code, invitation } = await aClass();
     for (let i = 0; i < 41; i++) await guess(ask(), wrong(i));
-    const timed = async (work: () => Promise<unknown>) => {
-      const began = performance.now();
-      return [await work(), performance.now() - began] as const;
+    // Whether somebody is made to wait is asked for directly: the time itself says little on a busy computer.
+    const waits = vi.spyOn(globalThis, "setTimeout");
+    const made = async (code: string) => {
+      waits.mockClear();
+      return [await guess(ask(), code), waits.mock.calls.filter(([, ms]) => ms === 1000).length];
     };
-    const [byCode, slow] = await timed(() => guess(ask(), code));
-    expect(byCode).toBe("taken");
-    expect(slow).toBeGreaterThan(900);
-    const [byLink, fast] = await timed(() => guess(ask(), invitation));
-    expect(byLink).toBe("taken");
-    expect(fast).toBeLessThan(500);
+    expect(await made(code)).toEqual(["taken", 1]);
+    expect(await made(invitation)).toEqual(["taken", 0]);
+    waits.mockRestore();
     for (let i = 0; i < 25; i++) expect(await why(() => guessing(ask(), invitation, () => join(invitation, { key: String(i).padStart(22, "j"), name: `P${i}` })))).toBe("taken");
   }, 30_000);
 });

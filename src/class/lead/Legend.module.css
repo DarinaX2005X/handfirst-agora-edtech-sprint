@@ -33,8 +33,8 @@
   fill: var(--fruit);
 }
 
-.legend [data-sign="resting"] circle,
-.legend [data-sign="resting"] path:not([data-cushion]) {
+.legend svg:is([data-sign="resting"], [data-sign="plain"]) circle,
+.legend svg:is([data-sign="resting"], [data-sign="plain"]) path:not([data-cushion]) {
   fill: var(--paper);
 }
 

@@ -34,22 +34,22 @@ export const RULES: Record<PracticeId, Rule[]> = {
     { id: "swung", yet: (v) => v < 4 },
     { id: "count", yet: (v) => v < 5 },
   ],
-  "abdominal-thrusts": [
-    { id: "sharp", yet: (v) => v < 4 },
-    { id: "count", yet: (v) => v < 5 },
-  ],
+  // The site gives the signal for each pull and sees nothing of it, so there is nothing to judge.
+  "abdominal-thrusts": [],
 };
 
 /** The number that says most about each practice, for a small place. */
-export const MAIN: Record<PracticeId, FindingId> = {
+export const MAIN: Partial<Record<PracticeId, FindingId>> = {
   compressions: "rate",
   "child-compressions": "rate",
   "baby-compressions": "rate",
   "defibrillator-round": "restart",
   "wound-pressure": "held-time",
   "back-blows": "swung",
-  "abdominal-thrusts": "sharp",
 };
+
+/** Whether anything was measured by which this practice can be judged. */
+export const measured = (s: Pick<Shown, "p" | "v">) => RULES[s.p].some((r) => s.v[r.id] !== undefined);
 
 /** What was not right yet in one practice. */
 export const notYet = (s: Pick<Shown, "p" | "v">): FindingId[] => RULES[s.p].filter((r) => s.v[r.id] !== undefined && r.yet(s.v[r.id]!)).map((r) => r.id);
