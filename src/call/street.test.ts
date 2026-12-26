@@ -53,3 +53,8 @@ describe("speaking to people around", () => {
     expect(hearReport(["bác trai khoảng sáu mươi tuổi ngã quỵ gọi không trả lời chỉ ngáp cá"], "vi").missing).toEqual(["when", "done", "history"]);
   });
 });
+
+/** Since November 2026 medical calls to 113 are passed on in Vietnam (circular 42/2026/TT-BYT), so it is no mistake. */
+it.each([["vi", "gọi 113 giùm em"], ["vi", "gọi 115 giùm em"], ["en", "call 113 please"], ["en", "call 115 please"]] as const)("both numbers send somebody to call the ambulance (%s: %s)", (lang, text) => {
+  expect(hearStreet({ text, lang }).acts).toContain("send-call");
+});
