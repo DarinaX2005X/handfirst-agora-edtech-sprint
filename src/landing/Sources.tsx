@@ -1,6 +1,6 @@
 "use client";
 
-import { NUMBERS } from "@/data/numbers";
+import { countryOf, NUMBERS } from "@/data/numbers";
 import { SKILLS } from "@/data/skills";
 import { CLAIMS, publisher, SOURCES, type SourceId } from "@/data/sources";
 import { useLang, useWords } from "@/words";
@@ -14,13 +14,15 @@ const HERE = new Set<SourceId>([
 ]);
 
 export function Sources() {
-  const t = useWords().sources;
+  const words = useWords();
+  const t = words.sources;
   const lang = useLang();
   const groups = new Map<string, { title: string; url: string }[]>();
   for (const id of HERE) {
     const s = SOURCES[id];
     const by = publisher(id, lang);
-    groups.set(by, [...(groups.get(by) ?? []), s]);
+    const country = countryOf(id);
+    groups.set(by, [...(groups.get(by) ?? []), country ? { url: s.url, title: words.call.countries[country] } : s]);
   }
   return (
     <section id="sources" className={styles.sources} aria-labelledby="sources-title">

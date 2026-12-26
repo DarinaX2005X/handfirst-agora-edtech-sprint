@@ -118,7 +118,7 @@ export const SITUATIONS = [
     he: "ông ấy",
     see: t(
       "You are at home, 84 Lý Chính Thắng Street. Your father, 62, has collapsed in the kitchen. He does not react when you shake him. Every ten seconds he gasps once, and in between his chest stays still.",
-      "Bạn đang ở nhà, số 84 đường Lý Chính Thắng. Ba bạn, 62 tuổi, vừa ngã quỵ trong bếp. Lay không thấy phản ứng. Cứ khoảng mười giây ông ngáp một cái, giữa hai lần thì ngực không nhúc nhích.",
+      "Bạn đang ở nhà, số 84 đường Lý Chính Thắng. Ba bạn, 62 tuổi, vừa ngã quỵ trong bếp. Lay không thấy phản ứng. Cứ khoảng mười giây ông há miệng hớp một hơi, giữa hai lần thì ngực không nhúc nhích.",
     ),
     address: at.father,
     truth: { place: whole(at.father), happened: ["collapse"], awake: "no", breathing: "odd", people: 1, age: adult(62), bleeding: "none", danger: [] },
@@ -136,7 +136,7 @@ export const SITUATIONS = [
       street: [street("Lý Chính Thắng Street", "Đường Lý Chính Thắng"), street("Lý Tự Trọng Street", "Đường Lý Tự Trọng"), street("Lý Thái Tổ Street", "Đường Lý Thái Tổ"), street("Trần Quốc Thảo Street", "Đường Trần Quốc Thảo")],
       number: ["84", "48", "82", "94"].map(number),
     },
-    better: t("I am at {place}. My father, 62, has collapsed. He does not answer and only gasps now and then. You can reach me at this number.", "Tôi ở {place}. Ba tôi 62 tuổi bị ngã quỵ, gọi không trả lời, lâu lâu mới ngáp một cái. Gọi lại cho tôi số này."),
+    better: t("I am at {place}. My father, 62, has collapsed. He does not answer and only gasps now and then. You can reach me at this number.", "Tôi ở {place}. Ba tôi 62 tuổi bị ngã quỵ, gọi không trả lời, lâu lâu mới hớp một hơi. Gọi lại cho tôi số này."),
   },
   {
     id: "street",

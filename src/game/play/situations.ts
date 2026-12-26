@@ -47,12 +47,12 @@ export function callAt(a: Address, emergency: EmergencyId, x: number, hard = fal
       return {
         ...street, ...here, say: {}, asks,
         id: "game-arrest",
-        better: t("I am at {place}. A man of about sixty has collapsed. He does not answer and only gasps now and then.", "Tôi ở {place}. Có chú khoảng sáu mươi tuổi ngã quỵ, gọi không trả lời, lâu lâu mới ngáp một cái."),
+        better: t("I am at {place}. A man of about sixty has collapsed. He does not answer and only gasps now and then.", "Tôi ở {place}. Có chú khoảng sáu mươi tuổi ngã quỵ, gọi không trả lời, lâu lâu mới hớp một hơi."),
         who: t("a man", "một chú"),
         he: "chú ấy",
         truth: { place, happened: ["collapse"], awake: "no", breathing: "odd", people: 1, age: adult(60), bleeding: "none", danger: [] },
         // Nobody can know these from a distance. The run tells when somebody has looked.
-        hidden: { awake: t("He does not react when you shake him.", "Lay mà chú ấy không phản ứng."), breathing: t("He gasps once, then his chest lies still.", "Chú ấy ngáp một cái rồi ngực im luôn.") },
+        hidden: { awake: t("He does not react when you shake him.", "Lay mà chú ấy không phản ứng."), breathing: t("He gasps once, then his chest lies still.", "Chú ấy hớp một hơi rồi ngực im luôn.") },
       };
     case "choking":
       return {

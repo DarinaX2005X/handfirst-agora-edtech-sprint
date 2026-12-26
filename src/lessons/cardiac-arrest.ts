@@ -14,7 +14,7 @@ export const cardiacArrest: Lesson = {
   steps: [
     {
       id: "found",
-      name: { en: "Start", vi: "Bắt đầu" },
+      name: { en: "Look around", vi: "Nhìn quanh" },
       title: { en: "A man has collapsed", vi: "Một người vừa ngã quỵ" },
       line: {
         en: "He lies on the floor and does not move. Look around for traffic, fire or loose wires, then go to him. In about five minutes you will know what to do, and then you do it yourself on a cushion.",
@@ -27,7 +27,7 @@ export const cardiacArrest: Lesson = {
     },
     {
       id: "answer",
-      name: { en: "Answer", vi: "Gọi hỏi" },
+      name: { en: "Ask him", vi: "Gọi hỏi" },
       title: { en: "Does he answer?", vi: "Anh ấy có trả lời không?" },
       line: {
         en: "Kneel beside him, shake his shoulders gently and ask loudly: are you OK?",
@@ -90,7 +90,7 @@ export const cardiacArrest: Lesson = {
     },
     {
       id: "breath",
-      name: { en: "Breath", vi: "Nhịp thở" },
+      name: { en: "Breathing", vi: "Nhịp thở" },
       title: { en: "Is he breathing normally?", vi: "Anh ấy thở bình thường không?" },
       line: {
         en: "He has to lie on his back. Put one hand on his forehead and two fingers under his chin, and tilt the head back. Look at the chest for up to ten seconds, and listen.",
@@ -110,7 +110,7 @@ export const cardiacArrest: Lesson = {
       },
       wrong: {
         en: "Many people see a gasp, one short breath with the mouth open and then nothing, and think that he breathes. Others lose time searching for a pulse.",
-        vi: "Nhiều người thấy thở ngáp cá, tức là lâu lâu mới há miệng hớp một hơi, thì tưởng còn thở nên cứ chờ. Có người lại mất thời gian bắt mạch.",
+        vi: "Nhiều người thấy lâu lâu há miệng hớp một hơi, còn gọi là thở ngáp cá, thì tưởng còn thở nên cứ chờ. Có người lại mất thời gian bắt mạch.",
         sources: ["rcuk-bls", "erc-everyone", "skds-cardiac-arrest"],
       },
       picture: "breath",
@@ -118,7 +118,7 @@ export const cardiacArrest: Lesson = {
         kind: "tell",
         choices: [
           { en: "Normal", vi: "Bình thường" },
-          { en: "Not normal", vi: "Không" },
+          { en: "Not normal", vi: "Không bình thường" },
         ],
         rounds: [
           {
@@ -140,12 +140,12 @@ export const cardiacArrest: Lesson = {
             is: 1,
             right: {
               en: "Yes. One gasp and then nothing is not breathing. It is common when a heart has just stopped.",
-              vi: "Đúng rồi. Ngáp cá một cái rồi im luôn thì đâu phải là thở. Tim vừa ngưng thường hay như vậy.",
+              vi: "Đúng rồi. Hớp một hơi rồi im luôn thì đâu phải là thở. Tim vừa ngưng thường hay như vậy.",
               sources: ["sja-cpr", "rcuk-bls"],
             },
             wrong: {
               en: "It looks like breathing, and it is not. A gasp now and then is common when a heart has just stopped. Start compressions.",
-              vi: "Nhìn giống đang thở nhưng không phải. Tim vừa ngưng thì hay ngáp cá từng cái như vậy. Ép tim ngay.",
+              vi: "Nhìn giống đang thở nhưng không phải. Tim vừa ngưng thì hay hớp từng hơi như vậy. Ép tim ngay.",
               sources: ["sja-cpr", "rcuk-bls"],
             },
           },
@@ -258,7 +258,7 @@ export const cardiacArrest: Lesson = {
     },
     {
       id: "goon",
-      name: { en: "Go on", vi: "Đừng dừng" },
+      name: { en: "Ask for help", vi: "Nhờ giúp" },
       title: { en: "Do not stop", vi: "Đừng dừng tay" },
       line: {
         en: "His heart is not beating, so the blood moves only while you push. Somebody has come running. What do you ask him?",
@@ -341,7 +341,7 @@ export const cardiacArrest: Lesson = {
   call: [
     { fact: "place", say: text("On Nguyễn Trãi Street, right in front of the market.", "Đường Nguyễn Trãi, ngay trước cổng chợ.") },
     { fact: "what", say: text("A man of about sixty has collapsed. He does not answer.", "Có một bác khoảng sáu mươi tuổi ngã quỵ, kêu không trả lời.") },
-    { fact: "breathing", say: text("He does not breathe normally. He only gasps now and then.", "Bác ấy thở không bình thường, lâu lâu mới ngáp cá một cái.") },
+    { fact: "breathing", say: text("He does not breathe normally. He only gasps now and then.", "Bác ấy thở không bình thường, lâu lâu mới hớp một hơi.") },
     { fact: "more", say: text("I am pushing on his chest. The phone is on speaker.", "Tôi đang ép tim cho bác ấy. Tôi bật loa ngoài rồi.") },
     { fact: "number", say: text("Call me back on this number, it is my own phone.", "Có gì gọi lại số này, máy của tôi đây.") },
   ],
@@ -358,7 +358,7 @@ export const cardiacArrest: Lesson = {
       how: "see",
       text: {
         en: "The chest does not rise and fall evenly, or he only gasps now and then.",
-        vi: "Ngực không lên xuống đều, hoặc lâu lâu mới ngáp cá một cái.",
+        vi: "Ngực không lên xuống đều, hoặc lâu lâu mới hớp một hơi.",
         sources: ["rcuk-bls", "skds-cardiac-arrest"],
       },
     },

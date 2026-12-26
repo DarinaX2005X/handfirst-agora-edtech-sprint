@@ -15,7 +15,7 @@ export const defibrillator: Lesson = {
     // The man lies on his back. The first helper kneels at his side and pushes on the chest. The second helper comes running with the closed machine in her hand.
     {
       id: "arrives",
-      name: text("Start", "Bắt đầu"),
+      name: text("It is here", "Có máy"),
       title: text("The machine is here", "Máy sốc tim tới rồi"),
       line: said(
         "You are pushing on his chest, and a woman comes running with a defibrillator. Go on pushing while she opens it. Anybody may use this machine, also without a course.",

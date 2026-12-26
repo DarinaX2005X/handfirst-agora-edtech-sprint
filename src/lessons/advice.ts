@@ -31,8 +31,8 @@ const list = {
   "still-breathing": say(
     "relative",
     ["Look, he is still breathing! Leave him alone!", "Kìa, ảnh còn thở mà! Để yên cho ảnh đi!"],
-    ["He only gasps. That is not breathing.", "Ảnh chỉ ngáp cá thôi, không phải thở đâu."],
-    ["Gasping, snoring and groaning are common when a heart has just stopped, and they are often taken for a sign of life.", "Tim vừa ngưng thì hay ngáp cá, ngáy hay rên, và nhiều người tưởng lầm là còn sống, còn thở."],
+    ["He only gasps. That is not breathing.", "Ảnh chỉ hớp hơi vậy thôi, không phải thở đâu."],
+    ["Gasping, snoring and groaning are common when a heart has just stopped, and they are often taken for a sign of life.", "Tim vừa ngưng thì lâu lâu hay hớp một hơi, ngáy hay rên, và nhiều người tưởng lầm là còn sống, còn thở."],
     "erc-everyone",
     "skds-seizure",
   ),

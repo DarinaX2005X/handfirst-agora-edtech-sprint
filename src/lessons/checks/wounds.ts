@@ -71,13 +71,13 @@ export const WOUNDS: Check[] = [
     topic: "wound-pressure",
     story: text(
       "You have pressed on a deep wound for minutes, and it hardly bleeds any more. The man was pale and restless. Now he is quiet. He does not answer and only gasps.",
-      "Bạn đè vết thương sâu được mấy phút, máu gần như ngưng chảy. Nãy giờ anh ấy tái mét, bồn chồn. Giờ im lặng. Gọi không trả lời, chỉ ngáp cá.",
+      "Bạn đè vết thương sâu được mấy phút, máu gần như ngưng chảy. Nãy giờ anh ấy tái mét, bồn chồn. Giờ im lặng. Gọi không trả lời, lâu lâu mới hớp một hơi.",
     ),
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [
       { text: text("Go on pressing, the wound is more important", "Cứ đè tiếp, vết thương quan trọng hơn"), right: false, say: said("Without a heartbeat no blood reaches the brain. Let somebody else press on the wound, and push on the chest.", "Tim không đập thì máu không lên não. Nhờ người khác đè vết thương, còn bạn ép tim.", "sja-bleeding", "rcuk-questions") },
       { text: text("Lay him flat, begin compressions, let somebody else press", "Đặt nằm ngửa, ép tim, nhờ người khác đè"), right: true, say: said("Yes. One on the chest, one on the wound.", "Đúng. Một người ép tim, một người đè vết thương.", "sja-bleeding", "rcuk-bls") },
-      { text: text("Turn him onto the side, so that he can rest", "Cho nằm nghiêng để nghỉ"), right: false, say: said("Gasping is not breathing. He has to lie on his back.", "Ngáp cá không phải là thở. Phải để nằm ngửa.", "rcuk-first-aid") },
+      { text: text("Turn him onto the side, so that he can rest", "Cho nằm nghiêng để nghỉ"), right: false, say: said("Gasping is not breathing. He has to lie on his back.", "Lâu lâu mới hớp một hơi thì không phải là thở. Phải để nằm ngửa.", "rcuk-first-aid") },
     ],
     then: { story: text("A colleague takes over the wound.", "Một đồng nghiệp đè vết thương thay bạn."), do: push },
   },
@@ -153,7 +153,7 @@ export const WOUNDS: Check[] = [
     question: text("What do you do?", "Bạn làm gì?"),
     answers: [
       { text: text("Roll him onto the back and push", "Lật nằm ngửa và ép tim"), right: true, say: said("Yes, at once. This is why you stayed.", "Đúng, làm liền. Bạn ở lại là vì lúc này đây.", "rcuk-bls", "rcuk-children") },
-      { text: text("Tilt his head a little more and wait", "Ngửa đầu thêm chút rồi chờ"), right: false, say: said("One gasp in a long while is not breathing. Do not wait.", "Lâu lâu mới ngáp một cái thì không phải là thở. Đừng chờ.", "erc-everyone", "rcuk-bls") },
+      { text: text("Tilt his head a little more and wait", "Ngửa đầu thêm chút rồi chờ"), right: false, say: said("One gasp in a long while is not breathing. Do not wait.", "Lâu lâu mới hớp một hơi thì không phải là thở. Đừng chờ.", "erc-everyone", "rcuk-bls") },
       { text: text("Turn him onto the other side", "Lật qua bên kia"), right: false, say: said("On neither side can anybody push. He has to lie on his back.", "Nằm nghiêng bên nào cũng không ép tim được. Phải để nằm ngửa.", "rcuk-first-aid") },
     ],
     then: { story: text("He lies on his back, the phone is on speaker.", "Anh ấy nằm ngửa, điện thoại bật loa ngoài."), do: push },

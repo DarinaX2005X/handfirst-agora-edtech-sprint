@@ -118,8 +118,8 @@ export const SPEAK_UP: readonly { id: string; when: Said; say: Text; states: rea
   },
   {
     id: "gasp-taken-for-breath",
-    when: said("Somebody says stop, because he has gasped.", "Có người kêu ngưng vì thấy người bệnh ngáp một cái.", "erc-everyone", "rcuk-bls"),
-    say: text("That was a gasp. I stop when he breathes evenly.", "Đó là ngáp cá thôi. Khi nào ảnh thở đều em mới ngưng."),
+    when: said("Somebody says stop, because he has gasped.", "Có người kêu ngưng vì thấy người bệnh hớp một hơi.", "erc-everyone", "rcuk-bls"),
+    say: text("That was a gasp. I stop when he breathes evenly.", "Ảnh chỉ hớp một hơi thôi. Khi nào ảnh thở đều em mới ngưng."),
     states: ["unresponsive-gasping"],
   },
   {
@@ -197,7 +197,7 @@ export const HANDOVER: readonly HandoverFact[] = [
     ask: text("What did you see?", "Bạn thấy gì?"),
     why: said("Tell what you saw and leave the guessing out.", "Nói những gì bạn thấy, đừng đoán.", "who-first-aid"),
     example: {
-      "cardiac-arrest": text("He did not answer and only gasped.", "Gọi không trả lời, chỉ ngáp cá."),
+      "cardiac-arrest": text("He did not answer and only gasped.", "Gọi không trả lời, lâu lâu mới hớp một hơi."),
       choking: text("She could not speak or cough, and her lips were blue.", "Chị ấy không nói, không ho được, môi tím."),
       bleeding: text("The blood spurted. He got pale and dizzy.", "Máu phun thành tia. Anh ấy tái mặt, chóng mặt."),
     },

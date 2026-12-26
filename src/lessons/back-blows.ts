@@ -117,7 +117,7 @@ export const backBlows: Lesson = {
     // The same two from the side. The helper's arm swings back wide and strikes; the woman's body jerks a little with every blow.
     {
       id: "five",
-      name: text("Five blows", "Năm cái"),
+      name: text("Five blows", "Vỗ năm cái"),
       title: text("Five real blows", "Năm cái thật mạnh"),
       line: said(
         "Swing back and hit. Each blow is one of its own, and after each you look whether it has come out. Up to five.",
@@ -140,7 +140,7 @@ export const backBlows: Lesson = {
     // The woman stands bent, the hands on the table. A man in an apron has come and looks at the helper, ready to do something.
     {
       id: "next",
-      name: text("Next", "Tiếp theo"),
+      name: text("Still stuck", "Vẫn kẹt"),
       title: text("It is still stuck", "Vẫn còn kẹt"),
       line: said("The blows did not help. A man from the kitchen has come. What happens now?", "Vỗ rồi mà chưa ra. Có anh trong bếp chạy tới. Giờ làm gì?", "rcuk-first-aid", "msd-choking"),
       must: said("If she goes limp and no longer reacts, lower her to the ground and begin compressions.", "Nếu chị ấy lả đi, không còn phản ứng, thì đỡ nằm xuống đất và ép tim liền.", "rcuk-first-aid", "brc-choking"),

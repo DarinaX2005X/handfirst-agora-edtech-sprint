@@ -172,6 +172,6 @@ export const HEART: Check[] = [
       { text: text("Pull the pads off and switch the machine off", "Gỡ miếng dán và tắt máy"), right: false, say: said("You may need it again at any moment. The pads stay where they are.", "Bất cứ lúc nào cũng có thể cần lại. Cứ để nguyên miếng dán.", "sja-defibrillator") },
       { text: text("Stop, turn him onto the side, leave the pads on", "Ngưng, cho nằm nghiêng, để nguyên miếng dán"), right: true, say: said("Yes. And watch his breathing until the crew is there.", "Đúng. Rồi canh nhịp thở tới khi xe cấp cứu tới.", "sja-defibrillator") },
     ],
-    then: { story: text("Three minutes later he goes limp and only gasps.", "Ba phút sau ông lả đi, chỉ còn ngáp cá."), do: push(30, "On the back again. Push for thirty seconds.", "Lật nằm ngửa lại. Ép tim ba mươi giây.") },
+    then: { story: text("Three minutes later he goes limp and only gasps.", "Ba phút sau ông lả đi, lâu lâu mới hớp một hơi."), do: push(30, "On the back again. Push for thirty seconds.", "Lật nằm ngửa lại. Ép tim ba mươi giây.") },
   },
 ];

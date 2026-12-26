@@ -115,7 +115,7 @@ const STATE: { awake: Record<string, Text | undefined>; breath: Record<string, T
   awake: { yes: { en: "{is} awake", vi: "còn tỉnh" }, no: { en: "{does} not answer", vi: "gọi không trả lời" }, dazed: { en: "{is} confused", vi: "nói lơ mơ" } },
   breath: {
     normal: { en: "breathe{s} normally", vi: "thở bình thường" }, yes: { en: "breathe{s}", vi: "còn thở" }, hard: { en: "fight{s} for air", vi: "khó thở lắm" },
-    odd: { en: "only gasp{s} now and then", vi: "lâu lâu mới ngáp một cái" }, none: { en: "{does} not breathe", vi: "không thở" },
+    odd: { en: "only gasp{s} now and then", vi: "lâu lâu mới hớp một hơi" }, none: { en: "{does} not breathe", vi: "không thở" },
   },
 };
 

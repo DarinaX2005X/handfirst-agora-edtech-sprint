@@ -26,7 +26,7 @@ async function through(lang: Lang, id: string) {
 }
 const NOT_AWAKE = { en: /does not (?:answer|react|wake)|passed out/, vi: /không (?:phản ứng|trả lời|nghe)|chưa tỉnh|ngất/ };
 const AWAKE = { en: /\bis awake\b/, vi: /[Cc]òn tỉnh/ };
-const NO_BREATH = { en: /does not breathe|only gasps/, vi: /không thở|ngáp/ };
+const NO_BREATH = { en: /does not breathe|only gasps/, vi: /không thở|hớp/ };
 
 describe.each(LANGS)("the example at the end (%s)", (lang) => {
   it.each(ALL.map((s) => [s.id, s] as const))("tells the last state of %s", async (id, s) => {

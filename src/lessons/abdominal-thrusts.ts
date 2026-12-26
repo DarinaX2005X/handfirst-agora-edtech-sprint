@@ -99,7 +99,7 @@ export const abdominalThrusts: Lesson = {
     // From the side: the helper's hands jerk inwards and upwards, the man's body lifts a little with every pull.
     {
       id: "pull",
-      name: text("Five pulls", "Năm cái"),
+      name: text("Five pulls", "Giật năm cái"),
       title: text("In and up, sharply", "Giật vào và lên"),
       line: said(
         "Pull inwards and upwards in one sharp movement and let go. Then the next. Up to five, and look each time whether it has come out.",

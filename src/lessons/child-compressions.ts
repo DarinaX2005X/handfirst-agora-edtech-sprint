@@ -15,7 +15,7 @@ export const childCompressions: Lesson = {
     // A girl of about five lies on her back in a yard, her ball beside her. Nothing she could have fallen from. A grown-up kneels at her side, one hand on her shoulder, the face close to hers.
     {
       id: "answer",
-      name: text("Answer", "Gọi hỏi"),
+      name: text("Touch her", "Gọi bé"),
       title: text("Does she answer?", "Bé có trả lời không?"),
       line: said(
         "A girl of five lies in the yard and does not move. Look around for traffic, water or loose wires, then go to her. Touch her and call her loudly by her name.",
@@ -58,7 +58,7 @@ export const childCompressions: Lesson = {
     // Close to the girl's face and chest. One hand lies on her forehead, two fingers lift the chin. Three scenes: the chest moves evenly; one gasp with the mouth; nothing moves.
     {
       id: "breath",
-      name: text("Breath", "Nhịp thở"),
+      name: text("Breathing", "Nhịp thở"),
       title: text("Does she breathe normally?", "Bé thở bình thường không?"),
       line: said(
         "Tilt her head back a little and lift the bone of the chin with two fingers. Hold your ear close to her mouth and look along her chest, ten seconds at most.",
@@ -71,7 +71,7 @@ export const childCompressions: Lesson = {
       picture: "child-breath",
       task: {
         kind: "tell",
-        choices: [text("Normal", "Bình thường"), text("Not normal", "Không")],
+        choices: [text("Normal", "Bình thường"), text("Not normal", "Không bình thường")],
         rounds: [
           {
             show: "gasps",
@@ -225,7 +225,7 @@ export const childCompressions: Lesson = {
   ],
   signs: [
     { how: "ask", text: said("The child does not react when you touch it and call its name.", "Chạm vào và gọi tên mà trẻ không phản ứng.", "rcuk-children") },
-    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc lâu lâu mới ngáp cá một cái.", "rcuk-children") },
+    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc lâu lâu mới hớp một hơi.", "rcuk-children") },
     { how: "see", text: said("Skin that is blue, grey or very pale is an alarm. On dark skin look at the palms and the soles.", "Da tím, xám hay tái nhợt là dấu hiệu nguy hiểm. Da ngăm thì nhìn lòng bàn tay và lòng bàn chân.", "rcuk-children") },
   ],
   advice: [
@@ -258,7 +258,7 @@ export const childCompressions: Lesson = {
     { who: text("A child taken out of the water", "Trẻ vừa vớt dưới nước lên"), text: said("The same: five breaths first. Do not press on the belly and do not carry the child upside down to get the water out, that only loses time.", "Cũng vậy: thổi năm hơi trước. Đừng ép bụng, đừng dốc ngược hay vác lên vai chạy cho ra nước, vậy chỉ mất thời gian.", "rcuk-children", "korea-children", "anzcor-drowning", "vnexpress-drowning") },
   ],
   stop: [
-    said("When the child coughs, opens its eyes or speaks and begins to breathe normally, stop, turn it onto the side and watch the breathing. A gasp is no reason to stop.", "Khi bé ho, mở mắt hay nói được và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở. Bé chỉ ngáp cá thì đừng ngưng.", "sja-child-cpr", "rcuk-children"),
+    said("When the child coughs, opens its eyes or speaks and begins to breathe normally, stop, turn it onto the side and watch the breathing. A gasp is no reason to stop.", "Khi bé ho, mở mắt hay nói được và thở lại bình thường thì ngưng ép, cho nằm nghiêng an toàn và canh nhịp thở. Bé chỉ lâu lâu hớp một hơi thì đừng ngưng.", "sja-child-cpr", "rcuk-children"),
     said("When the ambulance crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
     said("When a defibrillator arrives, switch it on and do what it says. Under about eight years or 25 kilos one pad goes on the middle of the chest and one on the back between the shoulder blades, with the child mode on. If there is no child mode, use it all the same.", "Khi có máy sốc tim thì bật lên và làm theo lời máy. Trẻ dưới khoảng tám tuổi hoặc dưới 25 ký thì một miếng dán giữa ngực, một miếng dán sau lưng, giữa hai bả vai, và bật chế độ trẻ em. Máy không có chế độ đó thì vẫn cứ dùng.", "rcuk-children", "sja-child-cpr"),
   ],

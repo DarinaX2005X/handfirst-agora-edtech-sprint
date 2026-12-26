@@ -43,6 +43,8 @@ export type Country = (typeof NUMBERS)[number]["id"];
 
 const PLACES: readonly (Place & { id: Country })[] = NUMBERS;
 export const placeOf = (country: Country) => PLACES.find((n) => n.id === country)!;
+/** The country a source is about, when that is all its title says. Then the page names it in its own language. */
+export const countryOf = (source: SourceId): Country | undefined => PLACES.find((n) => n.source === source && n.id !== "eu")?.id;
 /** Where this number brings an ambulance. */
 export const placesOf = (number: string) => PLACES.filter((n) => n.number === number || n.also?.number === number);
 /** Every number that brings one somewhere. */

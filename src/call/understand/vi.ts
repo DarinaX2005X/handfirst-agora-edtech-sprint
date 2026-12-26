@@ -68,7 +68,7 @@ const BREATHING: Rule<FactValues["breathing"]>[] = [
   ["(?:khó|khó khăn|tức|hụt|ngạt|ngộp|nghẹt|mệt|bí) (?:{adv} |khi |để |trong )*(?:thở|hơi)", "hard"],
   ["thở (?:{adv} |rất |mà |một cách )*(?:gấp|dốc|hổn hển|hồng hộc|nhanh|khó|khò khè|khè khè|rít|khọt|phì phò|mệt|nặng nhọc|hào hển|cực|mạnh|bằng miệng|hết hơi|hắt ra|khó khăn|nặng|không kịp|cò cử)", "hard"],
   ["hụt hơi|đói hơi|thiếu hơi|gắng thở|cố thở|thiếu oxy|co kéo", "hard"],
-  ["(?:ngáp|hớp|đớp|táp) (?:{adv} )*(?:cá|khí|hơi|không khí|một cái|1 cái|từng cái|như cá)|ngáp ngáp|cá mắc cạn", "odd"],
+  ["(?:ngáp|hớp|đớp|táp) (?:{adv} )*(?:cá|khí|hơi|không khí|một hơi|1 hơi|từng hơi|một cái|1 cái|từng cái|như cá)|ngáp ngáp|cá mắc cạn", "odd"],
   ["(?:lâu lâu|thỉnh thoảng|thi thoảng|lâu thật lâu|mãi|mãi lâu|vài giây|mấy giây|chục giây|\\d+ giây|từng hồi|hồi lâu|một lúc|1 lúc|một hồi) (?:{adv} |mới |thấy |nghe |cái |có |được )*~3 (?:thở|hơi|hớp|khịt|ngáy|nấc|ngáp)", "odd"],
   ["thở (?:{adv} |rất |mà |một cách )*(?:ngáy|chậm|yếu|nhẹ|ngắt quãng|đứt quãng|nấc|thoi thóp|không đều|không bình thường|lạ|lạ lắm|kỳ|kỳ cục|như ngáy|rột rột|phì phèo|ngáp|khò khò|ọt ọt|lơi|leo lét|ọc ọc|nông|từng chút|thưa)", "odd"],
   ["thoi thóp|khò khò|rột rột|ọc ọc|òng ọc|khục khục|khùng khục|khẹc khẹc|(?:tiếng )?ngáy", "odd"],

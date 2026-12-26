@@ -55,7 +55,7 @@ const BREATHING: Record<FactValues["breathing"], Text> = {
   normal: { en: "normal", vi: "thở bình thường" },
   yes: { en: "breathes", vi: "còn thở" },
   hard: { en: "fights for air", vi: "khó thở" },
-  odd: { en: "not normal, only gasps", vi: "không bình thường, chỉ ngáp cá" },
+  odd: { en: "not normal, only gasps", vi: "không bình thường, chỉ hớp hơi" },
   none: { en: "does not breathe", vi: "không thở" },
 };
 const BLEEDING: Record<FactValues["bleeding"], Text> = {

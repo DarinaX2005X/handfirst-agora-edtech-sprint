@@ -51,7 +51,7 @@ const AWAKE = {
 const BREATHING = {
   normal: a("{His} chest rises and falls evenly", "Ngực lên xuống đều đặn", { breathing: "normal" }),
   hard: a("{He} breathes fast and fights for air", "Thở gấp, hụt hơi liên tục", { breathing: "hard" }),
-  odd: a("{He} gasps once and then lies still", "Ngáp một cái rồi lại nằm im", { breathing: "odd" }),
+  odd: a("{He} gasps once and then lies still", "Hớp một hơi rồi lại nằm im", { breathing: "odd" }),
   none: a("{His} chest does not move at all", "Ngực không nhúc nhích gì hết", { breathing: "none" }),
 };
 const COUGH = {
@@ -73,10 +73,10 @@ const DANGER = {
   none: a("Nothing, it is safe here", "Không có gì, ở đây an toàn", { danger: [] }),
 };
 const PHONE = [
-  a("The one I am calling from", "Số tôi đang gọi đây", { phone: "this" }),
-  a("The one of my office", "Số ở chỗ làm của tôi"),
-  a("The one of a friend", "Số của một người bạn"),
-  a("The one I had last year", "Số cũ năm ngoái của tôi"),
+  a("The number I am calling from", "Số tôi đang gọi đây", { phone: "this" }),
+  a("My office number", "Số ở chỗ làm của tôi"),
+  a("The number of a friend", "Số của một người bạn"),
+  a("My old number from last year", "Số cũ năm ngoái của tôi"),
 ];
 const HAPPENED: Partial<Record<ProblemId, Answer>> = {
   collapse: a("{He} suddenly collapsed", "Tự nhiên ngã quỵ xuống", { happened: ["collapse"] }),

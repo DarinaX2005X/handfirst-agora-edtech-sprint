@@ -71,7 +71,7 @@ const W_ = {
   question: t("What do you see?", "Bạn thấy gì?"),
   questionLine: t("Watch the chest, listen at the mouth. Ten seconds at most.", "Nhìn ngực, nghe ở miệng. Nhiều nhất mười giây."),
   breathes: t("His chest rises and falls evenly", "Ngực lên xuống đều đặn"),
-  gasps: t("One gasp, then his chest lies still", "Ngáp một cái rồi ngực im luôn"),
+  gasps: t("One gasp, then his chest lies still", "Hớp một hơi rồi ngực im luôn"),
   breathesNot: t("His chest does not move at all", "Ngực không nhúc nhích gì hết"),
 
   checking: t("You look and listen", "Bạn nhìn và nghe"),
@@ -282,7 +282,7 @@ const A_ = {
   askSide: t("See whether she breathes, then turn her on her side", "Coi cô còn thở không, rồi đặt nằm nghiêng"),
   askJacket: t("Give him your jacket, he is cold", "Đắp áo khoác cho anh ấy, anh ấy lạnh"),
   sheDoes: t("Her chest rises and falls evenly", "Ngực cô lên xuống đều đặn"),
-  sheGasps: t("One gasp, then her chest lies still", "Ngáp một cái rồi ngực cô im luôn"),
+  sheGasps: t("One gasp, then her chest lies still", "Hớp một hơi rồi ngực cô im luôn"),
   sheDoesNot: t("Her chest does not move at all", "Ngực cô không nhúc nhích gì hết"),
   shakingHer: t("You shake her shoulders", "Bạn lay hai vai cô"),
   turningHer: t("You turn her on her side", "Bạn xoay cô nằm nghiêng"),

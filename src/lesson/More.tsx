@@ -28,7 +28,7 @@ export function More({ lesson }: { lesson: Lesson }) {
         </div>
         {signs.length > 0 && (
           <div>
-            <h3>{t.signs}</h3>
+            <h3>{t.signs[lesson.id]}</h3>
             <ul className={styles.plain}>
               {signs.map((s) => (
                 <li key={s.text.en}>

@@ -69,7 +69,7 @@ const CHANGED: Both = {
   en: /\bbreath\w*\b.*\b(?:chang\w+|weird\w*|strange\w*|odd\w*|different\w*|slow\w*|irregular\w*|funny|shallow\w*|worse|nois\w+|bad\w*|loud\w*|rattl\w+|snor\w+|fast\w*)\b|\b(?:chang\w+|weird\w*|strange\w*|odd|different|slower|irregular|funny|shallow\w*|worse)\b.*\bbreath|\b(?:blue|grey|gray|purple|bluish)\b/,
   vi: /thở.*(?:khác|lạ|kỳ|kì|chậm|yếu|nhanh|gấp|không đều|rồi)|(?:môi|mặt|người|da).*(?:tím|xanh|xám|tái|nhợt)|tím (?:tái|ngắt|rồi|lại)/,
 };
-const GAPS: Both = { en: /\bgaps?\b|\bpaus\w+|\bgasp\w*|\bevery (?:few|ten|\d+)|\bstops and\b|\bnow and then\b|\bonly sometimes\b/, vi: /lâu lâu|ngáp|ngắt quãng|đứt quãng|một hồi mới|cách quãng/ };
+const GAPS: Both = { en: /\bgaps?\b|\bpaus\w+|\bgasp\w*|\bevery (?:few|ten|\d+)|\bstops and\b|\bnow and then\b|\bonly sometimes\b/, vi: /lâu lâu|ngáp|hớp|ngắt quãng|đứt quãng|một hồi mới|cách quãng/ };
 const STOPPED: Both = {
   en: /\b(?:stopped|stops|quit) breathing|\b(?:not|no longer) breathing (?:now|any ?more|at all)|\b(?:now|suddenly)\b.*\b(?:not) breath|\bbreath\w* (?:has |have |just )*(?:stopped|gone)|\bchest\b.*\b(?:not|no longer|stopped) (?:mov|ris|go)/,
   vi: /(?:ngưng|ngừng|tắt|hết|nín) thở|(?:không|chẳng) (?:còn )?thở (?:nữa|rồi)|(?:ngực|bụng).*(?:không|hết|ngưng) (?:\S+ )?(?:nhúc nhích|phập phồng|cử động|lên xuống)/,
@@ -193,7 +193,7 @@ export function inContext(u: Understanding, c: Context): Understanding {
         if (facts.breathing && ["yes", "normal"].includes(facts.breathing.value)) delete facts.breathing;
         if (!facts.breathing) acts.add("breath-changed");
       }
-    } else if (c.breathing && !c.pushing && is(GAPS) && /breath|thở|ngáp|gasp/.test(t)) facts.breathing = { value: "odd", ...fact() };
+    } else if (c.breathing && !c.pushing && is(GAPS) && /breath|thở|ngáp|hớp|gasp/.test(t)) facts.breathing = { value: "odd", ...fact() };
   }
 
   // "Nothing has changed" is no answer to "is he awake?".

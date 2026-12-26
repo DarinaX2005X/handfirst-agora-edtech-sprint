@@ -15,7 +15,7 @@ export const babyCompressions: Lesson = {
     // A baby of about six months lies on its back on a table with a thin blanket. A grown-up stands before it and taps the sole of one foot with a finger.
     {
       id: "answer",
-      name: text("Answer", "Gọi bé"),
+      name: text("Tap the foot", "Gọi bé"),
       title: text("Does the baby react?", "Em bé có phản ứng không?"),
       line: said(
         "The baby lies silent and limp. Look around for danger, then tap the sole of its foot and call it by its name. Never shake a baby.",
@@ -76,7 +76,7 @@ export const babyCompressions: Lesson = {
     // Close to the baby's face and belly. Three scenes: chest and belly move evenly; one gasp; nothing.
     {
       id: "breath",
-      name: text("Breath", "Nhịp thở"),
+      name: text("Breathing", "Nhịp thở"),
       title: text("Does it breathe normally?", "Bé thở bình thường không?"),
       line: said("Put your ear above the mouth and look along the chest. Take ten seconds at most.", "Kề tai sát miệng bé, mắt nhìn dọc theo ngực. Tối đa mười giây.", "sja-baby-check", "rcuk-children"),
       must: said("If you cannot tell, do not wait. Go on with the breaths.", "Nhìn không ra thì đừng chờ. Thổi ngạt cho bé luôn.", "rcuk-children"),
@@ -84,7 +84,7 @@ export const babyCompressions: Lesson = {
       picture: "baby-breath",
       task: {
         kind: "tell",
-        choices: [text("Normal", "Bình thường"), text("Not normal", "Không")],
+        choices: [text("Normal", "Bình thường"), text("Not normal", "Không bình thường")],
         rounds: [
           {
             show: "normal",
@@ -212,7 +212,7 @@ export const babyCompressions: Lesson = {
   signs: [
     { how: "ask", text: said("The baby does not react when you tap the sole of its foot and call it.", "Búng lòng bàn chân và gọi mà em bé không phản ứng.", "sja-baby-check") },
     { how: "see", text: said("It is limp, and its skin is blue, grey or very pale.", "Người bé mềm nhũn, da tím, xám hoặc tái nhợt.", "rcuk-children") },
-    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc lâu lâu mới ngáp cá một cái.", "rcuk-children") },
+    { how: "see", text: said("The chest does not rise and fall evenly, or there are only gasps.", "Ngực không lên xuống đều, hoặc lâu lâu mới hớp một hơi.", "rcuk-children") },
   ],
   advice: [
     // The usual answer names blows on the back, and those are for a baby that chokes and is awake.
@@ -243,7 +243,7 @@ export const babyCompressions: Lesson = {
     { who: text("If you cannot give breaths", "Nếu bạn không thổi ngạt được"), text: said("Push without stopping. But for a baby the breaths count most, so add them as soon as somebody can give them.", "Cứ ép liên tục. Nhưng với em bé, thổi ngạt là quan trọng nhất, nên hễ có ai thổi ngạt được thì thổi thêm ngay.", "rcuk-children", "korea-children") },
   ],
   stop: [
-    said("When the baby cries, coughs or opens its eyes and begins to breathe normally, stop. Hold it with the head a little lower than the body and watch the breathing. A gasp is no reason to stop.", "Khi bé khóc, ho hay mở mắt và thở lại bình thường thì ngưng ép. Bế bé, đầu hơi thấp hơn người, và canh nhịp thở. Bé chỉ ngáp cá thì đừng ngưng.", "sja-baby-cpr", "sja-baby-recovery", "rcuk-children"),
+    said("When the baby cries, coughs or opens its eyes and begins to breathe normally, stop. Hold it with the head a little lower than the body and watch the breathing. A gasp is no reason to stop.", "Khi bé khóc, ho hay mở mắt và thở lại bình thường thì ngưng ép. Bế bé, đầu hơi thấp hơn người, và canh nhịp thở. Bé chỉ lâu lâu hớp một hơi thì đừng ngưng.", "sja-baby-cpr", "sja-baby-recovery", "rcuk-children"),
     said("When the ambulance crew arrives, go on until their hands replace yours.", "Khi xe cấp cứu tới, cứ ép tiếp tới khi tay của họ thay tay bạn.", "skds-street"),
     said("When a defibrillator arrives, switch it on and do what it says, one pad in front and one on the back. Turn the child mode on. If there is none, use it all the same.", "Khi có máy sốc tim thì bật lên và làm theo lời máy, một miếng dán trước ngực, một miếng sau lưng. Bật chế độ trẻ em. Máy không có chế độ đó thì vẫn cứ dùng.", "rcuk-children", "sja-baby-cpr"),
   ],

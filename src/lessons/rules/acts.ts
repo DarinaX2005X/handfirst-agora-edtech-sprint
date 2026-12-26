@@ -183,7 +183,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     key: "look-at-breathing", acts: ["check-breathing"], states: DOWN, verdict: "right", skill: "compressions",
-    why: said("Tilt the head and look at the chest, ten seconds at most. A gasp does not count.", "Ngửa đầu và nhìn ngực, tối đa mười giây. Ngáp cá không tính là thở.", "sja-cpr", "erc-everyone"),
+    why: said("Tilt the head and look at the chest, ten seconds at most. A gasp does not count.", "Ngửa đầu và nhìn ngực, tối đa mười giây. Hớp một hơi rồi im thì không tính là thở.", "sja-cpr", "erc-everyone"),
     within: { seconds: 45, basis: "game" },
   },
   {

@@ -37,7 +37,7 @@ export const DISPATCHER = {
   /** For a child, and for everybody after a fall or a crash. */
   "ask.awake.child": say("firm", "Touch {his} arm and call {him} loudly. Do not shake {him}. What {does} {he} do?", "Chạm nhẹ vào tay và gọi thật to. Đừng lay. Người đó phản ứng sao?", "rcuk-children", "sja-spine"),
   "ask.breathing": say("calm", "{Is} {he} breathing normally?", "Người bệnh thở có bình thường không?", "erc-everyone", "rcuk-bls"),
-  "ask.breathing.how": say("firm", "How {does} {he} breathe? Evenly, or only a gasp now and then?", "Thở ra sao? Thở đều, hay lâu lâu mới ngáp một cái?", "rcuk-bls", "erc-everyone"),
+  "ask.breathing.how": say("firm", "How {does} {he} breathe? Evenly, or only a gasp now and then?", "Thở ra sao? Thở đều, hay lâu lâu mới há miệng hớp một hơi?", "rcuk-bls", "erc-everyone"),
   "ask.breathing.look": say("firm", "Look at {his} chest for ten seconds. Does it rise and fall?", "Nhìn ngực người bệnh trong mười giây. Ngực có lên xuống không?", "sja-cpr"),
   "ask.people": say("calm", "How many people are hurt?", "Có mấy người bị?", "center-115", "nguyen-tri-phuong-115"),
   "ask.age": say("calm", "How old {is} {he}? A guess is enough.", "Người bệnh bao nhiêu tuổi? Áng chừng cũng được.", "center-115"),
@@ -89,7 +89,7 @@ export const DISPATCHER = {
   "self.drive": say("firm", "Do not drive to the hospital yourself. The ambulance comes to you.", "Bạn đừng tự chạy xe tới bệnh viện. Xe cấp cứu sẽ tới chỗ bạn.", "nhs-heart-attack", "nhs-asthma", "singhealth-alone"),
 
   /* ---------------------------------------------- when things do not fit */
-  "clear.gasps": say("firm", "Gasping now and then is not breathing. We act as if {his} heart has stopped.", "Lâu lâu ngáp một cái thì không phải là thở. Mình coi như tim người bệnh ngưng rồi.", "rcuk-bls", "erc-everyone"),
+  "clear.gasps": say("firm", "Gasping now and then is not breathing. We act as if {his} heart has stopped.", "Lâu lâu mới hớp một hơi thì không phải là thở. Mình coi như tim người bệnh ngưng rồi.", "rcuk-bls", "erc-everyone"),
   "clear.breathing": say("firm", "First you told me one thing about the breathing, and now another. Look at {his} chest. Does it rise and fall evenly?", "Lúc nãy bạn nói khác, giờ bạn nói khác. Nhìn ngực người bệnh đi. Ngực có lên xuống đều không?", "sja-cpr"),
   "clear.awake": say("firm", "I am not sure that I understand. {Does} {he} answer when you speak to {him}, yes or no?", "Tôi chưa rõ. Bạn gọi thì người bệnh có trả lời không, có hay không?"),
   "clear.talks": say("firm", "Whoever talks to you also breathes. Is it hard for {him} to get air?", "Còn nói được là còn thở. Người bệnh có khó thở không?", "sja-choking", "msd-choking"),

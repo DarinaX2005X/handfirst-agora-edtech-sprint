@@ -39,8 +39,8 @@ export const recoveryPosition: Lesson = {
           {
             show: "gasps",
             is: 1,
-            right: said("Yes. He only gasps: one short breath, and then nothing for a long time. He needs compressions, hard pushes on the chest, and stays on his back.", "Đúng. Anh này chỉ ngáp cá, lâu lâu mới há miệng hớp một hơi. Phải ép tim, để nằm ngửa.", "rcuk-first-aid", "rcuk-bls"),
-            wrong: said("He only gasps. That is not breathing, and he needs compressions on his back.", "Anh này chỉ ngáp cá. Vậy đâu phải là thở, phải để nằm ngửa mà ép tim.", "rcuk-first-aid", "rcuk-bls"),
+            right: said("Yes. He only gasps: one short breath, and then nothing for a long time. He needs compressions, hard pushes on the chest, and stays on his back.", "Đúng. Anh này lâu lâu mới há miệng hớp một hơi. Phải ép tim, để nằm ngửa.", "rcuk-first-aid", "rcuk-bls"),
+            wrong: said("He only gasps. That is not breathing, and he needs compressions on his back.", "Anh này lâu lâu mới hớp một hơi. Vậy đâu phải là thở, phải để nằm ngửa mà ép tim.", "rcuk-first-aid", "rcuk-bls"),
           },
           {
             show: "ladder",
@@ -125,7 +125,7 @@ export const recoveryPosition: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Tilt it back and lift the chin", "Ngửa ra sau và nâng cằm"), right: true, say: said("Yes. The hand under the cheek helps you to hold it. Now he has to breathe quietly and evenly. If he goes on snoring with long pauses, or gasps, that is not normal breathing: onto his back, and begin compressions.", "Đúng. Bàn tay dưới má giúp giữ đầu ở tư thế đó. Giờ anh ấy phải thở êm và đều. Nếu vẫn ngáy, thật lâu mới có một tiếng, hoặc ngáp cá thì đó không phải là thở bình thường: lật nằm ngửa và ép tim liền.", "sja-recovery", "brc-breathing", "rcuk-bls", "skds-seizure") },
+          { text: text("Tilt it back and lift the chin", "Ngửa ra sau và nâng cằm"), right: true, say: said("Yes. The hand under the cheek helps you to hold it. Now he has to breathe quietly and evenly. If he goes on snoring with long pauses, or gasps, that is not normal breathing: onto his back, and begin compressions.", "Đúng. Bàn tay dưới má giúp giữ đầu ở tư thế đó. Giờ anh ấy phải thở êm và đều. Nếu vẫn ngáy, thật lâu mới có một tiếng, hoặc lâu lâu mới hớp một hơi thì đó không phải là thở bình thường: lật nằm ngửa và ép tim liền.", "sja-recovery", "brc-breathing", "rcuk-bls", "skds-seizure") },
           { text: text("Bend the chin to the chest", "Gập cằm xuống ngực"), right: false, say: said("No. This closes the airway. Tilt the head back.", "Không. Vậy là bít đường thở. Phải ngửa đầu ra sau.", "brc-breathing", "sja-recovery") },
           { text: text("Turn him onto the back again", "Lật lại cho nằm ngửa"), right: false, say: said("Not while he breathes normally. On the side blood and vomit can run out.", "Còn thở bình thường thì không. Nằm nghiêng thì máu và đồ ói mới chảy ra ngoài được.", "sja-recovery", "brc-breathing") },
         ],
@@ -147,7 +147,7 @@ export const recoveryPosition: Lesson = {
       task: {
         kind: "choose",
         options: [
-          { text: text("Keep looking at his breathing, at least every minute", "Canh nhịp thở liên tục, ít nhất mỗi phút coi một lần"), right: true, say: said("Yes. If it stops or turns into gasps, roll him onto his back and begin compressions.", "Đúng. Nếu hết thở hoặc chuyển qua ngáp cá thì lật nằm ngửa và ép tim liền.", "rcuk-children", "rcuk-bls") },
+          { text: text("Keep looking at his breathing, at least every minute", "Canh nhịp thở liên tục, ít nhất mỗi phút coi một lần"), right: true, say: said("Yes. If it stops or turns into gasps, roll him onto his back and begin compressions.", "Đúng. Nếu hết thở hoặc lâu lâu mới hớp một hơi thì lật nằm ngửa và ép tim liền.", "rcuk-children", "rcuk-bls") },
           { text: text("Give him something to drink", "Cho anh ấy uống nước"), right: false, say: said("No. Somebody who does not answer cannot swallow.", "Không. Người gọi không trả lời thì không nuốt được.", "skds-seizure", "rcuk-first-aid") },
           { text: text("Call again if anything changes", "Có gì thay đổi thì gọi lại"), right: true, say: said("Yes. The operator wants to know it.", "Đúng. Điều phối viên cần biết chuyện đó.", "nhs-call") },
           { text: text("Go home, he lies safely", "Đi về, anh ấy nằm vậy là ổn rồi"), right: false, say: said("No. His breathing can stop at any moment, and then he needs you.", "Không. Lúc nào anh ấy cũng có thể ngưng thở, và khi đó cần có bạn.", "sja-recovery", "rcuk-children") },
@@ -199,7 +199,7 @@ export const recoveryPosition: Lesson = {
     { who: text("If the ambulance takes long", "Nếu chờ xe cấp cứu lâu"), text: said("After thirty minutes roll him onto the other side.", "Sau ba mươi phút thì lật qua bên kia.", "sja-recovery") },
   ],
   stop: [
-    said("If the breathing stops or he only gasps, roll him onto his back and begin compressions.", "Nếu ngưng thở hoặc chỉ ngáp cá thì lật nằm ngửa và bắt đầu ép tim.", "rcuk-bls", "rcuk-first-aid"),
+    said("If the breathing stops or he only gasps, roll him onto his back and begin compressions.", "Nếu ngưng thở hoặc lâu lâu mới hớp một hơi thì lật nằm ngửa và bắt đầu ép tim.", "rcuk-bls", "rcuk-first-aid"),
     said("If he wakes up, let him lie and stay with him until the ambulance is there.", "Nếu anh ấy tỉnh lại, cứ để nằm yên và ở bên cạnh tới khi xe cấp cứu tới.", "skds-seizure"),
   ],
   home: {

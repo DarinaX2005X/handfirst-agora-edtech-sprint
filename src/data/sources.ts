@@ -804,6 +804,7 @@ const BY_VI: Record<string, string> = {
   "Vietnam Ministry of Health": "Bộ Y tế",
   "Sài Gòn Giải Phóng": "Báo Sài Gòn Giải Phóng",
   "World Health Organization": "WHO",
+  "European Commission": "Ủy ban châu Âu",
   "UK Government, getting help abroad": "Chính phủ Anh (chỉ dẫn khi ở nước ngoài)",
 };
 /** Who has published a source, in the language of the page. */
