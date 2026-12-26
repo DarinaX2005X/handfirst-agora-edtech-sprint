@@ -117,8 +117,9 @@ export function house(m: Mason, s: HouseSpec) {
     m.use({ ...body, foot: 0.3 });
     m.box(-W + 0.13, 0, -0.13, 0.26, GROUND_FLOOR, 0.26);
     m.box(W - 0.13, 0, -0.13, 0.26, GROUND_FLOOR, 0.26);
-    wall(m, -W, 3.0, W, GROUND_FLOOR, [], body);
-    m.quad([-W, 3.0, -0.26], [W, 3.0, -0.26], [W, 3.0, 0], [-W, 3.0, 0], [0.5, 0.5, 0.8, 0.8]);
+    // A little below the ceiling of the shop: two surfaces in one plane would flicker.
+    wall(m, -W, 2.985, W, GROUND_FLOOR, [], body);
+    m.quad([-W, 2.985, -0.26], [W, 2.985, -0.26], [W, 2.985, 0], [-W, 2.985, 0], [0.5, 0.5, 0.8, 0.8]);
   }
 
   for (let f = 0; f < s.floors; f++) {

@@ -107,8 +107,9 @@ export function casa(m: Mason, s: CasaSpec) {
   } else {
     m.use({ ...STONE, foot: 0.2 });
     for (const e of [-1, 1]) m.box(e * (W - 0.17), 0, -0.12, 0.34, GROUND, 0.3);
-    wall(m, -W, 3.05, W, GROUND, [], STONE);
-    m.quad([-W, 3.05, -0.27], [W, 3.05, -0.27], [W, 3.05, 0], [-W, 3.05, 0], [0.5, 0.5, 0.8, 0.8]);
+    // A little below the ceiling of the shop: two surfaces in one plane would flicker.
+    wall(m, -W, 3.035, W, GROUND, [], STONE);
+    m.quad([-W, 3.035, -0.27], [W, 3.035, -0.27], [W, 3.035, 0], [-W, 3.035, 0], [0.5, 0.5, 0.8, 0.8]);
   }
   m.use(STONE);
   m.box(0, GROUND - 0.1, 0.05, s.width, 0.2, 0.2);
