@@ -35,5 +35,12 @@ export const placeIn = (code: string) => /^at-([A-Za-z0-9_-]{22})$/.exec(code)?.
 
 /** The code as it stands on the board, in two halves. */
 export const halves = (code: string) => `${code.slice(0, 4)} ${code.slice(4)}`;
+/** The width of each letter of a code in Phudu Black, measured in the font, in parts of the size of the type. */
+const WIDTHS: Record<string, number> = {
+  B: 0.527, C: 0.488, D: 0.55, F: 0.422, G: 0.579, H: 0.559, J: 0.39, K: 0.536, M: 0.698, N: 0.552, P: 0.51, Q: 0.616, R: 0.535,
+  T: 0.435, V: 0.549, W: 0.752, X: 0.567, Y: 0.551, Z: 0.497, 2: 0.475, 3: 0.458, 4: 0.533, 6: 0.521, 7: 0.437, 8: 0.531, 9: 0.521, " ": 0.228,
+};
+/** So wide a code gets on the board, so that one full of W is set smaller and one full of J larger. */
+export const wide = (code: string) => [...halves(code)].reduce((sum, letter) => sum + (WIDTHS[letter] ?? 0.76), 0);
 /** What somebody types from the board, without spaces and in capitals. */
 export const typed = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);

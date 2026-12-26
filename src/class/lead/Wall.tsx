@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Action } from "@/ui/Action";
 import { Switch } from "@/ui/Switch";
 import { useLang } from "@/words";
 import { nameless, ROOM, standings } from "../insight";
-import { at, doorPath, halves } from "../links";
+import { at, doorPath, halves, wide } from "../links";
 import { Qr } from "../parts/Qr";
 import type { LeadView } from "../types";
 import { useClassWords } from "../words";
@@ -80,7 +80,7 @@ function TheCode({ code, invitation }: { code: string; invitation: string }) {
         <p>
           {t.open} <b>{origin.replace(/^https?:\/\//, "") + at(lang, "/class")}</b> {t.type}
         </p>
-        <strong>{halves(code)}</strong>
+        <strong style={{ "--wide": wide(code) } as CSSProperties}>{halves(code)}</strong>
       </div>
       <Qr text={link} label={link} className={styles.qr} />
     </div>

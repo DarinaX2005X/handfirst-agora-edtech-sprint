@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { type CSSProperties, useSyncExternalStore } from "react";
 import { Action } from "@/ui/Action";
 import { useLang } from "@/words";
-import { at, doorPath, halves } from "../links";
+import { at, doorPath, halves, wide } from "../links";
 import { Copy } from "../parts/Copy";
 import { Qr } from "../parts/Qr";
 import { useClassWords } from "../words";
@@ -24,7 +24,9 @@ export function Board({ code, invitation, onWall, large }: { code: string; invit
         <p>
           {t.open} <b>{origin.replace(/^https?:\/\//, "") + at(lang, "/class")}</b> {t.type}
         </p>
-        <strong className={styles.code}>{halves(code)}</strong>
+        <strong className={styles.code} style={{ "--wide": wide(code) } as CSSProperties}>
+          {halves(code)}
+        </strong>
       </div>
       <Qr text={link} label={link} className={styles.qr} />
       <div className={styles.outs}>

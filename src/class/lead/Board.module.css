@@ -29,8 +29,8 @@
   margin-top: 8px;
   font-family: var(--display);
   font-weight: 900;
-  /* Nine signs in one line, as wide as there is room. */
-  font-size: min(22.5cqi, 6.5rem);
+  /* The whole code in one line, as large as its own letters allow. */
+  font-size: min(98cqi / var(--wide), 6.5rem);
   line-height: 0.9;
   white-space: nowrap;
 }
