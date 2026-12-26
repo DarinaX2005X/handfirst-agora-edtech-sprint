@@ -277,11 +277,18 @@ const shadowVertex = /* glsl */ `
   }
 `;
 
+interface Sheet {
+  mesh: THREE.Mesh;
+  geometry: THREE.InstancedBufferGeometry;
+  who: THREE.InstancedBufferAttribute;
+}
+
 /** Everybody on stage. People who share a figure are drawn in one go. */
 export class Crowd {
   private readonly numbers = new Float32Array(WIDTH * MOST * 4);
   private readonly picture = new THREE.DataTexture(this.numbers, WIDTH, MOST, THREE.RGBAFormat, THREE.FloatType);
-  private readonly sheets = new Map<string, { mesh: THREE.Mesh; geometry: THREE.InstancedBufferGeometry; who: THREE.InstancedBufferAttribute }>();
+  private readonly sheets: Sheet[] = [];
+  private readonly sheetsOf = new Map<Figure, Sheet[]>();
   private readonly tone = new THREE.Color();
   private used = 0;
   readonly group = new THREE.Group();
@@ -349,8 +356,9 @@ export class Crowd {
   }
 
   private sheet(figure: Figure, level: number, layer: number) {
-    const key = `${figure.name} ${level} ${layer}`;
-    const known = this.sheets.get(key);
+    let kinds = this.sheetsOf.get(figure);
+    if (!kinds) this.sheetsOf.set(figure, (kinds = []));
+    const known = kinds[level * 8 + layer];
     if (known) return known;
     const l = figure.levels[level];
     const geometry = new THREE.InstancedBufferGeometry();
@@ -376,7 +384,8 @@ export class Crowd {
     mesh.renderOrder = -1;
     this.group.add(mesh);
     const made = { mesh, geometry, who };
-    this.sheets.set(key, made);
+    this.sheets.push(made);
+    kinds[level * 8 + layer] = made;
     return made;
   }
 
@@ -389,7 +398,7 @@ export class Crowd {
   }
 
   begin() {
-    for (const s of this.sheets.values()) s.geometry.instanceCount = 0;
+    for (const s of this.sheets) s.geometry.instanceCount = 0;
   }
 
   show(row: number, figure: Figure, level: number, layer: number) {
@@ -399,7 +408,7 @@ export class Crowd {
 
   end() {
     this.picture.needsUpdate = true;
-    for (const s of this.sheets.values()) {
+    for (const s of this.sheets) {
       s.mesh.visible = s.geometry.instanceCount > 0;
       if (s.mesh.visible) s.who.needsUpdate = true;
     }

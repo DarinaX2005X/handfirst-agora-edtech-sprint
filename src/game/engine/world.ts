@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { toneOf } from "./tone";
 import { AIR_GLSL, type Air } from "./air";
 import { LAYER } from "./layers";
 import type { Mason } from "./mason";
@@ -242,7 +243,6 @@ export class WorldPaint {
 }
 
 export class Herd {
-  private readonly shade = new THREE.Color();
   constructor(
     private readonly g: THREE.InstancedBufferGeometry,
     private readonly rows: THREE.InstancedBufferAttribute[],
@@ -259,8 +259,8 @@ export class Herd {
     const e = m.elements;
     for (let r = 0; r < 3; r++) this.rows[r].setXYZW(i, e[r], e[r + 4], e[r + 8], e[r + 12]);
     if (color) {
-      this.shade.set(color);
-      this.tone.setXYZW(i, this.shade.r, this.shade.g, this.shade.b, 1);
+      const c = toneOf(color);
+      this.tone.setXYZW(i, c.r, c.g, c.b, 1);
     }
   }
 

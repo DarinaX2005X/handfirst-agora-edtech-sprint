@@ -105,17 +105,19 @@ const euler = (yaw: number, pitch: number, roll: number) => {
   q[2] = cy * cx * sz - sy * sx * cz;
   q[3] = cy * cx * cz + sy * sx * sz;
 };
+/** Math.hypot is many times slower, and this runs hundreds of times for every picture. */
+const len = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z);
 /** Columns: x, then y as near to the given one as it can be, then z. */
 const basis = (m: Float64Array, xx: number, xy: number, xz: number, yx: number, yy: number, yz: number) => {
-  let l = 1 / (Math.hypot(xx, xy, xz) || 1);
+  let l = 1 / (len(xx, xy, xz) || 1);
   xx *= l; xy *= l; xz *= l;
   let zx = xy * yz - xz * yy;
   let zy = xz * yx - xx * yz;
   let zz = xx * yy - xy * yx;
-  l = Math.hypot(zx, zy, zz);
+  l = len(zx, zy, zz);
   if (l < 1e-6) {
     zx = -xz; zy = 0; zz = xx;
-    l = Math.hypot(zx, zy, zz) || 1;
+    l = len(zx, zy, zz) || 1;
   }
   zx /= l; zy /= l; zz /= l;
   m[0] = xx; m[1] = xy; m[2] = xz;
@@ -176,21 +178,21 @@ const follow = (rest: Float32Array, i: number) => {
   place(rest, i, p);
 };
 const distance = (rest: Float32Array, i: number, j: number) =>
-  Math.hypot(rest[i * 3] - rest[j * 3], rest[i * 3 + 1] - rest[j * 3 + 1], rest[i * 3 + 2] - rest[j * 3 + 2]);
+  len(rest[i * 3] - rest[j * 3], rest[i * 3 + 1] - rest[j * 3 + 1], rest[i * 3 + 2] - rest[j * 3 + 2]);
 
 /** Two bones that reach for a point, bending towards the given side. */
 function limb(root: number, gx: number, gy: number, gz: number, a: number, b: number, sx: number, sy: number, sz: number, dx0: number, dy0: number, dz0: number, flex: number) {
   const rx = P[root * 3], ry = P[root * 3 + 1], rz = P[root * 3 + 2];
   let dx = gx - rx, dy = gy - ry, dz = gz - rz;
-  const l = Math.hypot(dx, dy, dz) || 1e-6;
+  const l = len(dx, dy, dz) || 1e-6;
   const far = Math.max(Math.abs(a - b) * 1.05, Math.min(l, (a + b) * 0.9995));
   dx /= l; dy /= l; dz /= l;
   const along = sx * dx + sy * dy + sz * dz;
   let ox = sx - dx * along, oy = sy - dy * along, oz = sz - dz * along;
-  let ol = Math.hypot(ox, oy, oz);
+  let ol = len(ox, oy, oz);
   if (ol < 1e-4) {
     ox = dy; oy = -dx; oz = 0.01;
-    ol = Math.hypot(ox, oy, oz) || 1;
+    ol = len(ox, oy, oz) || 1;
   }
   ox /= ol; oy /= ol; oz /= ol;
   const cos = Math.min(1, Math.max(-1, (a * a + far * far - b * b) / (2 * a * far)));
@@ -272,7 +274,7 @@ function solve(rest: Float32Array, s: Stance) {
     }
     const t = s[h + HAND.bend];
     const tx = ax * b.sign, ty = ay * b.sign, tz = az * b.sign + 0.35;
-    const tl = Math.hypot(tx, ty, tz);
+    const tl = len(tx, ty, tz);
     axis(tx / tl, ty / tl, tz / tl, -t * 0.7 + spread * 0.25);
     follow(rest, b.thumb1);
     axis(0, 0, 1, -b.sign * t * 0.8);

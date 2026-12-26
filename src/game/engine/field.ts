@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { toneOf } from "./tone";
 import type { Air } from "./air";
 
 /** Something that lights its surroundings: a street lamp, a window, a headlight. */
@@ -33,7 +34,6 @@ export class Field {
   private readonly tint: THREE.InstancedBufferAttribute;
   private readonly way: THREE.InstancedBufferAttribute;
   private count = 0;
-  private readonly tone = new THREE.Color();
 
   constructor(
     private readonly air: Air,
@@ -155,7 +155,7 @@ export class Field {
   shine(x: number, y: number, z: number, color: string | THREE.Color, power: number, reach: number, dx = 0, dz = 0, open = 0) {
     if (this.count >= MOST) return;
     const i = this.count++;
-    const c = typeof color === "string" ? this.tone.set(color) : color;
+    const c = toneOf(color);
     this.where.setXYZW(i, x, y, z, reach);
     this.tint.setXYZW(i, c.r, c.g, c.b, power);
     this.way.setXYZW(i, dx, dz, open, 0);

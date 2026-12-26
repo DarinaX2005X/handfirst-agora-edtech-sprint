@@ -12,7 +12,7 @@ import { A, C, CALL, W } from "./words";
 type Lang = "en" | "vi";
 
 /** Everything somebody may say in this street. Lines without a recording stay words on the screen. */
-const LINES: Text[] = [W, C, A, CALL, LISBON.W, LISBON.A]
+export const LINES: Text[] = [W, C, A, CALL, LISBON.W, LISBON.A]
   .flatMap((group) => Object.values(group) as Text[])
   .concat(SHOUTS.flatMap((s) => [s.shout, s.reply]))
   // What the dispatcher says about a man, for he is one in every emergency here.
