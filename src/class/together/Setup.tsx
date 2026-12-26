@@ -116,6 +116,7 @@ export function Setup({ people, why, go }: { people: Mate[]; why: FailureCode | 
             {t.example}
           </button>
         </div>
+        <p className={styles.without}>{t.setup.withoutLine}</p>
       </section>
     </div>
   );

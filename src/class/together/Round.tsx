@@ -181,7 +181,7 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
   const words = useWords();
   const name = useCallback((id: string) => people.find((p) => p.id === id)?.name ?? "", [people]);
   const [now, setNow] = useState<Now>(() => drill.look());
-  const [bars, setBars] = useState<{ at: number; by: string }[]>([]);
+  const [bars, setBars] = useState<number[]>([]);
   const [rate, setRate] = useState<number | null>(null);
   const heard = useRef<{ change: number | null; tick: number }>({ change: null, tick: 9 });
 
@@ -213,10 +213,14 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
         scene.pushed();
         times.push(p.at);
         setRate(pace(times.slice(-8), feed.clock()));
-        const n = show();
-        setBars((all) => [...all, { at: n.clock, by: n.pusher }]);
+        setBars(drill.marks());
+        show();
       }),
-      feed.onRecount((all) => drill.recount(all)),
+      feed.onRecount((all) => {
+        drill.recount(all);
+        setBars(drill.marks());
+        show();
+      }),
       feed.onCue((cue) => {
         drill.press(cue, feed.clock());
         if (cue === "shock") scene.shocked();
@@ -281,7 +285,10 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
           {now.buttons.map((b) =>
             b.cue === "said" && now.question !== null ? (
               <div key="call" className={styles.task}>
-                <p>{t.now.asks}</p>
+                <div>
+                  <p className={styles.nodial}>{t.now.nodial}</p>
+                  <p>{t.now.asks}</p>
+                </div>
                 <h2 key={now.question}>{words.call.turns[now.question].ask}</h2>
                 <p>{now.question === 0 ? t.now.place(name(b.by)) : t.now.say(name(b.by))}</p>
                 <Action wide onClick={() => press("said")}>
@@ -298,7 +305,7 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
             ) : (
               <div key={b.cue} className={styles.task} data-cue={b.cue}>
                 <h2>{name(b.by)}</h2>
-                <Action size="large" wide tone={b.cue === "back" ? "paper" : "shirt"} onClick={() => press(b.cue)}>
+                <Action wide tone={b.cue === "back" ? "paper" : "shirt"} onClick={() => press(b.cue)}>
                   {t.buttons[b.cue]}
                 </Action>
               </div>
@@ -322,24 +329,24 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
         ))}
       </ul>
       <div className={styles.foot}>
+        {feed.kind === "camera" && <Eye feed={feed} />}
         <Strip bars={bars} now={now} />
         {feed.kind === "example" && <p>{t.marked}</p>}
         <Action small tone="paper" onClick={leave}>
           {t.stop}
         </Action>
       </div>
-      {feed.kind === "camera" && <Eye feed={feed} />}
     </div>
   );
 }
 
 /** Every push of the round on one line. Where nobody pushed, the line stays empty. */
-function Strip({ bars, now }: { bars: { at: number; by: string }[]; now: Now }) {
+function Strip({ bars, now }: { bars: number[]; now: Now }) {
   const span = Math.max(60_000, now.clock * 1.08);
   return (
     <div className={styles.strip} aria-hidden="true">
-      {bars.map((b, i) => (
-        <i key={i} style={{ "--at": b.at / span } as CSSProperties} />
+      {bars.map((at) => (
+        <i key={at} style={{ "--at": at / span } as CSSProperties} />
       ))}
     </div>
   );

@@ -137,6 +137,7 @@ describe("two people", () => {
     expect(seen.every((n) => n.pusher === "A")).toBe(true);
     const jobs = (s: number) => seen.findLast((n) => n.clock <= s * 1000)!.jobs.B;
     expect([jobs(5), jobs(30)]).toEqual(["call", "fetch"]);
+    expect(seen.findLast((n) => n.clock <= 30_000)!).toMatchObject({ change: null, wait: "B" });
     // Never two buttons for the same person.
     for (const n of seen) expect(new Set(n.buttons.map((b) => b.by)).size).toBe(n.buttons.length);
   });

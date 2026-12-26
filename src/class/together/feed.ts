@@ -1,4 +1,4 @@
-import { createPractice } from "@/practice";
+import { createTeam } from "@/practice";
 import type { FailureCode, Practice, PracticeState } from "@/practice/types";
 import type { Cue, Push } from "./drill";
 
@@ -36,7 +36,7 @@ export function cameraFeed(onGone: (why: FailureCode | null) => void): Feed {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
-  const practice = createPractice("compressions", { way: "camera", video, target: null, length: null });
+  const practice = createTeam({ video });
   // The picture tells its own time; between two pictures the clock of the page goes on.
   let shift = Number.POSITIVE_INFINITY;
   let ended = false;
@@ -76,9 +76,13 @@ export function cameraFeed(onGone: (why: FailureCode | null) => void): Feed {
     clock: () => performance.now() - (Number.isFinite(shift) ? shift : 0),
     onPush: (listener) =>
       practice.onEvent((e) => {
-        if (e.type === "rep") listener({ at: e.at, side: "side" in e ? (e.side as Push["side"]) : null });
+        if (e.type === "rep") listener({ at: e.at, side: e.side });
       }),
-    onRecount: () => off,
+    // The first pushes after each stop are told at once and then looked at again.
+    onRecount: (listener) =>
+      practice.onEvent((e) => {
+        if (e.type === "recount") listener(e.reps.map(({ at, side }) => ({ at, side })));
+      }),
     onCue: () => off,
     end,
   };

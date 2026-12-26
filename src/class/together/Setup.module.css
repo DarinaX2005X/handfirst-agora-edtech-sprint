@@ -161,6 +161,10 @@
   text-underline-offset: 5px;
 }
 
+.things > .without {
+  margin-top: 6px;
+}
+
 .other button[disabled] {
   opacity: 0.45;
 }

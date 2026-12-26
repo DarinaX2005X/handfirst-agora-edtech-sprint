@@ -35,6 +35,7 @@ const en = {
       "Put the laptop on the floor at one end of the cushion, so that the camera sees both sides of it.",
       "Fold two sheets of paper and take them to another room. They are the defibrillator that somebody has to fetch.",
       "Push only on the cushion, never on a person.",
+      "Nobody dials a number. Whoever calls holds a phone and speaks as if somebody were listening.",
     ],
     camera: "Begin with the camera",
     private: "The picture never leaves this device.",
@@ -60,7 +61,6 @@ const en = {
     line: (first: string) => `${first} shakes the shoulder and calls out. No answer, and no normal breathing.`,
     say: (first: string, call: string, fetch: string) =>
       call === fetch ? `${first} says it aloud: "${call}, call the ambulance and put the phone on speaker. Then bring the defibrillator."` : `${first} says it aloud: "${call}, call the ambulance and put the phone on speaker. ${fetch}, bring the defibrillator."`,
-    go: "Go",
   },
 
   now: {
@@ -78,6 +78,7 @@ const en = {
     awayLine: (who: string) => `${who} looks along the body and says it aloud.`,
     shock: (who: string) => `${who}, press the button`,
     after: (who: string) => `${who}, push again at once`,
+    nodial: "Practice, nobody dials",
     asks: "The ambulance asks",
     say: (who: string) => `${who} answers aloud.`,
     place: (who: string) => `${who} answers aloud, with the real address of this home.`,
@@ -120,7 +121,6 @@ const en = {
     talk: "Talk about it for a minute",
     questions: ["When did somebody not know what to do?", "Who said something at the right moment?", "What do you do differently in the next round?"],
     again: "Change parts and go again",
-    others: "Other people",
     keep: (family: string) => `Keep it in "${family}"`,
     kept: (family: string) => `It stands in "${family}" now`,
     best: (s: string) => `Your best round so far had ${s} seconds without a push.`,
@@ -141,7 +141,7 @@ const en = {
     copy: "Copy the invitation",
     message: (me: string, link: string) => `${me} wants to practise first aid with you, five minutes at a time. Come into our group: ${link}`,
     together: "Go through an emergency together",
-    togetherLine: "When two of you are in one room, go through an emergency together. Otherwise practise by yourself, and the others see that you did.",
+    togetherLine: "When two of you are in one room, go through an emergency together. Otherwise practise by yourself and show the others that you did.",
     alone: "Practise by yourself",
     who: "Who has practised what",
     never: "not yet",
@@ -187,6 +187,7 @@ const vi: TeamWords = {
       "Đặt máy tính dưới sàn, ở một đầu cái gối, sao cho camera thấy cả hai bên gối.",
       "Gấp hai tờ giấy rồi đem để ở phòng khác. Đó là máy sốc tim mà một người phải đi lấy.",
       "Chỉ ép lên cái gối, đừng bao giờ ép lên người.",
+      "Đừng ai bấm số thật. Người gọi chỉ cầm điện thoại và nói như đang có người nghe.",
     ],
     camera: "Bắt đầu với camera",
     private: "Hình ảnh không bao giờ rời máy này.",
@@ -212,7 +213,6 @@ const vi: TeamWords = {
     line: (first: string) => `${first} lay vai và gọi to. Không trả lời, và không thở bình thường.`,
     say: (first: string, call: string, fetch: string) =>
       call === fetch ? `${first} nói lớn: "${call}, gọi cấp cứu và bật loa ngoài. Rồi đi lấy máy sốc tim."` : `${first} nói lớn: "${call}, gọi cấp cứu và bật loa ngoài. ${fetch}, đi lấy máy sốc tim."`,
-    go: "Bắt đầu",
   },
 
   now: {
@@ -230,6 +230,7 @@ const vi: TeamWords = {
     awayLine: (who: string) => `${who} nhìn một lượt khắp người rồi nói lớn.`,
     shock: (who: string) => `${who}, bấm nút`,
     after: (who: string) => `${who}, ép lại liền`,
+    nodial: "Đang tập, đừng bấm số thật",
     asks: "Tổng đài hỏi",
     say: (who: string) => `${who} trả lời lớn tiếng.`,
     place: (who: string) => `${who} trả lời lớn tiếng, nói đúng địa chỉ thật của nhà này.`,
@@ -266,7 +267,6 @@ const vi: TeamWords = {
     talk: "Nói chuyện với nhau một phút",
     questions: ["Lúc nào có người không biết phải làm gì?", "Ai đã nói đúng lúc?", "Vòng sau mọi người làm khác đi chỗ nào?"],
     again: "Đổi vai và làm lại",
-    others: "Đổi người",
     keep: (family: string) => `Lưu vào "${family}"`,
     kept: (family: string) => `Đã lưu trong "${family}"`,
     best: (s: string) => `Vòng tốt nhất của mọi người tới giờ có ${s} giây không ai ép.`,
@@ -287,7 +287,7 @@ const vi: TeamWords = {
     copy: "Sao chép lời mời",
     message: (me: string, link: string) => `${me} rủ mọi người tập sơ cứu chung, mỗi lần năm phút. Vào nhóm của mình nhé: ${link}`,
     together: "Cùng xử trí một ca cấp cứu",
-    togetherLine: "Có hai người ở cùng một phòng thì cùng xử trí một ca cấp cứu. Còn không thì tập một mình, và những người khác sẽ thấy bạn đã tập.",
+    togetherLine: "Có hai người ở cùng một phòng thì cùng xử trí một ca cấp cứu. Còn không thì tập một mình rồi cho mọi người biết là bạn đã tập.",
     alone: "Tập một mình",
     who: "Ai đã tập phần nào",
     never: "chưa tập",

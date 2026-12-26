@@ -72,11 +72,15 @@ export interface Now {
   next: string;
   /** Milliseconds until the change, when it is near; 0 when it is due and has not happened yet. */
   change: number | null;
+  /** The turn is over, but the next one is still on the phone or on the way. */
+  wait: string | null;
   /** The question the ambulance asks now, or null when everything has been said. */
   question: number | null;
   fetch: Fetch;
   /** At most two at the same time, each belongs to one person. */
   buttons: Button[];
+  /** The shock was given and nobody has pushed since. */
+  shocked: boolean;
   /** Milliseconds without a push, once that is long enough to say so. */
   still: number | null;
   /** How far it has come, 0 to 1. */
@@ -149,6 +153,11 @@ export class Drill {
   /** The counting has thought again and gives the whole list anew. */
   recount(all: Push[]) {
     if (this.began !== null) this.pushes = all.filter((p) => p.at >= this.began!);
+  }
+
+  /** Every push so far, in milliseconds since the beginning. */
+  marks(): number[] {
+    return this.pushes.map((p) => p.at - this.began!);
   }
 
   press(cue: Cue, at: number) {
@@ -248,9 +257,11 @@ export class Drill {
       pusher: this.pusher,
       next: this.next,
       change: running ? this.changeIn() : null,
+      wait: running && phase !== "away" && this.now - this.turns.at(-1)!.from >= this.turn && !this.free(this.next) ? this.next : null,
       question: running && !this.called ? this.question : null,
       fetch: this.fetch,
       buttons,
+      shocked: this.shockAt !== null && last < this.shockAt,
       still: running && this.now - last > STOP ? this.now - last : null,
       part: phase === "over" ? 1 : Math.min(0.99, (this.k + inTurn) / turns),
     };
