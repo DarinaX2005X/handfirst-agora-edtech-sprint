@@ -63,7 +63,7 @@ These are the first numbers, before anything was changed because of them.
 | Third set: four people who press in an Air Force course, two more who only bend over or walk about | 33 | 6 missed | 14 missed |
 | **The camera stands still, close to the hands, without the shoulders** | | | |
 | Second set: a paramedic in a studio | 9 | 0 missed | 9 missed |
-| Third set: five pairs of hands | 36 | 1 missed | 36 missed |
+| Third set: five pairs of hands, four of them of the people above | 36 | 1 missed | 36 missed |
 | **The camera is carried around, hands leave the picture, others stand in it** | | | |
 | Second set: four firefighters and airmen | 164 | 83 missed, 4 invented | 139 missed, 8 invented |
 
