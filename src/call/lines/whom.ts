@@ -31,4 +31,5 @@ export const SPEAKS_OF = {
 export const PREGNANCY_MATTERS = /^(side\.(1|pregnant)$|blood\.lie|allergy\.2|chest\.2|choke\.pull|sugar\.|heart\.pregnant$)/;
 
 /** They are about the work of the helper, or they only ask. No age changes them. */
-export const FOR_EVERYBODY: LineId[] = ["heart.count", "heart.tired", "heart.cannot", "heart.stop", "speaker"];
+// Pushing keeps the blood going at every age: RCUK, questions about basic life support, says it of children and adults alike.
+export const FOR_EVERYBODY: LineId[] = ["heart.count", "heart.tired", "heart.cannot", "heart.stop", "heart.no-change", "speaker"];

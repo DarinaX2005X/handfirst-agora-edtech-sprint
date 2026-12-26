@@ -117,9 +117,12 @@ export const DISPATCHER = {
   "heart.cannot": say("firm", "Then call out loudly for somebody who can. I explain it to them.", "Vậy bạn kêu to nhờ người khác làm. Tôi sẽ chỉ cho họ.", "rcuk-bls"),
   "heart.stop": say("firm", "Stop pushing and look. {Is} {he} breathing evenly?", "Ngưng ép rồi nhìn thử. Người bệnh thở đều chưa?", "rcuk-first-aid"),
   "aed.on": say("firm", "Switch the machine on and do what it says. Somebody goes on pushing until the pads are on.", "Bật máy lên rồi làm theo lời máy. Người kia vẫn ép tới khi dán xong miếng dán.", "rcuk-bls", "erc-everyone"),
-  "aed.shock": say("urgent", "Nobody may touch {him} now. Press the button, and then push on at once.", "Giờ không ai được chạm vào người bệnh. Bấm nút, xong ép tiếp liền.", "rcuk-bls", "erc-everyone"),
-  "aed.clear": say("firm", "Right, nobody touches {him} now. Listen to what the machine says next.", "Đúng rồi, giờ đừng ai chạm vào người bệnh. Nghe coi máy nói gì tiếp.", "rcuk-bls", "erc-everyone"),
-  "aed.no-shock": say("firm", "Then push on at once. The machine says when it is time to stop.", "Vậy ép tiếp liền. Khi nào cần ngưng máy sẽ báo.", "rcuk-bls", "erc-everyone"),
+  /** Some machines give the shock by themselves, so the button is pressed only when the machine asks for it. */
+  "aed.shock": say("urgent", "Nobody may touch {him} now. Press the button when the machine tells you, and then push on at once.", "Giờ không ai được chạm vào người bệnh. Bấm nút khi máy kêu, sốc xong ép tiếp liền.", "rcuk-bls", "rcuk-children", "sja-baby-cpr", "sja-child-cpr", "erc-everyone"),
+  "aed.clear": say("firm", "Right, nobody touches {him} now. Listen to what the machine says next.", "Đúng rồi, giờ đừng ai chạm vào người bệnh. Nghe coi máy nói gì tiếp.", "rcuk-bls", "rcuk-children", "sja-baby-cpr", "sja-child-cpr", "erc-everyone"),
+  "aed.no-shock": say("firm", "Then push on at once. The machine says when it is time to stop.", "Vậy ép tiếp liền. Khi nào cần ngưng máy sẽ báo.", "rcuk-bls", "sja-baby-cpr", "sja-child-cpr", "erc-everyone"),
+  /** After aed.on, for a baby and for a child under eight. On a small chest two pads side by side would touch. */
+  "aed.child": say("firm", "If the machine has a mode for children, switch it on. If not, use it as it is. One pad goes on the middle of the chest, the other on the back between the shoulder blades.", "Máy có chế độ trẻ em thì bật lên, không có thì cứ dùng bình thường. Một miếng dán giữa ngực, miếng kia dán sau lưng, giữa hai bả vai.", "rcuk-children", "sja-baby-cpr", "sja-child-cpr", "erc-everyone"),
   "aed.none": say("firm", "Then your hands are the most important thing. Push on.", "Vậy đôi tay của bạn là quan trọng nhất. Ép tiếp đi.", "erc-everyone"),
 
   /* --------------------------------------------------- unconscious, breathes */
