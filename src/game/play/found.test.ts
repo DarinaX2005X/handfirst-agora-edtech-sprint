@@ -117,6 +117,27 @@ for (const place of [saigon, lisbon])
         }, 120000);
   });
 
+describe("somebody who does nothing at all knows what he can do", () => {
+  let stage: Theatre;
+  beforeAll(async () => {
+    await loadPeople();
+    stage = stageOf(saigon);
+  }, 60000);
+  for (const [level, make] of Object.entries(levels))
+    it(`${level}: a button that leads to him is there soon after it begins`, () => {
+      const r = make(stage);
+      let began = -1, there = -1;
+      for (let t = STEP; t < 40 && there < 0; t += STEP) {
+        r.update(STEP);
+        if (r.begun && began < 0) began = t;
+        if (began > 0 && r.view.options.some((o) => o.id === "go")) there = t - began;
+      }
+      console.info(`${level}: "go to him" ${there.toFixed(1)} s after it begins`);
+      expect(there).toBeGreaterThan(-1);
+      expect(there).toBeLessThan(6);
+    }, 120000);
+});
+
 describe("the time of the game is the time of the player", () => {
   let stage: Theatre;
   beforeAll(async () => {

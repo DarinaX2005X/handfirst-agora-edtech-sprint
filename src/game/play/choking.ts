@@ -87,12 +87,16 @@ export class Choking extends Run {
     him.cheer = 0;
     him.gaze = null;
     him.fear = 0.35;
-    him.order({ move: hold("eating", 0), for: 0.6, fade: 0.25 }, { move: hold("sitting", 0), for: 0.7, fade: 0.3 }, { go: [STAND.x, STAND.z], speed: 0.9 }, { face: STAND.yaw }, { run: () => this.stands() });
+    him.order({ move: hold("eating", 0), for: 0.6, fade: 0.25 }, { move: hold("sitting", 0), for: 0.7, fade: 0.3 }, { go: [STAND.x, STAND.z], speed: 0.9 }, { face: () => [this.stage.me.root.x, this.stage.me.root.z] }, { run: () => this.stands() });
     him.mouth = 0.3;
     him.over = (p, dt) => this.sway(p, dt);
     this.him.ignores = this.stage.me;
     // One hears somebody cough and looks there, as anybody would. What it means one has to see oneself.
-    this.later(1.1, () => this.summon([STAND.x - 0.3, 1.25, STAND.z], 1.9));
+    this.later(1.1, () => {
+      this.summon([STAND.x - 0.3, 1.25, STAND.z], 1.9);
+      this.stage.eyes.zoom = 0.72;
+    });
+    this.later(5.4, () => (this.stage.eyes.zoom = 1));
     this.later(1.8, () => this.speak("friend", C.friendWonders, 3));
     this.later(COUGHS, () => this.stuck());
     this.later(SCREAM, () => this.body.awake && this.body.plug > 0 && this.alarm());
@@ -102,8 +106,19 @@ export class Choking extends Run {
 
   private stands() {
     this.frame = { ...STAND };
-    if (this.body.awake && this.mode !== "hit") this.him.enter(STAND, hold(this.coughing ? "coughing" : "clutching", this.coughing ? 1.4 : 0.8), 0.4);
+    this.standing = true;
+    if (this.body.awake && this.mode !== "hit") this.him.enter({ ...STAND, yaw: this.him.root.yaw }, hold(this.coughing ? "coughing" : "clutching", this.coughing ? 1.4 : 0.8), 0.4);
     this.him.chest = [STAND.x, 1.2, STAND.z];
+    this.touch();
+  }
+
+  private standing = false;
+
+  /** Whoever cannot speak turns to somebody who might understand: his hands and his face are for the player to see. */
+  private pleads(dt: number) {
+    if (!this.standing || !this.body.awake || this.body.plug <= 0 || this.mode === "hit" || this.him.walking) return;
+    const me = this.stage.me.root, r = this.him.root;
+    this.him.turnTo(Math.atan2(me.x - r.x, me.z - r.z), dt, 1.6);
   }
 
   /** The cough gets weak and stops. From now on he makes no sound at all. */
@@ -362,6 +377,7 @@ export class Choking extends Run {
   private freedLying = false;
 
   protected happen(dt: number) {
+    this.pleads(dt);
     const was = this.body.awake;
     super.happen(dt);
     const b = this.body;
@@ -435,8 +451,13 @@ export class Choking extends Run {
   }
 
   protected offers(): Option[] {
-    if (this.over || !this.noticed) return [];
+    if (this.over) return [];
     const { list, add } = this.sheet();
+    if (!this.noticed) {
+      // Nobody has understood it yet. That one can go to him is no secret, what is wrong with him one has to see.
+      if (this.standing && (this.mode === "free" || this.mode === "going")) add("go", C.go, () => this.select("eater"), [this.him.root.x, 1.05, this.him.root.z]);
+      return list;
+    }
     if (this.phase === "before") return [];
     if (this.phase === "crew") {
       this.crewOffers(add);
