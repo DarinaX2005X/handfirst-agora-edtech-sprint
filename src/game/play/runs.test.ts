@@ -65,7 +65,6 @@ const every = (r: Run, seconds: number) => Math.floor(r.now / seconds) !== Math.
 const ask = (r: Run, who: string, what: string) => {
   if (r.log.some((e) => e.who === who) || r.selected) return;
   r.select(who);
-  r.touch();
   r.update(0);
   offer(r, what)?.run();
   r.select(null);
