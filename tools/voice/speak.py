@@ -28,6 +28,7 @@ import argparse
 import collections
 import gc
 import hashlib
+import html
 import json
 import os
 import re
@@ -265,9 +266,9 @@ def turned(want, got, lang):
 
 # What stands on the screen is not always what a voice can read.
 READ = {
-    "en": [(r"\b115\b", "one one five"), (r"\b18:47\b", "eighteen forty seven"), (r"Nguyễn Trãi", "Nwin Try"), (r"\b(\d+)-(\d+)\b", r"\1 to \2")],
-    "vi": [(r"\b115\b", "một một năm"), (r"\b18:47\b", "mười tám giờ bốn mươi bảy"), (r"\b1[.,]5 cm\b", "một phẩy năm xăng ti mét"), (r"(\d+) ?cm\b", r"\1 xăng ti mét"), (r"\b100\b", "một trăm"), (r"\b120\b", "một trăm hai mươi"),
-           (r"\b68\b", "sáu mươi tám"), (r"\b86\b", "tám mươi sáu"), (r"\b(\d)\b", lambda m: NUMBERS_VI[int(m[1])])],
+    "en": [(r"\b115\b", "one one five"), (r"\b112\b", "one one two"), (r"Rua da Graça", "Rua da Grassa"), (r"\b18:47\b", "eighteen forty seven"), (r"Nguyễn Trãi", "Nwin Try"), (r"\b(\d+)-(\d+)\b", r"\1 to \2")],
+    "vi": [(r"\b115\b", "một một năm"), (r"\b112\b", "một một hai"), (r"Rua da Graça", "Ru-a đa Gra-xa"), (r"\b18:47\b", "mười tám giờ bốn mươi bảy"), (r"\b1[.,]5 cm\b", "một phẩy năm xăng ti mét"), (r"(\d+) ?cm\b", r"\1 xăng ti mét"), (r"\b100\b", "một trăm"), (r"\b120\b", "một trăm hai mươi"),
+           (r"\b68\b", "sáu mươi tám"), (r"\b86\b", "tám mươi sáu"), (r"\b96\b", "chín mươi sáu"), (r"\b69\b", "sáu mươi chín"), (r"\b(\d)\b", lambda m: NUMBERS_VI[int(m[1])])],
 }
 
 
@@ -395,6 +396,7 @@ def main():
     ap.add_argument("--held", action="store_true", help="list what is kept back")
     ap.add_argument("--even", action="store_true", help="the other language first")
     ap.add_argument("--queue", type=Path, help="folder with .turn.run and .quiet: sleep while somebody needs the computer alone")
+    ap.add_argument("--listen", type=Path, help="write a page with the recordings that a person should hear")
     ap.add_argument("--write", action="store_true", help="only write the lists again")
     o = ap.parse_args()
     gentle()
@@ -429,6 +431,8 @@ def main():
                 print(f"{m['wrong']:.2f} {m.get('turned', '')} {i} {x['who']}/{x['mood']}, {m['tries']} tries: {x['say']}\n     heard: {m['heard']}")
     if o.report or o.bad is not None:
         return
+    if o.listen:
+        return page(made, lines, o.listen)
     if o.write:
         return keep(made, lines, file)
 
@@ -532,6 +536,41 @@ def main():
             print(f"    kept back: {x['id']} {x['who']}/{x['mood']} wrong {k['wrong']:.2f} {k['turned']} «{x['say']}» heard «{k['heard']}»", flush=True)
     keep(made, lines, file)
     print(f"{lang} {engine}: {len(takes)} spoken in {spoke:.0f} s (loading {loaded:.0f}, voice {spoken:.0f} for {sum(len(k['s']) for k in takes) / 16000:.0f} s of sound), {better} kept, heard in {time.time() - began - spoke:.0f} s, {len(open_lines())} left", flush=True)
+
+
+WHO = {
+    "dispatcher": "the dispatcher, through a telephone", "teacher": "the teacher of the lessons", "me": "the player", "relative": "the daughter", "man": "men in the street", "woman": "women in the street",
+    "young-man": "a young man", "young-woman": "the girlfriend", "old-woman": "the grandmother, the fruit seller", "doctor": "a doctor", "nurse": "a nurse", "crew": "the crew", "machine": "the defibrillator",
+    "ill-man": "an ill man", "ill-woman": "an ill woman", "eater": "the man who chokes",
+}
+# What no measurement can tell: how a name, a number or a word of the south sounds.
+CURIOUS = r"Nguyễn|Rua da|\b(?:115|112|18:47|86|96)\b|\bcm\b|nha\b|nghen|hen\b"
+
+
+def page(made, lines, file):
+    """Three recordings of every person, one for each state of mind, and everything curious or doubtful."""
+    chosen, seen = [], collections.Counter()
+    ready = [x for x in {x["id"]: x for x in lines}.values() if made.get(x["id"], {}).get("mark") == x["mark"] and fine(made[x["id"]])]
+    for x in sorted(ready, key=lambda x: -made[x["id"]]["wrong"]):
+        m = made[x["id"]]
+        why = "a little unclear" if m["wrong"] > 0.05 else "a name, a number or a word of the south" if re.search(CURIOUS, x["text"]) and seen["curious", x["lang"], x["who"]] < 3 else ""
+        if why:
+            seen["curious", x["lang"], x["who"]] += 1
+        mood = (x["lang"], x["who"], x["mood"])
+        if not why and (seen[mood] or not 1500 < m["ms"] < 9000):
+            continue
+        seen[mood] += 1
+        chosen.append((x, m, why))
+    cell = lambda x, m, why: f"<li><audio controls preload=none src='{(OUT / (x['id'] + '.mp3')).as_uri()}'></audio> <span lang={x['lang']}>{html.escape(x.get('shown') or x['text'])}</span> <small>{x['mood']}{', ' + why if why else ''}</small></li>"
+    parts = []
+    for lang, name in (("vi", "Tiếng Việt"), ("en", "English")):
+        parts.append(f"<h1>{name}</h1>")
+        for who, what in WHO.items():
+            some = [c for c in chosen if c[0]["lang"] == lang and c[0]["who"] == who]
+            if some:
+                parts.append(f"<h2>{html.escape(what)}</h2><ul>{''.join(cell(*c) for c in some)}</ul>")
+    file.write_text("<!doctype html><meta charset=utf8><title>Voices to listen to</title><style>body{font:16px/1.5 system-ui;max-width:70rem;margin:2rem auto;padding:0 1rem}li{list-style:none;margin:.5rem 0;display:flex;gap:1rem;align-items:center}audio{height:2rem;flex:none}small{color:#666}</style>" + "".join(parts), "utf8")
+    print(f"{len(chosen)} recordings to listen to, {sum(m['ms'] for _, m, _ in chosen) / 60000:.0f} minutes: {file}")
 
 
 def keep(made, lines, file):

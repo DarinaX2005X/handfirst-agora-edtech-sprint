@@ -50,9 +50,10 @@ export function recordingOf(text: string | null, lang: Lang, key?: string): Reco
   return r ? { file: `${lang}/${r[0]}.mp3`, ms: r[1] } : null;
 }
 
-/** One piece to say: a recorded line, or words that are only shown. */
+/** One piece to say. Its recording is found by its words, or words without a recording are only shown. */
 export interface SayPart {
   text: string;
+  /** The name of the line. Needed only when two people say the same words. */
   voice?: string;
 }
 
@@ -64,9 +65,12 @@ export interface Voice {
   stop(): void;
   /** Whether this line has a recording. */
   has(key: string, lang: Lang): boolean;
-  /** Loads lines before they are needed. */
+  /** Loads lines before they are needed. Works before the first click. */
   ready(keys: string[], lang: Lang): Promise<void>;
+  /** Without sound everything takes the same time, so the words on the screen go on as before. */
   muted: boolean;
+  /** Somebody speaks right now. */
+  readonly busy: boolean;
 }
 
 /** One sound system for all voices: a browser allows only a few. */
@@ -134,10 +138,21 @@ export function lengthOf(text: string, lang: Lang): number {
 }
 
 class Player implements Voice {
-  muted = false;
-  private source: AudioBufferSourceNode | null = null;
+  busy = false;
+  private off = false;
+  /** Behind everything this mouth says: here the sound is switched off, also in the middle of a word. */
+  private out: GainNode | null = null;
+  private line: { source: AudioBufferSourceNode; level: GainNode } | null = null;
   private gate: { cancel: () => void } | null = null;
   private run = 0;
+
+  get muted() {
+    return this.off;
+  }
+  set muted(on: boolean) {
+    this.off = on;
+    if (this.out && context) this.out.gain.setTargetAtTime(on ? 0 : 1, context.currentTime, 0.015);
+  }
 
   unlock() {
     wake();
@@ -155,11 +170,12 @@ class Player implements Voice {
   async play(parts: SayPart[], lang: Lang, onPart?: (index: number, ms: number) => void): Promise<boolean> {
     this.stop();
     const run = ++this.run;
+    this.busy = true;
     await loadManifest(lang);
     if (context && context.state !== "running") await Promise.race([context.resume(), wait(300)]);
     // The next line is on its way while this one plays.
-    const found = parts.map((p) => (p.voice ? recordingOf(p.text, lang, p.voice) : null));
-    const loaded = found.map((r) => (this.muted ? Promise.resolve(null) : decode(r)));
+    const found = parts.map((p) => recordingOf(p.text, lang, p.voice));
+    const loaded = found.map((r) => (this.off ? Promise.resolve(null) : decode(r)));
     for (let i = 0; i < parts.length; i++) {
       const buffer = await Promise.race([loaded[i], wait(2500).then(() => null)]);
       if (run !== this.run) return false;
@@ -167,16 +183,19 @@ class Player implements Voice {
       onPart?.(i, ms);
       if (buffer && context) {
         sound("play");
-        const s = context.createBufferSource();
-        s.buffer = buffer;
-        s.connect(context.destination);
-        this.source = s;
-        s.start();
+        this.out ??= new GainNode(context, { gain: this.off ? 0 : 1 });
+        const level = new GainNode(context);
+        const source = new AudioBufferSourceNode(context, { buffer });
+        source.connect(level).connect(this.out).connect(context.destination);
+        source.onended = () => level.disconnect();
+        this.line = { source, level };
+        source.start();
       }
       const through = await this.hold(ms + (i < parts.length - 1 ? 180 : 60));
       if (!through || run !== this.run) return false;
     }
-    this.source = null;
+    this.line = null;
+    this.busy = false;
     return true;
   }
 
@@ -194,14 +213,15 @@ class Player implements Voice {
 
   stop() {
     this.run++;
+    this.busy = false;
     this.gate?.cancel();
     this.gate = null;
-    try {
-      this.source?.stop();
-    } catch {
-      /* It had ended already. */
+    if (this.line && context) {
+      // Within a few hundredths of a second, without a click.
+      this.line.level.gain.setTargetAtTime(0, context.currentTime, 0.015);
+      this.line.source.stop(context.currentTime + 0.08);
     }
-    this.source = null;
+    this.line = null;
   }
 }
 

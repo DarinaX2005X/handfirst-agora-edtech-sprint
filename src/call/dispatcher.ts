@@ -407,7 +407,8 @@ export function hear(m: Mind, u: Understanding): Answer {
     // Whoever cannot cough loudly gets too little air: that is an answer to the question about the breathing.
     if (u.body.cough !== "strong" && m.known.happened?.value.includes("choking")) m.known.breathing ??= { value: "hard", quote: u.said ?? "", turn: m.turn, how: checked === "cough" ? "asked" : "at-once", changed: false };
   }
-  else if (has("got-worse") && m.body.cough) m.body.cough = "weak";
+  // "Now he cannot breathe", "she is going blue": the loud cough is over, whether anybody says so or not.
+  else if (m.body.cough && (has("got-worse") || has("stopped-breathing") || ["none", "hard", "odd"].includes(u.facts.breathing?.value ?? ""))) m.body.cough = "weak";
 
   /* What is new, and what contradicts what was said before. */
   const change = u.acts.filter((a) => CHANGES.includes(a));
@@ -582,13 +583,19 @@ export function hear(m: Mind, u: Understanding): Answer {
   const pushing = m.plan === "heart";
   if (has("tired") || has("cannot")) put(pushing ? (has("cannot") && !has("tired") ? "heart.cannot" : m.helper ? "heart.swap" : "heart.tired") : "calm.hands");
   if (has("afraid")) put(!pushing ? "calm.hands" : kindOf(m) === "baby" || kindOf(m) === "child" ? "heart.ribs.child" : "heart.ribs");
-  if (pushing && has("aed-here")) put("aed.on");
+  if (pushing && has("aed-here")) {
+    put("aed.on");
+    // On a small child the pads lie in front and behind. Of a son whose age nobody tells it is not known.
+    const kind = kindOf(m);
+    if (kind === "baby" || (kind === "child" && (m.known.age?.value.years ?? 0) < 8)) put("aed.child");
+  }
   if (pushing && has("no-aed")) put("aed.none");
   if (pushing && has("aed-shock")) put("aed.shock");
   if (pushing && has("aed-no-shock")) put("aed.no-shock");
   if (pushing && has("aed-clear")) put("aed.clear");
   // Whoever pushes and sees no change loses heart. Not twice in a row the same words.
   if (pushing && has("no-change") && !fresh.length && !has("tired") && !["aed-shock", "aed-no-shock", "aed-clear"].some((a) => has(a as ActId))) put(m.lastSaid.includes("heart.no-change") ? "heart.on" : "heart.no-change");
+  if (m.plan === "choking" && has("no-change") && !stepsOf(m, "choking").some((s) => !m.done.has(s))) put(kindOf(m) === "baby" ? "choke.baby.on" : "choke.on");
   if (has("phone-dying") && m.known.place?.value.enough && !m.said["phone.dying"]) {
     m.givenUp.add("phone");
     put("phone.dying");
@@ -607,7 +614,7 @@ export function hear(m: Mind, u: Understanding): Answer {
     m.asked.breathing = (m.asked.breathing ?? 0) + 1;
     return out();
   }
-  if (m.plan === "blood" && (m.said["blood.press"] || m.said["blood.press.child"]) && (has("got-worse") || u.facts.bleeding?.value === "heavy")) {
+  if (m.plan === "blood" && (m.said["blood.press"] || m.said["blood.press.child"]) && (has("got-worse") || has("no-change") || u.facts.bleeding?.value === "heavy")) {
     put(bloodThrough(m));
     if (kindOf(m) === "unknown" && say.includes("blood.through.small") && !m.askedKind) {
       m.askedKind = true;
@@ -738,7 +745,11 @@ function next(m: Mind, say: Say[], fresh: FactId[], conflict: FactId | null): An
 
   /* Everything is known and told: the dispatcher stays. */
   if (m.plan === "heart") put(m.lastSaid.includes("heart.count") ? "good" : "heart.count");
-  else if (m.plan === "choking") put(m.lastSaid.includes("good") ? (kind === "baby" ? "choke.baby.on" : "choke.on") : "good");
+  else if (m.plan === "choking") {
+    const on = kind === "baby" ? "choke.baby.on" : "choke.on";
+    // "It is not working" must never hear "good".
+    if (!say.includes(on)) put(m.lastSaid.includes("good") ? on : "good");
+  }
   else if (nobodyHurt(m)) put(m.said["end.unhurt"] ? "end.near" : "end.unhurt");
   else if (!m.said["end.wait"]) {
     put("end.wait");

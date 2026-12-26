@@ -150,6 +150,38 @@ describe("after a fire", () => {
   });
 });
 
+describe("a cough that ends", () => {
+  it.each([
+    ["en", "now he can't breathe"], ["en", "he's going blue"], ["en", "he cannot cough any more"], ["en", "he gets no air"], ["en", "he stopped breathing but he is awake"],
+    ["vi", "giờ nó không thở được"], ["vi", "nó tím tái rồi"], ["vi", "nó hết ho nổi rồi"], ["vi", "nó thở không nổi nữa"],
+  ] as const)("brings the blows at once (%s: %s)", async (lang, said) => {
+    const START = {
+      en: ["my son swallowed a coin", "14 oak lane", "he is 4", "yes he is coughing loudly"],
+      vi: ["con trai tôi nuốt đồng xu", "số 16 đường lê lợi quận 1", "đúng rồi", "4 tuổi", "còn ho to"],
+    } as const;
+    const call = await talk(lang, null, ...START[lang]);
+    expect(call.state.now!.text).toMatch(lang === "en" ? /let him cough/ : /cứ để ho/);
+    await call.say(said);
+    expect(call.state.now!.text).toMatch(lang === "en" ? /between the shoulder blades/ : /giữa hai bả vai/);
+  });
+});
+
+describe("when it does not work", () => {
+  it.each([["en", "it's not working"], ["en", "nothing is happening"], ["vi", "không ăn thua gì hết"]] as const)("the blows go on, and nobody says that it is good (%s: %s)", async (lang, said) => {
+    const START = {
+      en: ["my husband is choking he can't speak", "14 oak lane", "ok", "ok", "ok", "ok"],
+      vi: ["chồng tôi bị mắc nghẹn không nói được", "số 16 đường lê lợi quận 1", "đúng rồi", "rồi", "rồi", "rồi"],
+    } as const;
+    const { text } = (await talk(lang, null, ...START[lang], said)).state.now!;
+    expect(text).toMatch(lang === "en" ? /Five blows|pull|Hit/ : /vỗ|giật/i);
+    expect(text).not.toMatch(lang === "en" ? /Good\./ : /Tốt\./);
+  });
+  it("more cloth goes on a wound that does not stop", async () => {
+    const { text } = (await talk("en", null, "my father cut his arm the blood is pouring out", "14 oak lane", "yes", "ok", "it's not helping")).state.now!;
+    expect(text).toMatch(/more cloth/);
+  });
+});
+
 describe("while somebody pushes", () => {
   const START = {
     en: ["my father has collapsed 16 maple avenue", "yes", "he does not wake up", "he does not breathe", "ok", "ok"],

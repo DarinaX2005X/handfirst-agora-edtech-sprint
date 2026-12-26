@@ -120,6 +120,18 @@ describe("what is learned in the middle of the call", () => {
   it.each([["toddler", "blood.through.small"], ["baby", "blood.through.small"], ["child", "blood.through"], ["man", "blood.through"]] as const)("when the blood comes through the cloth of the %s: %s", async (id, line) => {
     expect(said(await walk(person(id), find("bleeding"), "en"))).toContain(line);
   });
+  it.each([
+    ["baby", true], ["toddler", true], ["child", true], ["nobody says how old", false], ["teen", false], ["man", false], ["pregnant", false],
+  ] as const)("the pads of the %s lie in front and behind: %s", async (id, both) => {
+    for (const lang of ["en", "vi"] as const) {
+      const steps = await walk(person(id), find("arrest, with a machine"), lang);
+      const all = said(steps);
+      expect(all.includes("aed.child"), lang).toBe(both);
+      // The machine has spoken twice. Only the first time there is a button to press.
+      const last = steps.findIndex((x) => x.lines.includes("aed.no-shock"));
+      expect(steps[last].lines).not.toContain("aed.shock");
+    }
+  });
   it("sugar only for whom a guideline names it", async () => {
     for (const id of ["baby", "nobody says how old"] as const) expect(said(await walk(person(id), find("low sugar"), "vi")), id).toEqual(expect.arrayContaining(["sugar.plan", "watch.1"]));
     for (const id of ["child", "toddler", "pregnant", "man"] as const) expect(said(await walk(person(id), find("low sugar"), "vi")), id).toContain("sugar.1");

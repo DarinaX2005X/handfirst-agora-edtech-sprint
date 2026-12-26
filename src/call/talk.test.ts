@@ -4,7 +4,7 @@ import type { Hearing, HearingState } from "./hearing";
 import { look } from "./hearing/where";
 import { createTalk } from "./talk";
 
-const mute: Voice = { muted: true, unlock() {}, play: async () => true, stop() {}, has: () => false, ready: async () => {} };
+const mute: Voice = { muted: true, busy: false, unlock() {}, play: async () => true, stop() {}, has: () => false, ready: async () => {} };
 const chrome = look({ userAgent: "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/142.0.0.0 Safari/537.36", secure: true, recognition: true });
 
 function ear() {

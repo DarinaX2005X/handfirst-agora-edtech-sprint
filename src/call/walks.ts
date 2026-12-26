@@ -76,6 +76,7 @@ export const EMERGENCIES: Emergency[] = [
   { id: "arrest", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [], needs: [PUSH] },
   { id: "gasps", rules: "cardiac-arrest", state: "unresponsive-gasping", says: t("fainted and does not wake up", "ngất xỉu gọi không dậy"), answers: { ...OUT, breathing: t("only a gasp now and then", "lâu lâu ngáp một cái") }, changes: [], needs: [PUSH, ["clear.gasps"]] },
   { id: "arrest, breathes again", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("wait there is breathing again", "khoan thở lại rồi"), state: "unresponsive-breathing", answers: { breathing: t("yes evenly", "thở đều") } }], needs: [PUSH, SIDE] },
+  { id: "arrest, with a machine", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("the defibrillator is here", "máy sốc tim tới rồi") }, { at: 8, say: t("it says shock advised", "máy kêu cần sốc điện") }, { at: 9, say: t("now it says no shock advised", "giờ máy nói không cần sốc") }], needs: [PUSH, ["aed.on"], ["aed.shock"], ["aed.no-shock"]] },
   { id: "arrest, wakes up, and again", rules: "cardiac-arrest", state: "unresponsive-not-breathing", says: t("collapsed", "bị ngã quỵ"), answers: OUT, changes: [{ at: 7, say: t("awake again now the eyes are open", "tỉnh lại rồi mở mắt rồi"), state: "answers-again", answers: AWAKE }, { at: 9, say: t("now unconscious again and not breathing", "giờ lại bất tỉnh rồi không thở nữa"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PUSH, ["side.awake", "side.awake.baby"]] },
   { id: "faint", rules: "cardiac-arrest", state: "unresponsive-breathing", says: t("fainted", "bị ngất"), answers: { awake: no, breathing: t("yes normally", "thở bình thường") }, changes: [], needs: [SIDE, ["side.2"]] },
   { id: "faint, then the breathing stops", rules: "cardiac-arrest", state: "unresponsive-breathing", says: t("fainted", "bị ngất"), answers: { awake: no, breathing: t("yes normally", "thở bình thường") }, changes: [{ at: 6, say: t("the breathing has stopped now", "giờ ngưng thở rồi"), state: "unresponsive-not-breathing", answers: OUT }], needs: [PUSH] },
@@ -116,7 +117,7 @@ export const ACT_OF: Partial<Record<LineId, Act[]>> = {
 };
 
 /** Everything that brings somebody's hands to the patient. */
-export const HANDS = /^(heart\.(?!1$|aed$)|side\.(?!2$)|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|burn\.|fit\.1|heat\.|sugar\.|poison\.|stroke\.2|rest\.|watch\.|speaker$)/;
+export const HANDS = /^(heart\.(?!1$|aed$)|aed\.(?!none$)|side\.(?!2$)|choke\.|blood\.|chest\.|air\.|allergy\.|crash\.|injury\.|burn\.|fit\.1|heat\.|sugar\.|poison\.|stroke\.2|rest\.|watch\.|speaker$)/;
 
 export interface Step {
   by: "D" | "L";

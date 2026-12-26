@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { hasForms, inForm, LINES, voiceKey, type Form, type Line, type LineId, type MoodId, type SpeakerId } from "@/call/lines";
 import type { Lang } from "@/call/types";
+import { LISBON } from "@/game/places/lisbon.words";
 import { A, C, CALL, fill, W } from "@/game/play/words";
 import { abdominalThrusts } from "@/lessons/abdominal-thrusts";
 import { babyChoking } from "@/lessons/baby-choking";
@@ -104,7 +105,7 @@ const CLOCK = "18:47";
 /** "(coughs) It went... " is a stage direction and what is said. */
 const said = (text: { en: string; vi: string }) => ({ en: spokenOnly(text.en), vi: spokenOnly(text.vi) });
 const spokenOnly = (t: string) => t.replace(/\([^)]*\)\s*/g, "").trim();
-for (const [name, words] of [["street", W], ["table", C], ["road", A]] as const) {
+for (const [name, words] of [["street", W], ["table", C], ["road", A], ["lisbon", LISBON.W], ["lisbon-road", LISBON.A]] as const) {
   for (const [id, raw] of Object.entries(words) as [string, { en: string; vi: string }][]) {
     const text = fill(raw, { time: CLOCK });
     const g = name === "table" && id === "thanks" ? ([/./, "eater", "relieved"] as const) : GAME.find(([re]) => re.test(id));

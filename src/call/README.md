@@ -28,6 +28,7 @@ const { talk, call, state } = useTalk({ lang: "en", situation: "father", aloud: 
 - `talk.notice` has to stand on the screen **before** `start()` when `aloud` is on: it says to whom the browser sends the sound of the voice.
 - `talk.say(text)` for the text field, `talk.choose(id)` for one of `call.choices`. Both work at any time, also while the dispatcher speaks, and both are complete ways through the call.
 - `talk.speak(true | false)` switches the microphone, `talk.done()` ends a turn at once.
+- `talk.mute(true | false)` switches the voice of the dispatcher off and on.
 - `talk.hangUp()` gives `"stay"` the first time (the dispatcher asks to stay on the line) and `"ended"` the second time, or at once when `call.mayHangUp` is true.
 
 What to show:
@@ -119,15 +120,29 @@ output, a time limit and a check of every value. It is switched off.
 works before the voices are there. A recording knows its words: when a sentence is changed, the old recording is
 silent instead of saying something else than the screen.
 
+A text on a page that can be heard as well, for a lesson:
+
+```tsx
+import { useVoice } from "@/voice/react";
+
+const line = useVoice(step.line, lang);
+{line.there && <button aria-pressed={line.on} onClick={line.toggle}>…</button>}
+```
+
+`there` is false until exactly these words have a recording. One mouth serves the teacher and the dispatcher, so a
+new line ends the old one. A short word while both hands are at work: `void voice().play([{ text }], lang)`;
+`voice().busy` tells whether somebody speaks already. In a call `talk.mute(true)` switches the dispatcher's voice
+off, `state.muted` tells it, and the words keep their time.
+
+People in a scene are many mouths, each at its place:
+
 ```ts
-import { crowd, voice } from "@/voice";
+import { crowd } from "@/voice";
 
-voice().play([{ text: step.say.en, voice: `lesson/${lesson.id}/${step.id}/say` }], "en"); // one mouth: teacher, dispatcher
-
-const people = crowd();                                  // many mouths, each at its place
-await people.ready(texts, "vi");                         // behind the loading screen, before any click
-people.unlock();                                         // from the first click
-people.hear(camera.position, ahead);                     // with every frame
+const people = crowd();
+await people.ready(texts, "vi");                 // behind the loading screen, before any click
+people.unlock();                                 // from the first click
+people.hear(camera.position, ahead);             // with every frame
 const said = people.say("cook", W.cookRuns, "vi", () => cook.root); // null: show the words as before
 ```
 

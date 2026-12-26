@@ -1,6 +1,7 @@
 import { voice as sharedVoice, type Voice } from "@/voice";
 import { createCall, type Call, type CallOptions, type Way } from "./call";
 import { createHearing, notice, type Hearing, type HearingFailure, type HearingOptions, type HearingState } from "./hearing";
+import { voiceKey, type LineId } from "./lines";
 import { samePlace } from "./understand/score";
 
 /**
@@ -19,6 +20,8 @@ export interface TalkState {
   partMs: number;
   /** Speaking does not work here. The other ways stay open. */
   failure: HearingFailure | null;
+  /** The voice of the dispatcher is switched off. The words come at the same speed. */
+  muted: boolean;
 }
 
 export interface TalkOptions extends CallOptions {
@@ -40,12 +43,16 @@ export interface Talk {
   choose(id: string): void;
   /** Switches speaking on or off. From a click. */
   speak(on: boolean): void;
+  /** Switches the voice of the dispatcher off or on. */
+  mute(on: boolean): void;
   /** "I am done", for a button beside the microphone. */
   done(): void;
   hangUp(): "stay" | "ended";
   close(): void;
   onState(listener: (s: TalkState) => void): () => void;
 }
+
+const SOON: LineId[] = ["place.right", "place.sent", "place.home", "place.again", "calm.1", "calm.2", "ask.happened", "ask.awake", "ask.breathing", "ask.age"];
 
 export function createTalk(options: TalkOptions): Talk {
   return new OneTalk(options);
@@ -68,7 +75,7 @@ class OneTalk implements Talk {
     this.voice = o.voice ?? sharedVoice();
     this.hearing = o.hearing ?? createHearing({ lang: o.lang, ...o.listen });
     this.notice = notice(this.hearing.ears, o.lang);
-    this.state = { turn: "nobody", aloud: !!o.aloud && this.hearing.ears.possible, ear: this.hearing.state, part: 0, partMs: 0, failure: o.aloud && !this.hearing.ears.possible ? this.hearing.ears.why : null };
+    this.state = { turn: "nobody", aloud: !!o.aloud && this.hearing.ears.possible, ear: this.hearing.state, part: 0, partMs: 0, muted: this.voice.muted, failure: o.aloud && !this.hearing.ears.possible ? this.hearing.ears.why : null };
     this.off.push(
       this.hearing.onState((ear) => this.set({ ear })),
       this.call.onEvent((e) => {
@@ -109,6 +116,8 @@ class OneTalk implements Talk {
     this.voice.unlock();
     if (this.state.aloud) void this.prepare();
     this.call.start();
+    // What nearly every call needs is on its way while the first sentence sounds.
+    void this.voice.ready(SOON.map((id) => voiceKey(id, this.call.lang, "n")), this.call.lang);
   }
 
   private async answer() {
@@ -180,6 +189,11 @@ class OneTalk implements Talk {
     void this.prepare();
     this.set({ aloud: true, failure: null });
     if (this.state.turn === "learner") void this.listen(this.turnNo);
+  }
+
+  mute(on: boolean) {
+    this.voice.muted = on;
+    this.set({ muted: on });
   }
 
   done() {
