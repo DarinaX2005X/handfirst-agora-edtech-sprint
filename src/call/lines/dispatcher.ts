@@ -55,6 +55,12 @@ export const DISPATCHER = {
   /* ------------------------------------------- the caller is the ill person */
   "self.door": say("calm", "If you can, unlock the door, then sit down again. Put the phone on speaker.", "Nếu được thì bạn mở khóa cửa rồi ngồi xuống lại. Bật loa ngoài lên.", "singhealth-alone", "rcuk-first-aid"),
   "self.alone": say("warm", "Are you alone? Is there anybody you can call out to?", "Bạn có một mình không? Có ai gần đó để gọi không?"),
+  "self.happened": say("calm", "Tell me what has happened to you.", "Bạn kể tôi nghe bạn bị sao."),
+  "self.bleeding": say("calm", "Are you bleeding anywhere?", "Bạn có chảy máu ở đâu không?", "who-first-aid", "sja-questions"),
+  "self.wait": say("calm", "You have told me what I need. Stay where you are and keep talking to me. If anything changes, tell me at once.", "Tôi có đủ thông tin rồi. Bạn ở yên đó và cứ nói chuyện với tôi. Có gì thay đổi thì báo tôi liền.", "nhs-call"),
+  "self.changed": say("calm", "How are you now? Has anything changed?", "Giờ bạn thấy sao rồi? Có gì thay đổi không?", "nhs-call"),
+  "self.illness": say("calm", "Do you have an illness, or take any medicine?", "Bạn có bệnh gì, hay đang uống thuốc gì không?", "sja-questions"),
+  "self.stay": say("warm", "I am glad that you called me. You do not have to talk about everything now. Stay on the line with me, help is on its way.", "Bạn gọi cho tôi là tốt rồi. Giờ chưa cần kể hết đâu. Bạn cứ ở lại nói chuyện với tôi, sắp có người tới rồi."),
   "self.age": say("calm", "How old are you?", "Bạn bao nhiêu tuổi?"),
   /** After a fall, a crash or with a broken bone. */
   "self.still": say("firm", "Stay just as you are and do not try to get up. Keep your head still.", "Bạn cứ giữ nguyên như vậy, đừng ráng ngồi dậy. Giữ yên đầu, đừng quay qua quay lại.", "sja-spine", "anzcor-spine", "sja-fractures"),

@@ -66,7 +66,7 @@ export function differences(e: Example, u: Understanding): { fact: string; kind:
   };
   list("unknown", e.unknown ?? [], u.unknown);
   // These came after the sentences had been labelled.
-  list("act", e.acts ?? [], u.acts.filter((a) => !["aed-shock", "aed-no-shock", "aed-clear", "no-change", "phone-dying"].includes(a)));
+  list("act", e.acts ?? [], u.acts.filter((a) => !["aed-shock", "aed-no-shock", "aed-clear", "no-change", "phone-dying", "ask-drink", "ask-move", "ask-drive", "baby-out", "cold", "despair"].includes(a)));
   return out;
 }
 

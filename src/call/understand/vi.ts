@@ -96,6 +96,7 @@ const BLEEDING: Rule<"none" | "some" | "heavy">[] = [
 ];
 
 const PROBLEM: Rule<ProblemId>[] = [
+  ["chuyển dạ|trở dạ|đau đẻ|(?:sắp|đang|chuẩn bị|gần) (?:{adv} )*(?:sinh|sanh|đẻ)(?! (?:viên|nhật|hoạt|sống|sản))|(?:vỡ|bể) (?:nước )?ối|(?:sinh|sanh|đẻ) (?:rớt|rơi)|(?:thấy|sờ thấy) (?:{adv} |cái )*(?:đầu|tóc) (?:em )?bé|đầu (?:em )?bé (?:{adv} )*(?:ra|ló|thò|lòi)|em bé (?:{adv} )*(?:sắp|đang) (?:{adv} )*ra", "birth"],
   ["(?:hóc|mắc|nghẹn|kẹt|sặc) (?:{adv} |phải |cục |cái |miếng |trái |viên |hạt |hột |xương |đồ |đồ ăn |trong |ở |ngay |vào )*(?:xương|hạt|hột|kẹo|thịt|cơm|cổ|họng|đồ ăn|dị vật|nhãn|thạch|trái cây|đậu|đồng xu|miếng|bánh|dưa|nho|chôm chôm|cục|viên|cá|rau|bi|bún|cháo|sữa|táo|đồ chơi)", "choking"],
   ["bị (?:{adv} )*(?:sặc|hóc|nghẹn|mắc nghẹn|mắc xương)(?! (?:nước|khói))|dị vật đường thở|ôm (?:lấy )?cổ (?:{adv} )*không (?:nói|thở)", "choking"],
   ["máu", "bleeding", "weak"],
@@ -197,7 +198,7 @@ export function understandVi(said: Said): Understanding {
   const who = whoVi(line);
   out.who = who?.value ?? null;
   // "Tôi bị đau ngực" is about the caller, "con trai tôi bị đau ngực" is not.
-  const ILL_NOW = `(?:${FIRST}) (?:{adv} |sống một mình )*(?:đau|khó thở|ngã|bị|gãy|đứt|chảy máu|choáng|tức|mệt|chóng mặt|vẫn tỉnh|trượt|không thở được|thở không)`;
+  const ILL_NOW = `(?:${FIRST}) (?:{adv} |sống một mình )*(?:đau|khó thở|ngã|bị|gãy|đứt|chảy máu|choáng|tức|mệt|chóng mặt|vẫn tỉnh|trượt|không thở được|thở không|(?:lỡ |đã |mới )*uống ~3 (?:thuốc|vỉ|axit|thuốc sâu|thuốc chuột))`;
   const own = line.toks.some((_, i) => after(line, i, ILL_NOW) && !after(line, i, "(?:em|con|cháu) (?:trai|gái|bé|họ|dâu|rể)") && subject(line, i + 1) === "self" && !(who && who.i === i)) && !has("tôi (?:{adv} )*(?:bị|sợ) (?:run|hoảng|rối|sợ)");
   out.self = own ? true : who ? false : null;
   if (said.self !== undefined && said.self !== null && out.self === null) out.self = said.self;
@@ -519,6 +520,12 @@ const ACTS: [ActId, string][] = [
   ["aed-no-shock", "(?:không|khỏi) (?:{adv} )*(?:cần |phải )?sốc(?: điện| tim)?(?! tim)|máy (?:{adv} )*(?:kêu|nói|báo|bảo|biểu) (?:{adv} )*(?:ép|tiếp tục|không)"],
   ["aed-shock", "(?:máy|nó) (?:{adv} )*(?:kêu|nói|báo|bảo|biểu|đòi) (?:{adv} |là |phải |cần )*(?:sốc|bấm|nhấn)|cần (?:phải )?sốc|(?:bấm|nhấn) (?:cái )?nút (?:sốc|cam|đỏ|đang chớp|nhấp nháy)|nút (?:{adv} )*(?:chớp|nhấp nháy|sáng)|đang sạc"],
   ["aed-clear", "đang phân tích|(?:máy|nó) (?:{adv} )*(?:kêu|nói|báo|bảo|biểu) (?:{adv} )*(?:tránh|đừng (?:{adv} |ai )*(?:chạm|đụng)|không (?:{adv} |ai |được )*(?:chạm|đụng))|(?:không|đừng) (?:{adv} |ai |được )*(?:chạm|đụng) (?:{adv} )*vào người bệnh"],
+  ["ask-drink", "(?:tôi|em|con|cháu|tui) (?:{adv} |có )*(?:uống|ăn) ~3 (?:được không|được hông|không|hông)|(?:nên|được|cần|phải|có) (?:{adv} )*cho ~3 (?:uống|ăn)|cho (?:{kin} |{adv} |ấy )*(?:uống|ăn) ~3 (?:được không|được hông|được hok|không|hông|hả|sao)"],
+  ["ask-drive", "(?:tự|tôi|em|con|cháu|tui) (?:{adv} |tự )*(?:chạy xe|lái xe|đi xe) ~3 (?:được không|được hông|không|hông|hả)|(?:nên|được|cần|phải|có|hay|tự|để) (?:{kin} |{adv} |tự )*(?:chở|đưa|đem|mang) ~3 (?:bệnh viện|viện|trạm xá|trạm y tế|phòng khám)|(?:chở|đưa|đem) ~4 (?:bệnh viện|viện|trạm xá) ~2 (?:được không|không|hông|hả|nhanh hơn)"],
+  ["ask-move", "(?:nên|được|cần|phải|có) (?:{adv} )*(?:bế|khiêng|di chuyển|dời|đỡ|nhấc|xốc|kéo|vác|cõng|dìu) (?:{kin}|{adv}|vào|vô|lên|dậy|ra)|(?:bế|khiêng|di chuyển|dời|đỡ|nhấc|xốc|cõng|vác|dìu) ~5 (?:được không|được hông|hả|không$)"],
+  ["despair", "không (?:{adv} )*muốn (?:{adv} )*sống|muốn (?:{adv} )*chết|tự tử|tự vẫn|tự sát|chết cho rồi|sống (?:{adv} )*làm gì"],
+  ["cold", "(?:{kin}) (?:{adv} |ấy |thấy |bị )*(?:lạnh|rét)(?! (?:ngắt|toát|tanh))(?: {adv})*|(?:lạnh|rét) (?:quá|lắm|run)"],
+  ["baby-out", "(?:em bé|bé|đứa nhỏ|nó) (?:{adv} )*(?:ra|sinh|lọt) (?:{adv} )*(?:rồi|luôn)|(?:sinh|sanh|đẻ) (?:{adv} )*(?:rồi|xong)|em bé ra"],
   ["no-change", "không (?:{adv} |thấy |có |được )*(?:gì )?(?:thay đổi|tác dụng|ăn thua|hiệu quả|khá hơn|đỡ)(?: gì)?|(?:vẫn|cũng) (?:{adv} )*(?:vậy|y vậy|như cũ|không (?:thở|tỉnh|nhúc nhích|phản ứng|động đậy|dậy))|chưa (?:thấy )?(?:thay đổi|tỉnh|thở lại|phản ứng)(?: gì)?|không thấy gì hết"],
   ["phone-dying", "(?:sắp|gần|muốn) (?:{adv} )*hết pin|(?:pin|điện thoại) (?:{adv} |còn |tôi |em )*(?:yếu|sắp tắt|sắp hết|\\d+ (?:phần trăm|%)?)|còn (?:{adv} )*\\d+ (?:phần trăm|%)|hết pin"],
   ["no-aed", "{not} (?:{adv} |thấy |có |kiếm |tìm |cái |ra |ai )*(?:máy sốc|máy khử rung|máy phá rung|aed|máy sốt tim|máy tim|máy đó|máy nào)|(?:máy sốc|aed|máy khử rung|máy sốc tim) (?:{adv} |tim |điện )*(?:không có|không|chưa (?:có|thấy))"],
@@ -558,6 +565,7 @@ function actsVi(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   no("doctor-here", has("(?:cần|gọi|kêu|xin|tìm|có ai) (?:{adv} |một |là )*(?:bác sĩ|y tá)|không (?:{adv} )*(?:có )?bác sĩ|bác sĩ (?:{adv} )*(?:không|bảo|nói|kê|dặn)"));
   // "Không cần sốc" has the words of a shock in it. Nobody may be told to press the button then.
   no("aed-shock", acts.has("aed-no-shock"));
+  no("baby-out", has("(?:sắp|gần|chuẩn bị|chưa|đang|muốn|mới) (?:{adv} )*(?:sinh|sanh|đẻ|ra)|(?:sinh|sanh|đẻ) (?:{adv} )*(?:hôm|tuần|tháng|ngày)"));
   no("aed-clear", acts.has("aed-shock") || acts.has("aed-no-shock"));
   no("aed-here", acts.has("no-aed") || has("cần|ở đâu|có máy ~3 không"));
   no("crew-here", acts.has("how-long") || has("(?:chờ|đợi|tới khi|đến khi|cho tới|cho đến) ~4 (?:xe|cấp cứu|115)") || has("(?:chưa|bao giờ|khi nào|nhanh|mau|với|không|đi)$") || (facts > 0 && !has("xe cấp cứu|xe cứu thương|115")) || has("(?:gọi|kêu|cho|cần) (?:{adv} )*(?:xe )?(?:cấp cứu|cứu thương|115)"));

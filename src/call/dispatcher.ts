@@ -19,7 +19,7 @@ export interface Known<F extends FactId = FactId> extends Heard<F> {
 export type KnownFacts = { [F in FactId]?: Known<F> };
 
 /** What the dispatcher is telling the caller to do. */
-export type PlanId = "heart" | "side" | "still" | "choking" | "cough" | "blood" | "stroke" | "fit" | "burn" | "chest" | "air" | "allergy" | "crash" | "injury" | "poison" | "sugar" | "heat" | "rest";
+export type PlanId = "heart" | "side" | "still" | "choking" | "cough" | "blood" | "stroke" | "fit" | "burn" | "chest" | "air" | "allergy" | "crash" | "injury" | "poison" | "sugar" | "heat" | "birth" | "rest";
 
 /** One thing the dispatcher says. `place` stands for the address the caller gave. */
 export type Say = LineId | { slot: "place"; text: string };
@@ -61,6 +61,8 @@ export interface Mind {
   danger: Set<DangerId>;
   /** What was dangerous and is over: it may still be named as the reason of a cough. */
   settled: Set<DangerId>;
+  /** The baby that was just born has cried. */
+  cries: boolean;
   over: boolean;
   /** Facts that stay unknown however often one asks. */
   givenUp: Set<FactId>;
@@ -75,7 +77,7 @@ export function mind(lang: Lang, form: Form = "n"): Mind {
   return {
     lang, form, turn: 0, known: {}, asked: {}, asking: null, check: null, checks: {}, placeSure: false, self: false, who: null, grown: null,
     body: { pregnant: null, large: null, wheelchair: null, cough: null }, plan: null, done: new Set(), told: 0, said: {}, lastSaid: [], fears: 0, silences: 0,
-    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
+    helper: false, aed: "unknown", unsafe: null, danger: new Set(), settled: new Set(), cries: false, over: false, givenUp: new Set(), events: [], cutNumber: false, askedKind: false,
   };
 }
 
@@ -141,6 +143,10 @@ export function stepsOf(m: Mind, plan: PlanId): LineId[] {
   const small = kind === "baby" || kind === "child" || unsure;
   const byBelly = (yes: LineId, maybe: LineId, no: LineId) => (m.body.pregnant ? yes : maybePregnant(m) ? maybe : no);
   const problems = m.known.happened?.value ?? [];
+  if (m.self) {
+    const own = ownSteps(m, plan);
+    if (own) return own;
+  }
   switch (plan) {
     case "heart": {
       const chair: LineId[] = m.body.wheelchair ? ["heart.chair"] : [];
@@ -152,6 +158,7 @@ export function stepsOf(m: Mind, plan: PlanId): LineId[] {
       const belly: LineId[] = m.body.pregnant ? ["heart.pregnant"] : [];
       return [...chair, "heart.2", ...water, "heart.3", "heart.4", ...belly, ...end];
     }
+    case "birth": return m.events.includes("baby-out") ? [...(m.cries ? [] : ["birth.breath" as const]), "birth.2", "birth.3"] : m.self ? ["self.birth"] : ["birth.1", "birth.head"];
     case "choking":
       if (kind === "baby") return ["choke.baby", "choke.baby.chest", "choke.baby.on"];
       if (m.body.wheelchair) return ["choke.chair", "choke.pull.chest", "choke.on"];
@@ -184,6 +191,64 @@ export function stepsOf(m: Mind, plan: PlanId): LineId[] {
     case "heat": return ["heat.1"];
     case "rest": return kind === "baby" ? ["watch.1"] : ["rest.1"];
   }
+}
+
+/** What somebody can do who is hurt himself and perhaps alone. */
+function ownSteps(m: Mind, plan: PlanId): LineId[] | null {
+  switch (plan) {
+    case "crash": case "injury": case "still": return ["self.still"];
+    case "blood": return ["self.blood", "self.blood.lie"];
+    case "chest": return underAge(m) || m.body.pregnant || m.known.happened?.value.includes("allergy") ? ["self.sit"] : ["self.sit", "self.aspirin"];
+    case "stroke": case "rest": case "heat": return ["self.sit"];
+    case "air": return ["self.air"];
+    case "allergy": return ["self.allergy", "self.allergy.lie"];
+    case "poison": return ["self.poison", "self.alone"];
+    case "sugar": return ["self.sugar"];
+    default: return null;
+  }
+}
+
+/** "Can I give her water?" Whoever is awake and low on sugar needs it, and heat, cold and a birth allow it. */
+function mayDrink(m: Mind, plan: PlanId | null): LineId {
+  if (plan === "sugar") return m.self ? "self.sugar" : kindOf(m) === "baby" || (kindOf(m) === "unknown" && relative(m)) ? "sugar.plan" : "sugar.1";
+  if (m.self) return "self.drink";
+  const awake = m.known.awake?.value === "yes" || plan === "birth";
+  return awake && (plan === "heat" || plan === "birth" || m.said["cold.1"]) ? "may.drink.yes" : "may.drink";
+}
+/** "Shall we carry him inside?" Not if it can wait, but out of the sun, onto the floor or upright for more air. */
+function mayMove(m: Mind, plan: PlanId | null): LineId {
+  if (m.self) return ownSteps(m, plan ?? "rest")?.[0] ?? "self.sit";
+  if (plan === "heart") return m.body.wheelchair ? "heart.chair" : kindOf(m) === "baby" ? "heart.baby.lay" : "heart.2";
+  if (plan === "heat") return "heat.1";
+  if (plan === "air") return kindOf(m) === "baby" ? "air.baby" : "air.1";
+  if (plan === "birth") return "birth.1";
+  if (plan === "crash" && kindOf(m) === "baby") return "crash.baby";
+  return m.said["cold.1"] ? "cold.1" : "may.move";
+}
+
+/** Born, and it does not cry: from now on the baby is the one who needs help. */
+function quietBaby(m: Mind, u: Understanding): boolean {
+  // "Now my wife has passed out" is about her, and once the child has cried, so is everything that does not name it.
+  if (u.who?.grown || (m.cries && !/\bbab(?:y|ies)\b|newborn|\bbé\b|đứa nhỏ/iu.test(u.said ?? ""))) return false;
+  // The answer to "does it breathe or cry?".
+  if (m.lastSaid.includes("birth.breath") && u.acts.includes("no")) return true;
+  if (["none", "odd", "hard"].includes(u.facts.breathing?.value ?? "")) return true;
+  if (u.facts.awake?.value === "no") return true;
+  return /\b(?:not|n't|doesnt|isnt|no|never) (?:cry|crying|mov|breath|making)|\bno cry|\b(?:blue|floppy|limp)\b|không (?:\S+ )?(?:khóc|thở|cử động|nhúc nhích)|chưa (?:\S+ )?khóc|tím/iu.test(u.said ?? "");
+}
+const cries = (u: Understanding) =>
+  ["yes", "normal"].includes(u.facts.breathing?.value ?? "") || u.facts.awake?.value === "yes" || (/\b(?:cry|cries|crying|screaming|yes)\b|khóc|dạ có|^\s*có/iu.test(u.said ?? "") && !/\b(?:not|n't|doesnt|isnt|no)\b|không|chưa/iu.test(u.said ?? ""));
+function becomeBaby(m: Mind, u: Understanding) {
+  const known = <V,>(value: V): Known<never> => ({ value, quote: u.said ?? "", turn: m.turn, how: "at-once", changed: true }) as unknown as Known<never>;
+  m.known.age = known({ years: 0, group: "baby" });
+  m.known.awake = known("no");
+  m.known.breathing = known("none");
+  m.known.happened = known(["collapse"]);
+  m.who = m.lang === "vi" ? "em bé" : "the baby";
+  m.form = "n";
+  m.grown = false;
+  m.self = false;
+  m.body = { pregnant: null, large: null, wheelchair: null, cough: null };
 }
 
 /** More cloth, and a tourniquet only where one is known to work: from two years on. */
@@ -238,13 +303,14 @@ export function planFor(m: Mind): PlanId | null {
   if (out && (b === "normal" || b === "yes")) return problems.some((p) => p === "traffic" || p === "fall") ? "still" : "side";
   if (out) return null;
   if (choking) return m.body.cough === "strong" ? "cough" : "choking";
+  if (problems.includes("birth")) return "birth";
   if (bleeding?.value === "heavy") return "blood";
   for (const [p, plan] of BY_PROBLEM) if (problems.includes(p) && !(p === "seizure" && m.events.includes("fit-over"))) return plan;
   // Smoke, for example: nobody has named an illness, but the air is short.
   return b === "hard" ? "air" : null;
 }
 
-const URGENT = new Set<PlanId>(["heart", "choking", "cough", "blood", "fit"]);
+const URGENT = new Set<PlanId>(["heart", "choking", "cough", "blood", "fit", "birth"]);
 
 /* -------------------------------------------------------------- questions */
 
@@ -264,6 +330,8 @@ const nobodyHurt = (m: Mind) => wasInDanger(m) && !!m.said["ask.hurt"] && !someo
 export function matters(f: FactId, m: Mind): boolean {
   if (nobodyHurt(m)) return f === "place" || f === "phone";
   const p = m.known.happened?.value ?? [];
+  // A birth needs no questions about her: she is awake, and the hands are needed.
+  if (m.plan === "birth") return f === "place" || f === "phone";
   // While somebody pushes, only what the crew needs is asked.
   if (m.plan === "heart" && (f === "bleeding" || f === "danger" || (f === "happened" && !m.known.happened))) return false;
   if (f === "people") return p.some((x) => CROWD.includes(x)) && !m.self;
@@ -288,6 +356,7 @@ export function missing(m: Mind): FactId[] {
     if (!matters(f, m) || m.givenUp.has(f)) return false;
     if (f === "place") return !m.known.place?.value.enough;
     if (f === "happened" && wasInDanger(m)) return !someone(m);
+    if (f === "happened" && m.events.includes("cold")) return false;
     if (f === "bleeding") return !m.known.bleeding || (m.known.bleeding.value === "some" && !(m.asked.bleeding ?? 0));
     if (f === "breathing") {
       const b = m.known.breathing?.value;
@@ -303,6 +372,8 @@ function question(m: Mind, f: FactId): LineId {
   const n = m.asked[f] ?? 0;
   if (m.self) {
     if (f === "age") return "self.age";
+    if (f === "happened") return "self.happened";
+    if (f === "bleeding" && m.known.bleeding?.value !== "some") return "self.bleeding";
   }
   switch (f) {
     case "place": {
@@ -322,7 +393,7 @@ function question(m: Mind, f: FactId): LineId {
 }
 
 /** How often a question is asked before the dispatcher goes on without the answer. */
-const PATIENCE: Record<FactId, number> = { place: 99, happened: 2, awake: 2, breathing: 2, people: 1, age: 1, bleeding: 2, danger: 1, phone: 2 };
+const PATIENCE: Record<FactId, number> = { place: 99, happened: 2, awake: 2, breathing: 2, people: 1, age: 1, bleeding: 2, danger: 1, phone: 1 };
 
 /* ------------------------------------------------------------------ hear */
 
@@ -381,6 +452,22 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (has("hold-on") && empty) return { say: aside(m, ["wait.for-you"]), fresh: [], conflict: null };
   m.check = null;
 
+  // While a child is being born, "the baby" is not the one who is ill: it must not make a baby of the mother.
+  if (u.facts.happened?.value.includes("birth") || (m.known.happened?.value.includes("birth") && u.facts.age?.value.group === "baby")) {
+    const { age, ...facts } = u.facts;
+    const mother = u.who?.grown === false ? null : u.who;
+    u = { ...u, facts: age?.value.group === "baby" ? facts : u.facts, who: mother };
+    m.body.pregnant = true;
+  }
+  // The answer to "does it breathe or cry?" is about the child, not about her.
+  const born = m.plan === "birth" && (m.events.includes("baby-out") || has("baby-out"));
+  const quiet = born && quietBaby(m, u);
+  if (born && !quiet && cries(u)) m.cries = true;
+  if (born && (quiet || m.lastSaid.includes("birth.breath"))) {
+    const { breathing: _b, awake: _a, ...facts } = u.facts;
+    u = { ...u, facts, acts: u.acts.filter((a) => a !== "stopped-breathing") };
+  }
+
   /* Who it is, and what about this person forbids the usual instructions. */
   if (u.self === true && !m.known.awake) {
     // Whoever tells about the own pain is awake and breathes.
@@ -424,6 +511,17 @@ export function hear(m: Mind, u: Understanding): Answer {
     m.known.breathing ??= { value: "yes", quote: "", turn: m.turn, how: "at-once", changed: false };
   }
 
+  if (has("baby-out")) m.events.push("baby-out");
+  // Without a cry the baby is the one who needs help.
+  if (quiet) becomeBaby(m, u);
+  // "He just collapsed", after he was awake: what was known about him is over.
+  if (before.awake === "yes" && u.facts.happened?.value.includes("collapse") && !u.facts.awake && m.turn > 2) {
+    delete m.known.awake;
+    delete m.known.breathing;
+    m.asked.awake = m.asked.breathing = 0;
+  }
+
+  if (has("cold")) m.events.push("cold");
   if (has("helper-here") || has("doctor-here")) m.helper = true;
   if (has("aed-here")) m.aed = "here";
   if (has("no-aed")) m.aed = "none";
@@ -509,6 +607,11 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (has("vomits") && m.known.awake?.value !== "yes" && plan !== "heart") put("side.vomit");
   if (has("thing-out") && plan !== "heart") put("choke.out");
   if (has("doctor-here")) put("people.doctor");
+  // Whoever says that keeps somebody on the line, before any question.
+  if (m.self && has("despair")) put("self.stay");
+  if (has("ask-drink")) put(mayDrink(m, plan));
+  if (has("ask-drive")) put(m.self ? "self.drive" : "may.drive");
+  else if (has("ask-move")) put(mayMove(m, plan));
 
   /* 4. Two answers that do not fit together. */
   if (conflict === "breathing") {
@@ -595,7 +698,9 @@ export function hear(m: Mind, u: Understanding): Answer {
   if (pushing && has("aed-clear")) put("aed.clear");
   // Whoever pushes and sees no change loses heart. Not twice in a row the same words.
   if (pushing && has("no-change") && !fresh.length && !has("tired") && !["aed-shock", "aed-no-shock", "aed-clear"].some((a) => has(a as ActId))) put(m.lastSaid.includes("heart.no-change") ? "heart.on" : "heart.no-change");
+  if (m.plan === "birth" && m.events.includes("baby-out") && u.facts.bleeding?.value === "heavy") put("birth.blood");
   if (m.plan === "choking" && has("no-change") && !stepsOf(m, "choking").some((s) => !m.done.has(s))) put(kindOf(m) === "baby" ? "choke.baby.on" : "choke.on");
+  if (m.events.includes("cold") && !pushing && plan !== "birth" && plan !== "choking" && !m.said["cold.1"] && !m.said["self.warm"]) put(m.self ? "self.warm" : "cold.1");
   if (has("phone-dying") && m.known.place?.value.enough && !m.said["phone.dying"]) {
     m.givenUp.add("phone");
     put("phone.dying");
@@ -737,7 +842,7 @@ function next(m: Mind, say: Say[], fresh: FactId[], conflict: FactId | null): An
       if (m.plan === "choking" && maybePregnant(m) && !m.body.large && !m.body.wheelchair && kind !== "child" && !m.checks.pregnant) return checkNow("pregnant");
       // One question goes along with a calm instruction, never with an urgent one.
       if (!urgent && steps.length === 1 && open.length) return ask(m, say, open[0], fresh, conflict);
-      m.asking = null;
+      m.asking = say.includes("birth.breath") ? "breathing" : null;
       return { say: remember(m, say), fresh, conflict };
     }
   }
@@ -751,12 +856,13 @@ function next(m: Mind, say: Say[], fresh: FactId[], conflict: FactId | null): An
     if (!say.includes(on)) put(m.lastSaid.includes("good") ? on : "good");
   }
   else if (nobodyHurt(m)) put(m.said["end.unhurt"] ? "end.near" : "end.unhurt");
-  else if (!m.said["end.wait"]) {
-    put("end.wait");
+  else if (!m.said["end.wait"] && !m.said["self.wait"]) {
+    put(m.self ? "self.wait" : "end.wait");
     if (!m.said["people.door"] && !m.self) put("people.door");
-    if (m.self && !m.said["self.door"]) put("self.door");
-  } else if (!m.said["ask.illness"]) put("ask.illness");
-  else put(m.lastSaid.includes("ask.changed") ? "end.near" : "ask.changed");
+    // Whoever has fallen stays where he is, whatever the door does.
+    if (m.self && !m.said["self.door"] && !m.said["self.still"]) put("self.door");
+  } else if (!m.said["ask.illness"] && !m.said["self.illness"]) put(m.self ? "self.illness" : "ask.illness");
+  else put(m.lastSaid.includes("ask.changed") || m.lastSaid.includes("self.changed") ? "end.near" : m.self ? "self.changed" : "ask.changed");
   m.asking = null;
   return { say: remember(m, say), fresh, conflict };
 }

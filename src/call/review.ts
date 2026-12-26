@@ -85,6 +85,7 @@ const IS: Record<ProblemId, Text> = {
   poison: { en: "{has} been poisoned", vi: "bị ngộ độc" },
   "low-sugar": { en: "{has} low blood sugar", vi: "bị hạ đường huyết" },
   heat: { en: "{has} heat stroke", vi: "bị say nắng" },
+  birth: { en: "{is} having a baby", vi: "sắp sinh" },
   unwell: { en: "feel{s} very ill", vi: "mệt lắm" },
 };
 

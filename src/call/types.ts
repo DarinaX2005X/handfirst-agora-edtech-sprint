@@ -38,6 +38,7 @@ export type ProblemId =
   | "poison"
   | "low-sugar"
   | "heat"
+  | "birth"
   | "unwell";
 
 export type DangerId = "traffic" | "fire" | "electricity" | "water" | "gas" | "violence" | "falling";
@@ -105,6 +106,16 @@ export type ActId =
   /** "Nothing is happening": somebody works and sees no success. */
   | "no-change"
   | "phone-dying"
+  /* questions of the caller that a dispatcher hears every day */
+  | "ask-drink"
+  | "ask-move"
+  | "ask-drive"
+  /** "I do not want to live." */
+  | "despair"
+  /** "I am so cold", from somebody who lies outside. */
+  | "cold"
+  /** A birth: the baby is there. */
+  | "baby-out"
   | "crew-here"
   | "bye"
   /* changes during the call */
