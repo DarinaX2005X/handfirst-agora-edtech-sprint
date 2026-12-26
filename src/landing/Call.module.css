@@ -58,6 +58,10 @@
   color: var(--ink);
 }
 
+.countries span {
+  text-wrap: balance;
+}
+
 .countries b {
   font-family: var(--display);
   font-weight: 800;

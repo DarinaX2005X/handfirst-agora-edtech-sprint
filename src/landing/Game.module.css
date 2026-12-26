@@ -69,15 +69,9 @@
   opacity: 0;
 }
 
+/* What the game is and the way into it stand there from the first moment. Only the fall comes as a surprise. */
 .then {
   max-width: 33rem;
-  transition: opacity 0.5s, transform 0.6s var(--spring);
-}
-
-.game:not([data-moment="people"]) .then:not(:focus-within) {
-  opacity: 0;
-  transform: translateY(16px);
-  transition-duration: 0s;
 }
 
 .then p {
@@ -93,8 +87,14 @@
   margin-top: 26px;
 }
 
+/* Seen once, the evening can begin again. */
+.game:not([data-moment="people"]) .ways button:not(:focus-visible) {
+  opacity: 0;
+}
+
 .ways button {
   min-height: 44px;
+  transition: opacity 0.4s;
   font-weight: 650;
   text-decoration: underline;
   text-decoration-thickness: 2px;

@@ -44,6 +44,11 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 14px;
+}
+
+.footer dt {
+  text-wrap: balance;
 }
 
 .footer dd {
