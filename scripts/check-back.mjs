@@ -57,7 +57,7 @@ for (const [width, height] of [[390, 844], [1366, 768]]) {
   // In the middle of a lesson: the step one left.
   await page.goto(`${base}/lessons/defibrillator`);
   await open(page);
-  await page.getByRole("button", { name: "Begin" }).last().click();
+  await page.locator("main ~ nav li button").nth(2).click();
   await page.waitForTimeout(500);
   const step = (await at(page)).h1;
   await page.locator("header").getByRole("link", { name: "Lessons" }).click();

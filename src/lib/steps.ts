@@ -39,9 +39,8 @@ function write(all: Stays) {
   }
 }
 
-/** Called at every step. As long as nothing is done and the first step stands there, nothing has begun. */
-export function stayAt(lesson: LessonId, step: string, done: readonly string[], first: boolean): void {
-  if (first && !done.length) return;
+/** Called at every step, as soon as a lesson has really begun. */
+export function stayAt(lesson: LessonId, step: string, done: readonly string[]): void {
   write({ ...stays(), [lesson]: { step, done: [...done], at: Date.now() } });
 }
 

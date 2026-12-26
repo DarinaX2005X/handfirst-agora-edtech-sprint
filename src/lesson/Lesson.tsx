@@ -122,8 +122,10 @@ export function LessonScreen({ lesson }: { lesson: Lesson }) {
     leave(lesson.id);
   }, [learned, lesson.id]);
   useEffect(() => {
-    if (step && !learned) stayAt(lesson.id, step.id, [...done], at === 0);
-  }, [step, learned, lesson.id, done, at]);
+    // Whoever has only opened a lesson and looked at its first picture has not begun it.
+    const only = at === 0 && far === 0 && (step?.task.kind === "look" || !done.size);
+    if (step && !learned && !only) stayAt(lesson.id, step.id, [...done]);
+  }, [step, learned, lesson.id, done, at, far]);
 
   const id = step?.id ?? "practice";
   const finish = useCallback(() => {

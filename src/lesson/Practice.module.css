@@ -224,6 +224,7 @@
   .running {
     height: max(430px, calc(100svh - 128px));
     padding: 10px var(--edge);
+    align-items: center;
   }
 }
 

@@ -345,7 +345,7 @@ export const vi: Words = {
     goOn: "Học tiếp chỗ đang dở",
     stopped: "{name}, bước\u00a0{n}/{all}: {step}",
     leftTitle: "Học cho xong bài này",
-    leftLine: "{name}: còn {n} phần. Phần tiếp theo là {step}.",
+    leftLine: "{name}: còn {n} phần. Phần tiếp theo là “{step}”.",
     doOpen: "Làm phần còn lại",
     on: "Học tiếp",
     next: "Bài tiếp theo: {name}, {minutes}.",

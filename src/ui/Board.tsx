@@ -88,7 +88,7 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
     </div>
   );
   return (
-    <div className={styles.board} data-fit={fit || undefined} data-covered={!!cover || undefined} style={{ "--aspect": aspect ?? 1.6 } as CSSProperties}>
+    <div className={styles.board} data-fit={fit || undefined} data-shaped={!!aspect || undefined} data-covered={!!cover || undefined} style={{ "--aspect": aspect ?? 1.6 } as CSSProperties}>
       <div className={styles.frame}>
         <figure className={styles.picture} data-covered={!!cover || undefined} data-live={!!live || undefined}>
           {picture}

@@ -342,7 +342,7 @@ export const en = {
     goOn: "Go on where you stopped",
     stopped: "{name}, step\u00a0{n}\u00a0of\u00a0{all}: {step}",
     leftTitle: "Finish this lesson",
-    leftLine: "{name}: {n} tasks left. The next one is {step}.",
+    leftLine: "{name}: {n} tasks left. The next one is “{step}”.",
     doOpen: "Do what is left",
     on: "Go on",
     next: "Next: {name}, {minutes}.",
