@@ -86,7 +86,7 @@ export const say = {
     arms: "Elbows",
     swing: "Swing",
     held: "Held",
-    left: "Left",
+    left: "To go",
     turn: "Now",
   } satisfies Record<ReadingId, string>,
 

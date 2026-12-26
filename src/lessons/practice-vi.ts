@@ -79,7 +79,7 @@ export const sayVi: Same<typeof say> = {
     arms: "Khuỷu tay",
     swing: "Vung tay",
     held: "Đã đè",
-    left: "Còn lại",
+    left: "Còn",
     turn: "Lần này",
   },
   finding: {
