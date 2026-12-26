@@ -21,7 +21,7 @@ export interface Work {
 
 const t = (en: string, vi: string): Text => ({ en, vi });
 
-/** The visitor's browser gets these. */
+/** What the visitor's browser gets, and what works for him on the server. */
 export const PRODUCT: readonly Work[] = [
   {
     name: "MediaPipe Tasks Vision 0.10.35, Pose Landmarker (lite), Hand Landmarker",
@@ -82,6 +82,15 @@ export const PRODUCT: readonly Work[] = [
     texts: ["qrcode-generator.txt"],
     use: t("Makes the codes that open a page on the phone.", "Tạo mã QR để mở trang trên điện thoại."),
     where: "qrcode-generator",
+  },
+  {
+    name: "Neon serverless driver",
+    by: "Neon Inc.",
+    link: "https://github.com/neondatabase/serverless",
+    licence: "MIT",
+    texts: ["neon.txt"],
+    use: t("Connects the server with the database in which classes are kept.", "Nối máy chủ với cơ sở dữ liệu lưu các lớp học."),
+    where: "@neondatabase/serverless",
   },
 ];
 

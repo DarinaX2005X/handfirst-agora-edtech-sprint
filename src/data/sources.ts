@@ -714,6 +714,18 @@ export const SOURCES = {
     date: null,
     url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help",
   },
+  "vietnam-113": {
+    title: "Thông tư 42/2026/TT-BYT, tiếp nhận thông tin và quy trình cấp cứu ngoại viện",
+    by: "Vietnam Ministry of Health",
+    date: "2026-10-31",
+    url: "https://vanban.chinhphu.vn/?pageid=27160&docid=220146",
+  },
+  "sggp-113": {
+    title: "Quy định mới về tiếp nhận, điều phối cấp cứu ngoại viện qua đầu số 113",
+    by: "Sài Gòn Giải Phóng",
+    date: "2026-11-01",
+    url: "https://www.sggp.org.vn/quy-dinh-moi-ve-tiep-nhan-dieu-phoi-cap-cuu-ngoai-vien-qua-dau-so-113-post879531.html",
+  },
   "gov-india": {
     title: "India",
     by: "UK Government, getting help abroad",
@@ -789,6 +801,8 @@ const BY_VI: Record<string, string> = {
   "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
   "VnExpress with Vietnam National Children's Hospital": "VnExpress và Bệnh viện Nhi Trung ương",
   "VnExpress with Tâm Anh General Hospital, Ho Chi Minh City": "VnExpress và Bệnh viện Đa khoa Tâm Anh, TP.HCM",
+  "Vietnam Ministry of Health": "Bộ Y tế",
+  "Sài Gòn Giải Phóng": "Báo Sài Gòn Giải Phóng",
   "World Health Organization": "WHO",
   "UK Government, getting help abroad": "Chính phủ Anh (chỉ dẫn khi ở nước ngoài)",
 };

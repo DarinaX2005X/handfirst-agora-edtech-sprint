@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { NUMBERS } from "@/data/numbers";
+import { DIALLED, placesOf } from "@/data/numbers";
 import { InsideView } from "@/landing/Inside";
 import type { Task as TaskData } from "@/lessons/types";
 import { pace, stand } from "@/lib/pace";
@@ -117,14 +117,17 @@ function Dial({ task, done }: Of<"dial">) {
   const t = words.lesson;
   const room = useRoom();
   const [number, setNumber] = useState("");
-  const places = NUMBERS.filter((n) => n.number === number).map((n) => words.call.countries[n.id]);
-  const lost = !places.length && number.length >= 3 && !NUMBERS.some((n) => n.number.startsWith(number));
+  const found = placesOf(number);
+  const places = found.map((n) => words.call.countries[n.id]);
+  /** The second number of a place brings its own sentence. */
+  const note = found.find((n) => n.also?.number === number)?.also?.note;
+  const lost = !places.length && number.length >= 3 && !DIALLED.some((n) => n.startsWith(number));
   const type = useCallback(
     (key: string) => {
       const next = key === "<" ? number.slice(0, -1) : (number + key).slice(0, 5);
       setNumber(next);
       room?.dial?.(next);
-      if (NUMBERS.some((n) => n.number === next)) done();
+      if (DIALLED.includes(next)) done();
     },
     [number, room, done],
   );
@@ -165,7 +168,7 @@ function Dial({ task, done }: Of<"dial">) {
       </div>
       {known && (
         <Said>
-          {number} {t.ambulance} {list}. {say(task.done)}
+          {note ? say(note) : `${number} ${t.ambulance} ${list}.`} {say(task.done)}
         </Said>
       )}
       {lost && <Said tone="off">{t.unknown}</Said>}

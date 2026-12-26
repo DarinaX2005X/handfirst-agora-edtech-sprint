@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SITUATIONS } from "@/call/situations";
-import { type Country, NUMBERS } from "@/data/numbers";
+import { type Country, placeOf } from "@/data/numbers";
 import { CLAIMS } from "@/data/sources";
 import { SourceLine } from "@/ui/SourceLine";
 import { useLang, useWords } from "@/words";
@@ -19,6 +19,7 @@ export function Emergencies() {
   const [at, setAt] = useState<number | null>(null);
   const [round, setRound] = useState(0);
   const [country, setCountry] = useState<Country>("vn");
+  const { source, also } = placeOf(country);
   const title = useRef<HTMLHeadingElement>(null);
   const open = (to: number | null) => {
     setAt(to);
@@ -60,7 +61,7 @@ export function Emergencies() {
         )}
       </Calling>
       <div className={styles.foot}>
-        <SourceLine of={[NUMBERS.find((n) => n.id === country)!.source, ...CLAIMS["call.facts"]]} />
+        <SourceLine of={[source, ...(also?.sources ?? []), ...CLAIMS["call.facts"]]}>{also && also.note[lang]}</SourceLine>
       </div>
     </main>
   );

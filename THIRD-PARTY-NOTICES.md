@@ -15,6 +15,7 @@ The MIT licence in [LICENSE](LICENSE) covers the code and the texts written for 
 | [React](https://react.dev) | Meta Platforms, Inc. and affiliates | MIT | react, react-dom | Draws what changes on a page. |
 | [three.js](https://threejs.org) | three.js authors | MIT | three | Draws the people, the lessons and the street. |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | Kazuhiko Arase | MIT | qrcode-generator | Makes the codes that open a page on the phone. |
+| [Neon serverless driver](https://github.com/neondatabase/serverless) | Neon Inc. | MIT | @neondatabase/serverless | Connects the server with the database in which classes are kept. |
 
 The smoothing of edges in the game follows the method FXAA by Timothy Lottes. Speech is recognised by the visitor's own browser.
 
@@ -1300,6 +1301,32 @@ THE SOFTWARE.
 MIT License
 
 Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Neon serverless driver: MIT License
+
+```text
+MIT License
+
+Copyright (c) 2022 - 2025 Neon Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
