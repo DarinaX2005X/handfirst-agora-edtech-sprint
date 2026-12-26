@@ -180,6 +180,8 @@ export class Accident extends Run {
     this.downAt = this.now;
     this.him.over = (p, dt) => this.ache(p, dt);
     this.him.play(hold("hurt", 0.16), 0.5);
+    // The eyes followed the machine. Now they rest on the one who lies there, also where the picture is narrow.
+    this.summon(this.spot(0, 0.45, 0), 1.5);
     this.speak("seller", A.sellerScream, 4, "shout");
     this.later(6, () => this.scream());
     this.later(8.5, () => this.body.awake && this.speak("rogue", A.riderWeak, 3.4));
