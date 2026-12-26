@@ -15,7 +15,7 @@ const VIEWS: Record<Picture, View> = {
   "side-cheek": { from: [0.35, 1.9, 1.95], at: [-0.12, 0.28, 0.06], fov: 29 },
   "side-knee": { from: [0.45, 1.9, 2.35], at: [-0.12, 0.3, -0.1], fov: 31 },
   "side-roll": { from: [0.35, 1.95, 2.35], at: [-0.16, 0.3, -0.05], fov: 31 },
-  "side-head": { from: [0.05, 0.92, 1.75], at: [-0.02, 0.16, 0.32], fov: 22 },
+  "side-head": { from: [-0.4, 0.62, 1.55], at: [0.02, 0.13, 0.32], fov: 23 },
   "side-watch": { from: [0.3, 1.75, 2.5], at: [-0.12, 0.3, 0.0], fov: 31 },
   "side-round": { from: [0.25, 2.35, 2.45], at: [-0.14, 0.24, -0.02], fov: 31 },
 };
