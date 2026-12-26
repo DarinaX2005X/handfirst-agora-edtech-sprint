@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { knock } from "@/lib/sound";
 import type { Practice, PracticeState, Reading, Rep } from "@/practice/types";
 import { useDecimal, useWords } from "@/words";
+import { unit } from "@/words/count";
 import { useSay } from "@/words/say";
 import { Beats } from "./Beats";
 import styles from "./Board.module.css";
@@ -55,7 +56,8 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
   const [first, ...others] = state.readings;
   const rate = state.readings.find((r) => r.id === "rate");
   const rows = others.filter((r) => r.id !== "rate");
-  const unit = first && first.id !== "count" ? say.reading[first.id] : t.counted[id];
+  // "3 of 5 blows" follows the five, "1 push" follows the one.
+  const counted = first && first.id !== "count" ? say.reading[first.id] : unit(target ?? Math.round(first?.value ?? 0), t.counted[id]);
 
   // One line over the picture: what keeps the code from seeing, or else what to do now.
   const trouble = seen ? state.trouble[0] : undefined;
@@ -85,7 +87,7 @@ export function Board({ practice, state, picture, note, aspect, sound, cover, li
           <strong ref={main}>{shown(first)}</strong>
           <span>
             {target !== null && first?.id === "count" && `${words.practice.result.of} ${target} `}
-            {unit}
+            {counted}
           </span>
         </p>
         {(rate || !first) && <Pace rate={rate?.value == null ? null : Math.round(rate.value)} note={running ? undefined : t.waiting} />}

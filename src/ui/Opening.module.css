@@ -139,6 +139,13 @@ html:has(.opening[data-stage="loading"]) {
   font-variant-numeric: tabular-nums;
 }
 
+/* The visitor already goes somewhere: everything here fades where it is. */
+.opening[data-stage="quick"] {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+
 /* The ground falls to where the floor of the first picture lies, with the same slant. */
 .opening[data-stage="falling"] {
   pointer-events: none;

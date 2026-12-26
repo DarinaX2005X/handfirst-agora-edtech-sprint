@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
+    "check:cover": "node scripts/check-cover.mjs",
+    "check:progress": "node scripts/check-progress.mjs",
     "check:headers": "node scripts/check-headers.mjs",
     "check:camera": "node scripts/check-camera.mjs",
     "check:microphone": "node scripts/check-microphone.mjs",

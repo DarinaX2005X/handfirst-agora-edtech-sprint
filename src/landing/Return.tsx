@@ -11,6 +11,7 @@ import { Action } from "@/ui/Action";
 import { SourceLine } from "@/ui/SourceLine";
 import { Pace } from "@/ui/Pace";
 import { useWords } from "@/words";
+import { unit } from "@/words/count";
 import { Way } from "@/words/way";
 import { aimAt } from "./frame";
 import styles from "./Return.module.css";
@@ -120,7 +121,7 @@ export function Return() {
           {rate === null ? (
             <>
               <strong>{left}</strong>
-              <p>{left === TIMES ? t.task : t.left}</p>
+              <p>{left === TIMES ? t.task : unit(left, t.left)}</p>
               <Action
                 tone="paper"
                 onPointerDown={() => down()}

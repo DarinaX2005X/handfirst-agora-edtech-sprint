@@ -6,6 +6,7 @@ import { usePractice } from "@/practice/react";
 import type { PracticeId } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { useWords } from "@/words";
+import { unit } from "@/words/count";
 import { useSay } from "@/words/say";
 import styles from "./ByBeat.module.css";
 import { Result } from "./Result";
@@ -44,7 +45,7 @@ export function Led({ id, back }: { id: PracticeId; back: () => void }) {
       <p aria-live="polite">{state.step ? say.step[state.step] : t.ledLine}</p>
       <div className={styles.disc} ref={disc} aria-hidden="true">
         <strong>{now?.value === null || now === undefined ? "" : Math.round(now.value)}</strong>
-        <span>{turn ? `${t.result.of} ${practice.info.target ?? 5}` : t.untilFirst}</span>
+        <span>{turn ? `${t.result.of} ${practice.info.target ?? 5}` : unit(now?.value ? Math.round(now.value) : 0, t.untilFirst)}</span>
       </div>
       <div className={styles.outs}>
         <Action tone="paper" onClick={back}>

@@ -52,18 +52,27 @@ export interface Fresh {
   /** 1 directly after practising, 0 when it is time to come back. */
   full: number;
   due: boolean;
+  /** Days on the calendar since it was done last, and until the site asks again. */
+  ago: number;
+  next: number;
 }
+
+/** The number of a day on the calendar of this place, so that two practices of one morning are one day. */
+const dayOf = (at: number) => Math.floor((at - new Date(at).getTimezoneOffset() * 60_000) / DAY);
 
 /** How fresh a skill is. Each day on which it was done makes the next wait longer. */
 export function freshness(all: readonly Mark[], topic: Topic, now: number): Fresh {
   const own = all.filter((m) => m.topic === topic);
   const last = own.at(-1);
-  if (!last) return { last: null, full: 0, due: false };
-  const days = new Set(own.map((m) => Math.floor(m.at / DAY))).size;
+  if (!last) return { last: null, full: 0, due: false, ago: 0, next: 0 };
+  const days = new Set(own.map((m) => dayOf(m.at))).size;
   // What did not work comes back sooner.
-  const wait = (last.good ? RHYTHM[Math.min(days, RHYTHM.length) - 1] : 1) * DAY;
-  const gone = (now - last.at) / wait;
-  return { last: last.at, full: Math.max(0, 1 - gone), due: gone >= 1 };
+  const wait = last.good ? RHYTHM[Math.min(days, RHYTHM.length) - 1] : 1;
+  // A mark can be a moment younger than the clock of the page. That is today and never tomorrow.
+  const ago = Math.max(0, dayOf(now) - dayOf(last.at));
+  const due = ago >= wait;
+  const full = due ? 0 : Math.min(1, Math.max(0.05, 1 - (now - last.at) / (wait * DAY)));
+  return { last: last.at, full, due, ago, next: Math.max(0, wait - ago) };
 }
 
 let seen = "";

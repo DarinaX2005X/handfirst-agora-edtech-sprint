@@ -89,7 +89,10 @@ function stand(v: View) {
   }
   const s = v.still;
   const look = getComputedStyle(s);
-  holder.style.cssText = `position:absolute;overflow:hidden;pointer-events:none;left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${v.w}px;height:${v.h}px;z-index:${look.zIndex};background:${look.backgroundColor}`;
+  // Chrome leaves out what an opaque thing covers of a live picture, for example the bar at the bottom. As pictures
+  // from the graphics card are stored upside down, it takes that part off at the top. A filter that changes nothing
+  // makes it put the whole picture together first.
+  holder.style.cssText = `position:absolute;overflow:hidden;filter:brightness(1);pointer-events:none;left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${v.w}px;height:${v.h}px;z-index:${look.zIndex};background:${look.backgroundColor}`;
   // Whatever the section says about its own canvas must not reach the live one.
   canvas.style.cssText = `position:absolute;inset:0 auto auto 0;opacity:1;transition:none;max-width:none;width:${size.w / v.ratio}px;height:${size.h / v.ratio}px`;
   draw(v);

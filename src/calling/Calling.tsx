@@ -10,6 +10,7 @@ import { type Country, NUMBERS } from "@/data/numbers";
 import { mark } from "@/lib/learned";
 import { Action } from "@/ui/Action";
 import { useLang, useWords } from "@/words";
+import { agree } from "@/words/count";
 import { Way } from "@/words/way";
 import styles from "./Calling.module.css";
 import { Held } from "./Held";
@@ -242,7 +243,7 @@ function Told({ review, full, again, other }: { review: Review; full?: boolean; 
   return (
     <div className={styles.told}>
       <p className={styles.after} data-good={review.placeAfter !== null || undefined}>
-        {review.placeAfter === null ? t.noPlace : t.placeAfter.replace("{n}", `${Math.max(1, Math.round(review.placeAfter / 1000))}`)}
+        {review.placeAfter === null ? t.noPlace : agree(t.placeAfter.replace("{n}", `${Math.max(1, Math.round(review.placeAfter / 1000))}`))}
       </p>
       {missing.length > 0 && (
         <p>

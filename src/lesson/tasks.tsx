@@ -8,6 +8,7 @@ import { pace, stand } from "@/lib/pace";
 import { Action } from "@/ui/Action";
 import { Pace } from "@/ui/Pace";
 import { useText, useWords } from "@/words";
+import { unit } from "@/words/count";
 import { useRoom } from "./room";
 import styles from "./tasks.module.css";
 
@@ -347,7 +348,7 @@ function Speed({ task, done }: Of<"pace">) {
         <div className={styles.held} style={{ "--part": held / task.seconds } as CSSProperties}>
           <i />
           <span>
-            {Math.floor(held)} {words.lesson.seconds}
+            {Math.floor(held)} {unit(Math.floor(held), words.lesson.seconds)}
           </span>
         </div>
         {/* The answer takes the place of the button, so that nothing moves and nothing sinks below the bar. */}
@@ -619,7 +620,7 @@ function Hold({ task, done }: Of<"hold">) {
         <div className={styles.held} style={{ "--part": held / task.seconds } as CSSProperties}>
           <i />
           <span>
-            {Math.floor(held)} {words.lesson.seconds}
+            {Math.floor(held)} {unit(Math.floor(held), words.lesson.seconds)}
           </span>
         </div>
         {/* The answer takes the place of the button, so that nothing moves and nothing sinks below the bar. */}

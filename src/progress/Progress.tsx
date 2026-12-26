@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Groups } from "@/class/Groups";
 import { lessonAt } from "@/data/open";
 import { nextCheck } from "@/lessons/checks";
@@ -26,19 +26,29 @@ export function Progress() {
     () => true,
     () => false,
   );
-  // The moment of opening the page, so that nothing sinks while somebody reads.
-  const [now] = useState(() => Date.now());
+  // The moment of opening the page, so that nothing sinks while somebody reads. A page left open looks again
+  // when one comes back to it, which may be the next day.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const back = () => document.visibilityState === "visible" && setNow(Date.now());
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, []);
+  /** What somebody has picked himself, and what the page asks because it is due. */
   const [chosen, setChosen] = useState<Topic | null>(null);
+  const [asked, setAsked] = useState<Topic | null>(null);
   const [round, setRound] = useState(0);
   const [sure, setSure] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const state = useMemo(() => TOPICS.map((topic) => ({ topic, ...freshness(all, topic, Math.max(now, all.at(-1)?.at ?? 0)) })), [all, now]);
-  // What is most in need of a return stands there first: due, then the one that has sunk furthest.
-  const first = [...state].filter((s) => s.last !== null).sort((a, b) => Number(b.due) - Number(a.due) || a.full - b.full)[0];
-  const at = chosen ?? first?.topic ?? "compressions";
-  const mine = state.find((s) => s.topic === at)!;
+  // What is due comes first, then what will be due next.
+  const first = state.filter((s) => s.last !== null).sort((a, b) => a.next - b.next || a.full - b.full)[0];
+  // A question that has been asked stays, also when another tab answers one meanwhile.
+  if (here && !asked && first?.due) setAsked(first.topic);
+  const at = chosen ?? asked;
+  const mine = state.find((s) => s.topic === at);
   const name = (topic: Topic) => t.names[topic];
-  const ago = (last: number) => new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-Math.max(0, Math.floor((now - last) / 86_400_000)) || 0, "day");
+  const day = (days: number) => new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(days, "day").toLowerCase();
   const pick = (topic: Topic) => {
     setChosen(topic);
     setRound(round + 1);
@@ -47,7 +57,13 @@ export function Progress() {
   return (
     <main className={styles.page}>
       <div className={styles.panel} ref={panel}>
-        {!here ? null : mine.last === null ? (
+        {!here ? null : !at || !mine ? (
+          first ? (
+            <Fresh when={day(first.next)} name={name(first.topic)} ask={() => pick(first.topic)} />
+          ) : (
+            <Begin topic="compressions" name={name("compressions")} empty />
+          )
+        ) : mine.last === null ? (
           <Begin topic={at} name={name(at)} empty={!all.length} />
         ) : (
           <OneCheck key={`${at}-${round}`} topic={at} name={name(at)} met={all.flatMap((m) => m.check ?? [])} stay={() => setChosen(at)} more={() => setRound(round + 1)} />
@@ -62,7 +78,7 @@ export function Progress() {
               <button type="button" aria-pressed={s.topic === at} onClick={() => pick(s.topic)}>
                 <Pillow full={here ? s.full : 0} never={s.last === null} />
                 <strong>{name(s.topic)}</strong>
-                <span>{!here || s.last === null ? t.never : s.due ? t.due : ago(s.last)}</span>
+                <span>{!here || s.last === null ? t.never : s.due ? t.due : t.did.replace("{when}", day(-s.ago))}</span>
               </button>
             </li>
           ))}
@@ -73,7 +89,7 @@ export function Progress() {
             (sure ? (
               <p>
                 {t.sure}{" "}
-                <button type="button" onClick={() => (forget(), setSure(false))}>
+                <button type="button" onClick={() => (forget(), setSure(false), setChosen(null), setAsked(null))}>
                   {t.yes}
                 </button>{" "}
                 <button type="button" onClick={() => setSure(false)}>
@@ -93,6 +109,23 @@ export function Progress() {
 }
 
 const pageOf = (topic: Topic) => (topic === "call" ? "/call" : (lessonAt(topic) ?? "/#skills"));
+
+/** Nothing is due: when the site asks next, and what one can do until then. */
+function Fresh({ when, name, ask }: { when: string; name: string; ask: () => void }) {
+  const t = useWords().progress;
+  return (
+    <>
+      <h2>{t.fresh}</h2>
+      <p className={styles.story}>{t.freshLine.replace("{when}", when).replace("{name}", name)}</p>
+      <div className={styles.outs}>
+        <ActionLink href="/#skills">{t.learnMore}</ActionLink>
+        <Action tone="floor" onClick={ask}>
+          {t.askNow}
+        </Action>
+      </div>
+    </>
+  );
+}
 
 /** A skill that has not been learned yet leads to its lesson. */
 function Begin({ topic, name, empty }: { topic: Topic; name: string; empty: boolean }) {

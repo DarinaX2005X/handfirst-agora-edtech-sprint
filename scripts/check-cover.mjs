@@ -1,0 +1,165 @@
+/**
+ * Proves that nothing lies over a picture that does not belong there: in every step of every lesson, with every
+ * answer opened, at the top and at the end of the page, in both languages and at five sizes; on the landing page
+ * at every height; and that a jump during the opening ends the opening.
+ *
+ * Chrome with a window cuts a live picture at the top when something opaque covers its lower edge. A browser
+ * without a window never shows that, so this looks for the cure (a filter around the picture), not for the fault.
+ *
+ *   npm run check:cover -- [address] [lessons|pages|opening]
+ */
+import { chromium } from "playwright-core";
+
+const base = process.argv[2] ?? "http://localhost:3100";
+const only = process.argv[3];
+const SIZES = [[1536, 730], [1536, 760], [1280, 720], [1024, 640], [390, 844]];
+const LESSONS = ["cardiac-arrest", "defibrillator", "child-compressions", "baby-compressions", "bleeding", "back-blows", "abdominal-thrusts", "choking-baby", "onto-the-side"];
+const faults = [];
+const expect = (good, what) => {
+  if (!good) faults.push(what);
+  if (!good) console.log(`FAIL ${what}`);
+};
+const browser = await chromium.launch({ args: ["--mute-audio", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const open = (page) => page.waitForFunction(() => !document.querySelector("[data-stage]"), null, { timeout: 90000 }).then(() => page.waitForTimeout(400));
+
+/** Looks at 60 points of the live picture and names what lies over it. */
+const look = (page, lesson) =>
+  page.evaluate((inLesson) => {
+    const wrong = [];
+    const live = [...document.querySelectorAll("div[aria-hidden] > canvas")].find((c) => c.parentElement.style.position === "absolute");
+    if (!live) return wrong;
+    const holder = live.parentElement;
+    const still = holder.previousElementSibling;
+    if (getComputedStyle(holder).filter === "none") wrong.push("the live picture has lost its cure");
+    const a = holder.getBoundingClientRect();
+    const b = still.getBoundingClientRect();
+    if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height)) > 1.5) wrong.push(`the live picture lies beside its place by ${Math.round(a.x - b.x)}, ${Math.round(a.y - b.y)}, ${Math.round(a.width - b.width)}, ${Math.round(a.height - b.height)}`);
+    if (!inLesson) return wrong;
+    const all = document.createElement("style");
+    all.textContent = "* { pointer-events: auto !important }";
+    document.head.append(all);
+    const panel = document.querySelector("main > div:not([aria-hidden])");
+    const allowed = (e) => e.closest("header, nav") || panel?.contains(e);
+    for (let i = 0; i < 10; i++)
+      for (let k = 0; k < 6; k++) {
+        const x = a.x + ((i + 0.5) / 10) * a.width;
+        const y = a.y + ((k + 0.5) / 6) * a.height;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        for (const e of document.elementsFromPoint(x, y)) {
+          if (e === live || e === holder) break;
+          if (allowed(e)) {
+            // The words may lie beside the picture and the bar across its edge, and what they cover is not looked at.
+            if (getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)") break;
+            continue;
+          }
+          const style = getComputedStyle(e);
+          if (style.visibility === "hidden" || +style.opacity === 0) continue;
+          if (style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.backgroundImage !== "none" || /^(IMG|CANVAS|VIDEO)$/.test(e.tagName)) {
+            wrong.push(`${e.tagName.toLowerCase()}.${e.className} lies over the picture`);
+            break;
+          }
+        }
+      }
+    all.remove();
+    return [...new Set(wrong)];
+  }, lesson);
+
+async function sizes(page, where, lesson) {
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(320);
+    for (const at of ["top", "end", "top"]) {
+      await page.evaluate((end) => scrollTo({ top: end ? 1e6 : 0, behavior: "instant" }), at === "end");
+      await page.waitForTimeout(170);
+      for (const w of await look(page, lesson)) expect(false, `${where} at ${width}x${height}, ${at} of the page: ${w}`);
+    }
+  }
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await page.waitForTimeout(250);
+}
+
+async function lessons(lang) {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => expect(false, `${lang}: ${e.message.slice(0, 140)}`));
+  for (const slug of LESSONS) {
+    await page.goto(`${base}${lang === "vi" ? "/vi" : ""}/lessons/${slug}`);
+    await open(page);
+    const steps = page.locator("main ~ nav li button");
+    const n = (await steps.count()) - 1;
+    for (let i = 0; i < n; i++) {
+      await steps.nth(i).click();
+      await page.waitForTimeout(350);
+      // Every answer is opened once, the wrong ones as well, so that the page becomes as long as it can.
+      const buttons = page.locator("main > div button");
+      for (let k = 0; k < Math.min(12, await buttons.count()); k++) {
+        await buttons.nth(k).click({ timeout: 800, noWaitAfter: true }).catch(() => undefined);
+        await page.waitForTimeout(90);
+      }
+      await sizes(page, `${lang} ${slug}, step ${i + 1}`, true);
+    }
+    console.log(`     ${lang} ${slug}: ${n} steps`);
+  }
+  await context.close();
+}
+
+async function pages(lang) {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => expect(false, `${lang}: ${e.message.slice(0, 140)}`));
+  for (const path of ["", "/call", "/progress"])
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${base}${lang === "vi" ? "/vi" : ""}${path}` || base);
+      await open(page);
+      const end = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < end; y += Math.round(height * 0.6)) {
+        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
+        await page.waitForTimeout(260);
+        for (const w of await look(page, false)) expect(false, `${lang} ${path || "/"} at ${width}x${height}, ${y} px down: ${w}`);
+      }
+    }
+  console.log(`     ${lang}: landing page, call and progress at every height`);
+  await context.close();
+}
+
+/** Somebody who already goes somewhere while the ground still falls must not find the name lying over the page. */
+async function opening() {
+  const ways = {
+    "a press on the menu": (p) => p.locator('header a[href$="#skills"]').first().click({ force: true, noWaitAfter: true }),
+    "the keyboard": (p) => p.keyboard.press("PageDown"),
+    "the wheel": (p) => p.mouse.wheel(0, 500),
+    "another address": (p) => p.evaluate(() => void (location.hash = "#skills")),
+  };
+  for (const [name, go] of Object.entries(ways)) {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
+    const page = await context.newPage();
+    await page.goto(base);
+    await page.waitForSelector('[data-stage="falling"]', { timeout: 90000 });
+    await page.waitForTimeout(150);
+    await go(page);
+    await page.waitForTimeout(450);
+    const left = await page.locator("[data-stage]").count();
+    expect(!left, `after ${name} during the opening it is gone`);
+    console.log(`     opening: ${name}, ${left ? "still there" : "gone within half a second"}`);
+    await context.close();
+  }
+  const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/#skills`);
+  await open(page);
+  expect(await page.evaluate(() => Math.abs(document.getElementById("skills").getBoundingClientRect().top) < 140), "an address with #skills opens at the skills");
+  // Out of the game and at once on: something may announce itself again while the ground falls.
+  await page.goto(`${base}/game`);
+  await page.waitForTimeout(1500);
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector("[data-stage]"), null, { timeout: 30000 }).catch(() => expect(false, "after the way back from the game the opening ends"));
+  await context.close();
+}
+
+if (!only || only === "opening") await opening();
+if (!only || only === "pages") await Promise.all([pages("en"), pages("vi")]);
+if (!only || only === "lessons") await Promise.all([lessons("en"), lessons("vi")]);
+await browser.close();
+console.log(faults.length ? `Failed: ${faults.length} places` : "Nothing lies over a picture that does not belong there.");
+process.exit(faults.length ? 1 : 0);

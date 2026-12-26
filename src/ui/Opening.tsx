@@ -1,12 +1,14 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { onArrival, type Progress } from "@/stage/arrival";
 import { useWords } from "@/words";
 import styles from "./Opening.module.css";
 
 /** How long the way from this screen into the page takes; the same as in the styles. */
 const FALL = 1150;
+/** Somebody who already wants to go somewhere does not wait for that: it fades within this time. */
+const QUICK = 160;
 
 /**
  * The first moments of every page: a screen of its own while everything the page can show is made
@@ -20,7 +22,7 @@ export function Opening({ home }: { home?: boolean }) {
   const words = useWords();
   const t = words.loading;
   const [progress, setProgress] = useState<Progress>({ part: 0, name: null, open: false });
-  const [stage, setStage] = useState<"loading" | "falling" | "gone">("loading");
+  const [stage, setStage] = useState<"loading" | "falling" | "quick" | "gone">("loading");
   const [plain, setPlain] = useState(!home);
   useEffect(() => {
     // The sections below announce themselves in the same moment, so the first look comes just after it.
@@ -31,10 +33,10 @@ export function Opening({ home }: { home?: boolean }) {
       off?.();
     };
   }, []);
-  // The page opens once. Whatever is prepared later must not cover it again.
-  const over = useRef(false);
+  // The page opens once and in one direction. What is prepared later must neither cover it again nor hold this up.
+  const loading = stage === "loading";
   useEffect(() => {
-    if (!progress.open || over.current) return;
+    if (!progress.open || !loading) return;
     // Not every part behind a # is the name of a section, so it is looked up as a name and never as a selector.
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     // One more moment, so that the last words of the progress are seen to be complete.
@@ -43,15 +45,24 @@ export function Opening({ home }: { home?: boolean }) {
       setPlain(!home || scrollY > 40);
       setStage("falling");
     }, 180);
-    const end = setTimeout(() => {
-      over.current = true;
-      setStage("gone");
-    }, 180 + FALL);
+    return () => clearTimeout(fall);
+  }, [progress.open, home, loading]);
+  useEffect(() => {
+    if (stage !== "falling" && stage !== "quick") return;
+    const end = setTimeout(() => setStage("gone"), stage === "quick" ? QUICK : FALL);
+    // A press, a key, the wheel, an address with a # or the way back: from here on the page belongs to the visitor.
+    const from = scrollY;
+    const go = () => setStage("quick");
+    const moved = () => Math.abs(scrollY - from) > 8 && go();
+    const signs = ["pointerdown", "keydown", "wheel", "touchmove", "hashchange", "popstate"] as const;
+    for (const s of signs) addEventListener(s, go, { capture: true, passive: true });
+    addEventListener("scroll", moved, { passive: true });
     return () => {
-      clearTimeout(fall);
       clearTimeout(end);
+      for (const s of signs) removeEventListener(s, go, { capture: true });
+      removeEventListener("scroll", moved);
     };
-  }, [progress.open, home]);
+  }, [stage]);
   if (stage === "gone") return null;
   const name = progress.name && progress.name in t ? t[progress.name as keyof typeof t] : null;
   return (
