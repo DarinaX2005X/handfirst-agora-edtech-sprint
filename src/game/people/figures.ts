@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BONES } from "@/stage/bones";
+import { unfold } from "@/stage/figure";
 import { FIGURES, type FigureName } from "./names";
 
 export { FIGURES, type FigureName };
@@ -21,18 +22,16 @@ export async function loadFigure(name: FigureName): Promise<Figure> {
   const length = new DataView(buffer).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length))) as { joints: number[][]; levels: Level[] };
   let at = 4 + length;
-  const take = <T>(make: new (b: ArrayBuffer, o: number, n: number) => T, n: number, bytes: number) => {
-    const a = new make(buffer, at, n);
-    at += Math.ceil((n * bytes) / 4) * 4;
-    return a;
-  };
   const levels = head.levels.map((l) => {
+    // Written by scripts/game/pack.ts, one fineness behind the other.
+    const { packed, normals, bones, weights, index, length: bytes } = unfold(buffer, at, l);
+    at += bytes;
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(take(Uint16Array, l.count * 4, 2), 4, true));
-    geometry.setAttribute("normal", new THREE.BufferAttribute(take(Int8Array, l.count * 4, 1), 4, true));
-    geometry.setAttribute("skinIndex", new THREE.BufferAttribute(take(Uint8Array, l.count * 4, 1), 4));
-    geometry.setAttribute("skinWeight", new THREE.BufferAttribute(take(Uint8Array, l.count * 4, 1), 4, true));
-    geometry.setIndex(new THREE.BufferAttribute(take(Uint16Array, l.index, 2), 1));
+    geometry.setAttribute("position", new THREE.BufferAttribute(packed, 4, true));
+    geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 4, true));
+    geometry.setAttribute("skinIndex", new THREE.BufferAttribute(bones, 4));
+    geometry.setAttribute("skinWeight", new THREE.BufferAttribute(weights, 4, true));
+    geometry.setIndex(new THREE.BufferAttribute(index, 1));
     return { geometry, min: new THREE.Vector3(...l.min), size: l.size, count: l.index / 3 };
   });
   const rest = new Float32Array(BONES.length * 3);

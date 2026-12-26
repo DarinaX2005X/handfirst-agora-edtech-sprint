@@ -12,8 +12,8 @@ export const generateMetadata = about("/game", UI.title, {
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang === "vi" ? "vi" : "en";
-  // The people are large and always needed. They set out together with the page, and not only after its scripts.
-  for (const name of FIGURES) preload(`/game/people/${name}.bin`, { as: "fetch", crossOrigin: "anonymous" });
-  preload(packUrl("game-street", lang), { as: "fetch", crossOrigin: "anonymous" });
+  // The people are large and always needed. They set out together with the page, but let its scripts pass first.
+  for (const name of FIGURES) preload(`/game/people/${name}.bin`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+  preload(packUrl("game-street", lang), { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
   return <Game />;
 }
