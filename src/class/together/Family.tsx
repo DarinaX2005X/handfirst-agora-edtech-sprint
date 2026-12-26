@@ -44,13 +44,13 @@ export function FamilyWall({ view }: { view: MyView }) {
     <div className={styles.wall}>
       <div>
         <h1>{view.name}</h1>
+        <p>{t.togetherLine}</p>
         <div className={styles.go}>
           <ActionLink href="/together/round">{t.together}</ActionLink>
           <ActionLink href={LESSON} tone="paper">
             {t.alone}
           </ActionLink>
         </div>
-        <p>{t.togetherLine}</p>
       </div>
       <div className={styles.invite}>
         <div>
@@ -154,10 +154,10 @@ export function Family({ view, token, onChange, onLeave }: Props) {
       />
       <Extras view={view} token={token} onLeave={onLeave} />
       <section className={styles.renew}>
-        <p>{t.renewLine}</p>
         <Action small tone="paper" disabled={busy} onClick={() => change({ renew: true })}>
           {t.renew}
         </Action>
+        <p>{t.renewLine}</p>
       </section>
     </>
   );

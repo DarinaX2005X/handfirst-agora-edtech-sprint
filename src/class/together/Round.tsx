@@ -276,7 +276,6 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
         <div className={styles.order} aria-live="assertive">
           <h1 key={order?.title ?? "story"}>{story ? t.story.title : order!.title}</h1>
           <p>{story ? t.story.line(pusher) : order!.line}</p>
-          {story && <blockquote>{t.story.say(pusher, caller, now.jobs[now.next] === "call" && people.length === 2 ? caller : fetcher)}</blockquote>}
         </div>
         <div className={styles.tasks}>
           {now.buttons.map((b) =>
@@ -287,6 +286,13 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
                 <p>{now.question === 0 ? t.now.place(name(b.by)) : t.now.say(name(b.by))}</p>
                 <Action wide onClick={() => press("said")}>
                   {t.buttons.said}
+                </Action>
+              </div>
+            ) : b.cue === "begin" ? (
+              <div key="begin" className={styles.task}>
+                <blockquote>{t.story.say(pusher, caller, people.length === 2 ? caller : fetcher)}</blockquote>
+                <Action size="large" wide onClick={() => press("begin")}>
+                  {t.buttons.begin}
                 </Action>
               </div>
             ) : (

@@ -179,8 +179,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
+  gap: 14px 28px;
   padding: 0 var(--edge) 72px;
   background: var(--wall-deep);
 }
@@ -204,5 +203,15 @@
   .who span {
     flex: 1 1 140px;
     min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qr {
+    width: 168px;
   }
 }

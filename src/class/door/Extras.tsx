@@ -24,6 +24,7 @@ export function Extras({ view, token, onLeave }: { view: MyView; token: string; 
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<Refusal | null>(null);
   const here = useSyncExternalStore(never, () => true, () => false);
+  const out = view.kind === "family" ? t.leaveGroup : t.leave;
   const save = () => {
     const page = origin + homeOf(lang, view);
     const file = URL.createObjectURL(new Blob([calendar(t.calendarTitle, t.calendarText, page, Date.now())], { type: "text/calendar" }));
@@ -61,7 +62,7 @@ export function Extras({ view, token, onLeave }: { view: MyView; token: string; 
         </Action>
       </div>
       <div>
-        <h2>{t.leave}</h2>
+        <h2>{out}</h2>
         <p role={why ? "alert" : undefined}>{why ? `${words.refused[why].title}. ${words.refused[why].line}` : sure ? t.leaveSure : t.leaveLine}</p>
         <div className={styles.outs}>
           {sure ? (
@@ -75,7 +76,7 @@ export function Extras({ view, token, onLeave }: { view: MyView; token: string; 
             </>
           ) : (
             <Action small tone="paper" onClick={() => setSure(true)}>
-              {t.leave}
+              {out}
             </Action>
           )}
         </div>
