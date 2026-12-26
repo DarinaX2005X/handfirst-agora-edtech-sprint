@@ -1,3 +1,4 @@
+import { whenItStands } from "@/lib/stands";
 import { loadPack, voice as sharedVoice, type Voice } from "@/voice";
 import { createCall, type Call, type CallOptions, type Way } from "./call";
 import { createHearing, notice, type Hearing, type HearingFailure, type HearingOptions, type HearingState } from "./hearing";
@@ -119,10 +120,13 @@ class OneTalk implements Talk {
 
   /** The first sentence has to be there when somebody presses the button, and the others soon after. */
   warm() {
-    void this.voice.ready([voiceKey("hello", this.call.lang, "n")], this.call.lang).then(() => {
-      // A call of the learner's own can go anywhere: that is much, and it waits until the call begins.
-      if (this.pack && this.pack !== "call-free") void loadPack(this.pack, this.call.lang);
-    });
+    // The page itself comes first. Whoever presses earlier gets everything at once from start().
+    void whenItStands()
+      .then(() => this.voice.ready([voiceKey("hello", this.call.lang, "n")], this.call.lang))
+      .then(() => {
+        // A call of the learner's own can go anywhere: that is much, and it waits until the call begins.
+        if (this.pack && this.pack !== "call-free") void loadPack(this.pack, this.call.lang);
+      });
   }
 
   start() {
