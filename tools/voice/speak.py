@@ -152,8 +152,14 @@ def save(a, sr, v, pace, file):
 
 
 def ffmpeg(*what):
-    # Files instead of pipes: two pipes at the same time can wait for each other for ever on Windows.
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=120)
+    # Files instead of pipes: two pipes at the same time can wait for each other for ever on Windows. And now
+    # and then the filter for the pace itself never comes back: then it simply gets another go.
+    for again in range(4):
+        try:
+            return subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            if again == 3:
+                raise
 
 
 def heard_samples(file):
