@@ -62,6 +62,6 @@ export const CALL: Check[] = [
       { text: text("I go to the street myself and wait", "Tôi tự ra đường đứng chờ"), right: false, say: said("You stay with the patient. Send somebody else.", "Bạn ở lại với người bệnh. Nhờ người khác đi.", "nhs-call", "rcuk-bls") },
       { text: text("The neighbour waits at the entrance and leads them in", "Nhờ chú hàng xóm ra đầu hẻm đón và dẫn vào"), right: true, say: said("Yes. Tell the operator too where he stands.", "Đúng. Nói cho điều phối viên biết chú đứng chỗ nào luôn.", "nguyen-tri-phuong-115") },
     ],
-    then: { story: text("The operator asks where the car can stop.", "Điều phối viên hỏi xe dừng chỗ nào được."), do: aloud("Describe aloud the way from the street to your own door.", "Tả lớn tiếng đường đi từ ngoài đường vào tới cửa nhà bạn.") },
+    then: { story: text("The operator asks where the car can stop.", "Điều phối viên hỏi xe dừng chỗ nào được."), do: aloud("Describe aloud the way from the street to your own door.", "Tả thật to đường đi từ ngoài đường vào tới cửa nhà bạn.") },
   },
 ];

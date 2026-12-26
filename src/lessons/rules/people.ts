@@ -97,7 +97,7 @@ export const PROFESSIONALS: readonly Professional[] = [
 export const PLAYER_GOES_ON: readonly { act: ActId; say: Said }[] = [
   { act: "compress", say: said("You go on pushing until somebody else's hands are in place.", "Bạn cứ ép tới khi tay người khác đặt vào thay.", "skds-street", "rcuk-bls") },
   { act: "swap", say: said("You take turns on the chest every one to two minutes.", "Thay phiên ép tim, cứ một tới hai phút một lần.", "sja-cpr") },
-  { act: "call-ambulance", say: said("You keep the line to the operator open and repeat aloud what he says.", "Bạn giữ máy với điều phối viên và nhắc lại lớn tiếng lời họ dặn.", "skds-street") },
+  { act: "call-ambulance", say: said("You keep the line to the operator open and repeat aloud what he says.", "Bạn giữ máy với điều phối viên và nhắc lại thật to lời họ dặn.", "skds-street") },
   { act: "press-wound", say: said("You go on pressing while the other looks for further injuries.", "Bạn vẫn đè vết thương trong lúc người kia coi còn bị thương chỗ nào không.", "brc-bleeding") },
   { act: "send-someone-to-meet-ambulance", say: said("You send somebody to the entrance of the alley.", "Bạn cho người ra đầu hẻm đón xe.", "nguyen-tri-phuong-115") },
 ];
