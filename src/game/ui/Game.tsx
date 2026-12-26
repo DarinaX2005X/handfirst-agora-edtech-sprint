@@ -97,8 +97,8 @@ export function Game() {
   );
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) Object.assign(window, { run });
-  }, [run]);
+    if (process.env.NODE_ENV !== "production" || location.search.includes("measure")) Object.assign(window, { run, stage });
+  }, [run, stage]);
 
   // The loop: one step of the run, one picture, and everything that hangs in the world follows.
   useEffect(() => {
@@ -110,8 +110,11 @@ export function Game() {
     const home = canvas.parentElement;
     const style = canvas.style.cssText;
     box.append(canvas);
-    const pace = new Pace();
+    const pace = new Pace(drawnByProcessor(stage));
     let last = performance.now(), request = 0, asked = true, told = false;
+    // Out of sight no pictures are drawn, and coming back is not slowness.
+    const back = () => void (last = performance.now());
+    document.addEventListener("visibilitychange", back);
     let w = 0, h = 0;
     const size = () => {
       asked = false;
@@ -120,6 +123,7 @@ export function Game() {
       const most = location.search.includes("fine") ? 4_000_000 : BUDGET * pace.share;
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(most / (w * h)));
       stage.picture.size(w * ratio, h * ratio);
+      stage.light = pace.light;
       stage.wide = w / h > 1.1;
       stage.fingers = matchMedia("(pointer: coarse)").matches;
       canvas.style.cssText = `position:absolute;left:0;top:0;max-width:none;width:${(studio.size.w * w) / stage.picture.width}px;height:${(studio.size.h * h) / stage.picture.height}px`;
@@ -151,10 +155,7 @@ export function Game() {
         }
       hang(stage, hung.current, w, h);
       if (r) listen(stage, dt);
-      if (pace.step(gap, now)) {
-        asked = true;
-        stage.light = pace.light;
-      }
+      if (pace.step(gap, now)) asked = true;
       if (pace.strained && !told) {
         told = true;
         setStrained(true);
@@ -164,6 +165,7 @@ export function Game() {
     return () => {
       cancelAnimationFrame(request);
       shape.disconnect();
+      document.removeEventListener("visibilitychange", back);
       canvas.style.cssText = style;
       if (home) home.append(canvas);
       else canvas.remove();
@@ -356,7 +358,7 @@ export function Game() {
         </div>
       )}
       {strained && (
-        <div className={styles.strained} role="status">
+        <div className={styles.strained} data-entrance={!run} role="status">
           <p>{text(UI.strained)}</p>
           <button type="button" onClick={() => setStrained(false)}>{text(UI.goOn)}</button>
         </div>
@@ -374,6 +376,14 @@ export function Game() {
 }
 
 /** Everything one hears can be switched off, at any moment. */
+/** Whether the browser has to draw without the graphics card, as Chrome does when it cannot reach one. */
+function drawnByProcessor(stage: Theatre): boolean {
+  const gl = stage.picture.renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 function Sound() {
   const text = useText();
   const [off, setOff] = useState(isMuted());

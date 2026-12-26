@@ -121,6 +121,7 @@ export class Actor {
 
   /** Forgets everything and does this instead. */
   order(...tasks: Task[]) {
+    this.turnBack = null;
     this.way.length = 0;
     this.task = null;
     this.tasks = tasks;
@@ -151,7 +152,20 @@ export class Actor {
     this.enter({ x: this.root.x + (c * x + d * z) * this.root.size, z: this.root.z + (c * z - d * x) * this.root.size, yaw: this.root.yaw }, move, fade);
   }
 
+  /** A step or two to the side in the middle of whatever one does, and then turned to the same thing again. */
+  stepAside(ways: Ways, x: number, z: number, facing: readonly [number, number]) {
+    this.walkTo(ways, x, z, 1.7);
+    this.turnBack = facing;
+  }
+  private turnBack: readonly [number, number] | null = null;
+
+  /** On the own feet, and not sitting, crouching or lying. */
+  get upright() {
+    return this.pose[1] > 0.74;
+  }
+
   walkTo(ways: Ways, x: number, z: number, speed = 1.25) {
+    this.turnBack = null;
     this.way = ways.path(this.root.x, this.root.z, x, z);
     this.wish = speed;
     this.stuck = 0;
@@ -235,7 +249,11 @@ export class Actor {
         this.root.x = nx;
         this.root.z = nz;
       }
-    } else this.speed = Math.max(0, this.speed - dt * 5);
+    } else {
+      this.speed = Math.max(0, this.speed - dt * 5);
+      const to = this.turnBack;
+      if (to && this.turnTo(Math.atan2(to[0] - this.root.x, to[1] - this.root.z), dt)) this.turnBack = null;
+    }
     const going = this.speed > 0.08;
     const size = this.root.size;
     if (going) {
@@ -334,7 +352,7 @@ export class Actor {
     const d = Math.hypot(dx, dz);
     // Whoever stands well behind the eyes is not drawn.
     if (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12) {
-      crowd.show(this.row, this.figure, light > 1 ? (d < 3.4 ? 1 : 2) : d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
+      crowd.show(this.row, this.figure, light > 1 ? (d < 3.4 && light < 3 ? 1 : 2) : d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
       if (d < 12 && !light) crowd.show(this.row, this.figure, 2, LAYER.mirror);
     }
     if (Math.hypot(this.root.x - centre.x, this.root.z - centre.z) < 7.2) crowd.show(this.row, this.figure, d < 3.4 && light < 2 ? 1 : 2, LAYER.shadow);

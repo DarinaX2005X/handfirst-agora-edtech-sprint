@@ -279,8 +279,10 @@ await check("the page is left and comes back", async (page) => {
   return off;
 });
 
-await browser.close();
+// A browser that does not want to close must not hold up whoever waits for the result.
+await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 8000))]);
 if (failed.length) {
   console.log(`\n${failed.length} failed: ${failed.join("; ")}`);
   process.exitCode = 1;
 } else console.log("\nThe microphone is closed after every way out.");
+process.exit();

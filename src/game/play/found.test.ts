@@ -49,23 +49,30 @@ const players: Record<string, Player> = {
   },
 };
 
-/** Whether his body is in the picture, near enough to be recognised, with no house between. */
-function sees(r: Run) {
-  const s = r.stage, cam = s.eyes.camera;
+/** How much of him is in the picture, near enough to be recognised, with no house and nobody in front of it: 0 to 1. */
+function shown(r: Run) {
+  const s = r.stage, cam = s.eyes.camera, from = cam.position, { x, z, yaw } = r.him.root;
   cam.updateMatrixWorld();
   cam.updateProjectionMatrix();
-  const p = new THREE.Vector3(r.him.root.x, 1.35, r.him.root.z);
-  if (r.phase === "down" && r.him.chest[1] < 0.6) p.set(r.him.chest[0], 0.3, r.him.chest[2]);
-  const from = cam.position, d = p.distanceTo(from);
-  const n = p.clone().project(cam);
-  if (n.z > 1 || Math.abs(n.x) > 0.92 || Math.abs(n.y) > 0.95 || d > 22) return false;
-  for (let i = 1; i < 40; i++) {
-    const x = from.x + ((p.x - from.x) * i) / 40, z = from.z + ((p.z - from.z) * i) / 40;
-    // Only houses hide somebody; tables and carts do not.
-    if (z < 0 && s.place.solid.some((q) => q.x1 - q.x0 > 3 && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1)) return false;
+  const lies = r.him.pose[1] < 0.5 || r.him.chest[1] < 0.6;
+  let points = 0;
+  for (let k = 0; k < 6; k++) {
+    // From head to foot, whether he stands or lies.
+    const d = (k - 2.5) * 0.3;
+    const p = lies ? new THREE.Vector3(x + Math.sin(yaw) * d, 0.22, z + Math.cos(yaw) * d) : new THREE.Vector3(x, 0.25 + k * 0.27, z);
+    const n = p.clone().project(cam);
+    if (n.z > 1 || Math.abs(n.x) > 0.94 || Math.abs(n.y) > 0.96 || p.distanceTo(from) > 22) continue;
+    let open = true;
+    for (let i = 1; i < 60 && open; i++) {
+      const t = i / 60, px = from.x + (p.x - from.x) * t, py = from.y + (p.y - from.y) * t, pz = from.z + (p.z - from.z) * t;
+      if (pz < 0 && s.place.solid.some((q) => q.x1 - q.x0 > 3 && px > q.x0 && px < q.x1 && pz > q.z0 && pz < q.z1)) open = false;
+      for (const a of s.actors.values()) if (a !== r.him && a.visible && py < (a.upright ? 1.7 : a.pose[1] + 0.75) * a.root.size && Math.hypot(px - a.root.x, pz - a.root.z) < 0.2) open = false;
+    }
+    if (open) points++;
   }
-  return true;
+  return points / 6;
 }
+const sees = (r: Run) => shown(r) >= 0.5;
 
 function meet(r: Run, player: Player) {
   let began = -1, seen = -1, held = 0;
@@ -77,11 +84,18 @@ function meet(r: Run, player: Player) {
     // A glimpse is not enough.
     if (held > 0.5) seen = t - 0.5;
   }
+  // And he stays in sight: how much of the next seconds one could see what happens there, whenever one looked that way.
+  let clear = 0;
+  for (let i = 0; i < 6 / STEP; i++) {
+    player(r, 1e6 + i * STEP);
+    r.update(STEP);
+    if (sees(r)) clear += STEP / 6;
+  }
   if (seen < 0) {
     const p = r.stage.eyes.camera.position, h = r.him.root;
     console.info("not seen: the player stands at", p.x.toFixed(1), p.z.toFixed(1), "he at", h.x.toFixed(1), h.z.toFixed(1), r.phase);
   }
-  return { began, seen };
+  return { began, seen, clear };
 }
 
 const levels = { easy: (s: Theatre) => new Arrest(s, "easy"), medium: (s: Theatre) => new Choking(s, "medium"), hard: (s: Theatre) => new Accident(s, "hard") };
@@ -96,11 +110,11 @@ for (const place of [saigon, lisbon])
     for (const [level, make] of Object.entries(levels))
       for (const [name, player] of Object.entries(players))
         it(`${level}: somebody who ${name}`, () => {
-          const { began, seen } = meet(make(stage), player);
-          console.info(`${place.id.padEnd(8)}${level.padEnd(7)}${name.padEnd(42)}begins ${began.toFixed(1).padStart(5)}  seen ${seen.toFixed(1).padStart(5)}`);
+          const { began, seen, clear } = meet(make(stage), player);
+          console.info(`${place.id.padEnd(8)}${level.padEnd(7)}${name.padEnd(42)}begins ${began.toFixed(1).padStart(5)}  seen ${seen.toFixed(1).padStart(5)}  in sight afterwards ${Math.round(clear * 100)} %`);
           expect(seen, "never seen").toBeGreaterThan(0);
           expect(seen).toBeLessThan(SOON);
-        }, 30000);
+        }, 120000);
   });
 
 describe("the time of the game is the time of the player", () => {
@@ -120,7 +134,7 @@ describe("the time of the game is the time of the player", () => {
       console.info(`${pictures} pictures a second: it happens after ${real.toFixed(1)} s`);
       expect(real).toBeGreaterThan(5);
       expect(real).toBeLessThan(9);
-    }, 30000);
+    }, 120000);
   it("a tab that was hidden for a minute does not jump ahead", () => {
     const r = new Arrest(stage, "easy");
     r.advance(1 / 60);

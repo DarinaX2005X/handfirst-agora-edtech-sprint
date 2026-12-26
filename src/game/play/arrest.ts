@@ -67,7 +67,7 @@ export class Arrest extends Run {
   private fall() {
     const s = this.stage, him = this.him;
     this.phase = "down";
-    this.begun = true;
+    this.begun = this.goesDown = true;
     this.fallAt = this.shockAt = this.now;
     this.body.begin({ heart: true });
     him.order();
@@ -136,7 +136,8 @@ export class Arrest extends Run {
     const take = (a: Actor): [number, number] => {
       let best = 0, far = Infinity;
       free.forEach(([fx, fz], i) => {
-        const d = dist(a, fx, fz);
+        // Nobody takes the place between the player and him.
+        const d = dist(a, fx, fz) + (this.offView(fx, fz) < 0.7 ? 6 : 0);
         if (d < far) {
           far = d;
           best = i;

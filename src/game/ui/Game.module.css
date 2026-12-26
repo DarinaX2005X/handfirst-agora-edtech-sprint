@@ -299,6 +299,15 @@
   transform: translateX(-50%);
 }
 
+/* At the entrance the card stands on the left, so this goes to the other side. */
+.strained[data-entrance="true"] {
+  left: auto;
+  right: var(--edge);
+  bottom: clamp(24px, 5vh, 56px);
+  width: min(420px, calc(100vw - 2 * var(--edge)));
+  transform: none;
+}
+
 .strained button {
   min-height: 44px;
   padding: 0 18px 2px;
@@ -1027,6 +1036,11 @@
 }
 
 @media (max-width: 760px) {
+  .strained[data-entrance="true"] {
+    top: 76px;
+    bottom: auto;
+  }
+
   .slab {
     min-height: 42px;
     padding: 0 13px 2px;

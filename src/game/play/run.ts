@@ -259,6 +259,7 @@ export abstract class Run {
       this.stones(dt);
     } else this.happen(dt);
     this.find(dt);
+    this.openView(dt);
     this.move(dt);
     this.pushing(dt);
     this.helper(dt);
@@ -588,6 +589,44 @@ export abstract class Run {
     else this.unseen += dt;
     if (this.unseen > 2.6) this.summon([r.x, Math.max(0.5, this.him.pose[1]), r.z], 1.6);
   }
+
+  /** How far a spot is from the line between the eyes of the player and what has happened. */
+  protected offView(x: number, z: number) {
+    const p = this.stage.eyes.camera.position, h = this.him.root;
+    const dx = h.x - p.x, dz = h.z - p.z, l = Math.max(0.01, Math.hypot(dx, dz));
+    const along = ((x - p.x) * dx + (z - p.z) * dz) / l;
+    return along < 0.3 || along > l - 1 ? Infinity : Math.abs((x - p.x) * dz - (z - p.z) * dx) / l;
+  }
+
+  /** Until the player kneels beside him nobody stands in between: whoever does takes a step to the side. */
+  private openView(dt: number) {
+    if (this.mode !== "free" && this.mode !== "going") this.reached = true;
+    this.viewed -= dt;
+    if (this.reached || this.viewed > 0) return;
+    this.viewed = 0.25;
+    const s = this.stage, p = s.eyes.camera.position, h = this.him.root;
+    const l = Math.max(0.01, Math.hypot(h.x - p.x, h.z - p.z)), nx = (h.z - p.z) / l, nz = -(h.x - p.x) / l;
+    for (const [id, a] of s.actors) {
+      if (a === this.him || a === this.kin || !a.visible || a.walking || a.root.z > 4.6 || this.errands.has(id)) continue;
+      // Over somebody who sits one can still see a man who stands, but not one who falls.
+      if (!a.upright && !this.goesDown) continue;
+      const off = this.offView(a.root.x, a.root.z);
+      if (off > 0.5) continue;
+      const side = (a.root.x - p.x) * nx + (a.root.z - p.z) * nz >= 0 ? 1 : -1;
+      for (const e of [side, -side]) {
+        const by = e * 0.95 - (e === side ? e * off : -e * off);
+        const x = a.root.x + nx * by, z = a.root.z + nz * by;
+        if (!s.ways.free(x, z)) continue;
+        if (a.upright) a.stepAside(s.ways, x, z, [h.x, h.z]);
+        else a.order({ go: [x, z], speed: 1.9 }, { face: Math.atan2(h.x - x, h.z - z) }, { move: hold("stand", 0.3), for: 900 });
+        break;
+      }
+    }
+  }
+  private reached = false;
+  /** He goes down or lies. */
+  protected goesDown = false;
+  private viewed = 0;
 
   /** Somebody or something needs the ground on which the player stands: he steps aside. */
   protected makeRoom(x: number, z: number, wide: number) {

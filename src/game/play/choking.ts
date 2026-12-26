@@ -59,8 +59,8 @@ export class Choking extends Run {
     const at = (id: string, x: number, z: number, yaw: number) => stage.actors.get(id)!.order({ go: [x, z], speed: 1.0 }, { face: yaw }, { move: hold("standOther", 0.2), for: 900 });
     at("seller", 11.4, 1.5, -1.2);
     at("nurse", -4.6, 3.6, 1.2);
-    // Father and daughter only walk past this evening.
-    for (const [id, z, wait] of [["father", 4.0, 0.2], ["daughter", 3.5, 0.6]] as const) stage.actors.get(id)!.order({ until: () => this.now > wait }, { go: [9.4, z - 1.2], speed: 1.1 }, { face: -1 }, { move: hold("stand", 0.2), for: 900 });
+    // Father and daughter only walk past this evening, and away from the tables: nobody crosses the view when it begins.
+    for (const [id, z, wait] of [["father", 4.0, 0.2], ["daughter", 3.5, 0.6]] as const) stage.actors.get(id)!.order({ until: () => this.now > wait }, { go: [-9.6, z - 0.5], speed: 1.1 }, { face: 1 }, { move: hold("stand", 0.2), for: 900 });
   }
 
   /* -------------------------------------------------------------- it begins */

@@ -305,7 +305,7 @@ export class Picture {
     // and both know from where they were seen, so nothing slips.
     this.turn++;
     const light = stage.light ?? 0;
-    if (light > 1 ? this.turn % 4 === 1 : stage.dry || this.turn % 2 || this.turn < 3) {
+    if (light > 1 ? this.turn % (light > 2 ? 12 : 4) === 1 : stage.dry || this.turn % 2 || this.turn < 3) {
       c?.start("shadow");
       this.aim(stage);
       this.sun.layers.set(LAYER.shadow);

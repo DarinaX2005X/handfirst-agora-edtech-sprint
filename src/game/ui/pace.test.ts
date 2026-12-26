@@ -31,6 +31,25 @@ describe("the pace of the game", () => {
     const { pace } = run(() => 28, 12);
     expect(pace.share).toBeGreaterThan(0.7);
   });
+  it("comes to rest within a few pictures when every one takes seconds", () => {
+    const pace = new Pace();
+    let now = 0, n = 0;
+    for (; pace.light < 3 && n < 50; n++) {
+      now += 3000;
+      pace.step(3000, now);
+    }
+    expect(n).toBeLessThan(4);
+  });
+  it("does not lose size over a single long pause", () => {
+    const { pace, now } = run(() => 9, 10);
+    pace.step(4000, now + 4000);
+    expect(run(() => 9, 5, pace, now + 4000).pace.share).toBe(1);
+  });
+  it("starts small and says why without a graphics card", () => {
+    const pace = new Pace(true);
+    expect(pace.light).toBe(3);
+    expect(pace.strained).toBe(true);
+  });
   it("grows again when the machine has time again", () => {
     const { pace, now } = run((share) => 4 + 60 * share, 15);
     expect(pace.share).toBeLessThan(0.4);
