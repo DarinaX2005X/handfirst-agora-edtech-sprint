@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { hasForms, inForm, LINES, voiceKey, type Form, type Line, type LineId, type MoodId, type SpeakerId } from "@/call/lines";
 import type { Lang } from "@/call/types";
-import { A, C, fill, W } from "@/game/play/words";
+import { A, C, CALL, fill, W } from "@/game/play/words";
 import { abdominalThrusts } from "@/lessons/abdominal-thrusts";
 import { babyChoking } from "@/lessons/baby-choking";
 import { babyCompressions } from "@/lessons/baby-compressions";
@@ -116,6 +116,9 @@ for (const [name, words] of [["street", W], ["table", C], ["road", A]] as const)
     for (const lang of ["en", "vi"] as const) out.push({ key: `game/${name}/${id}`, lang, text: said(text)[lang], shown: text[lang], who: g[1], mood: g[2] });
   }
 }
+
+both("game/call/lost", CALL.lost, "dispatcher", "firm");
+both("game/call/wrongNumber", CALL.wrongNumber, "dispatcher", "calm");
 
 const file = process.argv[2];
 const seen = new Set<string>();

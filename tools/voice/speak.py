@@ -1,10 +1,11 @@
 """Turns the lines of tools/voice/lines.ts into small MP3 files and the lists that src/voice reads.
 
     npx tsx tools/voice/lines.ts lines.json
-    python tools/voice/speak.py lines.json --models <folder> [--lang vi] [--who dispatcher,man] [--minutes 4]
+    python tools/voice/speak.py lines.json --models <folder> [--lang vi] [--who dispatcher,man] [--minutes 10]
 
 Everything runs on this computer, without an account. Nothing is played. It works in portions: after
---minutes it stops and says how much is left, and the next start goes on there. It needs `pip install -r
+--minutes it stops and says how much is left, and the next start goes on there. It may be stopped at any
+time. It uses two threads at the lowest priority, so that one can work beside it. It needs `pip install -r
 tools/voice/requirements.txt`, ffmpeg, and in the folder of the models:
 
     kokoro/model.onnx, kokoro/voices/<voice>.bin   onnx-community/Kokoro-82M-v1.0-ONNX          Apache 2.0
@@ -18,8 +19,9 @@ VieNeu-TTS v3 Turbo (Apache 2.0) loads itself at the first start.
 Who speaks with which voice stands in voices.json. A line is spoken again only when its words or its voice
 have changed. Every recording is turned back into words and compared with what should be said. What the
 small recogniser doubts, the large one hears too. When both do not understand it, the line is spoken again
-with other chance, up to --tries times, and the best one stays. What was measured is kept in made.json, and
-`--report` prints it.
+with other chance, up to --tries times, and the best one stays. A line in which a "not", a "stop", a side or
+a number is not heard, or more than every eighth letter is wrong, is never published: silence is better than
+wrong advice. What was measured is kept in made.json, `--report` prints it, `--held` what is kept back.
 """
 
 import argparse
@@ -33,9 +35,11 @@ import subprocess
 import sys
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-os.environ.setdefault("OMP_NUM_THREADS", "4")
+THREADS = 2
+os.environ["OMP_NUM_THREADS"] = str(THREADS)
 import numpy as np
 import soundfile as sf
 
@@ -72,7 +76,8 @@ class Kokoro:
         if not voices.exists():
             np.savez(voices, **{f.stem: np.fromfile(f, dtype=np.float32).reshape(-1, 1, 256) for f in (models / "kokoro" / "voices").glob("*.bin")})
         o = ort.SessionOptions()
-        o.intra_op_num_threads = 4
+        o.intra_op_num_threads = THREADS
+        o.add_session_config_entry("session.intra_op.allow_spinning", "0")
         self.k = K.from_session(ort.InferenceSession(str(models / "kokoro" / "model.onnx"), o, providers=["CPUExecutionProvider"]), str(voices))
 
     def say(self, text, v, seed):
@@ -88,7 +93,7 @@ class VieNeu:
     def __init__(self, models):
         from vieneu import Vieneu
 
-        self.v = Vieneu()
+        self.v = Vieneu(threads=THREADS)
         self.refs = models / "refs"
 
     def say(self, text, v, seed):
@@ -129,7 +134,7 @@ ROOM = "highpass=f=70"
 
 
 def save(a, sr, v, pace, file):
-    """Pace, pitch, loudness, then MP3. Returns how long it is."""
+    """Pace, pitch, loudness, then MP3."""
     chain = []
     pitch = 2 ** (v.get("pitch", 0) / 12)
     if abs(pace - 1) > 0.005 or abs(pitch - 1) > 0.002:
@@ -141,8 +146,6 @@ def save(a, sr, v, pace, file):
     file.parent.mkdir(parents=True, exist_ok=True)
     out = ["-ar", "16000", "-b:a", "24k"] if v.get("phone") else ["-ar", str(RATE), "-b:a", "40k"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", ",".join(chain), "-ac", "1", *out, "-map_metadata", "-1", str(file)], input=raw, check=True)
-    x = heard_samples(file)
-    return len(x) / 16000
 
 
 def heard_samples(file):
@@ -159,7 +162,7 @@ class Ear:
     def __init__(self, folder):
         from faster_whisper import WhisperModel
 
-        self.m = WhisperModel(str(folder), device="cpu", compute_type="int8", cpu_threads=4)
+        self.m = WhisperModel(str(folder), device="cpu", compute_type="int8", cpu_threads=THREADS)
 
     def words(self, clips, lang, gap=1.0):
         out = [""] * len(clips)
@@ -187,18 +190,68 @@ NUMBERS_VI = "không một hai ba bốn năm sáu bảy tám chín mười".spli
 SAME = {"vô": "vào", "mà": "mà", "ừ": "ừ", "hả": "hả", "colour": "color", "metres": "meters", "centimetres": "centimeters", "ok": "okay"}
 
 
+TENS = "_ ten twenty thirty forty fifty sixty seventy eighty ninety".split()
+TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+
+
+def number(n, lang):
+    """120 in words, as somebody says it."""
+    if lang == "en":
+        if n < 10:
+            return [NUMBERS[n]]
+        if n < 20:
+            return [TEENS[n - 10]]
+        if n < 100:
+            return [TENS[n // 10]] + ([NUMBERS[n % 10]] if n % 10 else [])
+        return [NUMBERS[n // 100], "hundred"] + (number(n % 100, lang) if n % 100 else [])
+    if n <= 10:
+        return [NUMBERS_VI[n]]
+    if n < 20:
+        return ["mười"] + ([{5: "lăm"}.get(n % 10, NUMBERS_VI[n % 10])])
+    if n < 100:
+        return [NUMBERS_VI[n // 10], "mươi"] + ([{1: "mốt", 5: "lăm"}.get(n % 10, NUMBERS_VI[n % 10])] if n % 10 else [])
+    return [NUMBERS_VI[n // 100], "trăm"] + (number(n % 100, lang) if n % 100 else [])
+
+
+SHORT = {"dont": "do not", "doesnt": "does not", "didnt": "did not", "cant": "can not", "cannot": "can not", "isnt": "is not", "arent": "are not", "wont": "will not", "hes": "he is", "shes": "she is", "its": "it is", "im": "i am", "ill": "i will", "youre": "you are", "theyre": "they are", "thats": "that is", "whats": "what is", "lets": "let us"}
+
+
 def plain(s, lang, marks=True):
     s = unicodedata.normalize("NFC", s.lower().replace("’", "'"))
     s = re.sub(r"(\d+)", r" \1 ", re.sub(r"[^\w\s']", " ", s)).replace("'", "")
     out = []
     for w in s.split():
-        if w.isdigit() and int(w) < 11:
-            w = (NUMBERS if lang == "en" else NUMBERS_VI)[int(w)]
+        if w.isdigit() and int(w) < 1000:
+            out += number(int(w), lang)
+            continue
         w = SAME.get(w, w)
-        if not marks:
-            w = "".join(c for c in unicodedata.normalize("NFD", w) if not unicodedata.combining(c)).replace("đ", "d")
-        out.append(w)
+        out += SHORT.get(w, w).split() if lang == "en" else [w]
+    out = [w for w in out if w != "and"] if lang == "en" else out
+    if not marks:
+        out = ["".join(c for c in unicodedata.normalize("NFD", w) if not unicodedata.combining(c)).replace("đ", "d") for w in out]
     return out
+
+
+# Words that turn the meaning round. All of them have to be heard, and none that was not said.
+TURNING = {
+    "en": set("not no never stop dont nobody nothing left right before after until above below inside outside up down off on".split()) | set(NUMBERS) | set(TENS) | set(TEENS) | {"hundred", "half", "third"},
+    "vi": set("không đừng khoan chưa ngưng ngừng chớ trái phải trước sau trên dưới trong ngoài tắt bật".split()) | set(NUMBERS_VI) | {"mươi", "trăm", "lăm", "mốt", "nửa"},
+}
+# What a recogniser may write for the same sound.
+SOUNDS = {"en": {"to": "two", "too": "two", "for": "four", "won": "one", "ate": "eight", "write": "right", "know": "no"}, "vi": {"xau": "sau"}}
+
+
+def turned(want, got, lang):
+    """The turning words that are missing or too many."""
+    a, b = (collections.Counter(w for w in plain(x, lang) if w in TURNING[lang]) for x in (want, got))
+    lost, more = a - b, b - a
+    if lang == "en":
+        # "To" for "two", "for" for "four".
+        others = collections.Counter(SOUNDS["en"].get(w) for w in plain(got, lang)) - collections.Counter(SOUNDS["en"].get(w) for w in plain(want, lang))
+        lost -= others
+        others = collections.Counter(SOUNDS["en"].get(w) for w in plain(want, lang)) - collections.Counter(SOUNDS["en"].get(w) for w in plain(got, lang))
+        more -= others
+    return sorted(lost) + sorted(f"+{w}" for w in more)
 
 
 # What stands on the screen is not always what a voice can read.
@@ -286,6 +339,27 @@ def report(made, lines):
         print(f"{lang} {who:13}{len(ms):4} lines, {sum(m['ms'] for m in ms) / 1000:6.0f} s, {med('f0'):4} Hz, melody {med('range'):4}, {med('pace'):4} letters/s, not understood {bad:3}")
 
 
+def rank(key):
+    """The dispatcher and the man in the street first, then the lessons, then everybody else."""
+    if key.startswith(("call/", "game/call/", "game/street/", "shout/")):
+        return 0
+    return 1 if key.startswith(("lesson/", "practice/")) else 2
+
+
+def gentle():
+    """Whoever works at this computer goes first."""
+    if sys.platform == "win32":
+        import ctypes
+
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40)
+    else:
+        os.nice(19)
+
+
+def fine(m):
+    return m["wrong"] <= 0.12 and not m.get("turned")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("lines")
@@ -299,9 +373,12 @@ def main():
     ap.add_argument("--good", type=float, default=0.06, help="wrong letters that are still fine")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--bad", type=float, help="list what is worse than this")
+    ap.add_argument("--held", action="store_true", help="list what is kept back")
+    ap.add_argument("--even", action="store_true", help="the other language first")
     ap.add_argument("--write", action="store_true", help="only write the lists again")
     o = ap.parse_args()
     began = time.time()
+    gentle()
 
     lines = json.loads(Path(o.lines).read_text("utf8"))
     voices = json.loads((HERE / "voices.json").read_text("utf8"))
@@ -322,15 +399,20 @@ def main():
 
     if o.report:
         report(made, lines)
+    if o.held:
+        o.bad = 9
     if o.bad is not None:
         for i, x in {x["id"]: x for x in lines}.items():
             m = made.get(i)
-            if m and m["wrong"] > o.bad:
-                print(f"{m['wrong']:.2f} {i} {x['who']}/{x['mood']}, {m['tries']} tries: {x['say']}\n     heard: {m['heard']}")
+            if m and (m["wrong"] > o.bad or (o.held and not fine(m))):
+                print(f"{m['wrong']:.2f} {m.get('turned', '')} {i} {x['who']}/{x['mood']}, {m['tries']} tries: {x['say']}\n     heard: {m['heard']}")
     if o.report or o.bad is not None:
         return
     if o.write:
         return keep(made, lines, file)
+
+    for x in lines:
+        x["rank"] = rank(x["key"])
 
     def open_lines():
         todo = {}
@@ -338,34 +420,53 @@ def main():
             if (o.lang and x["lang"] != o.lang) or (o.who and x["who"] not in o.who.split(",")) or (o.mood and x["mood"] not in o.mood.split(",")):
                 continue
             m = made.get(x["id"])
-            fresh = not m or m["mark"] != x["mark"] or not (OUT / f"{x['id']}.mp3").exists()
-            if fresh or (m["wrong"] > o.good and m["tries"] < o.tries):
-                todo[x["id"]] = (0 if fresh else m["tries"], x)
-        # First everything once, then the doubtful ones again.
-        return sorted(todo.values(), key=lambda t: (t[0] > 0, t[1]["lang"], t[1]["voice"]["engine"], t[1]["who"], t[1]["mood"]))
+            fresh = not m or m["mark"] != x["mark"]
+            if fresh or ((m["wrong"] > o.good or m.get("turned")) and m["tries"] < o.tries):
+                old = todo.get(x["id"])
+                if not old or x["rank"] < old[1]["rank"]:
+                    todo[x["id"]] = (0 if fresh else m["tries"], x)
+        # What is only a little unclear can wait. What is kept back cannot.
+        again = lambda t: 0 if t[0] == 0 else 1 if not fine(made[t[1]["id"]]) else 3
+        return sorted(todo.values(), key=lambda t: (t[1]["rank"] + again(t), (t[1]["lang"] == "vi") != o.even, t[1]["voice"]["engine"], t[1]["who"], t[1]["mood"]))
 
     todo = open_lines()
     print(f"{len(todo)} to speak", flush=True)
+    for f in OUT.glob("*/*.try.mp3"):
+        f.unlink()
     if not todo:
         return keep(made, lines, file)
     lang, engine = todo[0][1]["lang"], todo[0][1]["voice"]["engine"]
     todo = [t for t in todo if t[1]["lang"] == lang and t[1]["voice"]["engine"] == engine][: o.limit]
 
-    # Speak for a little more than half of the time, then hear it all.
+    # Speak for most of the time, then hear it all. The sound is finished beside the speaking.
     mouth = ENGINES[engine](o.models)
-    takes = []
-    for t, x in todo:
-        if takes and time.time() - began > o.minutes * 60 * 0.6:
-            break
+    loaded = time.time() - began
+    share = 0.62 if lang == "vi" else 0.72
+    takes, spoken = [], 0.0
+
+    def finish(a, sr, pace, x, t):
         trial = OUT / f"{x['id']}.try.mp3"
-        try:
-            a, sr, pace = mouth.say(x["say"], x["voice"], t)
-            save(np.asarray(a), sr, x["voice"], pace, trial)
-        except Exception as e:  # noqa: BLE001  one bad take must not end a night's work
-            print("   ", x["id"], e, flush=True)
-            continue
-        s = heard_samples(trial)
-        takes.append({"x": x, "try": t, "file": trial, "s": s, "wrong": 9, "heard": ""})
+        save(a, sr, x["voice"], pace, trial)
+        return {"x": x, "try": t, "file": trial, "s": heard_samples(trial), "wrong": 9, "heard": "", "turned": ["?"] * 99}
+
+    with ThreadPoolExecutor(2) as pool:
+        jobs = []
+        for t, x in todo:
+            if jobs and time.time() - began > o.minutes * 60 * share:
+                break
+            at = time.time()
+            try:
+                a, sr, pace = mouth.say(x["say"], x["voice"], t)
+            except Exception as e:  # noqa: BLE001  one bad take must not end a night's work
+                print("   ", x["id"], e, flush=True)
+                continue
+            spoken += time.time() - at
+            jobs.append((x, pool.submit(finish, np.asarray(a), sr, pace, x, t)))
+        for x, job in jobs:
+            try:
+                takes.append(job.result())
+            except Exception as e:  # noqa: BLE001
+                print("   ", x["id"], e, flush=True)
     del mouth
     gc.collect()
     spoke = time.time() - began
@@ -382,19 +483,20 @@ def main():
             # Far too long means that it has stammered or added something.
             if seconds > 1.4 + letters * 0.17:
                 bad += 0.3
-            if bad < k["wrong"]:
-                k["wrong"], k["heard"] = round(bad, 3), heard
+            other = turned(want, heard, lang)
+            if (len(other), bad) < (len(k["turned"]), k["wrong"]):
+                k["wrong"], k["heard"], k["turned"] = round(bad, 3), heard, other
         del ear
         gc.collect()
 
     hear("pho" if lang == "vi" else "small", takes)
-    hear("turbo", [k for k in takes if k["wrong"] > o.good][: 40])
+    hear("turbo", [k for k in takes if k["wrong"] > o.good or k["turned"]])
     better = 0
     for k in takes:
         x, m = k["x"], made.get(k["x"]["id"])
         same = m and m["mark"] == x["mark"]
         target = OUT / f"{x['id']}.mp3"
-        if same and target.exists() and m["wrong"] <= k["wrong"] + 0.001:
+        if same and target.exists() and (len(m.get("turned", [])), m["wrong"]) <= (len(k["turned"]), k["wrong"] + 0.001):
             k["file"].unlink()
             m["tries"] = k["try"] + 1
             continue
@@ -402,11 +504,11 @@ def main():
         os.replace(k["file"], target)
         f0, span = pitch(k["s"])
         seconds = len(k["s"]) / 16000
-        made[x["id"]] = {"mark": x["mark"], "ms": round(seconds * 1000), "wrong": k["wrong"], "heard": k["heard"], "f0": f0, "range": span, "pace": round(len(re.sub(r"\W", "", x["say"])) / max(0.1, seconds), 1), "tries": k["try"] + 1}
-        if k["wrong"] > 0.15:
-            print(f"    {x['id']} {x['who']}/{x['mood']} wrong {k['wrong']:.2f} «{x['say']}» heard «{k['heard']}»", flush=True)
+        made[x["id"]] = {"mark": x["mark"], "ms": round(seconds * 1000), "wrong": k["wrong"], **({"turned": k["turned"]} if k["turned"] else {}), "heard": k["heard"], "f0": f0, "range": span, "pace": round(len(re.sub(r"\W", "", x["say"])) / max(0.1, seconds), 1), "tries": k["try"] + 1}
+        if not fine(made[x["id"]]):
+            print(f"    kept back: {x['id']} {x['who']}/{x['mood']} wrong {k['wrong']:.2f} {k['turned']} «{x['say']}» heard «{k['heard']}»", flush=True)
     keep(made, lines, file)
-    print(f"{lang} {engine}: {len(takes)} spoken in {spoke:.0f} s, {better} kept, heard in {time.time() - began - spoke:.0f} s, {len(open_lines())} left", flush=True)
+    print(f"{lang} {engine}: {len(takes)} spoken in {spoke:.0f} s (loading {loaded:.0f}, voice {spoken:.0f} for {sum(len(k['s']) for k in takes) / 16000:.0f} s of sound), {better} kept, heard in {time.time() - began - spoke:.0f} s, {len(open_lines())} left", flush=True)
 
 
 def keep(made, lines, file):
@@ -417,7 +519,7 @@ def keep(made, lines, file):
         (OUT / f"{i}.mp3").unlink(missing_ok=True)
     file.write_text(json.dumps(dict(sorted(made.items())), ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n", "utf8", newline="\n")
     for lang in ("en", "vi"):
-        table = {x["key"]: [x["id"].split("/")[1], made[x["id"]]["ms"]] for x in lines if x["lang"] == lang and made.get(x["id"], {}).get("mark") == x["mark"]}
+        table = {x["key"]: [x["id"].split("/")[1], made[x["id"]]["ms"]] for x in lines if x["lang"] == lang and made.get(x["id"], {}).get("mark") == x["mark"] and fine(made[x["id"]])}
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / f"{lang}.json").write_text(json.dumps(table, ensure_ascii=False, separators=(",", ":")), "utf8", newline="\n")
 
