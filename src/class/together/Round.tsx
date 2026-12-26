@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { pace } from "@/lib/pace";
 import { knock, wakeSound } from "@/lib/sound";
 import type { FailureCode } from "@/practice/types";
@@ -15,6 +15,7 @@ import { type Cue, Drill, type Now, type Outcome } from "./drill";
 import { cameraFeed, EXAMPLE_TURN, exampleFeed, type Feed, noFeed } from "./feed";
 import { orderNow } from "./orders";
 import { Over } from "./Over";
+import { apart } from "./plates";
 import styles from "./Round.module.css";
 import { Setup } from "./Setup";
 import type { TeamScene } from "./TeamScene";
@@ -29,6 +30,14 @@ type Stage =
   | { at: "story" | "run"; feed: Feed; drill: Drill }
   | { at: "over"; outcome: Outcome; measured: boolean; example: boolean };
 
+/** A name plate in the page: its size, and where it is drawn now. */
+interface Card {
+  el: HTMLElement;
+  w: number;
+  h: number;
+  at: { x: number; y: number } | null;
+}
+
 /** People in the example. The page says that they are made up. */
 const MADE_UP = ["Hoa", "Dũng", "Ngân", "Khoa"];
 const BEAT = 110;
@@ -42,7 +51,7 @@ export function Round() {
   const [people, setPeople] = useState<Mate[]>([]);
   const example = stage.at !== "setup" && (stage.at === "over" ? stage.example : stage.feed.kind === "example");
   const shown = useMemo<Mate[]>(() => (example ? MADE_UP.map((name, i) => ({ id: `example ${i}`, name })) : people), [example, people]);
-  const [cards] = useState(() => new Map<string, HTMLElement>());
+  const [cards] = useState(() => new Map<string, Card>());
   const boxed = useRef({ w: 0, h: 0 });
 
   useStage(
@@ -63,9 +72,16 @@ export function Round() {
         frame: (dt) => {
           s.tick(dt, still);
           const { w, h } = boxed.current;
-          for (const c of s.cards(w, h)) {
+          const all = s.cards(w, h).flatMap((c) => {
             const card = cards.get(c.id);
-            if (card) card.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, 0)`;
+            return card ? [{ ...c, w: card.w, h: card.h, job: card.el.dataset.job ?? "" }] : [];
+          });
+          for (const c of apart(all, { w, top: h * 0.5, bottom: h - (w < 760 ? 150 : 88) })) {
+            const card = cards.get(c.id)!;
+            // A plate glides to its new place instead of jumping there.
+            const k = still || !card.at ? 1 : 1 - Math.exp(-dt * 11);
+            card.at = { x: (card.at?.x ?? 0) + (c.x - (card.at?.x ?? 0)) * k, y: (card.at?.y ?? 0) + (c.y - (card.at?.y ?? 0)) * k };
+            card.el.style.transform = `translate(${card.at.x.toFixed(1)}px, ${card.at.y.toFixed(1)}px) translate(-50%, 0)`;
           }
         },
         fit: (w, h) => {
@@ -168,7 +184,7 @@ type LiveProps = {
   stage: Extract<Stage, { at: "story" | "run" }>;
   scene: TeamScene;
   people: Mate[];
-  cards: Map<string, HTMLElement>;
+  cards: Map<string, Card>;
   begin: () => void;
   over: (outcome: Outcome, feed: Feed) => void;
   leave: () => void;
@@ -337,17 +353,7 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
       </div>
       <ul className={styles.cards}>
         {people.map((p) => (
-          <li
-            key={p.id}
-            data-job={now.jobs[p.id]}
-            ref={(el) => {
-              if (el) cards.set(p.id, el);
-              else cards.delete(p.id);
-            }}
-          >
-            <strong>{p.name}</strong>
-            <span>{t.jobs[now.jobs[p.id] ?? "room"]}</span>
-          </li>
+          <NamePlate key={p.id} person={p} job={now.jobs[p.id] ?? "room"} cards={cards} />
         ))}
       </ul>
       <div className={styles.foot}>
@@ -368,6 +374,33 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
         </Action>
       </div>
     </div>
+  );
+}
+
+/** The name and the task of one person. The picture writes its place, so it is not drawn again for that. */
+function NamePlate({ person, job, cards }: { person: Mate; job: keyof ReturnType<typeof useTeamWords>["jobs"]; cards: Map<string, Card> }) {
+  const t = useTeamWords();
+  const ref = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const card: Card = { el, w: el.offsetWidth, h: el.offsetHeight, at: null };
+    cards.set(person.id, card);
+    // The size changes with the task. It is told, so that no picture has to ask for it.
+    const watch = new ResizeObserver(() => {
+      card.w = el.offsetWidth;
+      card.h = el.offsetHeight;
+    });
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      cards.delete(person.id);
+    };
+  }, [person.id, cards]);
+  return (
+    <li ref={ref} data-job={job}>
+      <strong>{person.name}</strong>
+      <span>{t.jobs[job]}</span>
+    </li>
   );
 }
 

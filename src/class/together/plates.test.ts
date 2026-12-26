@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { apart, type Plate } from "./plates";
+
+const plate = (id: string, job: string, x: number, y: number, w = 110, h = 52): Plate => ({ id, job, x, y, w, h });
+const covered = (all: Plate[]) =>
+  all.some((a, i) => all.slice(i + 1).some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y < b.y + b.h && b.y < a.y + a.h));
+
+describe("the plates with names", () => {
+  it("leaves plates alone that do not touch", () => {
+    const all = [plate("a", "push", 200, 500), plate("b", "next", 400, 500)];
+    expect(apart(all, { w: 1440, top: 400, bottom: 760 })).toEqual(all);
+  });
+
+  it("keeps the one who pushes in place and moves the others apart", () => {
+    const all = [plate("d", "watch", 520, 640), plate("c", "fetch", 610, 670, 150, 70), plate("a", "push", 560, 660), plate("b", "next", 580, 650)];
+    const out = apart(all, { w: 1440, top: 560, bottom: 790 });
+    expect(out.find((p) => p.id === "a")).toEqual(all[2]);
+    expect(covered(out)).toBe(false);
+  });
+
+  it("finds a place for six on a phone, and none leaves the picture", () => {
+    const jobs = ["push", "next", "fetch", "call", "watch", "door"];
+    const all = jobs.map((job, i) => plate(String(i), job, 150 + i * 22, 560 + (i % 3) * 12, 104, 46));
+    const out = apart(all, { w: 390, top: 520, bottom: 724 });
+    expect(covered(out)).toBe(false);
+    for (const p of out) {
+      expect(p.x - p.w / 2).toBeGreaterThanOrEqual(0);
+      expect(p.x + p.w / 2).toBeLessThanOrEqual(390);
+      expect(p.y + p.h).toBeLessThanOrEqual(724);
+    }
+  });
+
+  it("shows somebody who has left the room at the edge", () => {
+    expect(apart([plate("a", "fetch", 1700, 500)], { w: 1440, top: 400, bottom: 760 })[0].x).toBe(1440 - 55 - 8);
+  });
+});
