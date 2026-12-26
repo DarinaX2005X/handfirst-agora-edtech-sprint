@@ -56,8 +56,18 @@
   background: var(--wall-deep);
 }
 
+/* Three equal parts, also where the words of a language are longer than a third: then they take two lines. */
 .look > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
+}
+
+.look button {
+  padding-inline: 6px;
+  white-space: normal;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .look .example {
@@ -539,10 +549,6 @@
 
   .first h1 {
     font-size: calc(186vw / var(--n));
-  }
-
-  .look > div:first-child {
-    display: grid;
   }
 
   .look button {
