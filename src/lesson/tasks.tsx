@@ -1,10 +1,11 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DIALLED, placesOf } from "@/data/numbers";
 import { InsideView } from "@/landing/Inside";
 import type { Task as TaskData } from "@/lessons/types";
 import { pace, stand } from "@/lib/pace";
+import { stillWanted } from "@/stage/useStage";
 import { Action } from "@/ui/Action";
 import { Pace } from "@/ui/Pace";
 import { useText, useWords } from "@/words";
@@ -587,18 +588,34 @@ function Order({ task, done }: Of<"order">) {
   const [found, setFound] = useState(0);
   const [slip, setSlip] = useState<number | null>(null);
   const way = useMemo(() => mixed(n), [n]);
+  const list = useRef<HTMLOListElement>(null);
+  /** Where every step stood before all of them went to their places, and which one had the keyboard. */
+  const before = useRef<{ tops: Map<Element, number>; held: Element | null }>({ tops: new Map(), held: null });
+  const all = found >= n;
+  // Found once, the round is read from top to bottom: each step glides to its real place.
+  useLayoutEffect(() => {
+    if (!all || !list.current) return;
+    const { tops, held } = before.current;
+    if (held instanceof HTMLElement && list.current.contains(held)) held.focus({ preventScroll: true });
+    if (stillWanted()) return;
+    for (const li of list.current.children) {
+      const off = (tops.get(li) ?? 0) - (li as HTMLElement).offsetTop;
+      if (tops.has(li) && off) li.animate([{ transform: `translateY(${off}px)` }, { transform: "none" }], { duration: 640, delay: 240, easing: "cubic-bezier(0.3, 1.15, 0.4, 1)", fill: "backwards" });
+    }
+  }, [all]);
   const pick = (i: number) => {
     if (i < found) return;
     if (i !== found) return setSlip(i);
     setSlip(null);
+    before.current = { tops: new Map([...(list.current?.children ?? [])].map((li) => [li, (li as HTMLElement).offsetTop])), held: document.activeElement };
     setFound(found + 1);
     room?.picked?.(i);
     if (found + 1 >= n) done();
   };
   return (
     <>
-      <ol className={styles.order}>
-        {way.map((i) => (
+      <ol className={styles.order} ref={list}>
+        {(all ? way.map((_, i) => i) : way).map((i) => (
           <li key={i} data-found={i < found || undefined} data-slip={slip === i || undefined}>
             <button type="button" onClick={() => pick(i)} aria-disabled={i < found || undefined}>
               <b aria-hidden="true">{i < found ? i + 1 : ""}</b>
@@ -607,7 +624,7 @@ function Order({ task, done }: Of<"order">) {
           </li>
         ))}
       </ol>
-      {found >= n ? <Said>{say(task.done)}</Said> : slip !== null && <Said tone="off">{say(task.slip)}</Said>}
+      {all ? <Said>{say(task.done)}</Said> : slip !== null && <Said tone="off">{say(task.slip)}</Said>}
     </>
   );
 }
