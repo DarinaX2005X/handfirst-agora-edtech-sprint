@@ -51,17 +51,17 @@ export const EN_CUES: readonly Cue[] = [
   ["bleeding", "in spurts|spurts|spurting|red stuff|running red|runs red|haemorrhaging|hemorrhaging|haemorrhage|hemorrhage|blod|bleeding out|one pad after|pad after"],
   ["bleeding", "(?:towel|shirt|cloth|sheet|sheets|bandage|jumper|trousers|mattress|bed|carpet|floor|dress)(?: is| are| s)?(?: all| already| completely| totally)? (?:soaked|drenched|red|dripping|sodden)", "leg|arm|head|hand|cut|wound|knife|glass|thigh|wrist|nose|foot|out of|blood"],
   ["stroke", "face|mouth|smile|smiling|lip|lips|eyelid|cheek", "slid|slipped|slipping|sliding|sagged|sagging|sags|melted|melting|crooked|lopsided|uneven|droopy|drooping|droops|slack|skewed|wonky|not (?:{adv} )*(?:straight|even)|(?:one|left|right) side (?:only|hangs|down|is down|does not|will not)|to one side|on one side"],
-  ["stroke", "words|word|speech|talking|talks|talk|sentence|sentences|speaking|speaks|language", "mush|jumbled|garbled|gibberish|muddled up|mixed up|slur|slurs|slurring|scrambled|all wrong|not (?:make|making) sense|can not find|like (?:a )?drunk|come out (?:wrong|funny|strange|all|as)|nonsense all of a sudden|babble|babbles|babbling"],
+  ["stroke", "words|word|speech|talking|talks|talk|sentence|sentences|speaking|speaks|language", "mush|blurred|blurry|unclear|jumbled|garbled|gibberish|muddled up|mixed up|slur|slurs|slurring|scrambled|all wrong|not (?:make|making) sense|can not find|like (?:a )?drunk|come out (?:wrong|funny|strange|all|as)|nonsense all of a sudden|babble|babbles|babbling"],
   ["stroke", "arm|leg|hand|half of (?:him|her)|left side|right side|whole side|one side", "no power|no strength|gone to sleep|went to sleep|will not (?:hold|move|work|lift|obey)|does not (?:hold|work|obey|do anything)|just is not there|hangs|hanging|dangling|dead weight|useless|can not lift|dropped the (?:cup|glass|spoon|fork|phone|pen)|drops everything"],
   ["seizure", "stiff|rigid|stiffened|like a board", "arms|legs|jerk|jerking|bang|shake|shaking|bitten|bit|eyes|fit|foam|tongue|body"],
   ["seizure", "bubbles|froth|frothing|foam|foaming|foamin|spit|saliva|drool", "mouth|lips", "shake|shaking|jerk|jerking|jerkin|twitching|wobbly|wobbling|stiff|eyes|fit|again|floor|arms|legs|convulsing"],
-  ["seizure", "(?:bitten|bit|biting) (?:{poss} )?tongue|thrashing|flailing|(?:proper|bad|big|another|real|epileptic|grand mal) fit|(?:has|have|having|had|gets|getting) (?:a |another |more |the )*fits?|see sure|sea sure|c sure|see shore|wobbly (?:thing|one)"],
+  ["seizure", "(?:bitten|bit|biting) (?:{poss} )?tongue|thrashing|flailing|(?:proper|bad|big|another|real|epileptic|grand mal) fit|(?:has|have|having|had|gets|getting) (?:a |another |more |the )*fits?|see sure|sea sure|c sure|see shore|wobbly (?:thing|one)|(?:child|boy|girl|he|she|baby|son|daughter|kid|man|woman|whole body|body) (?:is |s |{adv} )+(?:shaking|jerking|twitching)(?! (?:him|her|it|the|his|hands?))"],
   ["burn", "kettle|fryer|soup|tea|coffee|oil|iron|exhaust|stove|steam|hot water|boiling|bath|hob|oven|torch|firework|fireworks|barbecue|grill|pan|noodles|porridge|wax|radiator|candle|petrol|lighter|hot", "skin|blister|blisters|blistering|blistered|peel|peeling|peelin|coming off|charred|scald|scalded|scalding|sticking|bubble|bubbles|cook|cooked|spat|splashed|spilled|spilt|poured|over (?:him|her|my|his|himself|herself|myself)|red like|like a lobster|down (?:him|her|his|my|{he})"],
   ["burn", "sleeve|shirt|hair|clothes|dress|trousers|jacket|apron|arm|hand|beard", "caught fire|on fire|went up in flames|alight|singed|charred"],
   ["burn", "charred|scald|scalded|blistering|third degree"],
   ["chest-pain", "chest|breastbone|breast|rib cage|sternum", "elephant|belt|tight|tightness|squeezing|squeeze|crushing|crushed|burning|pressure|heavy|sitting on|stone|brick|band|pain|pains|ache|aching|stabbing|hurts|killing"],
   ["chest-pain", "heart|ticker", "pain|pains|hurts|attack|again|bypass|bypasses|stent|stents|squeezing|packing up|playing up|giving out|giving up|failing|failure|fluttering|racing|skipping|stopping"],
-  ["chest-pain", "angina|bypasses|palpitations|coronary"],
+  ["chest-pain", "angina|bypasses|palpitations|coronary|(?:held|holding|holds|clutched|clutching|clutches|grabbed|grabbing|grabs|pressed|pressing) (?:{adv} |at |on |to |both |his hand |her hand )*(?:his|her|the|my) (?:chest|heart)"],
   ["chest-pain", "pain|ache|burning|goes|shoots|spreading|spreads", "(?:into|down|up|to|through) (?:{poss} )?(?:left |right )?(?:jaw|left arm|arm and jaw|shoulder blade)"],
   ["breathing-trouble", "puffer|inhaler|asma|asthma|asmatic|asthmatic|nebuliser|nebulizer|bad lungs|copd|emphysema|croup|bronchitis|pneumonia"],
   ["breathing-trouble", "(?:sucking|gulping|begging|desperate|hungry) for (?:air|breath)|fighting for (?:every )?(?:breath|air)|struggling for (?:every )?(?:breath|air)|short of (?:breath|air)|can not (?:{adv} )*(?:get|take|draw|catch) (?:enough |any |{poss} |in |the )*(?:air|breath)|not (?:getting|get) (?:enough |any )*(?:air|oxygen)|can only say (?:one|two|\\d) words?"],
@@ -105,7 +105,7 @@ export const VI_CUES: readonly Cue[] = [
   ["stroke", "nói (?:{adv} )*(?:không ra chữ|không ra lời|ngọng|líu|đớ|ú ớ|lắp|méo|không rõ|không tròn)|lưỡi (?:{adv} )*(?:cứng|đớ|líu|rụt)|đột quỷ|tai biến|trúng gió (?:{adv} )*méo"],
   ["seizure", "gồng|gồng cứng|cứng đờ|cứng ngắc|co rút|co quắp|trợn ngược|trợn trắng", "giật|rung|run|bần bật|bọt|kinh|sùi|đùng đùng|người"],
   ["seizure", "bọt", "miệng|mép|xà bông", "run|giật|rung|kinh|co|trợn|cứng"],
-  ["seizure", "kinh phong|làm kinh|lên kinh|động kinh|phong giật|sùi bọt|cắn (?:{adv} |cả |vào |trúng )*lưỡi|run bần bật|rung bần bật|co giật"],
+  ["seizure", "kinh phong|làm kinh|lên kinh|động kinh|phong giật|sùi bọt|cắn (?:{adv} |cả |vào |trúng )*lưỡi|run bần bật|rung bần bật|co giật|(?:bé|con|cháu|đứa nhỏ|thằng nhỏ|con bé|thằng bé|nó|nhỏ) (?:{adv} |bị |lên |đang |cơn )*giật(?! (?:mình|túi|dây|đồ|điện))"],
   ["burn", "nước sôi|nước nóng|dầu|dầu chiên|canh|cháo|bô|bô xe|ống pô|pô xe|bàn ủi|bàn là|lửa|cồn|bếp|nồi|chảo|hơi nước|than|pháo|axit|nóng quá|xăng", "bỏng|phỏng|rộp|phồng|đỏ rực|lột da|tróc da|bong da|cháy xém|xém|bắn|tạt|đổ (?:{adv} |lên |vào |xuống |trúng )*(?:người|tay|chân|mặt|lưng|đầu)|khóc thét|đỏ au"],
   ["chest-pain", "ngực|lồng ngực|ức|tim", "tảng đá|thắt|bóp|nhói|nặng|đau|ran|buốt|tức|xoắn|co thắt|nghẹn|nhăn nhó|vã mồ hôi|mồ hôi vã|mồ hôi|lan"],
   ["chest-pain", "ôm (?:{adv} |lấy )*ngực|đau thắt|đặt stent|nhồi máu|đau tim|lên cơn tim"],
@@ -128,6 +128,6 @@ export const VI_CUES: readonly Cue[] = [
 ];
 
 export const VI_ILL: readonly Cue[] = [
-  ["unwell", "bụng|đầu|lưng|thận|bao tử|dạ dày|ruột|người|mình mẩy|hông|răng|tai", "đau|nhức|quặn|sỏi|quằn quại|lăn lộn|bò lê|ê ẩm|mỏi|buốt|căng cứng"],
+  ["unwell", "bụng|đầu|lưng|thận|bao tử|dạ dày|ruột|cả người|khắp người|mình mẩy|hông|răng|tai", "đau|nhức|quặn|sỏi|quằn quại|lăn lộn|bò lê|ê ẩm|mỏi|buốt|căng cứng"],
   ["unwell", "sốt|tiêu chảy|đi cầu|đi ngoài|chóng mặt|quay mòng mòng|hoa mắt|buồn nôn|mệt lả|mệt lử|kiệt sức|bỏ ăn|ớn lạnh|rét run|cúm|huyết áp|khó chịu|ốm|sỏi thận|ruột thừa"],
 ];

@@ -20,7 +20,7 @@ function check(said: Said, asked: Check): Understanding {
     // Asked was for a loud cough: "only a little" is a no.
     if ((lang === "vi" ? WEAK_VI : WEAK_EN).test(text)) u.body.cough = "weak";
     else if (answer === "no") u.body.cough = "none";
-    else if (answer === "yes" || (lang === "vi" && /^\s*(?:(?:dạ|da|ừ|vâng)\s+)*(?:còn|con|được|duoc|đc|dc)(?=\s|$)/iu.test(text))) u.body.cough = "strong";
+    else if (answer === "yes" || (lang === "vi" && /^\s*(?:(?:dạ|da|ừ|vâng)[\s,]+)*(?:còn|con|được|duoc|đc|dc)(?=[\s,.!?;:]|$)/iu.test(text))) u.body.cough = "strong";
   }
   if ((asked === "power" || asked === "safe") && !u.facts.danger?.value.length) {
     // Only a clear yes is a yes. "Okay" means that somebody has heard, not that the power is off.
@@ -53,7 +53,7 @@ const DONE_EN = {
 };
 const DONE_VI = {
   power: /(?:cúp|cắt|ngắt|tắt|rút|gạt|cup|cat|ngat|tat|rut)\s+(?:\S+\s+){0,3}(?:rồi|roi|r|xong)|(?:mất|het|hết|không còn)\s+điện|điện\s+(?:cúp|tắt|ngắt)\s*rồi/iu,
-  safe: /(?:ra|tới|đến|vô|vào|lên)\s+(?:\S+\s+){0,3}(?:rồi|roi|r)(?=\s|$)|an toàn|an toan|(?:xe|xe cộ)\s+(?:\S+\s+){0,2}(?:dừng|ngừng|ngưng|đứng)|chặn\s+(?:\S+\s+){0,3}(?:xe|đường|lại|rồi)|(?:đi|bỏ đi|chạy)\s+(?:rồi|mất rồi)|tắt\s+(?:lửa\s+)?rồi|dập\s+(?:\S+\s+)?rồi/iu,
+  safe: /(?:ra|tới|đến|vô|vào|lên)\s+(?:\S+\s+){0,3}(?:rồi|roi|r)(?=[\s,.!?;:]|$)|an toàn|an toan|(?:xe|xe cộ)\s+(?:\S+\s+){0,2}(?:dừng|ngừng|ngưng|đứng)|chặn\s+(?:\S+\s+){0,3}(?:xe|đường|lại|rồi)|(?:đi|bỏ đi|chạy)\s+(?:rồi|mất rồi)|tắt\s+(?:lửa\s+)?rồi|dập\s+(?:\S+\s+)?rồi/iu,
 };
 
 /** Letters that only Vietnamese has. */
@@ -61,8 +61,8 @@ const VIETNAMESE = /[ăâđêôơưàảãáạằẳẵắặầẩẫấậè�
 
 const YES_EN = /^\W*(?:(?:oh|okay|ok|well|um|uh)\s+)*(?:yes|yeah|yep|yup|ya|aye|right|correct|exactly|sure|true|it is|that'?s (?:it|right|correct|the one)|that is (?:it|right|correct)|i think so)\b/i;
 const NO_EN = /^\W*(?:(?:oh|um|uh|well)\s+)*(?:no|nope|nah|not|wrong|incorrect|that'?s (?:wrong|not)|that is (?:wrong|not))\b/i;
-const YES_VI = /^\s*(?:(?:dạ|da|vâng|vang|ừ|à)\s+)*(?:đúng|dung|phải|phai|chính xác|chinh xac|chuẩn|rồi|roi|ok|ừ|uh|vâng|vang|chắc vậy|có|dạ|da)(?=\s|$)/iu;
-const NO_VI = /^\s*(?:(?:dạ|da|à|ủa)\s+)*(?:không|khong|ko|k|hông|hổng|hong|sai|nhầm|nham|chưa|chua|đâu có)(?=\s|$)/iu;
+const YES_VI = /^\s*(?:(?:dạ|da|vâng|vang|ừ|à)[\s,]+)*(?:đúng|dung|phải|phai|chính xác|chinh xac|chuẩn|rồi|roi|ok|ừ|uh|vâng|vang|chắc vậy|có|dạ|da)(?=[\s,.!?;:]|$)/iu;
+const NO_VI = /^\s*(?:(?:dạ|da|à|ủa)[\s,]+)*(?:không|khong|ko|k|hông|hổng|hong|sai|nhầm|nham|chưa|chua|đâu có)(?=[\s,.!?;:]|$)/iu;
 const confirmEn = (t: string) => (NO_EN.test(t) ? "no" : YES_EN.test(t) ? "yes" : null);
 const confirmVi = (t: string) => (NO_VI.test(t) ? "no" : YES_VI.test(t) ? "yes" : null);
 

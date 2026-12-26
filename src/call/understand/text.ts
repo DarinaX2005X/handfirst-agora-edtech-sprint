@@ -185,6 +185,8 @@ export function single(source: string): string {
     let depth = 0;
     let start = 0;
     for (let i = 0; i <= body.length; i++) {
+      // The bar in "[^ |]" separates nothing.
+      if (body[i] === "[") i = body.indexOf("]", i);
       if (body[i] === "(") depth++;
       else if (body[i] === ")") depth--;
       else if ((body[i] === "|" && !depth) || i === body.length) {
@@ -198,7 +200,7 @@ export function single(source: string): string {
       if (!p.endsWith(" ")) return all;
       const groups = p.match(/\(\?:[^()]*\)/g) ?? [];
       if (groups.length === 1 && /^\(\?:[^()]*\)[^()?*+]*$/.test(p)) {
-        const inside = groups[0].slice(3, -1).split("|");
+        const inside = groups[0].slice(3, -1).split(/\|(?![^[\]]*\])/);
         for (const w of inside) list.push(w + p.slice(groups[0].length));
       } else if (groups.length) return all;
       else list.push(p);

@@ -39,7 +39,7 @@ interface Part {
   number: boolean;
 }
 
-export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | null, unknown: boolean): PlaceFound | null {
+export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | null, unknown: boolean, told = false): PlaceFound | null {
   const t = line.toks;
   const n = t.length;
   const used = (i: number) => phone !== null && i >= phone.i && i < phone.j;
@@ -181,11 +181,13 @@ export function placeVi(line: Line, asked: FactId | null, phone: Mark<string> | 
     const x = f[0];
     if (x) return found(line, x.i, x.j, false, inside(line, x.i, x.j, "nhà") ? "all" : "name");
     if (!parts.length) {
-      if (asked !== "place" || unknown || line.has(v("chờ (?:em|tôi|con|cháu|chút|tí)|khoan|đợi (?:em|tôi|chút|tí|xíu)|nhanh lên|đến ngay|cứu"))) return null;
+      if (asked !== "place" || unknown || told || line.has(v("chờ (?:em|tôi|con|cháu|chút|tí)|khoan|đợi (?:em|tôi|chút|tí|xíu)|nhanh lên|đến ngay|cứu"))) return null;
       let i = 0;
       let j = n;
       while (i < j && stop(i) && !t[i].cap) i++;
       while (j > i && stop(j - 1) && !t[j - 1].cap) j--;
+      // A strange name may be a place. A sentence about somebody is none.
+      if (line.has(v("{kin}|ai|nó|bị|giữ|sao|gì|giùm|giúp|coi|cần|biết|muốn|nghe|nói|thấy|đang|chịu|mệt|đau|máu|người")) && !t.slice(i, j).some((k) => /^\\d+$/.test(k.t))) return null;
       return j > i && j - i <= 8 ? found(line, i, j, false, "all") : null;
     }
   }

@@ -74,7 +74,7 @@ function road(t: Tok[], i: number): number {
   return 0;
 }
 
-export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | null, unknown: boolean): PlaceFound | null {
+export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | null, unknown: boolean, told = false): PlaceFound | null {
   const t = line.toks;
   const n = t.length;
   const used = (i: number) => phone !== null && i >= phone.i && i < phone.j;
@@ -224,7 +224,7 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
       .filter((x) => !/^(by|in|on|behind|outside|inside) (a |the |his |her )?(car|bus|train)$/.test(x.m[0]) && !/^(pull|get|got|took|take|taken|out of|from)/.test(line.words(Math.max(0, x.i - 1), x.i)));
     const x = f[0];
     if (!x) {
-      if (asked === "place" && !unknown) return anything(line, tags);
+      if (asked === "place" && !unknown && !told) return anything(line, tags);
       return null;
     }
     return found(line, x.i, x.j, { says: "", enough: false, lacks: /home|house|flat|kitchen|bathroom|bedroom|garden|garage|yard|staircase/.test(x.m[0]) ? "all" : "name" });
@@ -298,6 +298,8 @@ function anything(line: Line, tags: Tag[]): PlaceFound | null {
   while (j > i && tags[j - 1] === "stop") j--;
   if (j <= i || !tags.slice(i, j).some((g) => g === "cap" || g === "name" || g === "land" || g === "street" || g === "area")) return null;
   if (/^(just come|come|help|please|hurry|because|hold|let)/.test(line.words(i, j))) return null;
+  // A strange name may be a place. A sentence about somebody is none.
+  if (/(?:^| )(?:feels?|needs?|looks?|wants?|thinks?|hold|does|did|shak\w+|somebody|someone|she|he|him|her)(?: |$)/.test(line.norm)) return null;
   if (j - i > 8) return null;
   return found(line, i, j, { says: "", enough: false, lacks: "all" });
 }

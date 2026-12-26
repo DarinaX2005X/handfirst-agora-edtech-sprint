@@ -50,3 +50,15 @@ describe("the cough", () => {
   it.each([["no", "en"], ["not a sound", "en"], ["only a little", "en"], ["very weakly", "en"], ["she can't cough", "en"], ["no she can't speak", "en"], ["không", "vi"], ["ho yếu lắm", "vi"], ["ho không ra tiếng", "vi"], ["hết nổi rồi", "vi"], ["không được", "vi"], ["chút xíu", "vi"]] as const)("needs help: %s", (t, l) => expect(["none", "weak"]).toContain(cough(t, l)));
   it.each([["she is coughing blood", "en"], ["tôi ho mấy bữa nay", "vi"]] as const)("not about this: %s", (t, l) => void cough(t, l, null));
 });
+
+describe("who it is, with words around", () => {
+  it("does not lose the person beside a word about the body", () => {
+    const who = (text: string, lang: "en" | "vi" = "en") => understand({ text, lang }).who;
+    expect(who("a very fat man is choking")).toMatchObject({ sex: "male", grown: true });
+    expect(who("a fat woman is choking")).toMatchObject({ sex: "female", grown: true });
+    expect(who("a really old lady has fallen")).toMatchObject({ sex: "female", grown: true });
+    expect(who("a pregnant woman is choking")).toMatchObject({ sex: "female", grown: true });
+    expect(who("có ông mập lắm bị nghẹn", "vi")).toMatchObject({ sex: "male", grown: true });
+    expect(who("bà bầu bị nghẹn", "vi")).toMatchObject({ sex: "female", grown: true });
+  });
+});

@@ -209,7 +209,7 @@ const BLEEDING: Rule<"none" | "some" | "heavy">[] = [
   ["(?:not|isn t) (?:{adv} )*(?:much|a lot|too much|so much|bad|heavily|heavy)(?: of)?(?: blood| bleeding)?", "some"],
   ["(?:nosebleed|nose bleed|bleeding nose)", "some"],
   ["(?:nosebleed|nose bleed) (?:that |which |it |and |has |{adv} )*(?:will|does|is|can) not (?:{adv} )*(?:stop|stopping)|(?:soaking|soaked|coming|running|pouring) (?:right )?through|(?:puddle|river|lot|lots|loss) of blood|(?:lost|losing) (?:{adv} |a |so )*(?:lot|much|lots|litres?|liters?)", "heavy"],
-  ["(?:no|not any|without|zero) (?:{adv} |more |visible )*(?:blood|bleeding|bleed)", "none"],
+  ["(?:no|not any|without|zero) (?:{adv} |more |visible )*(?:blood|bleeding|bleed)|(?:can not|do not|could not|did not) (?:{adv} )*(?:see|find|notice) (?:any |much |{adv} )*(?:blood|bleeding)", "none"],
   ["not (?:{adv} )*(?:bleeding|bleed|blood)", "none"],
   ["(?:bleeding|blood) (?:has |have |is |s )?(?:{adv} )*(?:stopped|over|gone)", "none"],
   ["(?:blood|bleeding|bleeds|bleed) (?:is |was |s |it is |are |coming |comes |come |out |running |all |and |has |him |from |of |under |on |off |{poss} |{body} |it |he |she |we |{adv} )*(?:{lot})", "heavy"],
@@ -348,7 +348,7 @@ function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, line: Line): boole
   switch (p) {
     case "collapse": return !has("fall", "traffic", "choking", "drowning", "electricity", "seizure", "poison", "injury") && !line.has(w("ladder|stairs|balcony|roof"));
     case "stroke": return !has("electricity", "traffic", "fall", "injury", "burn", "allergy", "heat", "seizure", "low-sugar");
-    case "seizure": return !has("electricity", "stroke") || line.has(w("fit|fits|seizure"));
+    case "seizure": return (!has("electricity", "stroke", "low-sugar") && !line.has(w("cold|fear|scared|afraid|sugar|diabetic|fever"))) || line.has(w("fit|fits|seizure"));
     case "choking": return !has("drowning", "allergy") || line.has(w("stuck|lodged|wrong way|wrong pipe"));
     case "injury": return !has("choking", "burn", "electricity");
     case "traffic": return !line.has(w("traffic is|in traffic"));
@@ -364,7 +364,7 @@ function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, line: Line): boole
 }
 
 const UNSURE =
-  w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue");
+  w("(?:do not|did not|not|can not|could not|hard to|difficult to|no) (?:{adv} )*(?:know|sure|tell|see|say|remember|idea|clear)(?: for sure)?(?: (?:if|whether|how|that|what|where|who|when|which))?|no idea|no clue|(?:have not|did not) (?:{adv} )*(?:looked|look|checked|check|counted|count|asked|ask)");
 
 export function understandEn(said: Said): Understanding {
   const asked = isCheck(said.asked) ? null : (said.asked ?? null);
@@ -474,12 +474,13 @@ export function understandEn(said: Said): Understanding {
   if (asked === "awake" && !awakeNow && !out.unknown.includes("awake")) {
     if (!answersNo && line.has(w("sort of|kind of|half|hardly|barely|partly|not fully"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
     else if (answersNo || line.has(w("nothing|not at all|not really"))) awakeNow = { value: line.has(w("not really")) ? "dazed" : "no", i: 0, j: Math.min(n, 3), strong: true };
-    else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is) /)) awakeNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
+    else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|still) /)) awakeNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
     else if (line.has(w("sometimes|a little|a bit|half|sort of|kind of|hardly|barely|partly|not fully"))) awakeNow = { value: "dazed", i: 0, j: Math.min(n, 3), strong: true };
   }
   if (asked === "breathing" && !out.unknown.includes("breathing")) {
     if (!breathNow) {
       if (answersNo || line.has(w("nothing|not at all|not any ?more|(?:he|she|it) (?:has |just )*stopped|^ stopped"))) breathNow = { value: "none", i: 0, j: Math.min(n, 3), strong: true };
+      else if (line.has(w("(?:great|much|a lot of|with) effort|with difficulty|(?:very |too |so )fast|fast and|laboured|labored|struggling|heavily|hard"))) breathNow = { value: "hard", i: 0, j: n, strong: true };
       else if (line.has(w("sometimes|now and then|from time to time|very slowly|very slow|slowly|strange|weird|barely|hardly|a little|shallow|weak|weakly|noisy|faint|irregular|not normal|not normally|rattling|every ~3 (?:seconds|secs|minutes?)"))) breathNow = { value: "odd", i: 0, j: n, strong: true };
       else if (line.has(w("normal|normally|fine|regular|regularly|okay|evenly|even|calmly|calm|steady|steadily|quietly|well"))) breathNow = { value: "normal", i: 0, j: n, strong: true };
       else if (yes || lateYes || line.has(/^ (?:i think so|he is|she is|he does|she does) /)) breathNow = { value: "yes", i: 0, j: Math.min(n, 2), strong: true };
@@ -513,12 +514,12 @@ export function understandEn(said: Said): Understanding {
     if (!seen.has(m.value)) seen.set(m.value, m);
   }
   // What the rules do not know by name may still be described: see cues.ts.
-  if (!asked || asked === "happened") {
+  if (asked !== "phone") {
     const add = (list: readonly Cue[]) => {
       for (const m of about(cues(line, list, w, DENIED))) if (!seen.has(m.value) && allowed(m.value, seen, line)) seen.set(m.value, m);
     };
     add(EN_CUES);
-    if (!seen.size) add(EN_ILL);
+    if (!seen.size && (!asked || asked === "happened" || asked === "place")) add(EN_ILL);
     if (seen.has("bleeding") && !bloodNow) bloodNow = { ...seen.get("bleeding")!, value: line.has(w("spurt|spurts|spurting|everywhere|soaked|soaking|drenched|all over|keeps? coming|comming|will not stop|pad after|a lot|pouring|flooding|running red")) ? "heavy" : "some" };
   }
   if (breathNow?.value === "hard" && awakeNow?.value !== "no" && !line.has(w("(?:{breath}) (?:{adv} )*(?:fast|heavily|heavy|quickly|quick|rapidly)|wheezing|panting")) && !seen.has("choking") && !seen.has("allergy") && !seen.has("drowning")) seen.set("breathing-trouble", { ...breathNow, value: "breathing-trouble" });
@@ -574,8 +575,8 @@ export function understandEn(said: Said): Understanding {
   else if (asked === "danger" && !out.unknown.includes("danger")) {
     if (answersNo || line.has(w("nothing|none"))) out.facts.danger = { value: [], quote: line.quote(0, Math.min(n, 3)) };
     else {
-      const word = line.all(w("(?:fire|gas|petrol|cars|traffic|water|electricity|knife|wires|wire|cable)"))[0];
-      const map: Record<string, DangerId> = { fire: "fire", gas: "gas", petrol: "gas", cars: "traffic", traffic: "traffic", water: "water", electricity: "electricity", knife: "violence", wires: "electricity", wire: "electricity", cable: "electricity" };
+      const word = line.all(w("(?:fire|gas|petrol|cars|traffic|road|street|highway|water|electricity|knife|wires|wire|cable)"))[0];
+      const map: Record<string, DangerId> = { fire: "fire", gas: "gas", petrol: "gas", cars: "traffic", traffic: "traffic", road: "traffic", street: "traffic", highway: "traffic", water: "water", electricity: "electricity", knife: "violence", wires: "electricity", wire: "electricity", cable: "electricity" };
       if (word) out.facts.danger = { value: [map[word.m[0]]], quote: quote(word) };
     }
   }
@@ -584,7 +585,9 @@ export function understandEn(said: Said): Understanding {
   const phone = out.unknown.includes("phone") ? null : phoneOf(line, asked, w);
   if (!phone && asked === "phone" && line.toks.filter((k) => /^\d+$/.test(k.t)).reduce((s, k) => s + k.t.length, 0) >= 3) out.cutNumber = true;
   if (phone) out.facts.phone = { value: phone.value, quote: quote(phone) };
-  const place = placeEn(line, asked, phone, out.unknown.includes("place"));
+  // Whoever tells what has happened when asked for the place has not told a strange address.
+  const told = !!out.who || seen.size > 0 || !!awakeNow || !!breathNow || !!bloodNow;
+  const place = placeEn(line, asked, phone, out.unknown.includes("place"), told);
   if (place) out.facts.place = place;
   const taken = (i: number) => (phone && i >= phone.i && i < phone.j) || (place && line.toks[i].from >= place.from && line.toks[i].from < place.to);
 
@@ -701,7 +704,8 @@ function ageEn(line: Line, asked: FactId | null, self: boolean, taken: (i: numbe
   if (asked === "age") for (const f of line.all(w("(?<n>\\d+) and a half"))) add(f, num(f) + 0.5);
   // "he 85 no 86", "sixteen no sorry sixty"
   for (const f of line.all(w("(?<!street )(?<!number )(?:no|sorry|mean|not) (?:no |sorry |she is |he is |actually )*(?<n>\\d+)"))) if (found.length || asked === "age") add(f, num(f));
-  if (asked === "age" && !found.length) for (const f of line.all(w("(?<n>\\d+)(?! (?:minutes?|hours?|seconds?|times?|people))"))) add(f, num(f), false);
+  // "One does not ask that" tells no age.
+  if (asked === "age" && !found.length) for (const f of line.all(w("(?<n>\\d+)(?! (?:minutes?|hours?|seconds?|times?|people|does|do|should|can|could|would|never|is|of|who))"))) add(f, num(f), false);
 
   const real = found.filter((m) => {
     if (taken(m.j - 1) || (taken(m.i) && m.j - m.i === 1)) return false;
@@ -767,6 +771,10 @@ function peopleEn(line: Line, asked: FactId | null, taken: (i: number) => boolea
   }
   if (!out.length) return null;
   out.sort((a, b) => a.j - b.j || Number(a.strong) - Number(b.strong));
+  // "Two, one of them badly": one of the two.
+  const first = out.find((m) => typeof m.value === "number" && m.value > 1);
+  const last = out[out.length - 1];
+  if (first && last.value === 1 && last.i > first.i && !line.has(w("no|not|sorry|mean|wait|actually|only|just|left"))) return { ...first, strong: true };
   const strong = out.filter((m) => m.strong);
   // "three no four people": the corrected number, whatever is told about one of them afterwards.
   const fixed = line.all(w("(?:no|sorry|mean) (?<n>\\d+)(?: people)?(?! (?:years?|minutes?))"))[0];
@@ -783,7 +791,7 @@ const ACTS: [ActId, string][] = [
   ["hold-on", "hold on|(?:wait|just) (?:a |one )?(?:moment|minute|second|sec)|^ (?:wait|hang on)(?! no| he| she)|let me (?:ask|check|look|see|put)|one (?:moment|second|sec|minute)|i (?:put|am putting) you on (?:the )?speaker|hang on"],
   ["ok", "^ (?:okay|alright|all right|understood|got it|fine|right|sure)|i (?:will|can|am going to) (?:do|try)(?: it| that| this)?|understood|i understand|got it"],
   ["doing", "i (?:am |have |just |already |now |m )*(?:pushing|pressing|doing|holding|counting|turned (?:him|her)|put (?:him|her|a (?:towel|cloth|cushion|pillow)|the (?:towel|cloth|pads|cushion|pillow)|my hands?) (?:on|under)|giving|hitting|cooling|started|starting|put pressure|keep pushing|keep pressing)|i (?:turn|press|push|hold) (?:the |now |him|her|it|with|on)|i (?:do|did|started) (?:the |now )?(?:cpr|it now|compressions|pushing)|^ (?:pushing|pressing|doing it|counting)|1 2 3 4|cpr now|we (?:are|have) (?:pushing|pressing|doing|turned)"],
-  ["cannot", "i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|get|hold|roll|find)?(?: it| this| that| him| her)?|(?:he|she) is too (?:big|heavy|fat)|i do not want to"],
+  ["cannot", "i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|look|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|get|hold|roll|find)?(?: it| this| that| him| her)?|(?:he|she) is too (?:big|heavy|fat)|i do not want to"],
   ["tired", "(?:i am|i m|getting|so|very|too|dead|really|my arms are|arms are) (?:{adv} |getting |dead )*(?:tired|exhausted|worn out)|(?:my )?arms (?:are |hurt|hurts|ache|{adv} )+(?:dead|tired|too much|so much|burning|heavy|hurting)?|exhausted|no (?:more )?(?:strength|power)|i (?:can not|need to) (?:rest|stop)|out of breath"],
   ["afraid", "(?:too|so|very|really) (?:scared|afraid|frightened|nervous)|what if i (?:break|hurt|kill|harm|do)|(?:afraid|scared|frightened|worried|fear) (?:to|of|that|i|about|it)|i am (?:{adv} )*(?:afraid|scared|frightened)|i (?:might|will|do not want to) (?:break|hurt|harm|kill)"],
   ["alone", "(?:i am|we are|am|living|live|i m) (?:{adv} |here |all )*(?:alone|by myself|on my own)|nobody (?:else )?(?:is )?(?:here|with me|around)|no one (?:else )?(?:is )?(?:here|with me|around)|there is (?:nobody|no one)|(?:alone with|only me here|just me here)"],
@@ -817,7 +825,7 @@ function actsEn(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   if (acts.has("no-aed")) acts.delete("aed-here");
   if (acts.has("repeat") && facts > 0) acts.delete("repeat");
   if (acts.has("cannot") && (acts.has("repeat") || !!asked && acts.has("dont-know") || out.self === true || line.has(w("i can not (?:{breath}|think|remember|see|tell|say|hear|believe|understand)")))) acts.delete("cannot");
-  if (acts.has("cannot") && !line.has(w("i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|hold|roll|any ?more)|(?:he|she) is too (?:big|heavy|fat)|i do not want to|i can not$")) && !/ can not $/.test(line.norm)) acts.delete("cannot");
+  if (acts.has("cannot") && !line.has(w("i (?:can not|could not|am not able to|do not know how to|will not|am unable to) (?:{adv} |any more |anymore )*(?:do|look|push|press|lift|turn|open|reach|move|touch|go on|keep|kneel|carry|continue|hold|roll|any ?more)|(?:he|she) is too (?:big|heavy|fat)|i do not want to|i can not$")) && !/ can not $/.test(line.norm)) acts.delete("cannot");
   if (acts.has("woke-up") && (out.facts.awake?.value !== "yes" || !line.has(w("(?:come|came|coming|woke) (?:round|to|around|up)|now|again|just|oh|look|finally|she opened|he opened")) || (out.facts.happened && !line.has(w("woke up|c[oa]me round|c[oa]me to"))))) acts.delete("woke-up");
   if (acts.has("woke-up") && line.has(w("(?:woke|wakes|wake) up (?:this|in the|at|with)"))) acts.delete("woke-up");
   if (acts.has("breathes-again") && !["yes", "normal"].includes(out.facts.breathing?.value ?? "")) acts.delete("breathes-again");
@@ -838,7 +846,7 @@ function actsEn(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   if (acts.has("thing-out") && !line.has(w("throat|sweet|piece|meat|coin|food|bone|grape|apple|toy|candy|it (?:just |has |finally )*(?:came|popped|flew)|spat|coughed|spit"))) acts.delete("thing-out");
   if (acts.has("helper-here") && line.has(w("(?:need|needs|please|can you|somebody|someone|cannot|can not) (?:help|come|help me)(?! (?:is|has))"))) acts.delete("helper-here");
   if (acts.has("helper-here") && (acts.has("crew-here") || acts.has("doctor-here"))) acts.delete("helper-here");
-  if (acts.has("doctor-here") && line.has(w("(?:need|want|get|send|is there|any|call) (?:a |the |me )*(?:doctor|nurse)|no (?:doctor|nurse)"))) acts.delete("doctor-here");
+  if (acts.has("doctor-here") && line.has(w("(?:need|want|get|send|is there|any|call) (?:a |the |me )*(?:doctor|nurse)|(?:no|not a) (?:doctor|nurse|medic)"))) acts.delete("doctor-here");
   if (acts.has("crew-here") && line.has(w("(?:when|where|not|are they|is the ambulance)")) && !line.has(w("see the|arrived"))) acts.delete("crew-here");
   if (acts.has("bye") && line.has(w("do not hang up|not hanging up"))) acts.delete("bye");
   if (acts.has("doing") && out.facts.phone) acts.delete("doing");

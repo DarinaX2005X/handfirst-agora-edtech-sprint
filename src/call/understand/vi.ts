@@ -38,7 +38,7 @@ const AWAKE: Rule<"yes" | "no" | "dazed">[] = [
   ["{not} (?:{adv} |có |biết |hề )*(?:tỉnh|dậy|cử động|động đậy|nhúc nhích|phản ứng|phản xạ|trả lời|thưa|đáp|lên tiếng|ý thức|nhận ra ai|nhận ra tôi|nhận ra em|nghe gọi|nghe thấy gì|mở mắt)", "no"],
   ["(?:gọi|kêu|lay|hỏi|đánh thức|vỗ|tát|réo|la) ~7 (?:không|chẳng|chả|chưa) (?:{adv} |ai |thấy |có |chịu )*(?:dậy|tỉnh|thưa|trả lời|nói|đáp|nghe|phản ứng|ừ|nhúc nhích|biết|hay|mở|cử động|gì)", "no"],
   ["(?:nằm|ngồi) (?:im|bất động|im re|im ru|im lìm|bẹp|yên|sõng soài|xụi lơ|một đống|đơ|đừ|lịm)", "no"],
-  ["mềm oặt|mềm nhũn|im luôn|im re|im ru|không còn biết|không biết gì|không biết trời|như chết|như xác|nhắm nghiền|(?:mắt|hai mắt) (?:{adv} )*nhắm", "no", "weak"],
+  ["mềm oặt|mềm nhũn|im luôn|im re|im ru|không còn biết|không biết gì|không biết trời|như chết|như xác|nhắm nghiền|(?:mắt|hai mắt) (?:{adv} )*nhắm|nhắm (?:{adv} |cả |hai )*mắt(?! (?:rồi )?(?:lại )?mở)", "no", "weak"],
   ["mở mắt (?:ra )?(?:một |1 )?(?:chút|tí|lát|xíu|cái) ~4 (?:lịm|nhắm|ngủ|thiếp)", "dazed"],
   ["lơ mơ|lờ đờ|lừ đừ|lơ ngơ|mê sảng|nửa tỉnh(?: nửa mê)?|nửa mê(?: nửa tỉnh)?|(?:không|chưa|chẳng) (?:{adv} )*tỉnh táo|không được tỉnh|chưa tỉnh hẳn|lẫn lộn|lú lẫn|bị lẫn|không minh mẫn|ngủ gà|buồn ngủ|li bì|lim dim|đờ đẫn|ngơ ngác|mất phương hướng|lúc tỉnh lúc (?:mê|không)|ngáo", "dazed"],
   ["(?:nói|trả lời) (?:{adv} |năng |chuyện )*(?:nhảm|lung tung|lảm nhảm|lộn xộn|linh tinh|xàm|bậy bạ|bậy|tầm bậy|một nẻo|1 nẻo|mê sảng|không đâu vào đâu|không ăn nhập)", "dazed"],
@@ -154,7 +154,7 @@ function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, has: (s: string) =
   switch (p) {
     case "collapse": return !any("fall", "traffic", "choking", "drowning", "electricity", "seizure", "poison", "injury") && !has("cầu thang|mái nhà|giàn giáo|từ trên");
     case "stroke": return !any("electricity", "traffic", "fall", "injury", "burn", "allergy", "heat", "seizure", "low-sugar");
-    case "seizure": return !any("electricity", "stroke", "low-sugar", "choking") || has("co giật|động kinh|kinh phong");
+    case "seizure": return (!any("electricity", "stroke", "low-sugar", "choking") && !has("điện|ổ cắm|tủ lạnh|nước nóng|lạnh quá|rét")) || has("co giật|động kinh|kinh phong");
     case "choking": return !any("drowning", "allergy", "stroke", "chest-pain") || has("hóc|nghẹn|mắc ngang|chặn ngang");
     case "injury": return !any("choking", "burn", "electricity", "traffic") || has("gãy|lòi|đứt|rách|bể|dập|nát");
     case "burn": return !any("heat", "allergy", "electricity") || has("bỏng|phỏng");
@@ -167,7 +167,7 @@ function allowed(p: ProblemId, seen: Map<ProblemId, unknown>, has: (s: string) =
     case "fall": return !any("traffic", "drowning", "electricity", "burn", "seizure", "stroke", "choking");
     case "low-sugar": return !any("traffic", "fall", "injury");
     case "electricity": return !any("traffic");
-    case "traffic": return !any("burn", "heat", "injury", "electricity") || has("tông|đụng|cán|lật xe|xe lật");
+    case "traffic": return (!any("burn", "heat", "injury", "electricity") && !has("xe lăn|xe đẩy|xe nôi")) || has("tông|đụng|cán|lật xe|xe lật");
     default: return true;
   }
 }
@@ -233,6 +233,8 @@ export function understandVi(said: Said): Understanding {
   /* Awake. */
   const turned = v(TURN);
   const awake = outer(marks(line, AWAKE)).filter((m) => {
+    // "Ngực không nhúc nhích" tells of the breath.
+    if (inside(line, m.i, m.j, "nhúc nhích|cử động|động đậy") && before(line, m.i, "ngực|bụng|lồng ngực|tay|chân|người bên trái|người bên phải")) return false;
     if (inDoubt(m) && !after(line, m.i, "không|chưa|chẳng|chả")) return false;
     if (after(line, m.i, "ngất|ngắt") && before(line, m.i, "tím|lạnh|xanh|mệt|cao|suýt")) return false;
     if (after(line, m.i, "xỉu") && before(line, m.i, "mệt|muốn|suýt|chút|mệt muốn")) return false;
@@ -324,12 +326,12 @@ export function understandVi(said: Said): Understanding {
   // What the rules do not know by name may still be described: see cues.ts.
   // Without tone marks every word may be five others: then the rules proper have to do.
   const bareText = line.toks.filter((k) => k.open).length > line.toks.length * 0.6;
-  if ((!asked || asked === "happened") && !bareText) {
+  if (asked !== "phone" && !bareText) {
     const add = (list: readonly Cue[]) => {
       for (const m of about(cues(line, list, v, v(DENIED)))) if (!seen.has(m.value) && allowed(m.value, seen, has)) seen.set(m.value, m);
     };
     add(VI_CUES);
-    if (!seen.size) add(VI_ILL);
+    if (!seen.size && (!asked || asked === "happened" || asked === "place")) add(VI_ILL);
     if (seen.has("bleeding") && !bloodNow) bloodNow = { ...seen.get("bleeding")!, value: has("{lot}|ướt|đẫm|hết cả|lòm|không hết|tùm lum|băng huyết") ? "heavy" : "some" };
   }
   drop("poison", seen.has("low-sugar") || (seen.has("allergy") && !has("ngộ độc|uống")));
@@ -361,13 +363,16 @@ export function understandVi(said: Said): Understanding {
   const live = dangers.filter((m) => m.i > lastSafe && !caused.includes(m) && !(off.length && m.value === "electricity"));
   if (live.length) out.facts.danger = { value: [...new Set(live.map((m) => m.value))], quote: quote(live[0]) };
   else if (safe.length) out.facts.danger = { value: [], quote: quote(safe[safe.length - 1]) };
+  else if (asked === "danger" && !no && has("đường|lộ|xe")) out.facts.danger = { value: ["traffic"], quote: line.quote(0, Math.min(n, 5)) };
   else if (asked === "danger" && no) out.facts.danger = { value: [], quote: line.quote(0, Math.min(n, 3)) };
 
   /* Phone, place, age, people. */
   const phone = out.unknown.includes("phone") ? null : phoneOf(line, asked, (s) => v(s), "(?:gọi |cứ gọi |gọi lại )*số (?:này|em đang gọi|tôi đang gọi|đang gọi|điện thoại này|máy này|con đang gọi|cháu đang gọi|hiện trên máy|mình đang gọi)|máy này");
   if (!phone && asked === "phone" && line.toks.filter((k) => /^\d+$/.test(k.t)).reduce((s, k) => s + k.t.length, 0) >= 3) out.cutNumber = true;
   if (phone) out.facts.phone = { value: phone.value, quote: quote(phone) };
-  const where = placeVi(line, asked, phone, out.unknown.includes("place"));
+  // Whoever tells what has happened when asked for the place has not told a strange address.
+  const told = !!out.who || seen.size > 0 || !!awakeNow || !!breathNow || !!bloodNow;
+  const where = placeVi(line, asked, phone, out.unknown.includes("place"), told);
   if (where) out.facts.place = where;
   const taken = (i: number) => (phone && i >= phone.i && i < phone.j) || (where && line.toks[i].from >= where.from && line.toks[i].from < where.to);
   // "Có bầu năm tháng" is no baby of five months.
@@ -419,7 +424,7 @@ function ageVi(line: Line, asked: FactId | null, self: boolean, taken: Taken): M
     ["(?:bé|cháu|đứa|thằng|con) (?:gái|trai|nhỏ|học sinh|bé)(?! (?:tôi|em|con|cháu|chú|cô))|bé (?:gái|trai)|đứa (?:bé|con nít|trẻ)|con nít|trẻ em|trẻ con|trẻ nhỏ|bé học sinh|\\d+ (?:đứa|bé)|thằng (?:bé|nhóc)|nhóc|bé (?:nhà|nó|bị)|học sinh lớp (?:1|2|3|4|5)|học sinh tiểu học", "child"],
     ["(?:học sinh|đứa|bé) cấp (?:2|3)|thiếu niên|vị thành niên|tuổi teen", "teen"],
     ["người lớn(?! tuổi)|trưởng thành|trung niên|thanh niên", "adult"],
-    ["(?:ông|bà|cụ|người|bác) (?:{adv} )*(?:già|cụ|lão)|cụ (?:ông|bà)|(?:ông|bà) (?:nội|ngoại|cố)|người lớn tuổi|cao tuổi|lão|cụ(?! thể)|(?:ông|bà|cụ) nhà|già", "old"],
+    ["(?:ông|bà|cụ|người|bác) (?:{adv} )*(?:già|cụ|lão)|cụ (?:ông|bà)|(?:ông|bà) (?:nội|ngoại|cố)|người lớn tuổi|(?:lớn|cao|có) tuổi|lão|cụ(?! thể)|(?:ông|bà|cụ) nhà|già", "old"],
   ];
   for (const [s, g] of list) {
     for (const f of line.all(v(s))) {
@@ -471,6 +476,10 @@ function peopleVi(line: Line, asked: FactId | null, taken: Taken): Mark<number |
   }
   if (!out.length) return null;
   out.sort((a, b) => a.j - b.j || Number(a.strong) - Number(b.strong));
+  // "Hai người, một người bị nặng": one of the two.
+  const first = out.find((m) => typeof m.value === "number" && m.value > 1);
+  const last = out[out.length - 1];
+  if (first && last.value === 1 && last.i > first.i && !line.has(v("nhầm|à không|không phải|xin lỗi|giờ còn|chỉ còn|còn"))) return { ...first, strong: true };
   const strong = out.filter((m) => m.strong);
   const now = strong.length ? strong[strong.length - 1] : out[out.length - 1];
   if (!asked && !now.strong && !line.has(v(ILL))) return null;
@@ -494,7 +503,7 @@ const ACTS: [ActId, string][] = [
   ["aed-here", "(?:có|mang|đem|lấy|đưa|kiếm|tìm|thấy|mượn|cầm|vác) (?:{adv} |về |cái |đến |tới |một |1 |ra |được )*(?:máy sốc tim|máy sốc|máy sốt tim|máy khử rung|máy phá rung|máy tim|aed|sốc tim)|(?:máy sốc|máy khử rung|máy phá rung|aed|máy tim|máy sốt tim|máy sốc tim) (?:tim |điện |{adv} |đây )*(?:đến|tới|đây|nè|rồi|mở|bật|có|về)"],
   ["no-aed", "{not} (?:{adv} |thấy |có |kiếm |tìm |cái |ra |ai )*(?:máy sốc|máy khử rung|máy phá rung|aed|máy sốt tim|máy tim|máy đó|máy nào)|(?:máy sốc|aed|máy khử rung|máy sốc tim) (?:{adv} |tim |điện )*(?:không có|không|chưa (?:có|thấy))"],
   ["crew-here", "(?:xe cấp cứu|xe cứu thương|cấp cứu|xe 115|115|bác sĩ 115|nhân viên y tế|đội cấp cứu|cứu thương) (?:{adv} |vào |đậu |đỗ |ngoài |trước |cửa )*(?:đến|tới|toi|vào|đậu|đỗ|ở trước|trước cửa)(?: (?:{adv}|nơi|nhà|cửa|trước|đến))*|(?:thấy|nghe) (?:{adv} |tiếng )*(?:xe cấp cứu|xe cứu thương|còi hú|xe 115|còi xe|còi cấp cứu|còi)|họ đến rồi|xe (?:{adv} )*(?:đến|tới) (?:rồi|nơi)"],
-  ["bye", "(?:cúp|tắt|gác|ngắt|dập|cất) (?:{adv} )*(?:máy|điện thoại)(?: (?:nha|đây|ạ|đã|trước|được))*(?! (?:không|đâu|xuống))|tạm biệt|bye|chào (?:chị|anh|em|cô)$|thôi nha (?:chị|anh|em)"],
+  ["bye", "(?:cúp|tắt|gác|ngắt|dập|cất) (?:{adv} )*(?:máy|điện thoại)(?: (?:nha|đây|ạ|đã|trước|được))*(?! (?:không|đâu|xuống))|tạm biệt|bye|chào (?:chị|anh|em|cô)$|chào (?:{kin} )?(?:nha|nhé|ạ)$|thôi nha (?:chị|anh|em)"],
 ];
 
 const CHANGES: [ActId, string][] = [
@@ -528,7 +537,7 @@ function actsVi(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   no("helper-here", facts > 1 || has("(?:cứu|giúp) (?:em|tôi|con|cháu|mẹ|ba|bố)?(?: {adv})* ?với|ai (?:{adv} |đó )*(?:giúp|phụ|cứu)|{not} (?:{adv} )*(?:có )?ai") || acts.has("crew-here") || acts.has("doctor-here"));
   no("doctor-here", has("(?:cần|gọi|kêu|xin|tìm|có ai) (?:{adv} |một |là )*(?:bác sĩ|y tá)|không (?:{adv} )*(?:có )?bác sĩ|bác sĩ (?:{adv} )*(?:không|bảo|nói|kê|dặn)"));
   no("aed-here", acts.has("no-aed") || has("cần|ở đâu|có máy ~3 không"));
-  no("crew-here", acts.has("how-long") || has("(?:chưa|bao giờ|khi nào|nhanh|mau|với|không|đi)$") || (facts > 0 && !has("xe cấp cứu|xe cứu thương|115")) || has("(?:gọi|kêu|cho|cần) (?:{adv} )*(?:xe )?(?:cấp cứu|cứu thương|115)"));
+  no("crew-here", acts.has("how-long") || has("(?:chờ|đợi|tới khi|đến khi|cho tới|cho đến) ~4 (?:xe|cấp cứu|115)") || has("(?:chưa|bao giờ|khi nào|nhanh|mau|với|không|đi)$") || (facts > 0 && !has("xe cấp cứu|xe cứu thương|115")) || has("(?:gọi|kêu|cho|cần) (?:{adv} )*(?:xe )?(?:cấp cứu|cứu thương|115)"));
   no("how-long", facts > 1);
   no("hold-on", facts > 0 || out.unknown.length > 0);
   no("doing", facts > 2 || acts.has("hold-on") || has("(?:tôi|em|con|cháu) (?:{adv} )*(?:không|chưa) (?:{adv} )*(?:ấn|ép)") || !!f.phone || (acts.has("tired") && !has("vẫn|đang")) || (!!f.people && asked === "people"));

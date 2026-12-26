@@ -139,8 +139,13 @@ export function numbersVi(list: Tok[], asked: FactId | null): Tok[] {
     }
     if (!sure) {
       const next = list[j]?.t;
+      // "Ba tôi 62 tuổi": in the south "ba" is the father. It is a three only when something is counted.
+      if (w === "ba" && next && next !== "|" && !(COUNTED.has(next) && !KIN.has(next)) && !(next in VI) && !["mấy", "hơn", "rưỡi", "thôi"].includes(next) && asked !== "phone") {
+        out.push(list[i++]);
+        continue;
+      }
       const counted = COUNTED.has(next ?? "") && !(["ba", "bà"].includes(w) && ["em", "con", "bé", "anh", "chị", "cháu", "ông", "bà"].includes(next ?? ""));
-      const named = KIN.has(before ?? "") || before === "thứ" || before === "lớp";
+      const named = (KIN.has(before ?? "") || before === "thứ" || before === "lớp") && !["tuổi", "tuoi", "tháng", "thang"].includes(next ?? "");
       const year = w === "năm" && ["nay", "ngoái", "trước", "rồi", "sau"].includes(next ?? "");
       const row = list[i - 1] && /^\d+$/.test(out[out.length - 1]?.t ?? "") && w !== "ba";
       if (year || named || !(counted || short || row || ["số", "so", "là", "tầng", "lầu", "phòng", "lớp", "quận", "phường", "lộ", "tổ", "ấp", "khu", "cổng", "block", "tòa", "toà", "lô", "mét", "km", "hẻm", "ngõ", "ngách", "kiệt", "chòi", "đội"].includes(before ?? ""))) {
