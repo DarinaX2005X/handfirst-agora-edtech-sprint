@@ -74,6 +74,8 @@ export type FailureCode =
 export type TroubleCode =
   /** The camera is on, but its picture has stopped. The practice is starting it again by itself. */
   | "no-picture"
+  /** The device is so busy that pushes fall between two pictures. */
+  | "busy"
   | "nobody"
   | "too-dark"
   | "too-far"

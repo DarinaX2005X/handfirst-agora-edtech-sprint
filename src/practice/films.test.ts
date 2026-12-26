@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { judgeRecording } from "./judges";
+import { judgeFor, judgeRecording } from "./judges";
 import type { Look, PracticeId } from "./types";
 
 /** One uncut stretch of a film: points of the body, the drift of the picture, and the compressions a person has marked in it. */
@@ -80,6 +80,46 @@ describe("compressions in films of real people", () => {
     expect(known).toBeGreaterThan(0);
     const list = events.slice(known).reduce<number>((n, e) => (e.type === "recount" ? e.reps.length : e.type === "rep" ? n + 1 : n), 0);
     expect(list).toBe(result.reps.length);
+  });
+
+  /** A busy device: only every so many pictures arrive, and the movement in between is in the next one. */
+  const thinned = (looks: Look[], every: number, from: number, to: number): Look[] => {
+    let sum: number[] | null = null;
+    return looks.flatMap((l, i) => {
+      if (l.t < from || l.t >= to) return [l];
+      if (l.flow) sum = l.flow.map((v, k) => (k % 2 ? v : v + (sum?.[k] ?? 0)));
+      if (i % every) return [];
+      const flow = sum ?? undefined;
+      sum = null;
+      return [{ ...l, flow }];
+    });
+  };
+
+  it("says that the device is too busy, and never calls that a pause", () => {
+    const [stretch] = read("beside-the-doll.json.gz");
+    const looks = withStart(thinned(stretch.looks, 6, 9200, 12400));
+    const { events, result } = judgeRecording({ format: 1, practice: "compressions", way: "camera", from: "film", aspect: stretch.aspect, looks });
+    expect(events.some((e) => e.type === "sight" && !e.enough && e.trouble.includes("busy"))).toBe(true);
+    expect(result.pauses).toHaveLength(0);
+    // Before and after it the pushes are counted.
+    expect(result.reps.filter((r) => r.at < 9200).length).toBe(5);
+    expect(result.reps.filter((r) => r.at > 13500).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps the first pushes when the picture stops for a moment", () => {
+    const [stretch] = read("beside-the-doll.json.gz");
+    const judge = judgeFor("compressions", "camera", { aspect: stretch.aspect, target: null, length: null });
+    let shown = 0;
+    // Two pushes, three seconds without a picture, and on.
+    const looks = withStart(stretch.looks).flatMap((l) => (l.t > 7300 && l.t < 9900 ? [] : [l]));
+    for (const look of looks) {
+      judge.look!(look);
+      const count = judge.now.readings[0].value ?? 0;
+      // When the person is known the number may be put right by one or two, but it never falls back to nothing.
+      if (look.t > 7300) expect(count).toBeGreaterThanOrEqual(Math.max(1, shown - 2));
+      shown = count;
+    }
+    expect(shown).toBeGreaterThan(7);
   });
 
   it("misses at most three in a hundred", () => {

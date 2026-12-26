@@ -205,6 +205,7 @@ export class CompressionsJudge implements Judge {
 
   /** What makes every number a guess, even in the middle of pushing. */
   private blind(look: Look): TroubleCode | null {
+    if (this.pace.tooFew) return "busy";
     if (this.pushes.shake > SHAKE) return "camera-moves";
     const wrists = [spot(look, WRIST.left), spot(look, WRIST.right)];
     return wrists.every((p) => p !== null && !inside(p)) ? "hands-hidden" : null;

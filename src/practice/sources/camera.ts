@@ -11,9 +11,12 @@ const BY_MOVEMENT: PracticeId[] = ["compressions", "child-compressions", "baby-c
 /** The models look at 256 points anyway; a larger picture only takes time to copy. */
 const WIDTH = 480;
 /** Pictures from which it is known how fast this device is. */
-const TRY = 60;
-/** Milliseconds at the beginning that say nothing about it: the graphics are still getting ready. */
-const WARM_UP = 15000;
+const TRY = 30;
+/** Milliseconds a device may be too slow before it is given up. Until then it may only be busy. */
+const PATIENCE = 30000;
+/** Slower than this from picture to picture, and the models rest, so that the movement keeps up. */
+const TIGHT = 70;
+const REST = 350;
 /** Milliseconds from one picture to the next. With fewer than eight pictures a second a fast rhythm cannot be counted. */
 const HOPELESS = 150;
 
@@ -50,6 +53,10 @@ class Camera implements Source {
   private frame = 0;
   private run = 0;
   private took: number[] = [];
+  /** The usual time from one picture to the next, and since when it has been hopeless. */
+  private usual = 33;
+  private slowSince: number | null = null;
+  private eyeAt = 0;
   private watched: [number, number, number][] = [];
 
   constructor(
@@ -201,6 +208,8 @@ class Camera implements Source {
     const small = { resizeWidth: FLOW.width, resizeHeight: Math.round((FLOW.width * video.videoHeight) / video.videoWidth), resizeQuality: "low" } as const;
     const byMovement = BY_MOVEMENT.includes(this.practice);
     this.took = [];
+    this.usual = 33;
+    this.slowSince = null;
     let last = -1;
     const measure = () => {
       const worker = new Worker(new URL("./flow.worker.ts", import.meta.url), { type: "module" });
@@ -238,7 +247,8 @@ class Camera implements Source {
       this.frame = video.requestVideoFrameCallback(next);
       void move(now);
       if (!this.eye || (this.busy && now - this.busy < LOST_LONG)) return;
-      this.busy = now;
+      if (byMovement && this.usual > TIGHT && now - this.eyeAt < REST) return;
+      this.eyeAt = this.busy = now;
       try {
         const picture = await createImageBitmap(video, { resizeWidth: width, resizeHeight: height, resizeQuality: "low" });
         const order: EyeOrder = { type: "look", picture, t: now - began, watch: this.watched };
@@ -310,8 +320,9 @@ class Camera implements Source {
     this.took.push(look.t);
     if (this.took.length <= TRY) return;
     this.took.shift();
-    const usual = median(this.took.slice(1).map((t, i) => t - this.took[i]))!;
-    if (look.t > WARM_UP && usual > HOPELESS) {
+    this.usual = median(this.took.slice(1).map((t, i) => t - this.took[i]))!;
+    this.slowSince = this.usual > HOPELESS ? (this.slowSince ?? look.t) : null;
+    if (this.slowSince !== null && look.t - this.slowSince > PATIENCE) {
       this.pause();
       tell({ type: "failed", failure: "too-slow" });
     }

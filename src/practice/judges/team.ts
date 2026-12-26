@@ -88,7 +88,7 @@ export class TeamJudge implements Judge {
       this.rhythm.lose();
       this.pushes.lose();
     }
-    const trouble: TroubleCode[] = look.light !== undefined && look.light < 0.06 ? ["too-dark"] : this.pushes.shake > SHAKE ? ["camera-moves"] : [];
+    const trouble: TroubleCode[] = look.light !== undefined && look.light < 0.06 ? ["too-dark"] : this.pace.tooFew ? ["busy"] : this.pushes.shake > SHAKE ? ["camera-moves"] : [];
     const was = this.steady.value;
     const enough = this.steady.push(look.t, trouble.length === 0);
     if (was !== enough) this.events.push({ type: "sight", at: look.t, enough, trouble });

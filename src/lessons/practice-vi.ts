@@ -24,6 +24,7 @@ export const sayVi: Same<typeof say> = {
   },
   trouble: {
     "no-picture": "Hình từ camera bị đứng. Chờ chút, đang mở lại.",
+    busy: "Máy đang bận quá, không theo kịp tay bạn. Tắt bớt chương trình khác đi.",
     nobody: "Chưa thấy bạn đâu. Phải thấy cả mặt, vai và bàn tay trong khung hình.",
     "too-dark": "Chỗ này tối quá. Bật đèn phía trước mặt bạn.",
     "too-far": "Lại gần thêm chút.",

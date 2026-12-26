@@ -27,6 +27,7 @@ export const say = {
 
   trouble: {
     "no-picture": "The camera picture has stopped. One moment, I am starting it again.",
+    busy: "This device is too busy to follow your hands. Close other programs and tabs.",
     nobody: "I can't see you yet. Your face, shoulders and hands should all be in the picture.",
     "too-dark": "It is too dark here. Turn on a light in front of you.",
     "too-far": "Come a little closer.",

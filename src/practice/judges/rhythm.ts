@@ -35,6 +35,8 @@ export class Rhythm {
   private readonly drops: number[] = [];
   /** First movements that have been told but are not sure yet. */
   private guessed: number[] = [];
+  /** Since when there is something to see again, after a time out of sight. */
+  private back: number | null = -Infinity;
 
   /** So many are needed to begin, and so many to go on after a pause: one movement alone is a hand that is put down. */
   constructor(
@@ -128,7 +130,8 @@ export class Rhythm {
 
   /** Call it for every picture or sample, so that a stop is noticed without a movement. */
   tick(t: number): void {
-    if (this.guessed.length && t - this.guessed[this.guessed.length - 1] > DROPPED) this.takeBack();
+    this.back ??= t;
+    if (this.guessed.length && t - Math.max(this.guessed[this.guessed.length - 1], this.back) > DROPPED) this.takeBack();
     if (this.stretch.length && this.pausedAt === null && t - this.stretch[this.stretch.length - 1] > PAUSE) {
       this.pausedAt = this.stretch[this.stretch.length - 1];
       this.events.push({ type: "pause", at: this.pausedAt, length: 0, over: false });
@@ -140,7 +143,8 @@ export class Rhythm {
     this.pausedAt = null;
     this.waiting = [];
     this.stretch = [];
-    this.takeBack();
+    // The first movements stay on the screen for a while: it was not the learner who stopped.
+    this.back = null;
   }
 
   private add(at: number, side?: Side | null): void {

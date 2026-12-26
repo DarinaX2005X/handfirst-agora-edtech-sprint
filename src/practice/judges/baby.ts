@@ -59,10 +59,12 @@ export class BabyJudge implements Judge {
     else if (!this.pushes.learned) this.rhythm.guess(this.pushes.maybe);
     // While pushes are being seen nothing is wrong, even if the model has lost the hands.
     const pushing = this.rhythm.last !== null && look.t - this.rhythm.last < GOING;
-    const trouble: TroubleCode[] = this.pushes.shake > SHAKE ? ["camera-moves"] : pushing || early ? [] : !look.hands.length ? ["hands-hidden"] : this.witness.size < NEAR ? ["too-far"] : [];
+    const few = this.pace.tooFew;
+    const trouble: TroubleCode[] = few ? ["busy"] : this.pushes.shake > SHAKE ? ["camera-moves"] : pushing || early ? [] : !look.hands.length ? ["hands-hidden"] : this.witness.size < NEAR ? ["too-far"] : [];
     const was = this.steady.value;
     const enough = this.steady.push(look.t, trouble.length === 0);
     if (was !== enough) this.events.push({ type: "sight", at: look.t, enough, trouble });
+    if (few && !enough) this.rhythm.lose();
     if (look.hands.length || pushing || early) this.here = look.t;
     else if (look.t - this.here > AWAY) this.rhythm.lose();
     this.rhythm.tick(look.t);
