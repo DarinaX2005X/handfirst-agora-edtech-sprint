@@ -197,7 +197,7 @@ class Ear:
 
 NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 NUMBERS_VI = "không một hai ba bốn năm sáu bảy tám chín mười".split()
-SAME = {"vô": "vào", "mà": "mà", "ừ": "ừ", "hả": "hả", "colour": "color", "metres": "meters", "centimetres": "centimeters", "ok": "okay"}
+SAME = {"vô": "vào", "ngừng": "ngưng", "bự": "to", "colour": "color", "metres": "meters", "centimetres": "centimeters", "ok": "okay"}
 
 
 TENS = "_ ten twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -248,20 +248,39 @@ TURNING = {
     "vi": set("không đừng khoan chưa ngưng ngừng chớ trái phải trước sau trên dưới trong ngoài tắt bật".split()) | set(NUMBERS_VI) | {"mươi", "trăm", "lăm", "mốt", "nửa"},
 }
 # What a recogniser may write for the same sound.
-SOUNDS = {"en": {"to": "two", "too": "two", "for": "four", "won": "one", "ate": "eight", "write": "right", "know": "no"}, "vi": {"xau": "sau"}}
+SOUNDS = {"to": "two", "too": "two", "for": "four", "won": "one", "ate": "eight", "write": "right", "know": "no"}
+
+
+def near(a, b):
+    """One letter apart, without the marks: "sao" and "sau", "ngửa" and "nửa"."""
+    a, b = (plain(x, "vi", False)[0] for x in (a, b))
+    if a == b:
+        return True
+    if len(a) > len(b):
+        a, b = b, a
+    if len(b) - len(a) > 1:
+        return False
+    k = next((i for i in range(len(a)) if a[i] != b[i]), len(a))
+    return a[k + (len(a) == len(b)) :] == b[k + 1 :]
 
 
 def turned(want, got, lang):
     """The turning words that are missing or too many."""
-    a, b = (collections.Counter(w for w in plain(x, lang) if w in TURNING[lang]) for x in (want, got))
-    lost, more = a - b, b - a
+    a, b = plain(want, lang), plain(got, lang)
     if lang == "en":
-        # "To" for "two", "for" for "four".
-        others = collections.Counter(SOUNDS["en"].get(w) for w in plain(got, lang)) - collections.Counter(SOUNDS["en"].get(w) for w in plain(want, lang))
-        lost -= others
-        others = collections.Counter(SOUNDS["en"].get(w) for w in plain(want, lang)) - collections.Counter(SOUNDS["en"].get(w) for w in plain(got, lang))
-        more -= others
-    return sorted(lost) + sorted(f"+{w}" for w in more)
+        a, b = ([SOUNDS.get(w, w) for w in x] for x in (a, b))
+    count = lambda x: collections.Counter(w for w in x if w in TURNING[lang])
+    lost, more = count(a) - count(b), count(b) - count(a)
+    if lang == "vi":
+        # "Sao" written as "sau" is a slip of the ear, not of the mouth. A turning word that is gone never is.
+        plainly = collections.Counter(w for w in a if w not in TURNING[lang]) - collections.Counter(b)
+        for w in list(more):
+            slip = next((x for x in plainly if near(x, w)), None)
+            if slip:
+                more[w] -= 1
+                plainly[slip] -= 1
+                plainly += collections.Counter()
+    return sorted(lost) + sorted(f"+{w}" for w in +more)
 
 
 # What stands on the screen is not always what a voice can read.
