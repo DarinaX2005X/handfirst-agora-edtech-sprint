@@ -81,7 +81,10 @@
 }
 
 .quiet {
-  min-height: 40px;
+  display: block;
+  min-height: 38px;
+  text-align: left;
+  line-height: 1.2;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 4px;

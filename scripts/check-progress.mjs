@@ -52,8 +52,8 @@ for (const right of [true, false]) {
   await page.reload();
   await open(page, "/lessons");
   expect((await card(page, "abdominal-thrusts")).endsWith("today"), "after a reload it still says today");
-  const rest = await panel(page);
-  expect(/Nothing is due today/i.test(rest) && next.test(rest), `after a reload nothing is asked again (${rest.slice(0, 90)})`);
+  const rest = (await page.locator("section dl", { hasText: "Thrusts" }).last().innerText()).replace(/\s+/g, " ");
+  expect(!(await page.locator("[data-now] ul button").count()) && next.test(rest), `after a reload nothing is asked again, and it says when (${rest.slice(0, 60)})`);
 
   const second = await context.newPage();
   await open(second, "/lessons");

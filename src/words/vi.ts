@@ -241,11 +241,6 @@ export const vi: Words = {
   },
   progress: {
     title: "Tay bạn còn nhớ gì",
-    line: "Vừa tập xong thì gối căng tròn. Mỗi ngày gối xẹp xuống một chút, gối nào xẹp là tới lúc tập lại.",
-    never: "Chưa học",
-    due: "Tới lúc tập lại",
-    did: "Đã tập {when}",
-    fresh: "Hôm nay chưa tới lượt bài nào",
     freshLine: "Câu hỏi tiếp theo sẽ có {when}: {name}.",
     askNow: "Hỏi tôi một câu ngay",
     openLesson: "Mở bài học",

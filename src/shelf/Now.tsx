@@ -144,7 +144,7 @@ function Todo({ state, cards, pick, day }: Pick<Props, "cards" | "pick" | "day">
   if (now.kind === "rest" && first)
     return (
       <>
-        <h2>{p.fresh}</h2>
+        <h2>{t.allDone}</h2>
         <p>{p.freshLine.replace("{when}", day(first.next)).replace("{name}", p.names[first.topic])}</p>
         <div className={styles.outs}>
           <ActionLink href="/game">{t.play}</ActionLink>

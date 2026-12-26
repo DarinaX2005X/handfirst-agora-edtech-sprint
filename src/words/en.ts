@@ -235,11 +235,6 @@ export const en = {
   },
   progress: {
     title: "What your hands still know",
-    line: "A cushion is full when you have just practised. It sinks from day to day, and a flat one asks for your hands.",
-    never: "Not learned yet",
-    due: "Time to come back",
-    did: "Practised {when}",
-    fresh: "Nothing is due today",
     freshLine: "The next question comes {when}: {name}.",
     askNow: "Ask me one now",
     openLesson: "Open the lesson",
