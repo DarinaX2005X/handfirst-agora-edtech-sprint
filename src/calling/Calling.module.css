@@ -57,9 +57,11 @@
   font-size: 1rem;
 }
 
+/* On a line of its own: large enough to press, it would pull the lines of the sentence apart. */
 .small button {
+  display: block;
   min-height: 44px;
-  margin-left: 12px;
+  margin-top: 4px;
   font-weight: 650;
   text-decoration: underline;
   text-decoration-thickness: 2px;

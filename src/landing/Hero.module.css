@@ -6,7 +6,8 @@
   isolation: isolate;
 }
 
-.name {
+/* Without marks above its letters in any language, so it keeps its height in Vietnamese as well: the text below counts on it. */
+.hero .name {
   position: absolute;
   inset: 6px 0 auto;
   font-weight: 900;

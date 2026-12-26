@@ -1,12 +1,12 @@
 /**
  * Proves that nothing lies over a picture that does not belong there: in every step of every lesson, with every
  * answer opened, at the top and at the end of the page, in both languages and at five sizes; on the landing page
- * at every height; and that a jump during the opening ends the opening.
+ * at every height; that no text lies on another text, on any page; and that a jump during the opening ends it.
  *
  * Chrome with a window cuts a live picture at the top when something opaque covers its lower edge. A browser
  * without a window never shows that, so this looks for the cure (a filter around the picture), not for the fault.
  *
- *   npm run check:cover -- [address] [lessons|pages|opening]
+ *   npm run check:cover -- [address] [lessons|pages|texts|opening]
  */
 import { chromium } from "playwright-core";
 
@@ -125,6 +125,61 @@ async function pages(lang) {
   await context.close();
 }
 
+const TEXTS = ["", "/lessons", "/call", "/together", "/trainers", "/licences", ...LESSONS.map((l) => `/lessons/${l}`)];
+
+/** Two pieces of text that lie on each other: one language has longer words or higher letters than the other. */
+const onEachOther = () => {
+  const all = [];
+  const pen = document.createElement("canvas").getContext("2d");
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const text = node.textContent.trim();
+    const of = node.parentElement;
+    if (!text || of.closest("[data-stage], script, style, noscript, svg") || !of.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    // What is clipped away, as a word kept only for screen readers, is not seen.
+    const box = of.getBoundingClientRect();
+    if (box.width < 3 || box.height < 3) continue;
+    let fixed = false;
+    for (let up = of; up; up = up.parentElement) if (["fixed", "sticky"].includes(getComputedStyle(up).position)) fixed = true;
+    if (fixed) continue;
+    // The box of a line is higher than its letters, so the letters themselves are measured.
+    const style = getComputedStyle(of);
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const m = pen.measureText(style.textTransform === "uppercase" ? text.toUpperCase() : text);
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const r of range.getClientRects()) {
+      const base = r.top + ((r.bottom - r.top) * m.fontBoundingBoxAscent) / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
+      all.push({ of, text: text.slice(0, 40), left: r.left + 1, right: r.right - 1, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent });
+    }
+  }
+  const found = new Set();
+  for (const [i, a] of all.entries())
+    for (const b of all.slice(i + 1)) {
+      if (a.of === b.of) continue;
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.add(`"${a.text}" and "${b.text}"`);
+    }
+  return [...found].slice(0, 6);
+};
+
+async function texts(lang) {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 640 } });
+  const page = await context.newPage();
+  let looks = 0;
+  for (const path of TEXTS) {
+    await page.goto(`${base}${lang === "vi" ? "/vi" : ""}${path}`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [...SIZES, [1600, 840], [820, 1100], [360, 640]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      looks++;
+      for (const w of await page.evaluate(onEachOther)) expect(false, `${lang} ${path || "/"} at ${width}x${height}: one text lies on another, ${w}`);
+    }
+  }
+  console.log(`     ${lang}: looked for text on text ${looks} times`);
+  await context.close();
+}
+
 /** Somebody who already goes somewhere while the ground still falls must not find the name lying over the page. */
 async function opening() {
   const ways = {
@@ -173,6 +228,7 @@ async function opening() {
 
 if (!only || only === "opening") await opening();
 if (!only || only === "pages") await Promise.all([pages("en"), pages("vi")]);
+if (!only || only === "texts") await Promise.all([texts("en"), texts("vi")]);
 if (!only || only === "lessons") await Promise.all([lessons("en"), lessons("vi")]);
 // Everything is known by now, and some browsers never finish closing after a camera or a microphone.
 await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 5000))]);
