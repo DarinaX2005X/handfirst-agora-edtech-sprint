@@ -4,6 +4,7 @@ import { type Light, type Palette, thingFor } from "../material";
 import { LOOKS } from "../people";
 import { between, type HandPose, type Pose } from "../pose";
 import { dialled, phone } from "../props";
+import { mouthOf } from "./mouth";
 import { lying } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -146,6 +147,7 @@ function ladder(light: Light) {
 export class SideRoom extends Room implements LessonScene {
   private lan!: Actor;
   private man!: Actor;
+  private mouth!: (open: number) => void;
   private readonly ladder: THREE.Group;
   private readonly mobile: THREE.Group;
   private readonly jacket: THREE.Mesh;
@@ -180,6 +182,7 @@ export class SideRoom extends Room implements LessonScene {
     const [lan, man] = await Promise.all([this.join("lan", LOOKS.lan), this.join("minh", MAN)]);
     this.lan = new Actor(lan, HER.kneels);
     this.man = new Actor(man, HIM.flat);
+    this.mouth = mouthOf(man, this.lamp.light);
     this.set("side-who", true);
     this.tick(0);
   }
@@ -292,17 +295,20 @@ export class SideRoom extends Room implements LessonScene {
     this.lan.tick(dt);
 
     let lift = 0;
+    let open = 0;
     if (this.breathing === "gasps") {
       const v = this.breathAt % 5.2;
       const pull = still ? 0 : v > 0.7 && v < 1.75 ? Math.sin(((v - 0.7) / 1.05) * Math.PI) ** 0.7 : 0;
-      lift = pull * 0.018;
-      this.man.person.bones[bone("neck")].rotateX(-pull * 0.2);
-      this.man.person.bones[bone("head")].rotateX(-pull * 0.24);
+      lift = pull * 0.02;
+      open = pull;
+      this.man.person.bones[bone("neck")].rotateX(-pull * 0.07);
+      this.man.person.bones[bone("head")].rotateX(-pull * 0.09);
     } else {
       const v = (this.breathAt / 3.4) % 1;
       lift = 0.028 * (v < 0.4 ? Math.sin((v / 0.4) * Q) ** 2 : v < 0.9 ? Math.cos(((v - 0.4) / 0.5) * Q) ** 2 : 0);
     }
     ((this.man.person.mesh.material as THREE.ShaderMaterial).uniforms.breath.value as THREE.Vector4).w = lift;
+    this.mouth(open);
     this.look(dt);
   }
 }

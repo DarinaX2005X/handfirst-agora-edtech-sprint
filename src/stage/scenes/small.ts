@@ -7,6 +7,7 @@ import { LOOKS } from "../people";
 import type { HandPose, Pose } from "../pose";
 import { dialled, phone, rolledTowel } from "../props";
 import { Spring, stroke } from "../spring";
+import { mouthOf } from "./mouth";
 import { dialling, lying, pressing, pressingWithOne } from "./poses";
 import { Actor, type LessonScene, Room, type View } from "./room";
 
@@ -268,6 +269,7 @@ const LAND = {
 export class SmallRoom extends Room implements LessonScene {
   private lan!: Actor;
   private small!: Actor;
+  private mouth!: (open: number) => void;
   private readonly held: THREE.Group;
   private readonly mobile: THREE.Group;
   private readonly towel: THREE.Group;
@@ -327,6 +329,7 @@ export class SmallRoom extends Room implements LessonScene {
     this.inHand(lan);
     this.lan = new Actor(lan, this.how.touch[0]);
     this.small = new Actor(small, this.heads[0]);
+    this.mouth = mouthOf(small, this.lamp.light);
     this.set(this.picture, true);
     this.tick(0);
   }
@@ -489,6 +492,7 @@ export class SmallRoom extends Room implements LessonScene {
     (u.dent.value as THREE.Vector4).set(0, this.up + size.dent, this.kind === "baby" ? 0.02 : 0, pushes ? this.down * size.deep : 0);
     // Air: the breath of the helper lifts the chest, or the body draws it by itself.
     let lift = 0;
+    let open = 0;
     if (this.filled < 1.9) lift = 0.03 * Math.sin(Math.min(1, this.filled / 1.9) * Math.PI) ** 0.8;
     else if (this.breathing === "normal") {
       const v = (this.breathAt / (this.kind === "baby" ? 1.7 : 2.6)) % 1;
@@ -496,11 +500,13 @@ export class SmallRoom extends Room implements LessonScene {
     } else if (this.breathing === "gasps") {
       const v = this.breathAt % 4.6;
       const pull = v > 0.6 && v < 1.5 ? Math.sin(((v - 0.6) / 0.9) * Math.PI) ** 0.7 : 0;
-      lift = pull * 0.014;
-      body.bones[bone("neck")].rotateX(-pull * 0.16);
-      body.bones[bone("head")].rotateX(-pull * 0.2);
+      lift = pull * 0.016;
+      open = pull;
+      body.bones[bone("neck")].rotateX(-pull * 0.06);
+      body.bones[bone("head")].rotateX(-pull * 0.08);
     }
     (u.breath.value as THREE.Vector4).w = lift;
+    this.mouth(open);
     if (p === "found" && this.kind === "child") body.bones[bone("head")].rotateY(Math.sin(this.tapped * 14) * 0.08 * this.tapped);
     this.look(dt);
   }

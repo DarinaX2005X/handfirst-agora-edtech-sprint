@@ -8,6 +8,7 @@ import { solve, wear } from "../pose";
 import { defibrillator, dialled, mandarin, phone, stool } from "../props";
 import { Spring, stroke } from "../spring";
 import { CASTS, Lamp } from "../studio";
+import { mouthOf } from "./mouth";
 import { BYSTANDERS, dialling, hurrying, lying, pressing, pressingAt, shaking, tilting } from "./poses";
 import type { LessonScene } from "./room";
 
@@ -44,6 +45,7 @@ export class LessonRoom implements LessonScene {
   private readonly pulse = new Pulse();
   private lan!: Person;
   private minh!: Person;
+  private mouth!: (open: number) => void;
   private nam!: Person;
   private poses!: Record<"press" | "pressed" | "shakeA" | "shakeB" | "dial" | "tap" | "tilt" | "comes", Solved>;
   private helperA!: Solved;
@@ -110,6 +112,7 @@ export class LessonRoom implements LessonScene {
     };
     this.lan = join(a, LOOKS.lan);
     this.minh = join(b, LOOKS.minh);
+    this.mouth = mouthOf(this.minh, this.lamp.light);
     this.nam = join(c, {
       ...LOOKS.minh,
       top: ["#FFB13D", "#C9562C"],
@@ -295,6 +298,7 @@ export class LessonRoom implements LessonScene {
     }
     this.breathAt += dt;
     let lift = 0;
+    let open = 0;
     if (m === "breath") {
       if (this.breathing === "normal") {
         const v = (this.breathAt / 3.6) % 1;
@@ -304,12 +308,15 @@ export class LessonRoom implements LessonScene {
         // One hard pull of air, and then nothing for a long time.
         const v = this.breathAt % 5.2;
         const pull = v > 0.7 && v < 1.75 ? Math.sin(((v - 0.7) / 1.05) * Math.PI) ** 0.7 : 0;
-        lift = pull * 0.018;
-        neck.rotateX(-pull * 0.2);
-        head.rotateX(-pull * 0.24);
+        // The mouth opens wide for it. The head moves only a little, so that nobody takes it for somebody waking.
+        lift = pull * 0.02;
+        open = pull;
+        neck.rotateX(-pull * 0.07);
+        head.rotateX(-pull * 0.09);
       }
     }
     (u.breath.value as THREE.Vector4).w = lift;
+    this.mouth(open);
 
     this.glide = Math.min(1, this.glide + dt / 1.1);
     const g = this.glide < 0.5 ? 4 * this.glide ** 3 : 1 - (-2 * this.glide + 2) ** 3 / 2;
