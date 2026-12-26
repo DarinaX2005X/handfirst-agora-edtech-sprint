@@ -22,7 +22,7 @@ export const en = {
     scene: "A man lies on the ground. A woman kneels beside him and pushes on the middle of his chest with straight arms.",
   },
   skills: {
-    title: "Skills your hands have to train",
+    title: "Skills you have to practise with your hands",
     line: "You can read about these for an hour and still not be able to do them. Here you see each one on a person, and then with the things you have at home.",
     person: "On a person",
     home: "At home",
@@ -119,8 +119,8 @@ export const en = {
     line: "Put a laptop on the floor, kneel at the cushion and start. The site counts every push, measures the speed and tells you at once what to change.",
     phone: "No room for a laptop? Lay your phone under the cushion, and it feels the pushes itself.",
     note: "An example made of calculated numbers",
-    private: "The picture stays with you",
-    privateLine: "It is turned into points inside your browser and thrown away. Nothing is sent and nothing is kept.",
+    private: "Your picture is not sent anywhere",
+    privateLine: "It is turned into points inside your browser and then thrown away. Nothing is kept either.",
     blind: "What a camera cannot tell you",
   },
   calling: {
@@ -156,8 +156,8 @@ export const en = {
     },
   },
   call: {
-    title: "Say it aloud before it is real",
-    line: "The operator answers what you say. Try it here, and the words are there when you need them.",
+    title: "Practise the emergency call",
+    line: "The operator answers what you say. If you have said it here once, it is easier when it happens.",
     speaker: "Put the phone on speaker, and both hands stay free for the chest.",
     speakerOn: "Speaker on",
     where: "Where you are",
@@ -186,7 +186,7 @@ export const en = {
   },
   again: {
     title: "Come back and see what is left",
-    line: "Learning that is spread over time stays longer. So the site asks for the skill again after some days, and your hands have to answer from memory.",
+    line: "You remember longer when you practise again after a few days. So the site asks for the skill again, and your hands have to answer from memory.",
     cushion: "A cushion that gives way where it is pushed",
     task: "Push ten times at the speed that keeps the blood moving. The number comes at the end.",
     left: "pushes left",
@@ -212,7 +212,7 @@ export const en = {
     limits: "Handfirst is practice at home. It gives no certificate and does not replace a course with a trainer. In a real emergency call the ambulance and do what the operator says.",
   },
   closing: {
-    title: "All you need is a cushion",
+    title: "You need a cushion and some floor",
     line: "Put it on the floor, kneel down and give the first hundred pushes.",
     scene: "The same floor as at the top of the page. The man is gone, and a cushion lies in his place.",
   },

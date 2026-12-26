@@ -2,8 +2,8 @@
 
 import { NUMBERS } from "@/data/numbers";
 import { SKILLS } from "@/data/skills";
-import { CLAIMS, SOURCES, type SourceId } from "@/data/sources";
-import { useWords } from "@/words";
+import { CLAIMS, publisher, SOURCES, type SourceId } from "@/data/sources";
+import { useLang, useWords } from "@/words";
 import styles from "./Sources.module.css";
 
 /** What this page itself rests on. Every lesson names its own sources at each step. */
@@ -15,10 +15,12 @@ const HERE = new Set<SourceId>([
 
 export function Sources() {
   const t = useWords().sources;
+  const lang = useLang();
   const groups = new Map<string, { title: string; url: string }[]>();
   for (const id of HERE) {
     const s = SOURCES[id];
-    groups.set(s.by, [...(groups.get(s.by) ?? []), s]);
+    const by = publisher(id, lang);
+    groups.set(by, [...(groups.get(by) ?? []), s]);
   }
   return (
     <section id="sources" className={styles.sources} aria-labelledby="sources-title">

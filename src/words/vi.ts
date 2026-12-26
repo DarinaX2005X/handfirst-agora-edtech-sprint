@@ -125,8 +125,8 @@ export const vi: Words = {
     line: "Đặt laptop xuống sàn, quỳ bên cái gối rồi bắt đầu. Trang web đếm từng lần ép, đo tốc độ và chỉ ngay cho bạn chỗ cần sửa.",
     phone: "Không có chỗ để laptop? Đặt điện thoại dưới cái gối, máy tự cảm nhận từng lần ép.",
     note: "Ví dụ làm từ số liệu tính sẵn",
-    private: "Hình ảnh ở lại với bạn",
-    privateLine: "Hình được chuyển thành các điểm ngay trong trình duyệt rồi bỏ đi. Không gửi đi đâu và cũng không lưu lại.",
+    private: "Hình ảnh không gửi đi đâu cả",
+    privateLine: "Hình được chuyển thành các điểm ngay trong trình duyệt rồi bỏ đi. Cũng không có gì được lưu lại.",
     blind: "Những điều camera không biết được",
   },
   calling: {
@@ -162,8 +162,8 @@ export const vi: Words = {
     },
   },
   call: {
-    title: "Tập nói trước khi có chuyện thật",
-    line: "Bạn nói gì thì tổng đài trả lời theo đó. Thử ở đây để lúc cần là nói ra được ngay.",
+    title: "Tập gọi cấp cứu",
+    line: "Bạn nói gì thì tổng đài trả lời theo đó. Đã nói ở đây một lần thì khi có chuyện sẽ dễ nói hơn.",
     speaker: "Bật loa ngoài thì hai tay vẫn rảnh để ép tim.",
     speakerOn: "Loa ngoài đang bật",
     where: "Bạn đang ở",
@@ -192,7 +192,7 @@ export const vi: Words = {
   },
   again: {
     title: "Quay lại coi tay còn nhớ không",
-    line: "Học rải ra nhiều ngày thì nhớ lâu hơn. Vì vậy vài ngày sau trang web hỏi lại, và tay bạn phải tự nhớ mà làm.",
+    line: "Vài ngày sau tập lại thì nhớ lâu hơn. Vì vậy trang web sẽ hỏi lại, và tay bạn phải tự nhớ mà làm.",
     cushion: "Một cái gối, ép chỗ nào lún chỗ đó",
     task: "Ép mười lần, nhanh đủ để máu tiếp tục chảy. Ép xong bạn sẽ thấy con số.",
     left: "lần nữa",
@@ -218,7 +218,7 @@ export const vi: Words = {
     limits: "Handfirst là để tập ở nhà. Trang web không cấp chứng chỉ và không thay được một lớp học có người hướng dẫn. Khi có chuyện thật, hãy gọi cấp cứu và làm theo lời tổng đài.",
   },
   closing: {
-    title: "Chỉ cần một cái gối",
+    title: "Bạn cần một cái gối và một chỗ quỳ",
     line: "Đặt gối xuống sàn, quỳ xuống và ép một trăm lần đầu tiên.",
     scene: "Vẫn là sàn nhà ở đầu trang. Người đàn ông không còn đó nữa, chỗ của anh giờ là một cái gối.",
   },
@@ -260,7 +260,7 @@ export const vi: Words = {
     unknown: "Handfirst không biết số này. Bạn tìm số cấp cứu nơi mình ở trước khi cần tới nhé.",
     again: "Xem trường hợp khác",
     seconds: "giây đã giữ",
-    pullPad: "Kéo miếng dán tới đúng chỗ trên ngực. Bạn cũng có thể bấm nút.",
+    pullPad: "Kéo miếng dán tới đúng chỗ trên ngực, hoặc bấm nút.",
     padMissed: "Lệch {n} cm rồi. Hai chỗ đúng đang sáng lên.",
     notYet: "Khoan đã",
     goOn: "Nhìn tiếp",

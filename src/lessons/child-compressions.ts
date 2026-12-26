@@ -69,7 +69,7 @@ export const childCompressions: Lesson = {
       picture: "child-breath",
       task: {
         kind: "tell",
-        choices: [text("Normal", "Bình thường"), text("Not normal", "Không bình thường")],
+        choices: [text("Normal", "Bình thường"), text("Not normal", "Không")],
         rounds: [
           {
             show: "gasps",

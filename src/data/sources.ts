@@ -718,6 +718,21 @@ export const SOURCES = {
 
 export type SourceId = keyof typeof SOURCES;
 
+/** Publishers whose names stand above in an English description. In Vietnamese they have their own. */
+const BY_VI: Record<string, string> = {
+  "Sức khỏe & Đời sống, Vietnam Ministry of Health": "Báo Sức khỏe & Đời sống, Bộ Y tế",
+  "Gia đình & Xã hội, Vietnam Ministry of Health": "Báo Gia đình & Xã hội, Bộ Y tế",
+  "Nguyễn Tri Phương Hospital, Ho Chi Minh City": "Bệnh viện Nguyễn Tri Phương, TP.HCM",
+  "VOH with Gia Định People's Hospital, Ho Chi Minh City": "VOH và Bệnh viện Nhân dân Gia Định, TP.HCM",
+  "Emergency Center 115 of Ho Chi Minh City, in Tuổi Trẻ": "Trung tâm Cấp cứu 115 TP.HCM, trên báo Tuổi Trẻ",
+  "Vietnam National Children's Hospital": "Bệnh viện Nhi Trung ương",
+  "Bạch Mai Hospital, Hanoi": "Bệnh viện Bạch Mai, Hà Nội",
+  "World Health Organization": "Tổ chức Y tế Thế giới",
+  "UK Government, getting help abroad": "Chính phủ Anh, chỉ dẫn cho người ở nước ngoài",
+};
+/** Who has published a source, in the language of the page. */
+export const publisher = (id: SourceId, lang: "en" | "vi"): string => (lang === "vi" ? (BY_VI[SOURCES[id].by] ?? SOURCES[id].by) : SOURCES[id].by);
+
 /** What a sentence on the page rests on. The key names the text in src/words. */
 export const CLAIMS = {
   "inside.line": ["rcuk-bls", "brc-not-breathing"],

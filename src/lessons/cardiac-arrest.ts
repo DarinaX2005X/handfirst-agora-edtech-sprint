@@ -113,7 +113,7 @@ export const cardiacArrest: Lesson = {
         kind: "tell",
         choices: [
           { en: "Normal", vi: "Bình thường" },
-          { en: "Not normal", vi: "Không bình thường" },
+          { en: "Not normal", vi: "Không" },
         ],
         rounds: [
           {
@@ -197,7 +197,7 @@ export const cardiacArrest: Lesson = {
       title: { en: "How deep?", vi: "Ép sâu bao nhiêu?" },
       line: {
         en: "Keep your arms straight and your shoulders above your hands. Pull the marker down to between 5 and 6 centimetres, and let go completely. Three good ones.",
-        vi: "Hai tay giữ thẳng, vai ở ngay phía trên bàn tay. Kéo nút trượt xuống mức 5 tới 6 xăng-ti-mét rồi thả ra hết. Làm đúng ba lần.",
+        vi: "Hai tay giữ thẳng, vai ở ngay phía trên bàn tay. Kéo nút trượt xuống mức 5 tới 6 cm rồi thả ra hết. Làm đúng ba lần.",
         sources: ["rcuk-bls"],
       },
       say: { en: "Arms straight. Push deep, then let the chest come up.", vi: "Hai tay thẳng. Ép sâu, rồi để ngực nở lên hết." },
@@ -215,8 +215,8 @@ export const cardiacArrest: Lesson = {
       task: {
         kind: "depth",
         times: 3,
-        shallow: { en: "Too shallow. Deeper than 5 centimetres.", vi: "Cạn quá. Phải sâu hơn 5 xăng-ti-mét." },
-        deep: { en: "Too deep. Not more than 6 centimetres.", vi: "Sâu quá. Đừng quá 6 xăng-ti-mét." },
+        shallow: { en: "Too shallow. Deeper than 5 centimetres.", vi: "Cạn quá. Phải sâu hơn 5 cm." },
+        deep: { en: "Too deep. Not more than 6 centimetres.", vi: "Sâu quá. Đừng quá 6 cm." },
         good: { en: "Good.", vi: "Được rồi." },
         done: {
           en: "That is how far a real chest has to move. A cushion cannot show you this, so remember it.",
