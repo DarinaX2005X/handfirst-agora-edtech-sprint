@@ -176,14 +176,27 @@ function order(result: PracticeResult): FindingId[] {
 
 /** When nothing has to be changed. */
 const WELL: Record<PracticeId, Text> = {
-  compressions: text("Steady, fast enough and without a long pause. Your hands have it.", "Đều tay, đủ nhanh, không ngưng lâu lần nào. Tay bạn nhớ rồi đó."),
-  "child-compressions": text("The right speed and no long pause. Your hands have it.", "Đúng tốc độ, không ngưng lâu lần nào. Tay bạn nhớ rồi đó."),
-  "baby-compressions": text("The right speed and no long pause. Your thumbs have it.", "Đúng tốc độ, không ngưng lâu lần nào. Hai ngón cái của bạn nhớ rồi đó."),
+  compressions: text("Steady, fast enough and without a long pause.", "Đều tay, đủ nhanh, không ngưng lâu lần nào."),
+  "child-compressions": text("The right speed and no long pause.", "Đúng tốc độ, không ngưng lâu lần nào."),
+  "baby-compressions": text("The right speed and no long pause.", "Đúng tốc độ, không ngưng lâu lần nào."),
   "defibrillator-round": text("Pads down, hands away, shock, and back to the chest. The whole round was right.", "Dán đủ, tránh ra, sốc, rồi ép lại liền. Trọn vòng đều đúng."),
   "wound-pressure": text("You pressed the whole time and never let go.", "Bạn đè suốt và không buông tay lần nào."),
   "back-blows": text("Five separate blows with a real swing.", "Đủ năm cái, cái nào cũng vung tay thật."),
   "abdominal-thrusts": text("Five separate pulls, short and sharp.", "Đủ năm lần giật, lần nào cũng ngắn và dứt khoát."),
 };
+
+/** Added to it when the learner has done it himself, and not when an example was watched. */
+const HANDS_KNOW: Partial<Record<PracticeId, Text>> = {
+  compressions: text("Your hands have it.", "Tay bạn nhớ rồi đó."),
+  "child-compressions": text("Your hands have it.", "Tay bạn nhớ rồi đó."),
+  "baby-compressions": text("Your thumbs have it.", "Hai ngón cái của bạn nhớ rồi đó."),
+};
+
+function praiseOf(practice: PracticeId, example: boolean): Text {
+  const well = WELL[practice];
+  const more = example ? undefined : HANDS_KNOW[practice];
+  return more ? text(`${well.en} ${more.en}`, `${well.vi} ${more.vi}`) : well;
+}
 
 const NOTHING_SEEN = text("Not enough could be seen this time to say how it went. Check the light and the place of the camera, and try again.", "Lần này chưa thấy đủ rõ để nói bạn làm tốt hay chưa. Coi lại ánh sáng và chỗ đặt camera rồi thử lại.");
 const NOTHING_FELT = text("Not enough could be felt this time to say how it went. Lay the phone flat under the middle of the cushion and try again.", "Lần này chưa cảm nhận đủ rõ để nói bạn làm tốt hay chưa. Đặt điện thoại nằm phẳng dưới cái gối, ngay chính giữa, rồi thử lại.");
@@ -205,7 +218,7 @@ const UNEVEN = {
   fast: text("Only {n} percent of the pushes had the right speed, and most of the others were too fast. Count aloud and stay with the count.", "Chỉ có {n} phần trăm số lần ép đúng tốc độ, còn lại phần lớn là nhanh quá. Đếm lớn tiếng và ép theo nhịp đếm."),
 };
 
-export function after(result: PracticeResult): After {
+export function after(result: PracticeResult, example = false): After {
   const off = { slow: result.reps.filter((r) => r.quality === "too-slow").length, fast: result.reps.filter((r) => r.quality === "too-fast").length };
   const all = result.findings.map((f) =>
     f.id === "in-rhythm" && f.verdict === "not-yet" && off.slow !== off.fast
@@ -215,7 +228,7 @@ export function after(result: PracticeResult): After {
   const looked = order(result).flatMap((id) => all.find((t) => t.id === id) ?? []);
   const change = looked.find((t) => t.mood === "change");
   // Praise for the whole only when everything was seen. Otherwise praise what was seen.
-  const praise = looked.length > 0 && looked.every((t) => t.mood === "good") ? { id: null, mood: "good" as const, text: WELL[result.practice] } : looked.find((t) => t.mood === "good");
+  const praise = looked.length > 0 && looked.every((t) => t.mood === "good") ? { id: null, mood: "good" as const, text: praiseOf(result.practice, example) } : looked.find((t) => t.mood === "good");
   const known = praise !== undefined;
   const seen = Math.round(result.seen * 100);
   return {
@@ -275,4 +288,4 @@ const NOW: Record<ReadingId, { below: Text; inside: Text; above: Text; unknown: 
 export const live = (reading: Reading): Text => NOW[reading.id][reading.stands];
 
 /** For the tests: every sentence of this file. */
-export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };
+export const EVERY = { UNEVEN, COUNT, BABY_COUNT, PHONE_COUNT, LINES, HANDS, WELL, HANDS_KNOW, NOTHING_SEEN, NOTHING_FELT, BLIND, BREATHS, NOW };

@@ -24,7 +24,7 @@ export function Result({ result, example, again, back }: Props) {
   const say = useSay();
   const t = words.practice;
   const r = t.result;
-  const told = after(result);
+  const told = after(result, example);
   const [before, setBefore] = useState<Run | null>(null);
   useEffect(() => {
     if (example) return;

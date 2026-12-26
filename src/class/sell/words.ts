@@ -130,7 +130,7 @@ const vi: Words = {
       { what: "Không cấp chứng chỉ", why: "Người cấp là bạn. Handfirst không chấm điểm ai." },
       { what: "Tập ở nhà không tính vào giờ huấn luyện", why: "Quy định về sơ cứu ở nơi làm việc tại Việt Nam và Đức đều đòi hỏi có giảng viên trong phòng. Tờ giấy bạn in ra cũng ghi rõ như vậy." },
       { what: "Không biết ai đang quỳ bên cái gối", why: "Học viên tự chọn cho bạn coi gì, và các con số đến từ máy của họ. Hãy dùng để bắt đầu buổi học, đừng dùng để chấm thi." },
-      { what: "Không thay được buổi học của bạn", why: "Gãy xương, bỏng, khiêng người và mọi phần tập trên hình nộm vẫn là của bạn." },
+      { what: "Không thay được buổi học của bạn", why: "Gãy xương, phỏng, khiêng người và mọi phần tập trên hình nộm vẫn là của bạn." },
     ],
   },
 
