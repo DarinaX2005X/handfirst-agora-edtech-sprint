@@ -1,9 +1,10 @@
 import * as THREE from "three";
-import { SHOUTS, type Facts, type StateId } from "@/lessons/rules";
+import type { Facts, StateId } from "@/lessons/rules";
 import type { Actor, Task } from "../people/actor";
 import { between, hold, through } from "../people/moves";
 import { ends } from "../people/poses";
 import { BONE, stance, type Stance } from "../people/rig";
+import { ADVICE_BY, shout } from "./lines";
 import { mixed, ramp, Run, WALK, type Add } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
@@ -227,10 +228,8 @@ export class Accident extends Run {
       a.gaze = { x: 0.4, y: 0.6, z: 3.6 };
     }
     this.later(19, () => this.closeIn());
-    const plan: [string, string, number][] = [["tobacco-on-wound", "cook", 24], ["take-my-motorbike", "driver", 40], ["press-harder", "nurse", 12], ["let-me-see", "eater", 56], ["loosen-tourniquet", "filmer", 90]];
-    for (const [id, who, at] of plan) {
-      const shout = SHOUTS.find((q) => q.id === id);
-      if (shout) this.later(at, () => (id === "loosen-tourniquet") === this.body.tourniquet && this.firstPress >= 0 && ![...this.errands.values()].includes(who) && this.presser?.id !== who && this.offerAdvice(who, shout));
+    for (const [id, who, at] of ADVICE_BY.bleeding) {
+      this.later(at, () => (id === "loosen-tourniquet") === this.body.tourniquet && this.firstPress >= 0 && ![...this.errands.values()].includes(who) && this.presser?.id !== who && this.offerAdvice(who, shout(id)));
     }
   }
 

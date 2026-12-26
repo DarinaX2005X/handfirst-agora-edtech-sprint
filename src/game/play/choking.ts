@@ -1,9 +1,10 @@
 import * as THREE from "three";
-import { SHOUTS, type Shout, type StateId } from "@/lessons/rules";
+import type { Shout, StateId } from "@/lessons/rules";
 import type { Actor } from "../people/actor";
 import { collapse, HITS } from "../people/falls";
 import { between, hold, through } from "../people/moves";
 import { BONE, stance, type Stance } from "../people/rig";
+import { ADVICE_BY, ON_SPEAKER, shout } from "./lines";
 import { ramp, Run, WALK } from "./run";
 import { CHANGES } from "./situations";
 import type { Theatre } from "./theatre";
@@ -168,15 +169,12 @@ export class Choking extends Run {
   private alarmed = false;
 
   private advise() {
-    const plan: [string, string, number][] = [["drink-it-down", "friend", 6], ["swallow-rice", "granny", 26], ["finger-in-mouth", "cook", 40]];
     // Not everything they shout is wrong.
-    const speaker = SHOUTS.find((q) => q.id === "phone-on-speaker")!;
-    for (const at of [14, 33, 52]) this.later(at, () => !this.advice && this.call?.stage === "talk" && !this.call.speaker && this.offerAdvice("mechanic", speaker));
-    for (const [id, who, at] of plan) {
+    for (const at of [14, 33, 52]) this.later(at, () => !this.advice && this.call?.stage === "talk" && !this.call.speaker && this.offerAdvice("mechanic", shout(ON_SPEAKER)));
+    for (const [id, who, at] of ADVICE_BY.choking) {
       // The ball of rice is the advice of one country only.
       if (id === "swallow-rice" && this.stage.place.id !== "saigon") continue;
-      const shout = SHOUTS.find((s) => s.id === id);
-      if (shout) this.later(at, () => this.body.awake && this.body.plug > 0 && this.offerAdvice(who, shout));
+      this.later(at, () => this.body.awake && this.body.plug > 0 && this.offerAdvice(who, shout(id)));
     }
   }
 
@@ -579,8 +577,8 @@ export class Choking extends Run {
   }
 
   /** Water or fingers push the thing deeper. */
-  protected listened(shout: Shout) {
-    if (shout.act !== "give-water" && shout.act !== "blind-finger-sweep") return;
+  protected listened({ act }: Shout) {
+    if (act !== "give-water" && act !== "blind-finger-sweep") return;
     this.body.plug = Math.min(1.25, this.body.plug + 0.2);
     this.jolt = 0.4;
     this.later(1.6, () => this.body.awake && this.speak("friend", C.friendScreams, 2.4, "shout"));

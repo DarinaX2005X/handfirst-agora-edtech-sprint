@@ -1,25 +1,16 @@
-import { lineText, LINES as DISPATCHER, type LineId } from "@/call";
-import { SHOUTS } from "@/lessons/rules";
 import { knock, wakeSound } from "@/lib/sound";
-import { crowd, voice } from "@/voice";
-import { LISBON } from "../places/lisbon.words";
+import { crowd, loadPack, voice } from "@/voice";
+import { STREET } from "./lines";
 import { StreetSound } from "./sound";
 import type { Run } from "./run";
 import type { Theatre } from "./theatre";
-import type { Text } from "./types";
-import { A, C, CALL, W } from "./words";
 
 type Lang = "en" | "vi";
 
-/** Everything somebody may say in this street. Lines without a recording stay words on the screen. */
-export const LINES: Text[] = [W, C, A, CALL, LISBON.W, LISBON.A]
-  .flatMap((group) => Object.values(group) as Text[])
-  .concat(SHOUTS.flatMap((s) => [s.shout, s.reply]))
-  // What the dispatcher says about a man, for he is one in every emergency here.
-  .concat((Object.keys(DISPATCHER) as LineId[]).map((id) => ({ en: lineText(id, "en", "m"), vi: lineText(id, "vi", "m") })));
-
-/** Loads the voices behind the loading screen. */
-export const loadVoices = (lang: Lang) => crowd().ready(LINES, lang);
+/** The people of the street, behind the loading screen. */
+export const loadVoices = (lang: Lang) => crowd().ready(STREET, lang, "game-street");
+/** The dispatcher, while the player reads the first screen. */
+export const loadDispatcher = (lang: Lang) => loadPack("game-dispatcher", lang);
 
 let street: StreetSound | null = null;
 let context: AudioContext | null = null;

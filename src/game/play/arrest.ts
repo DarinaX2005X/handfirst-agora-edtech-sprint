@@ -1,4 +1,3 @@
-import { SHOUTS } from "@/lessons/rules";
 import type { Actor, Task } from "../people/actor";
 import { collapse, HITS } from "../people/falls";
 import { hold, holdMirrored, through, type Move } from "../people/moves";
@@ -191,13 +190,6 @@ export class Arrest extends Run {
           a.order(after(2), { go: this.at(1.2, 2.9), speed: 1.5 }, { face: facing }, { move: hold("asking", 0.5), for: 900 });
       }
     }
-    if (this.level === "easy") return;
-    // Frightened people know everything better.
-    const by: Record<string, string> = { "take-my-motorbike": "driver", "prick-fingers": "granny", "give-water": "cook", "sit-him-up": "eater", "still-breathing": "friend" };
-    ["give-water", "take-my-motorbike", "prick-fingers", "still-breathing"].forEach((id, i) => {
-      const shout = SHOUTS.find((q) => q.id === id);
-      if (shout) this.later(14 + i * 19, () => this.offerAdvice(by[id], shout));
-    });
   }
 
   protected lives() {

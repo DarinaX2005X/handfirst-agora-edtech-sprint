@@ -17,7 +17,7 @@ import { LookBack } from "../play/lookback";
 import { Accident } from "../play/accident";
 import { Arrest } from "../play/arrest";
 import { Choking } from "../play/choking";
-import { giveVoices, isMuted, leaveStreet, listen, loadVoices, mute, prepareSounds, wakeSounds } from "../play/heard";
+import { giveVoices, isMuted, leaveStreet, listen, loadDispatcher, loadVoices, mute, prepareSounds, wakeSounds } from "../play/heard";
 import type { Run } from "../play/run";
 import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
@@ -47,7 +47,7 @@ export function Game() {
   const words = useWords();
   const spoken = useRef(lang);
   useEffect(() => {
-    if (spoken.current !== lang) void loadVoices(lang);
+    if (spoken.current !== lang) void loadVoices(lang).then(() => loadDispatcher(lang));
     spoken.current = lang;
   }, [lang]);
   const frame = useRef<HTMLDivElement>(null);
@@ -67,6 +67,8 @@ export function Game() {
     build("game", async (step) => {
       const places = placesOf(location.search);
       const made: Theatre[] = [];
+      // The voices of this language come at the same time as everything else.
+      const voices = loadVoices(spoken.current);
       for (const [i, place] of places.entries()) {
         const part = (share: number) => step((i + share) / places.length);
         made.push(
@@ -78,8 +80,9 @@ export function Game() {
           }),
         );
       }
-      // The voices of this language come along. A slow line may not hold up the street for long.
-      await Promise.race([loadVoices(spoken.current), new Promise((done) => setTimeout(done, 9000))]);
+      // A slow line may not hold up the street for long: a voice that is not there yet is read.
+      await Promise.race([voices, new Promise((done) => setTimeout(done, 2500))]);
+      void loadDispatcher(spoken.current);
       if (gone) return;
       setStages(made);
       setStage(made[0]);

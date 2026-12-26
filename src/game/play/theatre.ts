@@ -32,6 +32,14 @@ const FONTS = [
 ] as const;
 
 /** Lets the browser breathe between two heavy pieces of work, so that the loading screen keeps moving. */
+/** The empty street: its air, its colours and the scene in which everything is put. */
+function settingOf(place: Place) {
+  const air = new Air(place.mood);
+  return { scene: new THREE.Scene(), air, paint: new WorldPaint(air) };
+}
+
+/** What the opening has reached, for the tools of the browser. */
+const mark = (what: string) => performance.mark(`game: ${what}`);
 const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
 
 type Puff = { x: number; y: number; z: number; age: number; life: number; size: number; vx: number; vy: number; vz: number; seed: number; kind: "smoke" | "dust" };
@@ -42,7 +50,7 @@ let picture: Picture | null = null;
 
 /** The place with all its people, built once. A run only moves what stands here. */
 export class Theatre {
-  readonly scene = new THREE.Scene();
+  readonly scene: THREE.Scene;
   readonly air: Air;
   readonly field: Field;
   readonly paint: WorldPaint;
@@ -96,17 +104,28 @@ export class Theatre {
   static async open(place: Place, progress: (share: number) => void) {
     let done = 0;
     const all = FIGURES.length + FONTS.length;
-    const count = <T,>(p: Promise<T>) => p.then((v) => (progress((++done / all) * 0.55), v));
-    await Promise.all([...FIGURES.map((n) => count(figures.has(n) ? Promise.resolve(figures.get(n)!) : loadFigure(n)).then((f) => figures.set(n, f))), ...FONTS.map(([f, t]) => count(document.fonts.load(f, t)))]);
-    await breathe();
+    const count = <T,>(p: Promise<T>) => p.then((v) => (progress((++done / all) * 0.5), v));
+    const people = Promise.all(FIGURES.map((n) => count(figures.has(n) ? Promise.resolve(figures.get(n)!) : loadFigure(n)).then((f) => figures.set(n, f))));
+    // The street needs only its fonts. It is built while the people are still on their way.
+    await Promise.all(FONTS.map(([f, t]) => count(document.fonts.load(f, t))));
     // All places share one picture and the same people.
     picture ??= new Picture();
-    const t = new Theatre(picture, place, figures);
+    const setting = settingOf(place);
+    await breathe();
+    place.build(setting.scene, setting.paint, setting.air);
+    // The card works on its programs beside everything else.
+    const programs = picture.prepare(setting.scene);
+    mark("street");
+    await people;
+    mark("people");
+    await breathe();
+    const t = new Theatre(picture, place, figures, setting);
+    for (const n of FIGURES) t.crowd.prepare(n);
     progress(0.62);
     await breathe();
-    place.build(t.scene, t.paint, t.air);
+    await Promise.all([programs, picture.prepare(t.scene)]);
+    mark("programs");
     progress(0.74);
-    await breathe();
     t.field.prepare(picture.renderer);
     return t;
   }
@@ -115,11 +134,13 @@ export class Theatre {
     readonly picture: Picture,
     readonly place: Place,
     readonly figures: Map<FigureName, Figure>,
+    setting = settingOf(place),
   ) {
     this.cast = place.cast;
-    this.air = new Air(place.mood);
+    this.scene = setting.scene;
+    this.air = setting.air;
+    this.paint = setting.paint;
     this.field = new Field(this.air, place.lit, place.lamps);
-    this.paint = new WorldPaint(this.air);
     this.crowd = new Crowd(this.air, figures);
     this.scene.add(sky(this.air), groundOf(this.air, place.floors, place.paving, place.marks, picture.mirror), this.crowd.group);
     this.wardrobe = new Wardrobe(this.scene, this.paint);
@@ -379,9 +400,8 @@ export class Theatre {
 
   /** Draws everything a run can show once out of sight, so that nothing is compiled or uploaded later. */
   async warm(progress: (share: number) => void) {
-    const { crowd, picture, eyes } = this;
+    const { picture, eyes } = this;
     picture.size(320, 180);
-    for (const n of FIGURES) crowd.prepare(n);
     const views: [number, number, number, number][] = [[6, 1.6, 3.2, -1.57], [6, 1.6, 3.2, 0], [6, 1.6, 3.2, 1.57], [6, 1.6, 3.2, 3.14], [3, 0.8, 2.6, -1.57]];
     const all = views.length * 2;
     let n = 0;
@@ -408,6 +428,7 @@ export class Theatre {
         await breathe();
       }
     picture.renderer.getContext().finish();
+    mark("warm");
     this.phoneInHand = false;
     this.reset();
   }

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { BONES } from "@/stage/bones";
+import { FIGURES, type FigureName } from "./names";
 
-export const FIGURES = ["me", "bun", "man", "man-bare", "elder", "granny", "cook", "mechanic", "student", "rider", "bob", "kid"] as const;
-export type FigureName = (typeof FIGURES)[number];
+export { FIGURES, type FigureName };
 
 type Level = { count: number; index: number; min: [number, number, number]; size: number };
 

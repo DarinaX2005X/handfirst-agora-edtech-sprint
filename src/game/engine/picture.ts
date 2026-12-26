@@ -240,6 +240,15 @@ export class Picture {
     };
   }
 
+  /** Lets the card compile what a scene and the passes need, side by side and without holding up the page. */
+  async prepare(scene: THREE.Scene) {
+    const passes = new THREE.Scene();
+    if (!this.ready) for (const m of Object.values(this.passes)) passes.add(new THREE.Mesh(this.quad.geometry, m));
+    this.ready = true;
+    await Promise.all([this.renderer.compileAsync(scene, this.under), this.renderer.compileAsync(passes, this.flat)]);
+  }
+  private ready = false;
+
   measure() {
     this.clock = new CardClock(this.renderer.getContext());
   }
