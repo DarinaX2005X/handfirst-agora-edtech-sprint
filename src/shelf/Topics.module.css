@@ -242,3 +242,10 @@
     gap: 22px 28px;
   }
 }
+
+/* "Defibrillator" is the longest word of a heading here. */
+@media (max-width: 380px) {
+  .words strong {
+    font-size: 1.1875rem;
+  }
+}

@@ -134,3 +134,24 @@
     max-width: none;
   }
 }
+
+/* The longest word, "Compressions", has to fit beside the cushion. */
+@media (max-width: 480px) {
+  .pile a,
+  .pile button {
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pile a,
+  .pile button {
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .pile strong {
+    font-size: 0.9375rem;
+  }
+}

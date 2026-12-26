@@ -1,7 +1,7 @@
 /**
  * Proves that nothing lies over a picture that does not belong there: in every step of every lesson, with every
  * answer opened, at the top and at the end of the page, in both languages and at five sizes; on the landing page
- * at every height; that no text lies on another text, on any page; and that a jump during the opening ends it.
+ * at every height; that no text lies on another or runs out of its button, on any page; and that a jump during the opening ends it.
  *
  * Chrome with a window cuts a live picture at the top when something opaque covers its lower edge. A browser
  * without a window never shows that, so this looks for the cure (a filter around the picture), not for the fault.
@@ -127,9 +127,10 @@ async function pages(lang) {
 
 const TEXTS = ["", "/lessons", "/call", "/together", "/trainers", "/licences", ...LESSONS.map((l) => `/lessons/${l}`)];
 
-/** Two pieces of text that lie on each other: one language has longer words or higher letters than the other. */
+/** Text that lies on other text or runs out of its button: one language has longer words or higher letters than the other. */
 const onEachOther = () => {
   const all = [];
+  const found = new Set();
   const pen = document.createElement("canvas").getContext("2d");
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
@@ -148,16 +149,22 @@ const onEachOther = () => {
     const m = pen.measureText(style.textTransform === "uppercase" ? text.toUpperCase() : text);
     const range = document.createRange();
     range.selectNodeContents(node);
+    const button = of.closest("button, a, label, [role=tab], [role=radio]");
+    const control = button?.getBoundingClientRect();
+    // Its words can also push a button out of the box in which it stands. Offsets leave out what only moves for a moment.
+    const holder = button?.parentElement;
+    const from = button?.offsetParent === holder ? 0 : holder?.offsetLeft;
+    if (control && getComputedStyle(button).display !== "inline" && button.offsetLeft - from + button.offsetWidth > holder.offsetWidth + 2) found.add(`"${text.slice(0, 40)}" pushes its button out of the box`);
     for (const r of range.getClientRects()) {
+      if (control && (r.left < control.left - 2 || r.right > control.right + 2)) found.add(`"${text.slice(0, 40)}" does not fit into its button`);
       const base = r.top + ((r.bottom - r.top) * m.fontBoundingBoxAscent) / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
       all.push({ of, text: text.slice(0, 40), left: r.left + 1, right: r.right - 1, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent });
     }
   }
-  const found = new Set();
   for (const [i, a] of all.entries())
     for (const b of all.slice(i + 1)) {
       if (a.of === b.of) continue;
-      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.add(`"${a.text}" and "${b.text}"`);
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.add(`"${a.text}" lies on "${b.text}"`);
     }
   return [...found].slice(0, 6);
 };
@@ -173,10 +180,10 @@ async function texts(lang) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(150);
       looks++;
-      for (const w of await page.evaluate(onEachOther)) expect(false, `${lang} ${path || "/"} at ${width}x${height}: one text lies on another, ${w}`);
+      for (const w of await page.evaluate(onEachOther)) expect(false, `${lang} ${path || "/"} at ${width}x${height}: ${w}`);
     }
   }
-  console.log(`     ${lang}: looked for text on text ${looks} times`);
+  console.log(`     ${lang}: looked at all texts ${looks} times`);
   await context.close();
 }
 
