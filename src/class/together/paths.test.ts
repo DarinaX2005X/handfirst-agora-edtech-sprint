@@ -49,7 +49,7 @@ function gap([, a, b, r]: Part, [, c, d, s]: Part): number {
 /** A laptop and a phone, with the size a name plate has there. */
 const SCREENS = [
   { w: 1024, h: 640, top: 0.36, foot: 148, bottom: 88, plate: (job: string) => ({ w: job === "push" ? 84 : job === "next" ? 108 : 172, h: job === "room" || job === "fetch" ? 77 : 58 }) },
-  { w: 390, h: 844, top: 0.44, foot: 170, bottom: 150, plate: (job: string) => ({ w: job === "push" ? 64 : job === "next" ? 80 : 110, h: job === "push" || job === "next" ? 44 : 60 }) },
+  { w: 390, h: 844, top: 0.44, foot: 170, bottom: 118, plate: (job: string) => ({ w: job === "push" ? 64 : job === "next" ? 80 : 110, h: job === "push" || job === "next" ? 44 : 60 }) },
 ];
 /** These names may never be missing. */
 const URGENT = ["push", "next", "fetch", "call"];
@@ -57,10 +57,12 @@ function names(s: TeamScene, now: ReturnType<Drill["look"]>, { w, h, top, foot, 
   s.frame(w, h, { x: 0, y: h * top, w, h: h * (1 - top) - foot });
   const centre = s.centre(w, h);
   const plates = s.cards(w, h).map((c): Plate => ({ ...c, job: now.jobs[c.id], ...plate(now.jobs[c.id]) }));
-  const out = apart(plates, { w, top: h * 0.5, bottom: h - bottom }, [centre]).filter((p) => p.clear || URGENT.includes(p.job));
+  const faces = s.faces(w, h);
+  const out = apart(plates, { w, top: h * (w < 760 ? 0.44 : 0.5), bottom: h - bottom }, [centre], faces).filter((p) => p.clear || URGENT.includes(p.job));
   const on = (a: Omit<Plate, "id" | "job">, b: Omit<Plate, "id" | "job">) => Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
   return out.flatMap((p, i) => [
-    ...(p.clear || w < 760 ? [] : [`${w}: no room for ${p.job}, ${now.fetch}, ${out.length} people`]),
+    ...(p.clear ? [] : [`${w}: no room for ${p.job}, ${now.fetch}, ${out.length} people`]),
+    ...(faces.some((f) => on(p, f)) ? [`${w}: ${p.job} hides a face, ${now.fetch}, ${out.length} people`] : []),
     ...(on(p, centre) ? [`${w}: ${p.job} lies on the cushion, ${now.fetch}, ${out.length} people`] : []),
     ...out.slice(i + 1).flatMap((q) => (on(p, q) ? [`${w}: ${p.job} and ${q.job}, ${now.fetch}, ${out.length} people`] : [])),
   ]);
@@ -108,7 +110,7 @@ it.each([2, 3, 4, 5, 6])("lets nobody reach through anybody in a team of %i", (n
     settled = key === last ? settled + 1 : 0;
     last = key;
     s.tick(1 / 20);
-    // Two seconds after each change: no name on the people at the cushion, and none on another one.
+    // Two seconds after each change: no name on the people at the cushion, on a face or on another name.
     if (settled === 40) for (const look of SCREENS) hidden.push(...names(s, now, look));
     const people = (s as unknown as { all: Someone[] }).all;
     const bodies = people.map(parts);

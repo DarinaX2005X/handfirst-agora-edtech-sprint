@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { loadFigure, type FigureName } from "@/game/people/figures";
-import { BONES } from "@/stage/bones";
+import { bone, BONES } from "@/stage/bones";
 import { type FigureData, Person } from "@/stage/figure";
 import { ground, Pulse, wall } from "@/stage/ground";
 import { clothFor, type Palette } from "@/stage/material";
@@ -315,6 +315,16 @@ export class TeamScene implements Shot {
     const from = this.onScreen(-0.98, 0.98, 0, w, h);
     const to = this.onScreen(0.98, 0, 0.12, w, h);
     return { x: (from.x + to.x) / 2, y: from.y, w: to.x - from.x, h: to.y - from.y };
+  }
+
+  /** The faces in the picture, so that no name hides one. */
+  faces(w: number, h: number): { x: number; y: number; w: number; h: number }[] {
+    return this.all.map((m) => {
+      const at = new THREE.Vector3(0, 0.1, 0.02).applyMatrix4(m.person.bones[bone("head")].matrixWorld);
+      const from = this.onScreen(at.x - 0.11, at.y + 0.14, at.z, w, h);
+      const to = this.onScreen(at.x + 0.11, at.y - 0.12, at.z, w, h);
+      return { x: (from.x + to.x) / 2, y: from.y, w: to.x - from.x, h: to.y - from.y };
+    });
   }
 
   private onScreen(x: number, y: number, z: number, w: number, h: number) {

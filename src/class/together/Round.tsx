@@ -84,7 +84,7 @@ export function Round() {
             const card = cards.get(c.id);
             return card ? [{ ...c, w: card.w, h: card.h, job: card.el.dataset.job ?? "" }] : [];
           });
-          for (const c of apart(all, { w, top: h * 0.5, bottom: h - (w < 760 ? 150 : 88) }, [...panels.current, s.centre(w, h)])) {
+          for (const c of apart(all, { w, top: h * (w < 760 ? 0.44 : 0.5), bottom: h - (w < 760 ? 118 : 88) }, [...panels.current, s.centre(w, h)], s.faces(w, h))) {
             const card = cards.get(c.id)!;
             // A plate glides to its new place instead of jumping there.
             const k = still || !card.at ? 1 : 1 - Math.exp(-dt * 11);

@@ -49,4 +49,13 @@ describe("the plates with names", () => {
   it("shows somebody who has left the room at the edge", () => {
     expect(apart([plate("a", "fetch", 1700, 500)], { w: 1440, top: 400, bottom: 760 })[0].x).toBe(1440 - 55 - 8);
   });
+
+  it("goes a long way round a face, but rather hides one than another name", () => {
+    const face = { x: 200, y: 480, w: 40, h: 60 };
+    const [one] = apart([plate("a", "watch", 200, 490)], { w: 390, top: 300, bottom: 760 }, [], [face]);
+    expect(one.y + one.h <= 480 || one.y >= 540 || Math.abs(one.x - 200) >= 75).toBe(true);
+    const tight = apart([plate("a", "push", 60, 490, 100), plate("b", "watch", 200, 490, 100)], { w: 260, top: 480, bottom: 545 }, [], [face]);
+    expect(tight.map((p) => p.clear)).toEqual([true, true]);
+    expect(covered(tight)).toBe(false);
+  });
 });
