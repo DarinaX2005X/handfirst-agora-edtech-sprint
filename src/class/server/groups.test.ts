@@ -149,7 +149,7 @@ describe("a family", () => {
   it("shows that the others have practised, and nothing that was measured", async () => {
     const made = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
     expect(made.maker).toBe(true);
-    const { place } = (await join(made.invitation, { key: key(2), name: "Minh" })).view;
+    const { place } = (await join(made.invitation!, { key: key(2), name: "Minh" })).view;
     const [lan, minh] = [`${place}.${key(1)}`, `${place}.${key(2)}`];
     await myChange(minh, { show: [run()] });
     const seen = await me(lan);
@@ -167,8 +167,8 @@ describe("a family", () => {
 
   it("has room for six", async () => {
     const { invitation } = (await make({ kind: "family", key: key(1), name: "Home", me: "Lan" })) as MyView;
-    for (let i = 2; i <= 6; i++) await join(invitation, { key: key(i), name: `P${i}` });
-    expect(await why(join(invitation, { key: key(7), name: "P7" }))).toBe("full");
+    for (let i = 2; i <= 6; i++) await join(invitation!, { key: key(i), name: `P${i}` });
+    expect(await why(join(invitation!, { key: key(7), name: "P7" }))).toBe("full");
   });
 });
 
@@ -177,7 +177,7 @@ describe("who is asking", () => {
 
   it("answers a repeated request only to the one who made it", async () => {
     const made = (await make(aFamily)) as MyView;
-    const { place } = (await join(made.invitation, { key: key(2), name: "Minh" })).view;
+    const { place } = (await join(made.invitation!, { key: key(2), name: "Minh" })).view;
     expect(((await make(aFamily)) as MyView).me.name).toBe("Lan");
     // The maker leaves. The same request again must not open the family through somebody else's eyes.
     await leave(`${place}.${key(1)}`);
@@ -220,5 +220,28 @@ describe("who is asking", () => {
     expect(await why(me(mai))).toBe("nothing");
     expect(await why(myChange(mai, { show: [run()] }))).toBe("nothing");
     expect(await why(leave(mai))).toBe("nothing");
+  });
+
+  it("never hands the link of a class to somebody inside, before or after it was renewed", async () => {
+    const made = (await make(aClass())) as LeadView;
+    const { view } = await join(made.invitation, { key: key(7), name: "Tuấn" });
+    const mine = `${view.place}.${key(7)}`;
+    const fresh = await leadChange(key(1), { renew: true, note: "Room 3", next: day(90) });
+    for (const seen of [view, await me(mine), await myChange(mine, { show: [run()], renew: true })]) {
+      expect(seen.invitation).toBeNull();
+      for (const secret of [made.invitation, made.code, fresh.invitation, fresh.code]) expect(JSON.stringify(seen)).not.toContain(secret);
+    }
+    // The way home of a learner is no door.
+    expect(await why(look(`at-${view.place}`))).toBe("nothing");
+    expect(await why(join(`at-${view.place}`, { key: key(9), name: "X" }))).toBe("nothing");
+    expect(await why(look(view.place))).toBe("nothing");
+  });
+
+  it("tells somebody at the door no names and none of the trainer's words", async () => {
+    const { invitation } = (await make(aClass())) as LeadView;
+    await join(invitation, { key: key(7), name: "Tuấn" });
+    await leadChange(key(1), { note: "The door code is 4711", next: day(90) });
+    const said = JSON.stringify(await look(invitation));
+    for (const inside of ["Tuấn", "4711", day(90), "ends", "made"]) expect(said).not.toContain(inside);
   });
 });

@@ -10,7 +10,7 @@ import { api, reason } from "../api";
 import { useDays } from "../days";
 import { daysTo } from "../insight";
 import { at, idIn, keyIn, keyPath, leadPath } from "../links";
-import { mine, stored, teach, teachNoMore, useMine } from "../mine";
+import { amendTaught, mine, stored, teach, teachNoMore, useMine } from "../mine";
 import { Bar } from "../parts/Bar";
 import { Copy } from "../parts/Copy";
 import { Refused } from "../parts/Refused";
@@ -21,6 +21,7 @@ import { Begin } from "./Begin";
 import { Board, useOrigin } from "./Board";
 import styles from "./Lead.module.css";
 import { Later } from "./Later";
+import { Legend } from "./Legend";
 import { Own } from "./Own";
 import { People } from "./People";
 import { seatOf, WAITING } from "./seats";
@@ -41,7 +42,7 @@ export function Lead() {
   const [view, setView] = useState<LeadView | null>(null);
   const [why, setWhy] = useState<Refusal | null>(null);
   const [slip, setSlip] = useState<Refusal | null>(null);
-  const [ended, setEnded] = useState(false);
+  const [gone, setGone] = useState<"ended" | "forgotten" | null>(null);
   const [wall, setWall] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -53,15 +54,11 @@ export function Lead() {
 
   const take = useCallback((v: LeadView) => {
     setView(v);
-    setHeld(key.current);
     setNow(Date.now());
     setWhy(null);
-    const id = v.made.toString(36);
-    const known = mine().taught.find((x) => x.key === key.current);
-    if (!known || known.name !== v.name || known.day !== v.day || known.ends !== v.ends) teach({ key: key.current, id, name: v.name, day: v.day!, ends: v.ends });
-    // As soon as this device knows the key, it leaves the address bar.
-    if (keyIn(location.hash) && stored()) history.replaceState(null, "", leadPath(lang, id));
-  }, [lang]);
+    // An answer may correct what this device knows about the class. It never writes a key down.
+    amendTaught(key.current, { name: v.name, day: v.day!, ends: v.ends });
+  }, []);
 
   const load = useCallback(async () => {
     const id = idIn(location.hash);
@@ -72,15 +69,44 @@ export function Lead() {
       return null;
     }
     key.current = known ? known.key : (keyIn(location.hash) ?? "");
+    setHeld(key.current);
     try {
       const v = await api.lead(key.current);
-      if (mineTurn === turn.current) take(v);
+      if (mineTurn !== turn.current) return null;
+      if (keyIn(location.hash)) {
+        // Opened with the trainer's own address: only here does the device learn the key, and then the
+        // address bar loses it.
+        const id = v.made.toString(36);
+        teach({ key: key.current, id, name: v.name, day: v.day!, ends: v.ends });
+        if (stored()) history.replaceState(null, "", leadPath(lang, id));
+      }
+      take(v);
       return v;
     } catch (e) {
       if (mineTurn === turn.current) setWhy(reason(e));
       return null;
     }
-  }, [take]);
+  }, [take, lang]);
+
+  /** Lets go of everything at once: no answer that is still on its way can bring it back. */
+  const letGo = useCallback((how: "ended" | "forgotten") => {
+    ++turn.current;
+    const old = key.current;
+    key.current = "";
+    setGone(how);
+    setView(null);
+    setHeld("");
+    if (old) teachNoMore(old);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  // Forgotten or deleted in another tab: this one lets go of it too.
+  const known = taught.find((x) => x.key === held);
+  const had = useRef(false);
+  useEffect(() => {
+    if (known) had.current = true;
+    else if (had.current && held) letGo("forgotten");
+  }, [known, held, letGo]);
 
   const first = useCallback(async () => {
     const v = await load();
@@ -88,25 +114,27 @@ export function Lead() {
   }, [load]);
 
   // News comes while the page is looked at, and at once when somebody comes back to it.
-  const here = !!view && !ended;
+  const here = !!view;
   useEffect(() => {
     if (!here) return;
     let timer: ReturnType<typeof setTimeout>;
+    let over = false;
     const look = async () => {
       clearTimeout(timer);
-      if (document.visibilityState === "visible") {
+      if (!over && document.visibilityState === "visible") {
         const mineTurn = ++turn.current;
         await api.lead(key.current).then(
           (v) => mineTurn === turn.current && take(v),
           // A lost connection for a moment changes nothing; a class that is gone does.
           (e) => reason(e) === "nothing" && mineTurn === turn.current && (setView(null), setWhy("nothing")),
         );
-        timer = setTimeout(look, NEWS);
+        if (!over) timer = setTimeout(look, NEWS);
       }
     };
     timer = setTimeout(look, NEWS);
     document.addEventListener("visibilitychange", look);
     return () => {
+      over = true;
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", look);
     };
@@ -138,8 +166,6 @@ export function Lead() {
   const named = seats.map((s) => ({ ...s, more: s.is === "away" ? t.people.never : s.rate ? `${Math.round(s.rate)} ${pace.unit}` : undefined }));
   const far = view?.day ? daysTo(view.day, now) : 0;
   const practised = view?.people.filter((p) => p.shown.length).length ?? 0;
-  const known = taught.find((x) => x.key === held);
-
   return (
     <>
       <Opening />
@@ -148,7 +174,7 @@ export function Lead() {
       </Bar>
       <main>
         <div className={styles.first}>
-          {view && !ended && known && !known.safe && (
+          {view && known && !known.safe && (
             <aside className={styles.keep} aria-labelledby="keep-title">
               <div>
                 <h2 id="keep-title">{t.keep.title}</h2>
@@ -164,11 +190,11 @@ export function Lead() {
               </div>
             </aside>
           )}
-          <Room label={t.room} first={first} seats={ended || !view ? WAITING : named} onPick={pick} low={ended || !!why}>
-            {ended ? (
+          <Room label={t.room} first={first} seats={view ? named : WAITING} onPick={pick} low={!!gone || !!why}>
+            {gone ? (
               <div className={styles.ended} role="status">
-                <h1>{t.own.ended}</h1>
-                <p>{t.own.endedLine}</p>
+                <h1>{t.own[gone]}</h1>
+                <p>{gone === "ended" ? t.own.endedLine : t.own.forgottenLine}</p>
               </div>
             ) : view ? (
               <div className={styles.wall} data-empty={!view.people.length || undefined}>
@@ -178,6 +204,7 @@ export function Lead() {
                   <p className={styles.count} aria-live="polite">
                     {!view.people.length ? t.none : practised ? t.practised(practised, view.people.length) : t.joined(view.people.length)}
                   </p>
+                  {practised > 0 && <Legend seats={named} />}
                 </div>
                 <Board code={view.code} invitation={view.invitation} onWall={() => setWall(true)} large={!view.people.length} />
               </div>
@@ -186,7 +213,7 @@ export function Lead() {
             )}
           </Room>
         </div>
-        {view && !ended && (
+        {view && (
           <>
             <Begin people={view.people} skills={view.skills} />
             <People view={view} open={open} onOpen={setOpen} onRemove={(id) => change({ remove: id })} over={far < 0} />
@@ -197,11 +224,9 @@ export function Lead() {
               view={view}
               change={change}
               forget={() => {
-                // An answer that is still on its way must not write the key down again.
-                ++turn.current;
-                teachNoMore(key.current);
-                // Replaced, so that the way back in the browser does not lead to the key either.
-                location.replace(at(lang, "/trainers"));
+                letGo("forgotten");
+                // Replaced, so that the way back in the browser does not lead to the class either.
+                history.replaceState(null, "", at(lang, "/trainers/class"));
               }}
               end={async () => {
                 try {
@@ -210,10 +235,7 @@ export function Lead() {
                   // Somebody else with the key was faster: it is deleted all the same.
                   if (reason(e) !== "nothing") return setSlip(reason(e));
                 }
-                ++turn.current;
-                setEnded(true);
-                teachNoMore(key.current);
-                window.scrollTo({ top: 0, behavior: "instant" });
+                letGo("ended");
               }}
             />
           </>

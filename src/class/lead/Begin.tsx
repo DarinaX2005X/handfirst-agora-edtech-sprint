@@ -7,16 +7,23 @@ import type { PracticeId } from "@/practice/types";
 import { Action } from "@/ui/Action";
 import { useSay } from "@/words/say";
 import { type Stands, standings } from "../insight";
+import { useNumbers } from "../numbers";
 import type { Person } from "../types";
 import { useClassWords } from "../words";
 import styles from "./Begin.module.css";
 
 const round = (n: number) => (n < 20 ? Math.round(n * 10) / 10 : Math.round(n));
+/** The lowest and the highest number among those who do not get it right yet. */
+const ends = (s: Stands): [number, number] => {
+  const values = s.who.filter((w) => w.yet).map((w) => round(w.value));
+  return [Math.min(...values), Math.max(...values)];
+};
 
 /** What most of the class does not get right yet, so that the lesson can begin exactly there. */
 export function Begin({ people, skills }: { people: Person[]; skills: PracticeId[] }) {
   const t = useClassWords().lead.begin;
   const say = useSay();
+  const numbers = useNumbers();
   const done = useMemo(() => {
     const all = [...new Set(people.flatMap((p) => p.shown.map((s) => s.p)))];
     // The trainer's own order first, then whatever else somebody has practised.
@@ -33,15 +40,22 @@ export function Begin({ people, skills }: { people: Person[]; skills: PracticeId
   const shown = first ?? speed ?? all[0];
   const many = shown?.who.length ?? 0;
 
-  const words = (s: Stands) => {
-    const values = s.who.filter((w) => w.yet).map((w) => round(w.value));
-    return t.of[s.id]!.say(s.yet, s.who.length, Math.min(...values), Math.max(...values));
-  };
+  const words = (s: Stands) => t.of[s.id]!.say(s.yet, s.who.length, ...ends(s));
+  // Those who are farthest from it stand first.
+  const middle = (RATE.min + RATE.max) / 2;
+  const whom = first ? first.who.filter((w) => w.yet).sort((a, b) => (first.id === "rate" ? Math.abs(b.value - middle) - Math.abs(a.value - middle) : 0)) : [];
+  const never = p ? people.filter((x) => !x.shown.some((s) => s.p === p)) : [];
   return (
     <section className={styles.begin} aria-labelledby="begin-title">
       <div className={styles.words}>
         <h2 id="begin-title">{!p ? t.nobody.title : first ? t.of[first.id]!.title : t.fine.title}</h2>
         <p>{!p ? t.nobody.line : first ? words(first) : t.fine.line(many)}</p>
+        {first && (
+          <blockquote className={styles.aloud}>
+            <h3>{t.aloud}</h3>
+            <p>{t.of[first.id]!.aloud(first.yet > first.who.length / 2, ...ends(first))}</p>
+          </blockquote>
+        )}
         {done.length > 1 && (
           <div className={styles.which} role="radiogroup" aria-label={t.which}>
             {done.map((x) => (
@@ -59,6 +73,34 @@ export function Begin({ people, skills }: { people: Person[]; skills: PracticeId
           {(!shown || shown.id === "rate" || shown.id === "in-rhythm") && <Beat />}
         </div>
       </div>
+      {whom.length + never.length > 0 && (
+        <div className={styles.whom}>
+          {whom.length > 0 && (
+            <div>
+              <h3>{t.whom}</h3>
+              <ul>
+                {whom.map((w) => (
+                  <li key={w.person.id}>
+                    <strong>{w.person.name}</strong> {numbers.one(first!.id, w.value)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {never.length > 0 && (
+            <div data-never="">
+              <h3>{t.never}</h3>
+              <ul>
+                {never.map((x) => (
+                  <li key={x.id}>
+                    <strong>{x.name}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
       {others.length > 0 && (
         <div className={styles.others}>
           <h3>{t.small}</h3>

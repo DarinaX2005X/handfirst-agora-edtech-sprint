@@ -111,8 +111,8 @@ export function cushionPaint(light: Light, lit: string, shade: string) {
 }
 
 /**
- * The floor answers each push with a ring: leaf where the last practice was right, fruit where something is
- * not right yet. The two colours mean the same everywhere on the site.
+ * The floor answers each push with a ring: closed and leaf where the last practice was right, broken and
+ * fruit where something is not right yet. Whoever cannot tell the colours apart sees it by the shape.
  */
 export function ringPaint() {
   return new THREE.ShaderMaterial({
@@ -141,7 +141,11 @@ export function ringPaint() {
         float wide = 0.07 * (1.0 - vRing.y) * vRing.z;
         float a = smoothstep(wide + w, wide - w, abs(d - r)) * step(0.004, wide);
         float held = smoothstep(0.022 + w, 0.022 - w, abs(d - 0.52)) * vRing.w;
-        gl_FragColor = vec4(mix(good, yet, vRing.x), max(a, held));
+        // Eight pieces with gaps between them.
+        float turn = fract(atan(vAt.y, vAt.x) / 6.2831853 * 8.0);
+        float gap = smoothstep(0.0, 0.04, turn - 0.32) * smoothstep(0.0, 0.04, 1.0 - turn);
+        float whole = mix(1.0, gap, vRing.x);
+        gl_FragColor = vec4(mix(good, yet, vRing.x), max(a, held) * whole);
         #include <colorspace_fragment>
       }`,
     uniforms: { good: { value: new THREE.Color("#A6F2D9") }, yet: { value: new THREE.Color("#FFB13D") } },

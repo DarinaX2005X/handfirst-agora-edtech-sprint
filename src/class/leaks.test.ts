@@ -61,13 +61,13 @@ it("holds for everything the server answers", async () => {
 it("holds for the calendar file and the links in it", () => {
   for (const view of [learner, family])
     for (const lang of ["en", "vi"] as const) {
-      const page = `https://example.org${homeOf(lang, { kind: view.kind, door: view.invitation })}`;
+      const page = `https://example.org${homeOf(lang, view)}`;
       clean("calendar", calendar("Title", "Text", page, Date.now()).replace(/\r\n /g, ""));
       expect(page).not.toContain("#");
     }
   clean("the trainer's address bar", leadPath("vi", trainer.made.toString(36)));
   clean("link of a class", doorPath("en", trainer.invitation));
-  clean("invitation of a family", familyPath("vi", family.invitation));
+  clean("invitation of a family", familyPath("vi", family.invitation!));
 });
 
 it("holds for the message, the sheet, the board and the wall of the classroom", () => {

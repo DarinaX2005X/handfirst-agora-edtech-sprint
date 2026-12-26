@@ -30,10 +30,11 @@ export const tokenIn = (hash: string) => {
 };
 
 /**
- * The page of a class or a family for somebody who is in it. It never holds a key, so it may stand in a
- * calendar or in a message: this device finds the own place by itself, and any other one shows the door.
+ * The way home for somebody who is inside. It names the place and lets nobody in: this device finds the own
+ * key by itself, and any other one asks for the link or the code. So it may stand in a calendar.
  */
-export const homeOf = (lang: Lang, g: Pick<Joined, "kind" | "door">) => (g.kind === "family" ? familyPath(lang, g.door) : doorPath(lang, g.door));
+export const homeOf = (lang: Lang, g: Pick<Joined, "kind" | "place">) => at(lang, `/${g.kind === "family" ? "together" : "class"}/at-${g.place}`);
+export const placeIn = (code: string) => /^at-([A-Za-z0-9_-]{22})$/.exec(code)?.[1] ?? null;
 
 /** The code as it stands on the board, in two halves. */
 export const halves = (code: string) => `${code.slice(0, 4)} ${code.slice(4)}`;

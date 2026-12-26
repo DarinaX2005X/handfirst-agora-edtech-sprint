@@ -21,7 +21,7 @@ export interface Joined {
   /** Place and own key, as the server wants them. */
   token: string;
   place: string;
-  /** The end of the common link. It is no key: whoever has it can only ask to come in. */
+  /** The link or the code through which this person came in, to know it again. */
   door: string;
   kind: Kind;
   name: string;
@@ -84,9 +84,29 @@ export function stored(): boolean {
 
 const put = <T>(all: T[], one: T, same: (x: T) => boolean) => (all.some(same) ? all.map((x) => (same(x) ? { ...x, ...one } : x)) : [one, ...all]);
 
+/**
+ * Writes a key down. This happens in two moments only: when a class is made or joined, and when somebody
+ * opens their own link. Everything else goes through `amend…`, which changes an entry and never makes one, so
+ * that a late answer cannot bring back what somebody has just let go of.
+ */
 export const teach = (one: Taught) => save({ ...mine(), taught: put(mine().taught, one, (x) => x.key === one.key) });
-export const teachNoMore = (key: string) => save({ ...mine(), taught: mine().taught.filter((x) => x.key !== key) });
 export const belong = (one: Joined) => save({ ...mine(), joined: put(mine().joined, one, (x) => x.place === one.place) });
+
+const change = <T extends object>(all: T[], same: (x: T) => boolean, what: Partial<NoInfer<T>>): T[] | null => {
+  const old = all.find(same);
+  if (!old || (Object.keys(what) as (keyof T)[]).every((k) => JSON.stringify(old[k]) === JSON.stringify(what[k]))) return null;
+  return all.map((x) => (same(x) ? { ...x, ...what } : x));
+};
+export function amendTaught(key: string, what: Partial<Omit<Taught, "key" | "id">>) {
+  const taught = change(mine().taught, (x) => x.key === key, what);
+  if (taught) save({ ...mine(), taught });
+}
+export function amendJoined(token: string, what: Partial<Omit<Joined, "token" | "place">>) {
+  const joined = change(mine().joined, (x) => x.token === token, what);
+  if (joined) save({ ...mine(), joined });
+}
+
+export const teachNoMore = (key: string) => save({ ...mine(), taught: mine().taught.filter((x) => x.key !== key) });
 export const belongNoMore = (place: string) => save({ ...mine(), joined: mine().joined.filter((x) => x.place !== place) });
 
 const listen = (changed: () => void) => {

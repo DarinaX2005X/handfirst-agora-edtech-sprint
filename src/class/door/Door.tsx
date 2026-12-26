@@ -8,7 +8,7 @@ import { api, reason } from "../api";
 import { useDays } from "../days";
 import { daysTo } from "../insight";
 import { WAITING } from "../lead/seats";
-import { homeOf, tokenIn } from "../links";
+import { homeOf, placeIn, tokenIn } from "../links";
 import { belongNoMore, type Joined, mine } from "../mine";
 import { Bar } from "../parts/Bar";
 import { Refused } from "../parts/Refused";
@@ -18,7 +18,7 @@ import { useClassWords } from "../words";
 import styles from "./Door.module.css";
 import { IsItYou } from "./IsItYou";
 import { JoinForm } from "./JoinForm";
-import { remember } from "./join";
+import { refresh, remember } from "./join";
 import { Mine, MineWall } from "./Mine";
 
 /** Everybody in the class without a name, and this learner in the middle of the first row. */
@@ -56,18 +56,21 @@ async function find(code: string | undefined): Promise<Is> {
       if (held?.token === token) return { at: "in", me, token };
       return { at: "asked", me, token, held };
     }
-    let member = mine().joined.find((x) => x.door === code);
+    const home = placeIn(code);
+    let member = mine().joined.find((x) => x.place === home || x.door === code);
+    if (home && !member) return { at: "no", why: "homeless" };
     const door = member ? null : await api.look(code);
     member ??= mine().joined.find((x) => x.place === door!.place);
     if (member) {
       try {
         const me = await api.me(member.token);
-        remember(member.token, me);
+        refresh(member.token, me);
         return { at: "in", me, token: member.token };
       } catch (e) {
         if (reason(e) !== "nothing") throw e;
         // Taken out by the trainer, or the class is gone.
         belongNoMore(member.place);
+        if (home) return { at: "no", why: "nothing" };
       }
     }
     return { at: "door", door: door ?? (await api.look(code)), code };
@@ -100,7 +103,7 @@ export function Door({ code }: { code?: string }) {
   };
   /** The key leaves the address bar as soon as this device can find the way back without it. */
   const hideKey = (v: MyView) => {
-    if (!code && mine().joined.some((x) => x.place === v.place)) history.replaceState(null, "", homeOf(lang, { kind: v.kind, door: v.invitation }));
+    if (!code && mine().joined.some((x) => x.place === v.place)) history.replaceState(null, "", homeOf(lang, v));
   };
   useEffect(() => {
     if (is?.at === "in") hideKey(is.me);
@@ -131,14 +134,13 @@ export function Door({ code }: { code?: string }) {
               view={is.me}
               held={is.held}
               yes={() => {
-                remember(is.token, is.me);
+                remember(is.token, `at-${is.me.place}`, is.me);
                 show({ at: "in", me: is.me, token: is.token });
               }}
               no={async () => {
-                // Without the key: the own place when there is one here, and otherwise the door of the class.
-                const { kind, invitation } = is.me;
-                history.replaceState(null, "", homeOf(lang, { kind, door: invitation }));
-                show(await find(invitation));
+                // Without the key: the own place when there is one here, and otherwise the way to the real door.
+                history.replaceState(null, "", homeOf(lang, is.me));
+                show(await find(`at-${is.me.place}`));
               }}
             />
           )}
@@ -155,7 +157,7 @@ export function Door({ code }: { code?: string }) {
             view={is.me}
             token={is.token}
             onChange={(me) => {
-              remember(is.token, me);
+              refresh(is.token, me);
               setIs({ ...is, me });
             }}
             onLeave={() => {

@@ -18,6 +18,63 @@
   line-height: 1.4;
 }
 
+/* What the trainer says, on a card of its own colour, large enough to read while standing. */
+.aloud {
+  margin: 28px 0 0;
+  padding: 20px 26px 25px;
+  border-radius: 20px;
+  background: var(--shirt-deep);
+  color: var(--paper);
+}
+
+.aloud h3 {
+  font-size: 1.25rem;
+  color: var(--paper-deep);
+}
+
+.words .aloud p {
+  margin-top: 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.whom {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 32px clamp(32px, 5vw, 88px);
+}
+
+.whom h3 {
+  font-size: 1.875rem;
+}
+
+.whom ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.whom li {
+  padding: 8px 16px 10px;
+  border-radius: 12px;
+  background: var(--fruit);
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.whom strong {
+  font-weight: 750;
+}
+
+.whom [data-never] li {
+  background: none;
+  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
 .which {
   display: flex;
   flex-wrap: wrap;

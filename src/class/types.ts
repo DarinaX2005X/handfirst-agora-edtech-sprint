@@ -39,7 +39,8 @@ export interface Round {
   changes: number[];
 }
 
-export interface About {
+/** What stands at the door of a class: enough to know that it is the right one. */
+export interface Sign {
   kind: Kind;
   name: string;
   /** The trainer, as the learners know them. Empty in a family. */
@@ -47,7 +48,11 @@ export interface About {
   /** The day of the class, YYYY-MM-DD. Null in a family. */
   day: string | null;
   skills: PracticeId[];
-  /** A few words of the trainer to everybody. */
+}
+
+/** What those inside know about it as well. */
+export interface About extends Sign {
+  /** A few words of the trainer to everybody in it. */
   note: string;
   /** The day of the next course, when there is one. */
   next: string | null;
@@ -57,7 +62,7 @@ export interface About {
 }
 
 /** What anybody sees who opens the link of a class. No names of learners. */
-export interface Door extends About {
+export interface Door extends Sign {
   /** Which class this is, so that a device knows whether it is in it already. It opens nothing. */
   place: string;
   /** How many are in it, and how many of them have shown a practice. */
@@ -76,9 +81,9 @@ export interface LeadView extends About {
 }
 
 /** What somebody in the class sees: the class and only their own practices. In a family, everybody. */
-export interface MyView extends Door {
-  /** The end of the common link, which is no secret among those who came in through it. */
-  invitation: string;
+export interface MyView extends Door, About {
+  /** Only in a family, where everybody may invite. A learner cannot hand out the link of a class again. */
+  invitation: string | null;
   me: Person;
   /** Did this person make the family, or have they been in it the longest since that one left? */
   maker: boolean;
@@ -101,6 +106,8 @@ export type Refusal =
   | "nowhere"
   /** The trainer's page was opened with its short address, and this device does not know the key. */
   | "keyless"
+  /** The same for a learner: the own page was opened on a device that holds no place in the class. */
+  | "homeless"
   /** The device has no connection. */
   | "offline";
 

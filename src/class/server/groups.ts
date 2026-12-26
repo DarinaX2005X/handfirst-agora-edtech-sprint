@@ -1,3 +1,52 @@
+/**
+ * Classes and families on the server.
+ *
+ * WHO MAY KNOW AND DO WHAT. Every route and every stored thing is held against this list, and a new one has
+ * to be. A person is known by a key of 128 bits and by nothing else. The browser makes the key, the server
+ * keeps its fingerprint only, and every answer is given to the owner of the key that came with the request.
+ *
+ * The trainer, with the key of the class
+ *   knows  everything about the class, the names, and the practices that learners have shown
+ *   does   change it, take a learner out, renew the link and the code together, delete it
+ *   never  sees a practice that was not shown, or does anything under a learner's name
+ *
+ * A learner, with the own key in one class
+ *   knows  the class, the trainer's words, how many are in it and have practised, and the own practices
+ *   does   show and take back the own practices, change the own name, leave with everything
+ *   never  sees another name, or gets the link or the code of the class again: when the trainer renews them
+ *          because they got into wrong hands, those hands may belong to somebody inside
+ *
+ * Somebody in a family, with the own key
+ *   knows  the names of the others, which skill they have shown and when, but no number that was measured;
+ *          the invitation, because everybody in it may invite
+ *   does   the same as a learner, renew the invitation, and write down an emergency they went through
+ *          together. Whoever has been in it the longest may take somebody out
+ *
+ * Somebody with the link or the code who is not inside
+ *   knows  the name of the class and of the trainer, its day, its skills, and how many people are in it
+ *   does   join, while there is a free place
+ *   never  learns a name, or the trainer's words to the class
+ *
+ * Somebody with an old link, with a key that was taken out, or with a class that is over
+ *   gets   the same answer as for an address that never existed
+ *
+ * A stranger
+ *   does   make a class of their own, and try codes, slowly (see guard.ts)
+ *
+ * A computer that others use as well
+ *   holds  the keys in its browser (src/class/mine.ts) until somebody leaves or forgets the class. A key is
+ *          written down in two moments only: when a class is made or joined, and when somebody opens their
+ *          own link. It then leaves the address bar. No answer of the server ever writes one down again
+ *
+ * WHAT IS KEPT
+ *   g:<place>   the class. The place follows from the trainer's key and does not lead back to it
+ *   c:<code>    where a link or a code leads; both are deleted when they are renewed
+ *   r: and b:   counts and stops for some minutes, by the fingerprint of an address or a key
+ *   Everything carries its own end, and the store deletes it then.
+ *
+ * Tests: groups.test.ts and guard.test.ts for who may do what, ../leaks.test.ts for what leaves a device,
+ * ../mine.test.ts for what stays on it.
+ */
 import { createHash, randomInt, randomBytes, timingSafeEqual } from "node:crypto";
 import { type Door, type Kind, type LeadChange, type LeadView, MOST, type MyChange, type MyView, type Person, type Round, type Shown } from "../types";
 import * as clean from "./clean";
@@ -108,11 +157,12 @@ async function placeOfCode(code: string): Promise<string> {
 
 /* ---------------------------------------------------------------- views */
 
+const sign = ({ kind, name, lead, day, skills }: Kept) => ({ kind, name, lead, day, skills });
 const about = ({ kind, name, lead, day, skills, note, next, made, ends }: Kept) => ({ kind, name, lead, day, skills, note, next, made, ends });
 const open = ({ id, name, since, shown }: Person): Person => ({ id, name, since, shown });
 
 const door = (group: Kept, place: string): Door => ({
-  ...about(group),
+  ...sign(group),
   place,
   people: group.people.length,
   practised: group.people.filter((p) => p.shown.length).length,
@@ -125,7 +175,8 @@ function myView(group: Kept, me: Person, place: string): MyView {
   const family = group.kind === "family";
   return {
     ...door(group, place),
-    invitation: group.invitation,
+    ...about(group),
+    invitation: family ? group.invitation : null,
     me: open(me),
     maker: family && group.people[0]?.id === me.id,
     // Of the others a family sees who has practised what and when, and nothing that was measured.

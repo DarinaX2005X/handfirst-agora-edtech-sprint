@@ -29,7 +29,7 @@ export function JoinForm({ door, code, onIn }: { door: Door; code: string; onIn:
     try {
       const { view } = await api.join(code, key, name);
       const token = `${view.place}.${key}`;
-      remember(token, view);
+      remember(token, code, view);
       onIn(view, token);
     } catch (e) {
       setWhy(reason(e));

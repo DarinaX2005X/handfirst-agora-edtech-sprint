@@ -8,7 +8,7 @@ import { Action } from "@/ui/Action";
 import { useLang } from "@/words";
 import { api, reason } from "./api";
 import { homeOf } from "./links";
-import { belong, belongNoMore, type Joined, useMine } from "./mine";
+import { amendJoined, belongNoMore, type Joined, useMine } from "./mine";
 import styles from "./Offer.module.css";
 import { toShown, useRuns } from "./own";
 import { Numbers } from "./parts/Numbers";
@@ -61,7 +61,7 @@ function One({ group, what }: { group: Joined; what: Shown }) {
     setWhy(null);
     try {
       await api.myChange(group.token, { show: [what] });
-      belong({ ...group, shown: [...(group.shown ?? []), name(what)] });
+      amendJoined(group.token, { shown: [...(group.shown ?? []), name(what)] });
     } catch (e) {
       const no = reason(e);
       setWhy(no);
@@ -85,7 +85,7 @@ function One({ group, what }: { group: Joined; what: Shown }) {
           <Action disabled={busy} onClick={show}>
             {t.yes}
           </Action>
-          <Action tone="paper" disabled={busy} onClick={() => belong({ ...group, kept: [...(group.kept ?? []), name(what)] })}>
+          <Action tone="paper" disabled={busy} onClick={() => amendJoined(group.token, { kept: [...(group.kept ?? []), name(what)] })}>
             {t.not}
           </Action>
         </div>

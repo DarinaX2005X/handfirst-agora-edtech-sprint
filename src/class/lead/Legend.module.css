@@ -1,0 +1,50 @@
+.legend {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.legend svg {
+  flex: none;
+  width: 48px;
+  fill: none;
+}
+
+.legend ellipse {
+  stroke: var(--leaf);
+  stroke-width: 3.4;
+}
+
+.legend [data-sign="yet"] ellipse {
+  stroke: var(--fruit);
+  stroke-dasharray: 8 4;
+}
+
+.legend [data-cushion] {
+  fill: var(--fruit);
+}
+
+.legend [data-sign="resting"] circle,
+.legend [data-sign="resting"] path:not([data-cushion]) {
+  fill: var(--paper);
+}
+
+@media (max-width: 760px) {
+  .legend li {
+    font-size: 1.125rem;
+    gap: 12px;
+  }
+
+  .legend svg {
+    width: 42px;
+  }
+}

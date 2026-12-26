@@ -25,7 +25,7 @@ export function Extras({ view, token, onLeave }: { view: MyView; token: string; 
   const [why, setWhy] = useState<Refusal | null>(null);
   const here = useSyncExternalStore(never, () => true, () => false);
   const save = () => {
-    const page = origin + homeOf(lang, { kind: view.kind, door: view.invitation });
+    const page = origin + homeOf(lang, view);
     const file = URL.createObjectURL(new Blob([calendar(t.calendarTitle, t.calendarText, page, Date.now())], { type: "text/calendar" }));
     const a = document.createElement("a");
     a.href = file;
