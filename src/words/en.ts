@@ -349,7 +349,7 @@ export const en = {
     take: {
       open: "Take this to another device",
       title: "Take it to another device",
-      line: "Open this code with the camera of your phone, or open the link on the other device. It then knows everything you have done here, and keeps what it knew before. Everything travels inside the link and passes through no server.",
+      line: "Open this code with the camera of your phone, or open the link on the other device. It then has everything you have done here, and keeps what it had before. Everything travels inside the link and passes through no server.",
       copy: "Copy the link",
       copied: "Copied",
       label: "Code with everything you have learned",
