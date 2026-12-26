@@ -77,8 +77,10 @@ pushes: with fewer than three nothing goes into the result. The other 4 are a ma
 picture who presses very gently.
 
 **Films used for building.** 195 compressions of sixteen people: 3 missed, 1 invented. Always
-leaving out the person who is tested while the settings are chosen: 8 missed and 2 invented, with
-the fixed rules 16 and 1.
+leaving out the person who is tested while the settings are chosen, it is the same, and with the
+fixed rules 16 and 1. Three quarters of the 256 settings that were tried give the same result, so
+little hangs on their exact values. The way of counting itself was found on these films, so only the
+unseen people above say what a stranger may expect.
 
 **Nobody presses.** Five minutes of people who treat a wound, bandage, talk and wave: nothing is
 invented.
@@ -92,11 +94,12 @@ No film shows clearly bent arms from the front: that they are noticed is only ca
 ### Compressions, phone
 
 Accelerations recorded on the chests of five patients during real resuscitation, 16,108
-compressions in four hours. Against a count made afterwards by another method: 97.8 to 99.9 %
-found, the rate over ten seconds within 0.1 a minute at the median. Outside the marked periods 370
-were invented in 96 minutes, 307 of them in one patient. The rules were adjusted on the same
+compressions in four hours. Against a count made afterwards by another method: 97.8 to 100 %
+found, the rate over ten seconds within 0.1 a minute at the median. Outside the marked periods 381
+were invented in 96 minutes, 313 of them in one patient. The rules were adjusted on the same
 recordings, so nothing was kept aside here. The sensor lay on the chest. A phone under a cushion on
-a floor moves much less, and that is untried.
+a floor moves much less, so the smallest movement that is believed was made four times finer, which
+changed next to nothing on these recordings. Whether it is enough under a cushion is untried.
 
 ### The other practices
 
@@ -123,6 +126,20 @@ hands, they were taken for resting three times, for one to two seconds. Letting 
 back, and one hand, are only calculated. A camera sees that the hands stay, never that somebody
 leans on them: the words say so, and the learner is asked.
 
+**Several people around one cushion** (`createTeam`). No model is asked, only where the picture goes
+down and up, so it does not matter who pushes. No film shows a real change between two helpers. One
+was composed from two films, a man who presses on the left and a woman who takes over on the right,
+while whoever does not press talks with his hands: 36 pushes, 1 missed and 1 too many, 2.40 seconds
+without a push measured as 2.43, every side right. In 467 seconds of people who talk, bandage and
+walk about nothing was invented. After every stop the next person is learned from four even pushes,
+so the live clock of a pause runs about two seconds too long; the length told at its end is right.
+
+**When the picture fails.** The video was paused, an answer of a worker was thrown away, and every
+picture was held back, on purpose. In the first two cases the counting goes on by itself after 3 to
+12 seconds on a busy laptop. When nothing comes for two seconds the practice says so, and after
+twelve it gives up and says that too. With fewer than eight pictures a second it says that the
+device is too busy, and calls nothing a pause.
+
 **Speed.** On an Intel Core 7 240H with its built-in graphics: 12 to 24 ms for the model and 2 to 3
 ms for the movement of the picture, each in a worker of its own, 24 to 30 pictures a second. The
 movement is there from the first picture on, before any model has arrived. With the machine under
@@ -141,6 +158,9 @@ aloud, write the real number into the field and save. Most wanted, in this order
 4. Five back blows on a cushion beside you, and five that are only pats.
 5. One minute of pressure, letting go twice.
 6. Compressions with two thumbs on a rolled towel.
+7. Two people at one cushion who take turns.
+
+On a published site the lab answers "not found" unless `HANDFIRST_LAB=open` is set.
 
 A saved file can be played in the lab again. Put it into `films/` in the form of the others to
 make a test of it.
@@ -173,9 +193,18 @@ const example = await loadExample("compressions"); // from "@/practice"
 usePractice("compressions", { replay: example });
 ```
 
-There is one for every practice except the baby's and those that only lead. They are calculated movements and say so in
+There is an example for every practice except the baby's and those that only lead. They are calculated movements and say so in
 `note`. The one of the compressions has a good stretch, one that is too fast, a pause, one that is
 too slow with bent arms, and a good one.
+
+Several people around one cushion:
+
+```ts
+const practice = createTeam({ video }); // from "@/practice"
+createTeam({ replay: computedTeam() }); // from "@/practice/computed/team", calculated, for a screen without a camera
+```
+
+Every `rep` has a `side` there, as the camera gives the picture. It never ends by itself.
 
 Some practices can lead without watching (`way: "led"`): no camera, nothing to load, nothing measured.
 `cue` is the moment for the next movement, the reading `turn` says which one is due, and it is not a
