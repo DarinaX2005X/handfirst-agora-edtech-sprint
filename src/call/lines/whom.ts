@@ -14,14 +14,14 @@ export const SPEAKS_OF = {
     "anzcor-airway", "anzcor-bleeding", "anzcor-burns", "anzcor-spine", "anzcor-shock", "anzcor-allergy", "anzcor-heat", "anzcor-poisoning",
     "ascia-allergy", "nhs-febrile", "nhs-bronchiolitis", "arc-child-tourniquet", "nice-children-low-sugar", "nhi-trung-uong",
     // Not for the first hours of life, that is what rcuk-newborn is for.
-    "anzcor-cold", "rcuk-newborn",
+    "anzcor-cold", "rcuk-newborn", "anzcor-drowning",
   ],
   /** From one year on. */
   child: [
     "rcuk-children", "sja-child-cpr", "sja-child-choking", "brc-child-not-breathing",
     "brc-children-bleeding", "brc-children-burns", "brc-children-poisoning", "brc-children-bones", "brc-children-seizure", "brc-children-asthma", "brc-children-allergy",
     "anzcor-airway", "anzcor-bleeding", "anzcor-burns", "anzcor-spine", "anzcor-shock", "anzcor-stroke", "anzcor-asthma", "anzcor-allergy", "anzcor-low-sugar", "anzcor-heat", "anzcor-poisoning",
-    "ascia-allergy", "nhs-febrile", "arc-child-tourniquet", "nice-children-low-sugar", "anzcor-cold",
+    "ascia-allergy", "nhs-febrile", "arc-child-tourniquet", "nice-children-low-sugar", "anzcor-cold", "anzcor-drowning",
   ],
   pregnant: ["rcuk-special", "rcuk-questions", "who-first-aid", "ifrc-first-aid", "medline-choking", "korea-bls", "arc-choking", "nhs-allergy", "ascia-allergy", "nhs-aspirin-pregnancy", "nice-pregnancy-diabetes"],
 } as const satisfies Record<string, readonly SourceId[]>;

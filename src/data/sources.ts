@@ -234,6 +234,12 @@ export const SOURCES = {
     date: "2021-04",
     url: "https://www.anzcor.org/home/basic-life-support/guideline-4-airway",
   },
+  "anzcor-drowning": {
+    title: "Guideline 9.3.2, resuscitation in drowning",
+    by: "Australian and New Zealand Committee on Resuscitation",
+    date: null,
+    url: "https://www.anzcor.org/home/first-aid/guideline-9-3-2-resuscitation-in-drowning",
+  },
   "anzcor-bleeding": {
     title: "Guideline 9.1.1, first aid for management of bleeding",
     by: "Australian and New Zealand Committee on Resuscitation",

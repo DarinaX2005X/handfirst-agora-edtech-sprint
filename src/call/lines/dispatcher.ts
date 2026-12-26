@@ -145,6 +145,10 @@ export const DISPATCHER = {
   "heart.no-change": say("warm", "You may see nothing change, and still it helps: every push moves the blood. Do not stop.", "Có thể bạn không thấy gì thay đổi, nhưng vẫn có ích: mỗi lần ép là máu được đẩy đi. Đừng ngưng.", "rcuk-questions", "msd-cpr"),
   "heart.tired": say("firm", "I know it is hard. Who can take over? Until then, do not stop.", "Tôi biết mệt lắm. Có ai thay được không? Chưa có thì đừng ngưng.", "sja-cpr", "rcuk-bls"),
   "heart.cannot": say("firm", "Then call out loudly for somebody who can. I explain it to them.", "Vậy bạn kêu to nhờ người khác làm. Tôi sẽ chỉ cho họ.", "rcuk-bls"),
+  /** Vomit, or water that comes up, while somebody pushes. The same for every age. In place of side.vomit, which stays on the side. */
+  "heart.vomit": say("urgent", "Turn {him} onto {his} side, let it run out and wipe the mouth. Then at once onto the back again, and go on pushing.", "Lật nằm nghiêng cho chảy ra, lau sạch miệng. Rồi lật ngửa lại liền và ép tiếp.", "anzcor-drowning", "anzcor-airway"),
+  /** Only froth: it comes again and again, and whoever wipes it stops pushing for nothing. */
+  "heart.foam": say("firm", "Leave the foam, it will come again. Do not stop for it, go on pushing.", "Bọt thì cứ để, lau rồi cũng ra lại. Đừng ngưng, cứ ép tiếp.", "anzcor-drowning"),
   "heart.stop": say("firm", "Stop pushing and look. {Is} {he} breathing evenly?", "Ngưng ép rồi nhìn thử. Người bệnh thở đều chưa?", "rcuk-first-aid"),
   "aed.on": say("firm", "Switch the machine on and do what it says. Somebody goes on pushing until the pads are on.", "Bật máy lên rồi làm theo lời máy. Người kia vẫn ép tới khi dán xong miếng dán.", "rcuk-bls", "rcuk-children", "sja-baby-cpr", "sja-child-cpr", "erc-everyone"),
   /** Some machines give the shock by themselves, so the button is pressed only when the machine asks for it. */
