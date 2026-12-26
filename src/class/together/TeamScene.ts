@@ -61,7 +61,8 @@ export class TeamScene implements Shot {
   private readonly aed: THREE.Group;
   private readonly sheets: THREE.Group[] = [];
   private readonly mobile: THREE.Group;
-  private figures: FigureData[] = [];
+  private readonly everybody: Member[] = [];
+  /** Those who are in the room now. */
   private all: Member[] = [];
   private fetch: Fetch = "going";
   private pusher = "";
@@ -95,43 +96,12 @@ export class TeamScene implements Shot {
     this.mobile.traverse((m) => m.layers.enable(CASTS));
   }
 
+  /** All six people are made once, with everything they will ever do, so that a round begins without a stop. */
   async load() {
-    this.figures = await Promise.all(
-      CAST.map(async ({ figure }) => {
-        const f = await loadFigure(figure);
-        const { geometry: g, min, size } = f.levels[0];
-        const P = g.attributes.position.array as Uint16Array;
-        const N = g.attributes.normal.array as Int8Array;
-        const n = P.length / 4;
-        const position = new Float32Array(n * 3);
-        const extra = new Float32Array(n * 2);
-        for (let v = 0; v < n; v++) {
-          position.set([min.x + (P[v * 4] / 65535) * size, min.y + (P[v * 4 + 1] / 65535) * size, min.z + (P[v * 4 + 2] / 65535) * size], v * 3);
-          extra.set([P[v * 4 + 3], N[v * 4 + 3] / 127], v * 2);
-        }
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
-        geometry.setAttribute("normal", g.attributes.normal);
-        geometry.setAttribute("extra", new THREE.BufferAttribute(extra, 2));
-        geometry.setAttribute("skinIndex", g.attributes.skinIndex);
-        geometry.setAttribute("skinWeight", g.attributes.skinWeight);
-        geometry.setIndex(g.index);
-        return { geometry, joints: BONES.map((_, i) => new THREE.Vector3().fromArray(f.rest, i * 3)) };
-      }),
-    );
-  }
-
-  /** Who is in the room, in the order in which they push. */
-  cast(ids: readonly string[]) {
-    if (ids.join("|") === this.all.map((m) => m.id).join("|")) return;
-    for (const m of this.all) {
-      this.scene.remove(m.person.mesh);
-      m.person.mesh.skeleton.dispose();
-    }
-    this.all = ids.map((id, i) => {
-      const c = CAST[i % CAST.length];
+    const bodies = await Promise.all(CAST.map(({ figure }) => body(figure)));
+    for (const [i, c] of CAST.entries()) {
       const look: Palette = { ...LOOKS.lan, top: c.top, trim: c.top, trousers: c.trousers, skin: c.skin, ...(c.hair ? { hair: c.hair } : {}) };
-      const person = new Person(this.figures[i % this.figures.length], clothFor(look, this.lamp.light));
+      const person = new Person(bodies[i], clothFor(look, this.lamp.light));
       person.mesh.layers.enable(CASTS);
       this.scene.add(person.mesh);
       const s = (p: Pose) => solve(person, p);
@@ -148,9 +118,22 @@ export class TeamScene implements Shot {
         watch: both(BYSTANDERS.asking),
         room: both(BYSTANDERS.stepping),
       };
-      const spot = { x: (i - (ids.length - 1) / 2) * 0.9, z: -0.9, turn: 0 };
-      return { id, person, poses, job: "room", from: { spot, stand: poses.room[0] }, spot, now: { ...spot }, walk: 1, long: 0 };
+      const spot = { x: (i - 2.5) * 0.9, z: -0.9, turn: 0 };
+      this.everybody.push({ id: "", person, poses, job: "room", from: { spot, stand: poses.room[0] }, spot, now: { ...spot }, walk: 1, long: 0 });
+      // Working out the poses of one person takes a moment, and the loading screen has to go on moving.
+      await new Promise((go) => setTimeout(go, 0));
+    }
+  }
+
+  /** Who is in the room, in the order in which they push. */
+  cast(ids: readonly string[]) {
+    this.all = this.everybody.slice(0, ids.length);
+    this.everybody.forEach((m, i) => {
+      m.id = ids[i] ?? "";
+      m.person.mesh.visible = i < ids.length;
     });
+    this.pusher = "";
+    this.side = 1;
   }
 
   /** What everybody does from now on. */
@@ -315,6 +298,29 @@ export class TeamScene implements Shot {
     (foot.value as THREE.Color).set("#0C655D").lerp(new THREE.Color("#C9562C"), this.tone);
     (shadow.value as THREE.Color).set("#06443F").lerp(new THREE.Color("#A33F1C"), this.tone);
   }
+}
+
+/** The light figures of the game, in the form in which the site draws people. */
+async function body(name: FigureName): Promise<FigureData> {
+  const f = await loadFigure(name);
+  const { geometry: g, min, size } = f.levels[0];
+  const P = g.attributes.position.array as Uint16Array;
+  const N = g.attributes.normal.array as Int8Array;
+  const n = P.length / 4;
+  const position = new Float32Array(n * 3);
+  const extra = new Float32Array(n * 2);
+  for (let v = 0; v < n; v++) {
+    position.set([min.x + (P[v * 4] / 65535) * size, min.y + (P[v * 4 + 1] / 65535) * size, min.z + (P[v * 4 + 2] / 65535) * size], v * 3);
+    extra.set([P[v * 4 + 3], N[v * 4 + 3] / 127], v * 2);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute("normal", g.attributes.normal);
+  geometry.setAttribute("extra", new THREE.BufferAttribute(extra, 2));
+  geometry.setAttribute("skinIndex", g.attributes.skinIndex);
+  geometry.setAttribute("skinWeight", g.attributes.skinWeight);
+  geometry.setIndex(g.index);
+  return { geometry, joints: BONES.map((_, i) => new THREE.Vector3().fromArray(f.rest, i * 3)) };
 }
 
 /** On the way with the case of the defibrillator held before the body. */

@@ -94,6 +94,10 @@
   line-height: 1.3;
 }
 
+.task .wait {
+  margin-top: 16px;
+}
+
 .task > div {
   display: flex;
   flex-wrap: wrap;

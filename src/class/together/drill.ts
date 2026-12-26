@@ -157,7 +157,7 @@ export class Drill {
 
   /** Every push so far, in milliseconds since the beginning. */
   marks(): number[] {
-    return this.pushes.map((p) => p.at - this.began!);
+    return this.pushes.map((p) => p.at - (this.began ?? 0));
   }
 
   press(cue: Cue, at: number) {

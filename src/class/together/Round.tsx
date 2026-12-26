@@ -195,6 +195,28 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
     };
   }, [scene, people, drill]);
 
+  // Nobody touches the laptop for minutes, and the screen has to stay on meanwhile.
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null;
+    let over = false;
+    navigator.wakeLock?.request("screen").then(
+      (l) => (over ? void l.release() : (lock = l)),
+      () => undefined,
+    );
+    return () => {
+      over = true;
+      void lock?.release();
+    };
+  }, []);
+
+  // The story begins only when the camera is really there.
+  const eye = useSyncExternalStore(
+    useCallback((changed: () => void) => feed.practice?.onState(changed) ?? (() => undefined), [feed]),
+    () => feed.practice?.state.stage ?? null,
+    () => null,
+  );
+  const blind = eye === "idle" || eye === "asking" || eye === "loading";
+
   // Everything that comes in goes through the drill, and the screen shows what the drill says.
   useEffect(() => {
     if (stage.at !== "run") return;
@@ -273,7 +295,6 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
   const pusher = name(now.pusher);
   const caller = name(Object.keys(now.jobs).find((id) => now.jobs[id] === "call") ?? now.next);
   const fetcher = name(Object.keys(now.jobs).find((id) => now.jobs[id] === "fetch") ?? now.next);
-  // The camera needs a moment, and somebody has to be in the picture, before the story can begin.
   return (
     <div className={styles.live} data-tone={order?.tone ?? "go"}>
       <div className={styles.wall}>
@@ -298,9 +319,10 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
             ) : b.cue === "begin" ? (
               <div key="begin" className={styles.task}>
                 <blockquote>{t.story.say(pusher, caller, people.length === 2 ? caller : fetcher)}</blockquote>
-                <Action size="large" wide onClick={() => press("begin")}>
+                <Action size="large" wide disabled={blind} onClick={() => press("begin")}>
                   {t.buttons.begin}
                 </Action>
+                {blind && <p className={styles.wait}>{words.practice.asking}</p>}
               </div>
             ) : (
               <div key={b.cue} className={styles.task} data-cue={b.cue}>
@@ -332,7 +354,16 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
         {feed.kind === "camera" && <Eye feed={feed} />}
         <Strip bars={bars} now={now} />
         {feed.kind === "example" && <p>{t.marked}</p>}
-        <Action small tone="paper" onClick={leave}>
+        <Action
+          small
+          tone="paper"
+          onClick={() => {
+            // Whoever stops in the middle still sees what has been measured until then.
+            if (feed.kind === "none" || drill.marks().length < 20) return leave();
+            drill.end(feed.clock());
+            over(drill.outcome(), feed);
+          }}
+        >
           {t.stop}
         </Action>
       </div>

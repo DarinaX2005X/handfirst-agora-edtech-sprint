@@ -84,20 +84,19 @@ function TeamPicture({ label }: { label: string }) {
     });
     const still = stillWanted();
     const jobs = (k: number): Record<string, Job> => ({ [team[k % 2]]: "push", [team[(k + 1) % 2]]: "next", c: "call", d: "watch" });
-    s.cast(team);
     s.byItself(true);
     s.still(false);
-    s.play({ jobs: jobs(0), fetch: "going", pusher: team[0] }, true);
+    const begin = () => {
+      s.cast(team);
+      s.play({ jobs: jobs(0), fetch: "going", pusher: team[0] }, true);
+    };
+    begin();
     let k = 0;
     let since = 0;
     return {
       scene: s,
-      states: [
-        ...s.states(),
-        () => {
-          s.play({ jobs: jobs(0), fetch: "going", pusher: team[0] }, true);
-        },
-      ],
+      // All six are drawn once out of sight, also those whom only the next page needs.
+      states: [() => s.cast(["1", "2", "3", "4", "5", "6"]), ...s.states(), begin],
       frame: (dt) => {
         since += dt;
         if (!still && since > 7) {
