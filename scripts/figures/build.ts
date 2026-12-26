@@ -2,8 +2,8 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
 import { MeshoptSimplifier } from "meshoptimizer";
+import { packed } from "./pack";
 import { bone, BONES, MATERIALS } from "../../src/stage/bones";
 import { figure, type Build, type Part } from "./body";
 import { ORGANS } from "./organs";
@@ -26,9 +26,9 @@ const only = process.argv[2];
 for (const spec of FIGURES)
   if (!only || only === spec.name) {
     const { joint, parts } = figure(spec);
-    build(spec.name, joint, parts.flatMap((p) => (isLeft(p) ? [p, mirror(p)] : [p])));
+    await build(spec.name, joint, parts.flatMap((p) => (isLeft(p) ? [p, mirror(p)] : [p])));
   }
-for (const [name, parts] of Object.entries(ORGANS)) if (!only || only === name) build(name, {}, parts);
+for (const [name, parts] of Object.entries(ORGANS)) if (!only || only === name) await build(name, {}, parts);
 
 // Browsers keep the figures for good; a changed figure gets a new address.
 const mark = createHash("sha1");
@@ -38,7 +38,7 @@ writeFileSync(
   `/** Written by scripts/figures/build.ts. */\nexport const FIGURES = "${mark.digest("hex").slice(0, 10)}";\n`,
 );
 
-function build(name: string, joint: Record<string, V3>, mirrored: Part[]) {
+async function build(name: string, joint: Record<string, V3>, mirrored: Part[]) {
   const started = Date.now();
 
   // The whole resting body, used to find out how much sky every point sees.
@@ -154,22 +154,10 @@ function build(name: string, joint: Record<string, V3>, mirrored: Part[]) {
       rest -= w;
     }
   }
-  const X = count < 65536 ? new Uint16Array(index) : new Uint32Array(index);
-  const header = Buffer.from(
-    JSON.stringify({ count, index: index.length, wide: count >= 65536, min, size, joints: BONES.map((n) => (joint[n] ?? [0, 0, 0]).map((v) => +v.toFixed(5))) }),
-  );
-  const pad = (4 - ((header.length + 4) % 4)) % 4;
-  const head = Buffer.alloc(4);
-  head.writeUInt32LE(header.length + pad);
   const file = path.join(out, `${name}.bin`);
-  const data = gzipSync(
-    Buffer.concat([
-    head,
-    header,
-    Buffer.alloc(pad, 32),
-    ...[P, N, I, W, X].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)),
-    ]),
-    { level: 9 },
+  const data = await packed(
+    { count, min, size, joints: BONES.map((n) => (joint[n] ?? [0, 0, 0]).map((v) => +v.toFixed(5))) },
+    { position: P, normal: N, bones: I, weights: W, index: Uint32Array.from(index) },
   );
   writeFileSync(file, data);
   console.log(`${name}: ${count} points, ${index.length / 3} triangles, ${(data.length / 1024).toFixed(0)} KB, ${Date.now() - started} ms`);

@@ -1,22 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { preload } from "react-dom";
-import { exampleAt, loadExample } from "@/practice";
+import { loadExample } from "@/practice";
 import { usePractice } from "@/practice/react";
 import type { Recording } from "@/practice/types";
 import { Board } from "@/ui/Board";
 import { ExamplePicture } from "@/ui/ExamplePicture";
+import { build } from "@/stage/arrival";
+import { warmUp } from "@/stage/keep";
+import { watchScene, watchStates } from "@/stage/ready";
 import { useWords } from "@/words";
+import { useStanding } from "@/words/way";
 import styles from "./Camera.module.css";
 
 export function Camera() {
-  preload(exampleAt("compressions"), { as: "fetch", crossOrigin: "anonymous" });
   const t = useWords().camera;
   const [example, setExample] = useState<Recording | null>(null);
+  const stands = useStanding();
+  // The learner in the picture is built behind the loading screen. Her numbers are many, so they come after it.
   useEffect(() => {
-    loadExample("compressions").then(setExample, (e) => console.error(e));
+    build("camera", async () => {
+      const scene = await watchScene();
+      await warmUp(scene, watchStates(scene));
+    });
   }, []);
+  useEffect(() => {
+    if (stands || location.hash === "#practice") loadExample("compressions").then(setExample, (e) => console.error(e));
+  }, [stands]);
   return (
     <section id="practice" className={styles.camera} aria-labelledby="camera-title">
       <div className={styles.words}>

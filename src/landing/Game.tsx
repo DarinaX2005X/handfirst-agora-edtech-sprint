@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { build } from "@/stage/arrival";
 import { ActionLink } from "@/ui/Action";
 import { useWords } from "@/words";
+import { useStanding } from "@/words/way";
 import styles from "./Game.module.css";
 
 const MOMENTS = ["evening", "fall", "people"] as const;
@@ -20,15 +20,8 @@ export function Game() {
   const [moment, setMoment] = useState<Moment>("people");
   const [round, setRound] = useState(0);
 
-  useEffect(() => {
-    const pictures = [...root.current!.querySelectorAll("img")];
-    build("game", async (step) => {
-      for (const [i, picture] of pictures.entries()) {
-        await picture.decode().catch(() => undefined);
-        step((i + 1) / pictures.length);
-      }
-    });
-  }, []);
+  // The street lies far below the first look, so its pictures come right after the page has opened.
+  const stands = useStanding();
 
   useEffect(() => {
     const el = root.current;
@@ -67,9 +60,10 @@ export function Game() {
   return (
     <section id="game" ref={root} className={styles.game} data-moment={moment} aria-labelledby="game-title">
       <div className={styles.street} role="img" aria-label={t.scene}>
-        {MOMENTS.map((m) => (
-          <Image key={m} src={`/game/stills/${m}.webp`} alt="" fill sizes="100vw" loading="eager" data-picture={m} />
-        ))}
+        {stands &&
+          MOMENTS.map((m) => (
+            <Image key={m} src={`/game/stills/${m}.webp`} alt="" fill sizes="100vw" loading="eager" data-picture={m} />
+          ))}
       </div>
       <div className={styles.words}>
         <h2 id="game-title">

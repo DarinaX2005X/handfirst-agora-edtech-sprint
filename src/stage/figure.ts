@@ -9,6 +9,8 @@ type Header = {
   min: [number, number, number];
   size: number;
   joints: [number, number, number][];
+  /** Written by `scripts/figures/pack.ts`. Without it the numbers lie there as they are. */
+  planes?: 1;
 };
 
 export type FigureData = { geometry: THREE.BufferGeometry; joints: THREE.Vector3[] };
@@ -31,19 +33,57 @@ export function loadFigure(name: string, base = "/figures/"): Promise<FigureData
   return wait;
 }
 
+type Arrays = { packed: Uint16Array; normals: Int8Array; bones: Uint8Array; weights: Uint8Array; index: Uint16Array | Uint32Array };
+
+function flat(buffer: ArrayBuffer, at: number, head: Header): Arrays {
+  const n = head.count * 4;
+  return {
+    packed: new Uint16Array(buffer, at, n),
+    normals: new Int8Array(buffer, at + n * 2, n),
+    bones: new Uint8Array(buffer, at + n * 3, n),
+    weights: new Uint8Array(buffer, at + n * 4, n),
+    index: head.wide ? new Uint32Array(buffer, at + n * 5, head.index) : new Uint16Array(buffer, at + n * 5, head.index),
+  };
+}
+
+/** Undoes what `scripts/figures/pack.ts` has done: every number was written as the step from the one before it. */
+function unfold(buffer: ArrayBuffer, start: number, { count, index: corners }: Header): Arrays {
+  const bytes = new Uint8Array(buffer, start);
+  let at = 0;
+  const packed = new Uint16Array(count * 4);
+  for (let k = 0; k < 4; k++, at += count * 2) {
+    let last = 0;
+    for (let v = 0; v < count; v++) {
+      const folded = bytes[at + v] | (bytes[at + count + v] << 8);
+      packed[v * 4 + k] = last = (last + ((folded >> 1) ^ -(folded & 1))) & 0xffff;
+    }
+  }
+  const four = (steps: boolean) => {
+    const to = new Uint8Array(count * 4);
+    for (let k = 0; k < 4; k++, at += count) {
+      let last = 0;
+      for (let v = 0; v < count; v++) to[v * 4 + k] = last = (bytes[at + v] + (steps ? last : 0)) & 255;
+    }
+    return to;
+  };
+  const normals = new Int8Array(four(true).buffer);
+  const bones = four(false);
+  const weights = four(true);
+  const index = count < 65536 ? new Uint16Array(corners) : new Uint32Array(corners);
+  let top = 0;
+  for (let i = 0; i < corners; i++) {
+    const back = bytes[at + i] | (bytes[at + corners + i] << 8) | (bytes[at + corners * 2 + i] << 16);
+    index[i] = top - back;
+    if (index[i] >= top) top = index[i] + 1;
+  }
+  return { packed, normals, bones, weights, index };
+}
+
 export function readFigure(buffer: ArrayBuffer): FigureData {
   const length = new DataView(buffer).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length))) as Header;
-  let at = 4 + length;
-  const packed = new Uint16Array(buffer, at, head.count * 4);
-  at += head.count * 8;
-  const normals = new Int8Array(buffer, at, head.count * 4);
-  at += head.count * 4;
-  const bones = new Uint8Array(buffer, at, head.count * 4);
-  at += head.count * 4;
-  const weights = new Uint8Array(buffer, at, head.count * 4);
-  at += head.count * 4;
-  const index = head.wide ? new Uint32Array(buffer, at, head.index) : new Uint16Array(buffer, at, head.index);
+  const at = 4 + length;
+  const { packed, normals, bones, weights, index } = head.planes ? unfold(buffer, at, head) : flat(buffer, at, head);
 
   const position = new Float32Array(head.count * 3);
   const extra = new Float32Array(head.count * 2);
