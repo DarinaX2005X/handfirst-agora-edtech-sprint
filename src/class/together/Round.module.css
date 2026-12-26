@@ -151,6 +151,7 @@
   box-shadow: 0 5px 0 #d99a98;
   color: var(--ink);
   text-align: center;
+  pointer-events: none;
   will-change: transform;
 }
 
@@ -279,6 +280,10 @@
 
   .cards li {
     padding: 3px 9px 5px;
+  }
+
+  .cards strong {
+    max-width: 5.2em;
   }
 
   .cards span {

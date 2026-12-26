@@ -22,15 +22,15 @@ const cover = (a: Plate, b: Plate) => {
 /**
  * People who kneel together stand so close that their plates would cover each other. The plate of
  * the one who pushes stays where it is, every other one goes to the nearest free place, and none
- * leaves the picture.
+ * leaves the picture. `taken` is what the screen itself needs, such as the panels with the buttons.
  */
-export function apart(plates: readonly Plate[], room: { w: number; top: number; bottom: number }): Plate[] {
+export function apart(plates: readonly Plate[], room: { w: number; top: number; bottom: number }, taken: readonly Omit<Plate, "id" | "job">[] = []): Plate[] {
   const inside = (p: Plate): Plate => ({
     ...p,
     x: Math.min(room.w - p.w / 2 - GAP, Math.max(p.w / 2 + GAP, p.x)),
     y: Math.min(room.bottom - p.h, Math.max(room.top, p.y)),
   });
-  const done: Plate[] = [];
+  const done: Plate[] = taken.map((t) => ({ ...t, id: "", job: "" }));
   for (const own of [...plates].sort((a, b) => rank(a.job) - rank(b.job)).map(inside)) {
     const xs = [own.x, ...done.flatMap((d) => [d.x - (d.w + own.w) / 2 - GAP, d.x + (d.w + own.w) / 2 + GAP])];
     const ys = [own.y, ...done.flatMap((d) => [d.y + d.h + GAP, d.y - own.h - GAP])];
@@ -45,5 +45,5 @@ export function apart(plates: readonly Plate[], room: { w: number; top: number; 
       }
     done.push(best);
   }
-  return done;
+  return done.slice(taken.length);
 }

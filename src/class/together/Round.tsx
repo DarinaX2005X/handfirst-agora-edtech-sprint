@@ -58,6 +58,9 @@ export function Round() {
   }, [example, people]);
   const [cards] = useState(() => new Map<string, Card>());
   const boxed = useRef({ w: 0, h: 0 });
+  /** Where the panels with the buttons are. */
+  const panels = useRef<{ x: number; y: number; w: number; h: number }[]>([]);
+  const placed = useCallback((at: { x: number; y: number; w: number; h: number }) => void (panels.current = [at]), []);
 
   useStage(
     "team",
@@ -81,7 +84,7 @@ export function Round() {
             const card = cards.get(c.id);
             return card ? [{ ...c, w: card.w, h: card.h, job: card.el.dataset.job ?? "" }] : [];
           });
-          for (const c of apart(all, { w, top: h * 0.5, bottom: h - (w < 760 ? 150 : 88) })) {
+          for (const c of apart(all, { w, top: h * 0.5, bottom: h - (w < 760 ? 150 : 88) }, panels.current)) {
             const card = cards.get(c.id)!;
             // A plate glides to its new place instead of jumping there.
             const k = still || !card.at ? 1 : 1 - Math.exp(-dt * 11);
@@ -154,6 +157,7 @@ export function Round() {
             scene={scene}
             people={shown}
             cards={cards}
+            placed={placed}
             begin={() => setStage({ ...stage, at: "run" })}
             over={over}
             leave={() => {
@@ -190,14 +194,30 @@ type LiveProps = {
   scene: TeamScene;
   people: Mate[];
   cards: Map<string, Card>;
+  /** Told whenever the panels with the buttons have moved or grown. */
+  placed: (at: { x: number; y: number; w: number; h: number }) => void;
   begin: () => void;
   over: (outcome: Outcome, feed: Feed) => void;
   leave: () => void;
 };
 
 /** The screen while it runs. It has to be understood from the cushion, two steps away. */
-function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
+function Live({ stage, scene, people, cards, placed, begin, over, leave }: LiveProps) {
   const { feed, drill } = stage;
+  const wall = useRef<HTMLDivElement>(null);
+  const tasks = useRef<HTMLDivElement>(null);
+  // The name plates make room for the buttons, also when an order takes two lines or a question is longer.
+  useLayoutEffect(() => {
+    const tell = () => {
+      const from = wall.current!.getBoundingClientRect();
+      const box = tasks.current!.getBoundingClientRect();
+      placed({ x: box.left - from.left + box.width / 2, y: box.top - from.top, w: box.width, h: box.height });
+    };
+    const watch = new ResizeObserver(tell);
+    watch.observe(wall.current!);
+    watch.observe(tasks.current!);
+    return () => watch.disconnect();
+  }, [placed]);
   const t = useTeamWords();
   const words = useWords();
   const name = useCallback((id: string) => people.find((p) => p.id === id)?.name ?? "", [people]);
@@ -318,12 +338,12 @@ function Live({ stage, scene, people, cards, begin, over, leave }: LiveProps) {
   const fetcher = name(Object.keys(now.jobs).find((id) => now.jobs[id] === "fetch") ?? now.next);
   return (
     <div className={styles.live} data-tone={order?.tone ?? "go"}>
-      <div className={styles.wall}>
+      <div ref={wall} className={styles.wall}>
         <div className={styles.order} aria-live="assertive">
           <h1 key={order?.title ?? "story"}>{story ? t.story.title : order!.title}</h1>
           <p>{story ? t.story.line(pusher) : order!.line}</p>
         </div>
-        <div className={styles.tasks}>
+        <div ref={tasks} className={styles.tasks}>
           {now.buttons.map((b) =>
             b.cue === "said" && now.question !== null ? (
               <div key="call" className={styles.task}>

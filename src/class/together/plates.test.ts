@@ -30,6 +30,15 @@ describe("the plates with names", () => {
     }
   });
 
+  it("never lies on a button", () => {
+    const panel = { x: 195, y: 100, w: 362, h: 400 };
+    const all = ["push", "next", "fetch", "call", "watch", "room"].map((job, i) => plate(String(i), job, 120 + i * 30, 440 + (i % 2) * 40, 112, 44));
+    const out = apart(all, { w: 390, top: 420, bottom: 694 }, [panel]);
+    expect(out).toHaveLength(6);
+    for (const p of out) expect(p.y).toBeGreaterThanOrEqual(500);
+    expect(covered(out)).toBe(false);
+  });
+
   it("shows somebody who has left the room at the edge", () => {
     expect(apart([plate("a", "fetch", 1700, 500)], { w: 1440, top: 400, bottom: 760 })[0].x).toBe(1440 - 55 - 8);
   });
