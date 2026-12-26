@@ -392,7 +392,7 @@ async function microphone(): Promise<string> {
 export const FAILURE_WORDS: Record<HearingFailure, Text> = {
   "no-recognition": { en: "This browser cannot turn speech into words. Type what you would say, or choose a sentence.", vi: "Trình duyệt này không đổi được giọng nói thành chữ. Bạn gõ câu mình muốn nói, hoặc chọn một câu." },
   "not-secure": { en: "The browser gives the microphone only to an address that starts with https. Type or choose instead.", vi: "Trình duyệt chỉ cho dùng micro khi địa chỉ bắt đầu bằng https. Bạn gõ hoặc chọn câu nha." },
-  refused: { en: "The microphone is closed for this page. Open it in the address bar if you want to speak, or go on by typing.", vi: "Micro đang bị khoá với trang này. Muốn nói thì mở lại ở thanh địa chỉ, không thì cứ gõ." },
+  refused: { en: "The microphone is closed for this page. Open it in the address bar if you want to speak, or go on by typing.", vi: "Micro đang bị khóa với trang này. Muốn nói thì mở lại ở thanh địa chỉ, không thì cứ gõ." },
   "no-microphone": { en: "No microphone was found. Type or choose instead.", vi: "Không tìm thấy micro. Bạn gõ hoặc chọn câu nha." },
   "no-connection": { en: "The speech service of this browser does not answer. Type or choose instead.", vi: "Dịch vụ nhận giọng nói của trình duyệt không trả lời. Bạn gõ hoặc chọn câu nha." },
   "no-language": { en: "This browser does not understand this language. Type or choose instead.", vi: "Trình duyệt này không nhận được tiếng Việt. Bạn gõ hoặc chọn câu nha." },
