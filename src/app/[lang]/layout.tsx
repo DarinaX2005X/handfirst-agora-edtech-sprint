@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { SITE } from "@/data/site";
 import { SpeaksByAddress } from "@/words";
 import { type Lang, LANGS } from "@/words/address";
 import { en } from "@/words/en";
 import "./globals.css";
 
-const HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(HOST ? `https://${HOST}` : "http://localhost:3100"),
+  metadataBase: new URL(SITE),
   title: { default: en.name, template: `%s, ${en.name}` },
   // Emergency numbers are only text here: a tap must never dial one by accident.
   formatDetection: { telephone: false },
