@@ -8,7 +8,7 @@ const W_ = {
   go: t("Go to him", "Tới chỗ chú ấy"),
   look: t("Look for danger", "Nhìn quanh coi có gì nguy hiểm"),
   shake: t("Shake him and ask", "Lay vai và hỏi"),
-  breath: t("Check his breathing", "Coi chú ấy có thở không"),
+  breath: t("Check his breathing", "Coi còn thở không"),
   push: t("Push on the chest", "Ép tim"),
   pushOn: t("Go on pushing", "Ép tim tiếp"),
   side: t("Turn him on his side", "Đặt nằm nghiêng"),
@@ -81,7 +81,7 @@ const W_ = {
   looking: t("You look around", "Bạn nhìn quanh"),
   padding: t("You press the pads on", "Bạn dán miếng dán"),
   opening: t("You open his shirt", "Bạn mở áo"),
-  turning: t("You turn him on his side", "Bạn xoay chú ấy nằm nghiêng"),
+  turning: t("You turn him on his side", "Bạn xoay người bệnh nằm nghiêng"),
 
   /* rhythm */
   tooSlow: t("Faster", "Nhanh lên"),
