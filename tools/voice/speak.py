@@ -154,9 +154,11 @@ def save(a, sr, v, pace, file):
 def ffmpeg(*what):
     # Files instead of pipes: two pipes at the same time can wait for each other for ever on Windows. And now
     # and then the filter for the pace itself never comes back: then it simply gets another go.
+    # It needs a blink, so it does not go last as the voices do: on a busy computer its turn would never come.
+    quick = subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0
     for again in range(4):
         try:
-            return subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=180)
+            return subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=45, creationflags=quick)
         except subprocess.TimeoutExpired:
             if again == 3:
                 raise
