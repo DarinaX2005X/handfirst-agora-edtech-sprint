@@ -196,6 +196,7 @@ export abstract class Run {
     stage.addresses = true;
     stage.film.begin();
     this.him = stage.actors.get(who)!;
+    this.him.held = true;
     this.view = this.draw();
     this.was.set(stage.me.root.x, stage.me.root.z);
   }

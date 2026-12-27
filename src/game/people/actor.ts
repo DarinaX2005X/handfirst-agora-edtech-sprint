@@ -69,6 +69,8 @@ export class Actor {
   outside: Stance | null = null;
   /** For the body one looks out of: 1 shows both arms, 2 nothing, 3 the right arm. */
   hidden = 0;
+  /** The one it is about: the player holds on to him, and he is seen however near he is. */
+  held = false;
   /** How far the wound on the left forearm has soaked the cloth, in metres. */
   stain = 0;
   /** Laid over the pose after everything else. */
@@ -106,6 +108,7 @@ export class Actor {
     this.mouth = -1;
     this.face.pale = this.stain = 0;
     this.over = null;
+    this.held = false;
     this.cheer = cheer;
     this.visible = visible;
     this.move.sample(this.moved, this.pose);
@@ -362,7 +365,7 @@ export class Actor {
     const dx = this.root.x - eye.x, dz = this.root.z - eye.z;
     const d = Math.hypot(dx, dz);
     // Whoever stands well behind the eyes is not drawn, and nobody is seen from inside.
-    if ((d > 0.4 || !this.upright) && (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12)) {
+    if ((d > 0.4 || !this.upright || this.held) && (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12)) {
       crowd.show(this.row, this.figure, light > 1 ? (d < 3.4 && light < 3 ? 1 : 2) : d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
       if (d < 12 && !light) crowd.show(this.row, this.figure, 2, LAYER.mirror);
     }

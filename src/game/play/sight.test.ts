@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { LAYER } from "../engine/layers";
 import { lisbon } from "../places/lisbon";
 import { saigon } from "../places/saigon";
 import { Accident } from "./accident";
@@ -106,6 +107,22 @@ for (const place of [saigon, lisbon])
         r.end();
       }
     }, 120000);
+
+    it("whoever is held is seen, however near he is to the eyes", () => {
+      const r = make.medium();
+      pass(r, 70, () => undefined, () => r.phase === "down");
+      for (const id of ["go", "blows"]) take(r, id);
+      const drawn = new Set<number>(), show = stage.crowd.show.bind(stage.crowd);
+      stage.crowd.show = (row, figure, fineness, layer) => {
+        if (layer === LAYER.eye) drawn.add(row);
+        show(row, figure, fineness, layer);
+      };
+      pass(r, 1);
+      expect(r.view.strike).toBeTruthy();
+      expect(drawn.has(r.him.row)).toBe(true);
+      stage.crowd.show = show;
+      r.end();
+    }, 60000);
 
     it("with both hands on him nobody dials: somebody else is asked to call", () => {
       for (const level of ["medium", "hard"] as const) {
