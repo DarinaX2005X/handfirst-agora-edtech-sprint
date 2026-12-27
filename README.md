@@ -10,6 +10,8 @@ First aid you learn with your own hands. A website for people who have never tak
 
 </div>
 
+https://github.com/user-attachments/assets/63fd0d1d-f96d-4d16-bc4d-164dfdde8ace
+
 You understand a skill in about five minutes. Then you kneel down, push on a cushion, and the camera of your laptop counts your pushes and tells you what to change. Later you use what you have learned on a street in Ho Chi Minh City or Lisbon, where somebody goes down in front of you.
 
 Everything runs in the browser, in English and Vietnamese, with no account and nothing to install.
