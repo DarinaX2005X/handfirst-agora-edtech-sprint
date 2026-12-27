@@ -15,11 +15,15 @@ const failed = [];
 
 const watch = () => {
   const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  window.camera = { asked: 0, given: 0, tracks: [], wait: 0, refuse: false };
+  window.camera = { asked: 0, given: 0, tracks: [], wait: 0, refuse: false, faults: [] };
   navigator.mediaDevices.getUserMedia = async (wish) => {
     window.camera.asked++;
     if (window.camera.wait) await new Promise((done) => setTimeout(done, window.camera.wait));
     if (window.camera.refuse) throw new DOMException("refused", "NotAllowedError");
+    // The camera service of the browser has just ended: it says so in one of three ways, and is back a moment later.
+    const fault = window.camera.faults.shift();
+    if (fault === "nothing") await new Promise(() => undefined);
+    if (fault) throw new DOMException(fault, fault);
     const stream = await real(wish);
     window.camera.given++;
     window.camera.tracks.push(...stream.getTracks());
@@ -116,6 +120,28 @@ await check("left while the browser still asks", 1, async (page) => {
   await page.waitForTimeout(200);
   await page.getByRole("button", { name: "Choose another way" }).click();
   await page.waitForTimeout(1500);
+});
+
+for (const fault of ["NotFoundError", "NotReadableError", "nothing"])
+  await check(`the browser says "${fault}" at first, and the same press gets the camera`, 2, async (page) => {
+    await page.evaluate((f) => window.camera.faults.push(f), fault);
+    await press(page);
+    await on(page);
+    await page.getByRole("button", { name: "Turn the camera off" }).click();
+  });
+
+await check("turned away while the page asks again", 1, async (page) => {
+  await page.evaluate(() => window.camera.faults.push("NotReadableError"));
+  await press(page);
+  await page.waitForTimeout(250);
+  await page.getByRole("button", { name: "Choose another way" }).click();
+  await page.waitForTimeout(2500);
+});
+
+await check("no camera at all", 4, async (page) => {
+  await page.evaluate(() => window.camera.faults.push(...Array(4).fill("NotFoundError")));
+  await press(page);
+  await page.locator("main").getByRole("alert").getByRole("button", { name: "Try again" }).waitFor();
 });
 
 await check("the camera is refused", 1, async (page) => {

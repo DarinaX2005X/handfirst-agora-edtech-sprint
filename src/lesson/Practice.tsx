@@ -416,8 +416,9 @@ function Stuck({ text, why, id, retry, pick }: { text: string; why: FailureCode 
     <div className={styles.cover} role="alert">
       <p>{text}</p>
       <div className={styles.outs}>
-        {!hopeless && (
-          <Action tone="paper" onClick={retry}>
+        {/* Also without a camera: somebody may have plugged one in just now. A phone without sensors gets none. */}
+        {why !== "motion-missing" && (
+          <Action tone={hopeless ? "wall" : "paper"} onClick={retry}>
             {t.retry}
           </Action>
         )}

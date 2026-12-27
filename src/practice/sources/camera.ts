@@ -107,10 +107,7 @@ class Camera implements Source {
     opening.catch(() => undefined);
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-      });
+      stream = await ask(() => run === this.run);
     } catch (error) {
       if (run === this.run) tell({ type: "failed", failure: why(error) });
       return;
@@ -398,6 +395,65 @@ class Camera implements Source {
   }
 }
 
+const WISH: MediaStreamConstraints = {
+  audio: false,
+  video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+};
+/** How often one press asks for the camera at most, and the milliseconds in between. */
+const TRIES = 4;
+const ANEW = 700;
+/** Milliseconds after which a browser that is allowed to use the camera and says nothing will not answer any more. */
+const MUTE = 8000;
+
+/**
+ * Asks the browser for the camera. On a busy computer the part of the browser that serves it may just have ended.
+ * It starts again by itself, but for a moment the browser says that the camera is taken, or that there is none, or
+ * it says nothing at all. The learner would believe that. So the same press asks again a little later, as long as
+ * he still waits for it.
+ */
+async function ask(wanted: () => boolean): Promise<MediaStream> {
+  const allowed = await (navigator.permissions?.query({ name: "camera" as PermissionName }) ?? Promise.reject()).then(
+    (p) => p.state === "granted",
+    () => false,
+  );
+  for (let i = 1; ; i++) {
+    try {
+      const answer = navigator.mediaDevices.getUserMedia(WISH);
+      // Without the permission somebody is still reading the question of the browser, and that may take long.
+      return await (allowed ? within(answer) : answer);
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : "";
+      // Only where a camera was allowed before is "there is none" worth a second question.
+      const passes = name === "NotReadableError" || name === "AbortError" || name === "TimeoutError" || (allowed && name === "NotFoundError");
+      if (!passes || i >= TRIES || !wanted()) throw error;
+      await new Promise((go) => setTimeout(go, ANEW * i));
+      if (!wanted()) throw error;
+    }
+  }
+}
+
+/** Gives up an answer that does not come, and turns off a camera that is given after that. */
+function within(answer: Promise<MediaStream>): Promise<MediaStream> {
+  return new Promise((given, not) => {
+    let over = false;
+    const timer = setTimeout(() => {
+      over = true;
+      not(new DOMException("The browser did not answer", "TimeoutError"));
+    }, MUTE);
+    answer.then(
+      (stream) => {
+        clearTimeout(timer);
+        if (over) stream.getTracks().forEach((track) => track.stop());
+        else given(stream);
+      },
+      (error) => {
+        clearTimeout(timer);
+        if (!over) not(error);
+      },
+    );
+  });
+}
+
 function wake(order: EyeOrder): Promise<Worker> {
   const eye = new Worker(new URL("./eye.worker.ts", import.meta.url), { type: "module" });
   return new Promise<Worker>((ready, broken) => {
@@ -419,6 +475,6 @@ function why(error: unknown): FailureCode {
   const name = error instanceof DOMException ? error.name : "";
   if (name === "NotAllowedError" || name === "SecurityError") return "camera-refused";
   if (name === "NotFoundError" || name === "OverconstrainedError" || name === "NotSupportedError") return "camera-missing";
-  if (name === "NotReadableError" || name === "AbortError") return "camera-busy";
+  if (name === "NotReadableError" || name === "AbortError" || name === "TimeoutError") return "camera-busy";
   return "broken";
 }
