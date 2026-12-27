@@ -1,20 +1,24 @@
 /**
  * Proves that nothing is counted, praised or kept while nobody is in the picture. The stand-in camera of
  * Chromium shows a green pattern with a shape that goes round, about as fast as compressions.
- * Start the site first, then: npm run check:nobody -- http://localhost:3100
+ * Start the site first, then: npm run check:nobody -- http://localhost:3100 [some of the lessons, or together]
  */
 import { chromium } from "playwright-core";
 
 const base = process.argv[2] ?? "http://localhost:3100";
 /** Milliseconds in front of the pattern once the model looks, and after how many of them the screen must have said that it sees nobody. */
-const WATCHED = Number(process.argv[3] ?? 18000);
+const WATCHED = 18000;
 const SAID = 5000;
-const LESSONS = ["cardiac-arrest", "child-compressions", "baby-compressions", "defibrillator", "bleeding", "back-blows"];
+const only = process.argv.slice(3);
+const wanted = (name) => !only.length || only.includes(name);
+const LESSONS = ["cardiac-arrest", "child-compressions", "baby-compressions", "defibrillator", "bleeding", "back-blows"].filter(wanted);
 const browser = await chromium.launch({
   args: ["--mute-audio", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
 });
 const failed = [];
 const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, permissions: ["camera"] });
+// A busy computer draws the scene of a lesson slowly, and a button is pressed only when it stands still.
+context.setDefaultTimeout(90000);
 
 for (const lesson of LESSONS) {
   const page = await context.newPage();
@@ -54,10 +58,33 @@ for (const lesson of LESSONS) {
     const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("handfirst.runs.2") ?? "[]").length);
     if (kept) faults.push(`${kept} runs were kept`);
   } catch (error) {
-    faults.push(error.message.split("\n")[0]);
+    faults.push(error.message.replace(/\s+/g, " ").slice(0, 220));
   }
   console.log(`${faults.length ? "FAIL" : "ok  "} ${lesson}${faults.length ? `: ${faults.join(", ")}` : ""}`);
   if (faults.length) failed.push(lesson);
+  await page.close();
+}
+
+// A round with several people: the same, and every push would be a line in the strip below.
+if (wanted("together")) {
+  const page = await context.newPage();
+  const faults = [];
+  try {
+    await page.goto(`${base}/together/round`);
+    for (const name of ["Ann", "Ben"]) {
+      await page.locator("form input").fill(name);
+      await page.locator("form button[type=submit]").click();
+    }
+    await page.getByRole("button", { name: "Begin with the camera" }).click();
+    await page.getByRole("button", { name: "Go", exact: true }).click();
+    await page.waitForTimeout(WATCHED);
+    const pushes = await page.locator("i[style*='--at']").count();
+    if (pushes) faults.push(`${pushes} counted`);
+  } catch (error) {
+    faults.push(error.message.replace(/\s+/g, " ").slice(0, 220));
+  }
+  console.log(`${faults.length ? "FAIL" : "ok  "} together${faults.length ? `: ${faults.join(", ")}` : ""}`);
+  if (faults.length) failed.push("together");
   await page.close();
 }
 
