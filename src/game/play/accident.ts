@@ -772,7 +772,15 @@ export class Accident extends Run {
     crowd.matrix(this.him.row, BONE.lowerL, this.arm);
     loose.cloth = cloth ? this.laid.copy(this.arm).multiply(this.m.makeRotationZ(-Math.PI / 4).setPosition(0.485, 1.105, 0)) : null;
     loose.band = band ? this.bound.copy(this.arm).multiply(this.m.makeRotationZ(Math.PI / 4).setPosition(0.178 + Math.SQRT1_2 * 0.33, 1.345 - Math.SQRT1_2 * 0.33, -0.012)) : null;
+    if (!loose.band) return;
+    // The stick lies on top of the arm and across it, whichever way the arm is turned: there one sees it, and turns it.
+    const [across, along, up] = this.axes, at = new THREE.Vector3().setFromMatrixPosition(loose.band);
+    along.setFromMatrixColumn(loose.band, 1).normalize();
+    up.set(0, 1, 0).addScaledVector(along, -along.y).normalize();
+    across.crossVectors(along, up);
+    loose.band.makeBasis(across, along, up).setPosition(at);
   }
+  private readonly axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
 
   restage(at: number, vital: number) {
     const { loose } = this.stage;
