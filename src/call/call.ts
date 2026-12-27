@@ -307,6 +307,7 @@ class OneCall implements Call {
     return (
       this.untold.find((c) => {
         if (c.tells.some((t) => u.acts.includes(t))) return true;
+        if (c.tells.includes("fit-over") && u.acts.includes("got-better")) return true;
         // "It comes through the cloth" is told as blood once more, and not as "worse".
         if (c.tells.includes("got-worse") && u.facts.bleeding?.value === "heavy" && known.bleeding?.value === "heavy") return true;
         if (c.truth.awake === "no" && u.facts.happened?.value.includes("collapse") && known.happened) return true;
@@ -566,7 +567,7 @@ class OneCall implements Call {
       ? shuffled(list, this.random)
       : answersTo({
           topic, situation: this.address() || !["street", "number", "near"].includes(topic) ? s : null, truth: this.truth, form: s?.form ?? "n", amiss: this.amiss(),
-          hidden: !!this.hidden[topic] && !this.looked.has(topic), worse: this.untold.some((c) => c.tells.some((t) => WORSE.includes(t))), random: this.random,
+          hidden: !!this.hidden[topic] && !this.looked.has(topic), worse: this.untold.some((c) => c.tells.some((t) => WORSE.includes(t))), better: this.untold.some((c) => c.tells.includes("fit-over")), random: this.random,
         });
     const news = this.news();
     this.offered = news ? [news, ...answers] : answers;

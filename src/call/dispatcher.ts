@@ -601,6 +601,7 @@ export function hear(m: Mind, u: Understanding): Answer {
   };
   if (has("naloxone")) m.naloxone = true;
   if (has("pen-given")) m.pen = true;
+  const worseAsked = m.lastSaid.includes("change.worse");
   const howAsked = m.lastSaid.includes("ask.breathing.how");
   const checked = m.check;
   const empty = !Object.keys(u.facts).length;
@@ -904,7 +905,9 @@ export function hear(m: Mind, u: Understanding): Answer {
     m.asked.breathing = 1;
     return out();
   }
-  if (has("fit-over") && !["normal", "none", "odd"].includes(m.known.breathing?.value ?? "")) {
+  // "Is he still awake, and does he breathe?" "He does not react." Whether he shakes or not, now the chest is looked at.
+  const lies = m.plan === "fit" && worseAsked && m.known.awake?.value === "no" && !u.facts.breathing;
+  if ((has("fit-over") || lies) && !["normal", "none", "odd"].includes(m.known.breathing?.value ?? "")) {
     // What was said about the breathing during the seizure tells nothing now.
     delete m.known.breathing;
     m.plan = null;

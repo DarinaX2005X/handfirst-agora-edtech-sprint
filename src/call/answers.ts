@@ -176,8 +176,9 @@ export interface Asked {
   amiss: Means["amiss"] | null;
   /** The caller cannot see it from where he stands, and has not looked yet. */
   hidden: boolean;
-  /** Something has got worse, and nobody has told it. */
+  /** Something has got worse, or better, and nobody has told it. */
   worse?: boolean;
+  better?: boolean;
   random: Random;
 }
 
@@ -220,7 +221,7 @@ function states(x: Asked): readonly Answer[] {
     case "face": return FACE;
     case "since": return SINCE;
     case "illness": return ILLNESS;
-    case "now": return x.worse ? first(NOW, NOW[2]) : NOW;
+    case "now": return x.worse ? first(NOW, NOW[2]) : x.better ? first(NOW, NOW[1]) : NOW;
     case "aed": return AED;
     default: return [];
   }

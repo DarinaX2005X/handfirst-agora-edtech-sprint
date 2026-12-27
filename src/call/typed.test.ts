@@ -171,3 +171,34 @@ describe.each([
     expect(times.get("ask.breathing.how") ?? 0, all).toBeLessThan(3);
   });
 });
+
+describe("the shaking has stopped, and nobody has said it", () => {
+  const boy = (lang: Lang) => {
+    let r = 5150;
+    const call = createCall({ lang, situation: "boy", now: () => 0, random: () => (r = (r * 16807) % 2147483647) / 2147483647 });
+    const inside = call as unknown as { offered: { worth: string; text: { en: string } }[] };
+    call.start();
+    for (let i = 0; i < 25 && call.state.asks !== "now"; i++) {
+      const four = inside.offered.map((c, k) => ({ c, k })).filter(({ k }) => !call.state.choices[k].news);
+      const pick = four.find(({ c }) => /doing it/.test(c.text.en)) ?? four.find(({ c }) => c.worth === "good" && !/^I do not know|^I look/.test(c.text.en)) ?? four[0];
+      void call.choose(call.state.choices[pick.k].id);
+    }
+    expect(call.state.asks).toBe("now");
+    return { call, press: (re: RegExp) => void call.choose(call.state.choices[inside.offered.findIndex((c) => re.test(c.text.en))].id), worth: (re: RegExp) => inside.offered.find((c) => re.test(c.text.en))!.worth };
+  };
+  it.each(["en", "vi"] as const)("he is better, and that tells it (%s)", (lang) => {
+    const { call, press, worth } = boy(lang);
+    expect(worth(/^Nothing has changed/)).toBe("bad");
+    expect(worth(/better than before/)).toBe("good");
+    press(/better than before/);
+    expect(lines(call)).toContain("change.fit-over");
+    expect(call.state.choices.some((c) => c.news && /shaking|hết giật/.test(c.text))).toBe(false);
+  });
+  it("whoever does not react is looked at, also when he may still shake", () => {
+    const { call, press } = boy("en");
+    press(/worse than before/);
+    expect(lines(call)).toContain("change.worse");
+    press(/does not react/);
+    expect(call.state.asks).toBe("breathing");
+  });
+});
