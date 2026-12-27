@@ -55,7 +55,7 @@ const W_ = {
   beats: t("His heart beats again", "Tim chú ấy đập lại rồi"),
   beatsLine: t("The crew takes him to the hospital. Your hands kept his blood moving until then.", "Xe cấp cứu đưa chú ấy tới bệnh viện. Tới lúc đó, chính tay bạn giữ cho máu lưu thông."),
   going: t("The crew goes on", "Nhân viên cấp cứu làm tiếp"),
-  goingLine: t("They keep pushing and take him with them. Look at the way here once more.", "Họ tiếp tục ép tim và đưa chú ấy đi. Bạn coi lại từ đầu nha."),
+  goingLine: t("They keep pushing and take him with them. Look at the way here once more.", "Họ tiếp tục ép tim và đưa đi bệnh viện. Bạn coi lại từ đầu nha."),
   lookFirst: t("One look around first", "Nhìn quanh trước đã"),
   meBack: t("He does not breathe. Back onto his back.", "Chú ấy không thở. Đặt nằm ngửa lại."),
   meStop: t("Stop! Somebody is lying here!", "Dừng lại! Có người nằm ở đây!"),
@@ -112,7 +112,7 @@ const W_ = {
   gAed: t("Send somebody for a defibrillator.", "Nhờ người đi lấy máy sốc tim."),
   gAedNow: t("Send somebody for a defibrillator, and go on pushing.", "Nhờ người đi lấy máy sốc tim, tay vẫn ép tiếp."),
   gSwap: t("You get tired. Ask somebody to take over.", "Bạn mệt rồi. Nhờ người vào thay."),
-  gOnceMore: t("Look at his chest once more. A gasp now and then is not breathing.", "Nhìn lại ngực chú ấy lần nữa. Lâu lâu hớp một hơi không phải là thở."),
+  gOnceMore: t("Look at his chest once more. A gasp now and then is not breathing.", "Nhìn lại ngực chú ấy lần nữa. Lâu lâu mới hớp một hơi thì không phải là thở."),
   gAgain: t("He moves. Look at his breathing once more.", "Chú ấy nhúc nhích. Coi lại hơi thở."),
   gSide: t("He breathes, but he does not answer. Turn him on his side.", "Chú ấy thở nhưng chưa tỉnh. Đặt nằm nghiêng."),
   gStay: t("Stay with him and watch his breathing until the crew is there.", "Ở lại bên cạnh và coi chừng hơi thở tới khi xe cấp cứu tới."),
@@ -167,11 +167,11 @@ const W_ = {
   crewShock: t("The crew gave a shock", "Nhân viên cấp cứu sốc điện"),
   crewListens: t("The crew listens", "Nhân viên cấp cứu đang nghe"),
   toldNothing: t("The crew asked and got no answer", "Cấp cứu hỏi mà không ai trả lời"),
-  toldWatched: t("We have called you and stayed with him.", "Tụi em đã gọi cấp cứu và ở cạnh chú ấy."),
+  toldWatched: t("We have called you and stayed with him.", "Tụi em gọi cấp cứu rồi ở bên cạnh canh chừng."),
   crewClear: t("Stand clear, shocking!", "Tránh ra, sốc điện!"),
-  crewBeat: t("We have a pulse. He is breathing.", "Có mạch rồi. Chú ấy thở lại."),
+  crewBeat: t("We have a pulse. He is breathing.", "Có mạch rồi. Thở lại rồi."),
   crewOn: t("The heart does not beat yet. We go on and take him with us.", "Tim chưa đập lại. Tụi tôi làm tiếp và đưa đi."),
-  thanks: t("You kept the blood moving. That is why he has a chance.", "Nhờ bạn giữ máu lưu thông mà chú ấy có cơ hội."),
+  thanks: t("You kept the blood moving. That is why he has a chance.", "Nhờ bạn giữ cho máu chảy liên tục mà còn cơ hội cứu được."),
 
   /* the machine */
   mHello: t("Remove clothing from the chest. Place the pads as shown.", "Cởi áo ở ngực. Dán miếng dán như hình."),
@@ -317,7 +317,7 @@ const A_ = {
   bandLeft: t("Blood he has left, as the game calculates it. The less there is, the greyer the street.", "Lượng máu còn lại, theo tính toán của trò chơi. Càng ít thì con phố càng xám."),
   crash: t("The motorbike skids", "Xe máy trượt ngã"),
   held: t("The bleeding has stopped", "Máu đã cầm"),
-  heldLine: t("He is awake when they lift him into the ambulance. The fruit seller has twisted her ankle, and she can tell everybody about it.", "Lúc lên xe cấp cứu anh ấy còn tỉnh. Cô bán trái cây bị trẹo mắt cá, và cô kể được cho mọi người nghe."),
+  heldLine: t("He is awake when they lift him into the ambulance. The fruit seller has twisted her ankle, and she can tell everybody about it.", "Lúc lên xe cấp cứu anh ấy còn tỉnh. Cô bán trái cây bị trẹo mắt cá chân, còn kể lại được cho mọi người nghe."),
   weak: t("He is alive, and very weak", "Anh ấy còn sống, nhưng rất yếu"),
   weakLine: t("He lost much of his blood. The crew gives him fluid and drives at once.", "Anh ấy mất nhiều máu. Nhân viên cấp cứu truyền dịch và chạy ngay."),
   loudFirst: t("Went to the one who screams", "Tới chỗ người la to trước"),
@@ -377,28 +377,28 @@ export const WHY = {
   calledAtOnce: {
     ...t(
       "The call went out at once. With the phone on speaker you can shake him and look at his chest while you talk.",
-      "Gọi cấp cứu liền. Bật loa ngoài thì vừa nói vừa lay, vừa nhìn ngực chú ấy được.",
+      "Cấp cứu đã được gọi ngay. Bật loa ngoài thì vừa nói vừa lay vai, vừa nhìn ngực chú ấy được.",
     ),
     sources: ["rcuk-bls"],
   } satisfies Said,
   calledWithBlows: {
     ...t(
       "The call went out at once. With the phone on speaker both hands are free for the blows.",
-      "Gọi cấp cứu liền. Bật loa ngoài thì hai tay vẫn rảnh để vỗ lưng.",
+      "Cấp cứu đã được gọi ngay. Bật loa ngoài thì hai tay vẫn rảnh để vỗ lưng.",
     ),
     sources: ["rcuk-first-aid", "msd-choking"],
   } satisfies Said,
   calledWithPressure: {
     ...t(
       "The call went out at once. With the phone on speaker both hands can press on the wound.",
-      "Gọi cấp cứu liền. Bật loa ngoài thì hai tay vẫn đè vết thương được.",
+      "Cấp cứu đã được gọi ngay. Bật loa ngoài thì hai tay vẫn đè vết thương được.",
     ),
     sources: ["sja-bleeding", "brc-bleeding"],
   } satisfies Said,
   herAsked: {
     ...t(
       "Whoever falls silent is asked once more. She did not answer, so her breathing comes next.",
-      "Ai im bặt thì phải hỏi lại. Cô không trả lời, nên kế tiếp là coi hơi thở.",
+      "Ai im bặt thì phải hỏi lại. Cô không trả lời, nên kế tiếp là coi cô còn thở không.",
     ),
     sources: ["sja-traffic", "sja-recovery"],
   } satisfies Said,
@@ -479,7 +479,7 @@ export const fill = (x: Text, values: Record<string, string>): Text => {
 export const HELPS: Record<string, Text> = {
   "push-soon": t("Pushing sooner", "Ép tim sớm hơn"),
   "call-soon": t("Calling sooner", "Gọi cấp cứu sớm hơn"),
-  "short-pauses": t("Shorter pauses", "Ngưng ngắn hơn"),
+  "short-pauses": t("Shorter pauses", "Mỗi lần ngưng ngắn hơn"),
   "shock-soon": t("A defibrillator sooner", "Có máy sốc tim sớm hơn"),
   swap: t("Somebody who takes over", "Có người vào thay"),
   "blows-soon": t("Blows on the back sooner", "Vỗ lưng sớm hơn"),
@@ -506,14 +506,14 @@ export const NEVER: Record<string, { acts: ActId[]; why: Said }> = {
   "blows-soon": {
     acts: ["back-blows"],
     why: {
-      ...t("Nobody hit him on the back. When somebody can neither speak nor cough, hit between the shoulder blades at once.", "Không ai vỗ lưng cho người bệnh. Ai không nói, không ho được là phải vỗ giữa hai bả vai liền."),
+      ...t("Nobody hit him on the back. When somebody can neither speak nor cough, hit between the shoulder blades at once.", "Không ai vỗ lưng cho anh ấy. Ai không nói, không ho được thì phải vỗ liền vào giữa hai bả vai."),
       sources: ["rcuk-first-aid"],
     },
   },
   "press-soon": {
     acts: ["press-wound", "pack-wound"],
     why: {
-      ...t("Nobody pressed on the wound before the crew came. Bare hands are enough for the first seconds.", "Trước khi cấp cứu tới, không ai đè vết thương. Mấy giây đầu dùng tay không cũng được."),
+      ...t("Nobody pressed on the wound before the crew came. Bare hands are enough for the first seconds.", "Trước khi cấp cứu tới, không ai đè vết thương. Mấy giây đầu chỉ cần đè bằng tay không."),
       sources: ["skds-bleeding", "acs-bleeding"],
     },
   },
