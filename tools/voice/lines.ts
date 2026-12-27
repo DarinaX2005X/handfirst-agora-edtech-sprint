@@ -105,7 +105,8 @@ const GAME: [RegExp, Voice, MoodId][] = [
   [/^caller/, "woman", "urgent"],
   [/^machineHere|^kitHere/, "man", "relieved"],
   [/^thanks/, "crew", "warm"],
-  [/^crew/, "crew", "firm"],
+  // "The crew gave a shock" is read in the look back and said by nobody.
+  [/^crew(?!Shock|Listens)/, "crew", "firm"],
   [/^m[A-Z][a-z]+$/, "machine", "calm"],
   [/^stopsHere/, "nurse", "relieved"],
   [/^friend(Scream|Down)/, "young-woman", "afraid"],
