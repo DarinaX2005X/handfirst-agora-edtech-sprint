@@ -327,6 +327,8 @@ export interface Look {
   t: number;
   /** False: no model has looked at this picture, and only what moves in it (`flow`) is known. */
   looked?: false;
+  /** Only hands were looked for in this picture, because no body can be seen: `pose` says nothing then. */
+  only?: "hands";
   /** When the picture was taken that the model has looked at, if that was not this one: its answers come late. */
   at?: number;
   /** x, y, z, visibility of the points named in KEPT (body.ts), one after another. Null: nobody seen. */

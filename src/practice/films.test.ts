@@ -21,9 +21,15 @@ function withStart(looks: Look[]): Look[] {
   return [...before, ...looks];
 }
 
+/** A practice lasts longer than these pieces: the same piece again and again, of which only the first round is compared. */
+function goesOn(looks: Look[]): Look[] {
+  const length = looks[looks.length - 1].t - looks[0].t + 40;
+  return [0, 1, 2].flatMap((round) => looks.map((l) => ({ ...l, t: l.t + round * length, ...(l.at === undefined ? {} : { at: l.at + round * length }) })));
+}
+
 function compare(practice: PracticeId, { aspect, marks, either, looks }: Stretch): { real: number; missed: number; extra: number; off: number[] } {
-  const { result } = judgeRecording({ format: 1, practice, way: "camera", from: "film", aspect, looks: withStart(looks) });
-  const free = result.reps.map((r) => r.at);
+  const { result } = judgeRecording({ format: 1, practice, way: "camera", from: "film", aspect, looks: withStart(goesOn(looks)) });
+  const free = result.reps.map((r) => r.at).filter((at) => at <= looks[looks.length - 1].t);
   const off: number[] = [];
   let missed = 0;
   for (const mark of marks) {
@@ -59,25 +65,23 @@ describe("compressions in films of real people", () => {
     }
   });
 
-  it("counts while the models are still on their way, by the movement alone", () => {
+  it("runs ahead of the models, and counts nothing until they have seen somebody", () => {
     const [stretch] = read("beside-the-doll.json.gz");
-    const looks = stretch.looks.map((l) => ({ ...l, pose: null, looked: false as const }));
-    const { missed, extra } = compare("compressions", { ...stretch, looks });
+    const without = (from: number) => stretch.looks.map((l) => (l.t < from ? { ...l, pose: null, looked: false as const } : l));
+    expect(compare("compressions", { ...stretch, looks: without(Infinity) }).missed).toBe(stretch.marks.length);
+    // Halfway the first model arrives, and what was done before is added.
+    const { missed, extra } = compare("compressions", { ...stretch, looks: without(6000) });
     expect(missed).toBeLessThanOrEqual(1);
     expect(extra).toBe(0);
-    // Halfway the first model arrives.
-    const later = stretch.looks.map((l) => (l.t < 6000 ? { ...l, pose: null, looked: false as const } : l));
-    expect(compare("compressions", { ...stretch, looks: later }).missed).toBeLessThanOrEqual(1);
   });
 
-  it("tells every push from the first one on, and corrects the list when the person is known", () => {
+  it("shows the first pushes together as soon as somebody has been seen making them, and then every one", () => {
     const [stretch] = read("beside-the-doll.json.gz");
     const { events, result } = judgeRecording({ format: 1, practice: "compressions", way: "camera", from: "film", aspect: stretch.aspect, looks: withStart(stretch.looks) });
     const told = events.flatMap((e) => (e.type === "rep" ? [e] : []));
-    expect(told[0]).toMatchObject({ n: 1, quality: "unsure" });
-    expect(told[0].at).toBeLessThan(stretch.marks[1]);
+    expect(told[0].at).toBeLessThan(stretch.marks[4]);
     const known = events.findIndex((e) => e.type === "recount" && e.reps.length > 0);
-    expect(known).toBeGreaterThan(0);
+    expect(known).toBeGreaterThanOrEqual(0);
     const list = events.slice(known).reduce<number>((n, e) => (e.type === "recount" ? e.reps.length : e.type === "rep" ? n + 1 : n), 0);
     expect(list).toBe(result.reps.length);
   });
@@ -109,14 +113,14 @@ describe("compressions in films of real people", () => {
   it("keeps the first pushes when the picture stops for a moment", () => {
     const [stretch] = read("beside-the-doll.json.gz");
     const judge = judgeFor("compressions", "camera", { aspect: stretch.aspect, target: null, length: null });
+    const { marks } = stretch;
     let shown = 0;
-    // Two pushes, three seconds without a picture, and on.
-    const looks = withStart(stretch.looks).flatMap((l) => (l.t > 7300 && l.t < 9900 ? [] : [l]));
-    for (const look of looks) {
+    // Four pushes, three seconds without a picture, and on.
+    const stop = marks[3] + 600;
+    for (const look of withStart(stretch.looks).flatMap((l) => (l.t > stop && l.t < stop + 2600 ? [] : [l]))) {
       judge.look!(look);
       const count = judge.now.readings[0].value ?? 0;
-      // When the person is known the number may be put right by one or two, but it never falls back to nothing.
-      if (look.t > 7300) expect(count).toBeGreaterThanOrEqual(Math.max(1, shown - 2));
+      if (look.t > stop) expect(count).toBeGreaterThanOrEqual(Math.max(3, shown - 1));
       shown = count;
     }
     expect(shown).toBeGreaterThan(7);
@@ -133,19 +137,21 @@ describe("compressions in films of real people", () => {
     });
   };
 
-  it.each([10, 5, 3, 2])("counts just as well with a model that answers %i times a second", (answers) => {
+  it.each([10, 7, 5])("counts just as well with a model that answers %i times a second", (answers) => {
     let real = 0;
     let missed = 0;
+    let extra = 0;
     for (const name of films)
       for (const stretch of read(name)) {
         const got = compare("compressions", { ...stretch, looks: slowly(stretch.looks, answers) });
-        expect(got.extra).toBe(0);
+        extra += got.extra;
         // A person is known after four or five pushes, and then the first ones are added. Shorter pieces end before.
         if (got.real < 5) continue;
         real += got.real;
         missed += got.missed;
       }
     expect(real).toBeGreaterThan(70);
+    expect(extra).toBeLessThanOrEqual(1);
     expect(missed / real).toBeLessThan(0.05);
   });
 

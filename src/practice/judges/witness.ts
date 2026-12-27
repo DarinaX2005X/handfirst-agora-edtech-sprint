@@ -29,6 +29,17 @@ export interface Witness {
   about(from: number, to: number, way?: Step[], drop?: number): Word;
   /** How far apart the hands were at these moments, in sizes of the person; null when unknown. */
   apart(moments: number[]): number | null;
+  /**
+   * How alike somebody who is seen and the picture have gone up and down until now: 1 when they are one
+   * movement, about 0 when something else moves in the picture. Null when nobody is seen well enough.
+   * `where` is the place in the picture that goes up and down. Somebody who is not there does not do it.
+   */
+  alike(to: number, steps: Step[], where: Point): number | null;
+  /** From this likeness on they are one movement. */
+  readonly one: number;
+  /** When somebody was last seen clearly enough to be a witness, and how many looks have found nobody since. */
+  readonly seenAt: number;
+  readonly missed: number;
   /** The person has been out of sight: the next step would be a jump. */
   forget(): void;
 }
@@ -86,12 +97,15 @@ export const BODY: BodyTuning = { body: 0.025, below: 0.45, apart: 0.5, travel: 
 
 /** The upper body. The middle value of all its points is taken, so that one arm that waves changes nothing. */
 export class BodyWitness implements Witness {
+  readonly one = 0.5;
+  seenAt = -Infinity;
+  missed = 0;
   /** Shoulder to elbow to wrist, in heights of the picture. */
   size = 0;
   private readonly sizes: { t: number; size: number }[] = [];
   private last: (Point | null)[] = [];
   private sum = 0;
-  private readonly past: { t: number; sum: number | null; below: number | null; apart: number | null; clear: boolean; hands: Hand[] }[] = [];
+  private readonly past: { t: number; sum: number | null; below: number | null; apart: number | null; clear: boolean; hands: Hand[]; parts: (number | null)[] | null; arms: Point[] }[] = [];
   private readonly tuning: BodyTuning;
 
   constructor(
@@ -115,7 +129,10 @@ export class BodyWitness implements Witness {
     const step = upright && steps.length >= 4 ? median(steps) : null;
     this.sum += step ?? 0;
     const t = look.at ?? look.t;
-    this.past.push({ t, sum: step === null ? null : this.sum, ...(upright ? this.hands(all) : { below: null, apart: null, clear: false, hands: [] }) });
+    const seen = this.size > SMALLEST ? parts(all) : null;
+    if (seen) this.seenAt = t;
+    this.missed = seen ? 0 : this.missed + 1;
+    this.past.push({ t, sum: step === null ? null : this.sum, ...(upright ? this.hands(all) : { below: null, apart: null, clear: false, hands: [] }), parts: seen, arms: all.slice(3, 9).filter((p) => p !== null && p.sure >= SURE) as Point[] });
     while (look.t - this.past[0].t > MEMORY) this.past.shift();
     return step === null ? null : step * (this.size || 0.4);
   }
@@ -157,6 +174,16 @@ export class BodyWitness implements Witness {
 
   apart(moments: number[]): number | null {
     return wander(this.past, moments, this.aspect, this.size);
+  }
+
+  alike(to: number, steps: Step[], where: Point): number | null {
+    const like = alike(this.past, to, steps);
+    if (like === null) return null;
+    const lately = this.past.filter((s) => s.t > to - COMPARED && s.t <= to && s.parts !== null);
+    const below = median(lately.flatMap((s) => s.below ?? []));
+    const off = median(lately.map((s) => Math.min(...s.arms.map((p) => far(p, where, this.aspect))) / this.size));
+    const presses = (below === null || below > this.tuning.below) && off !== null && off < BESIDE_IT;
+    return presses ? like : Math.min(like, 0);
   }
 
   forget(): void {
@@ -234,13 +261,96 @@ export class BodyWitness implements Witness {
   }
 }
 
+/** Of shoulders, elbows and wrists so many have to be seen before anybody is there. */
+const ARMS = 4;
+/** So far from the arms of somebody, in arm lengths, or from the hands, in palms, something else is moving. */
+const BESIDE_IT = 0.4;
+const PALMS_AWAY = 4.2;
+/** Arms shorter than this, in heights of the picture, belong to a cat or to a picture on the wall. */
+const SMALLEST = 0.2;
+/** Milliseconds that are compared, and so many looks at least: when they come seldom, everything that is remembered. */
+const COMPARED = 3000;
+const ENOUGH = 14;
+const LEAST = 9;
+/** So many spreads of a correlation between a few numbers that have nothing to do with each other. */
+const CHANCE = 2.2;
+
+/** The heights of the head with the shoulders, of the elbows, and of each hand; null when nobody is there. */
+function parts(all: ReturnType<typeof spot>[]): (number | null)[] | null {
+  const sure = (i: number) => (all[i] && all[i]!.sure >= SURE ? [all[i]!.y] : []);
+  if ([3, 4, 5, 6, 7, 8].flatMap(sure).length < ARMS) return null;
+  return [[0, 1, 2, 3, 4], [5, 6], [7], [8]].map((group) => {
+    const seen = group.flatMap(sure);
+    return seen.length ? seen.reduce((sum, y) => sum + y, 0) / seen.length : null;
+  });
+}
+
+/** See Witness. The part of the person that goes along best counts: a hand, the elbows, or the shoulders. */
+function alike(past: { t: number; parts: (number | null)[] | null }[], to: number, steps: Step[]): number | null {
+  const seen = past.filter((s) => s.t <= to && s.parts !== null);
+  const lately = seen.filter((s) => s.t > to - COMPARED);
+  const looks = lately.length >= ENOUGH ? lately : seen.slice(-ENOUGH);
+  if (looks.length < LEAST || to - looks[looks.length - 1].t > LATELY) return null;
+  const height = heights(steps);
+  let best: number | null = null;
+  for (let part = 0; part < looks[0].parts!.length; part++) {
+    const pairs = looks.flatMap(({ t, parts }) => {
+      const [y, picture] = [parts![part], height(t)];
+      return y === null || picture === null ? [] : [{ t, y, picture }];
+    });
+    if (pairs.length < Math.max(LEAST, looks.length * 0.6)) continue;
+    const found = likeness(pairs);
+    // Among a few looks some likeness is chance. What chance alone could give is not counted.
+    const now = found !== null && found > 0 && found < Math.tanh(CHANCE / Math.sqrt(pairs.length - 4)) ? 0 : found;
+    if (now !== null && (best === null || now > best)) best = now;
+  }
+  return best;
+}
+
+/** A step from one look to the next counts for at most this many usual ones: a camera that is bumped makes everything jump once. */
+const JUMPS = 2.5;
+
+/** The correlation of both, after single jumps and the slow drift of each have been taken out. */
+function likeness(pairs: { t: number; y: number; picture: number }[]): number | null {
+  const flat = (of: (p: (typeof pairs)[number]) => number) => {
+    const steps = pairs.slice(1).map((p, i) => of(p) - of(pairs[i]));
+    const most = JUMPS * median(steps.map(Math.abs))!;
+    let sum = 0;
+    const smooth = [0, ...steps.map((s) => (sum += Math.max(-most, Math.min(most, s))))];
+    const t = pairs.reduce((all, p) => all + p.t, 0) / pairs.length;
+    const mean = smooth.reduce((all, v) => all + v, 0) / smooth.length;
+    let along = 0;
+    let whole = 0;
+    pairs.forEach((p, i) => {
+      along += (p.t - t) * (smooth[i] - mean);
+      whole += (p.t - t) ** 2;
+    });
+    return pairs.map((p, i) => smooth[i] - mean - (whole ? along / whole : 0) * (p.t - t));
+  };
+  const [a, b] = [flat((p) => p.y), flat((p) => p.picture)];
+  let ab = 0;
+  let aa = 0;
+  let bb = 0;
+  for (let i = 0; i < a.length; i++) {
+    ab += a[i] * b[i];
+    aa += a[i] ** 2;
+    bb += b[i] ** 2;
+  }
+  return aa && bb ? ab / Math.sqrt(aa * bb) : null;
+}
+
 /** How far down the picture was at each moment, also between two of them; null before the first one. */
 function heights(steps: Step[]): (t: number) => number | null {
   let y = 0;
   const sums = steps.map(({ step }) => (y += step));
   return (t) => {
-    let i = steps.length;
-    while (i > 0 && steps[i - 1].t > t) i--;
+    // The first step after this moment, by halves: this is asked for every look of the last seconds.
+    let i = 0;
+    for (let end = steps.length; i < end; ) {
+      const middle = (i + end) >> 1;
+      if (steps[middle].t > t) end = middle;
+      else i = middle + 1;
+    }
     if (!i) return null;
     if (i === steps.length) return sums[i - 1];
     return sums[i - 1] + (steps[i].step * (t - steps[i - 1].t)) / (steps[i].t - steps[i - 1].t);
@@ -283,6 +393,9 @@ const TRAVEL = 1.1;
 
 /** Hands close to the camera, without a body: for the small movements of the thumbs. */
 export class HandsWitness implements Witness {
+  readonly one = 0.65;
+  seenAt = -Infinity;
+  missed = 0;
   /** Wrist to the root of a finger, in heights of the picture. */
   size = 0;
   private readonly palms: number[] = [];
@@ -313,6 +426,8 @@ export class HandsWitness implements Witness {
       }
     }
     this.last = now;
+    if (look.hands.length) this.seenAt = look.at ?? look.t;
+    this.missed = look.hands.length ? 0 : this.missed + 1;
     this.past.push({ t: look.at ?? look.t, hands: look.hands.map((h) => ({ side: h.side, x: (h.p[0] + h.p[27]) / 2, y: (h.p[1] + h.p[28]) / 2 })) });
     while (look.t - this.past[0].t > MEMORY) this.past.shift();
     return count ? move / count : null;
@@ -328,6 +443,17 @@ export class HandsWitness implements Witness {
 
   apart(moments: number[]): number | null {
     return wander(this.past, moments, this.aspect, this.size);
+  }
+
+  alike(to: number, steps: Step[], where: Point): number | null {
+    const lately = this.past.filter((s) => s.t > to - COMPARED && s.t <= to && s.hands.length);
+    const off = median(lately.map((s) => Math.min(...s.hands.map((h) => far(h, where, this.aspect))) / this.size));
+    if (off !== null && off > PALMS_AWAY) return 0;
+    return alike(
+      this.past.map(({ t, hands }) => ({ t, parts: hands.length ? (["left", "right"] as const).map((side) => hands.find((h) => h.side === side)?.y ?? null) : null })),
+      to,
+      steps,
+    );
   }
 
   forget(): void {

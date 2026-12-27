@@ -47,11 +47,20 @@ export class Drift {
 
   /** Where in the picture the parts lie that move together, from 0 to 1. */
   get where(): Point {
+    return this.middle(this.weights);
+  }
+
+  /** The parts that belong together now, to ask about them later. */
+  get aimed(): Float32Array {
+    return this.weights.slice();
+  }
+
+  middle(weights: Float32Array): Point {
     let x = 0;
     let y = 0;
     let whole = 0;
     for (let i = 0; i < CELLS; i++) {
-      const w = this.weights[i] ** 2;
+      const w = weights[i] ** 2;
       x += w * ((i % FLOW.columns) + 0.5);
       y += w * (Math.floor(i / FLOW.columns) + 0.5);
       whole += w;
@@ -59,18 +68,18 @@ export class Drift {
     return { x: x / whole / FLOW.columns, y: y / whole / FLOW.rows };
   }
 
-  /** The last seconds once more, with the parts that are known now to belong together. */
-  again(): { t: number; step: number }[] {
-    return this.kept.map(({ t, steps }) => ({ t, step: this.along(steps) }));
+  /** The last seconds once more, with the parts that are known now to belong together, or with those of another moment. */
+  again(weights: Float32Array = this.weights): { t: number; step: number }[] {
+    return this.kept.map(({ t, steps }) => ({ t, step: this.along(steps, weights) }));
   }
 
   /** The mean of the parts that belong to it, so that a small person moves as far as a big one. */
-  private along(steps: Float32Array): number {
+  private along(steps: Float32Array, weights: Float32Array = this.weights): number {
     let sum = 0;
     let whole = 0;
     for (let i = 0; i < CELLS; i++) {
-      sum += this.weights[i] * steps[i];
-      whole += Math.abs(this.weights[i]);
+      sum += weights[i] * steps[i];
+      whole += Math.abs(weights[i]);
     }
     return whole > 0 ? sum / whole : 0;
   }

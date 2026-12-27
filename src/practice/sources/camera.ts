@@ -14,6 +14,9 @@ const BY_MOVEMENT: PracticeId[] = ["compressions", "child-compressions", "baby-c
  * The other practices need only a few looks a second, and the processor gives them without holding up anything.
  */
 const BY_GRAPHICS: PracticeId[] = ["back-blows"];
+const WASM = "vision_wasm_module_internal.wasm";
+/** Milliseconds after the last wish for them in which hands are still looked for. */
+const WISHED = 4000;
 /** The models look at 256 points anyway; a larger picture only takes time to copy. */
 const WIDTH = 480;
 /** Pictures from which it is known how fast this device is. */
@@ -22,7 +25,7 @@ const TRY = 30;
 const PATIENCE = 30000;
 /** Slower than this from picture to picture, and the models rest, so that the movement keeps up. */
 const TIGHT = 70;
-const REST = 350;
+const REST = 200;
 /** Two hands take twice as long to find as a body. Twenty looks a second are enough for them. */
 const HANDS = 48;
 /** Milliseconds from one picture to the next. With fewer than six pictures a second a fast rhythm cannot be counted. */
@@ -68,6 +71,13 @@ class Camera implements Source {
   private slowSince: number | null = null;
   private eyeAt = 0;
   private watched: [number, number, number][] = [];
+  /** Finds hands without a body. It is only woken when somebody asks for it, and rests when nobody does any more. */
+  private helper: Worker | null = null;
+  private waking = false;
+  private wanted = -Infinity;
+  private helperBusy = 0;
+  private mostly = false;
+  private turn = 0;
 
   constructor(
     private readonly practice: PracticeId,
@@ -136,6 +146,31 @@ class Camera implements Source {
     this.watched = places;
   }
 
+  hands(mostly: boolean): void {
+    this.wanted = performance.now();
+    this.mostly = mostly;
+    if (this.waking || ONLY_HANDS.includes(this.practice) || !this.eye) return;
+    this.waking = true;
+    // When it does not come, everything goes on as before.
+    void this.wakeHelper().catch(() => undefined);
+  }
+
+  private async wakeHelper(): Promise<void> {
+    const [wasm, hands] = await loadFiles([WASM, "hands.task"], () => undefined);
+    const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
+    try {
+      const helper = await wake({ type: "open", factory: `${location.origin}${FILES}vision_wasm_module_internal.js`, wasm: wasmUrl, pose: null, hands, delegate: "CPU" });
+      if (this.closed) return helper.terminate();
+      this.helper = helper;
+      helper.onmessage = ({ data }: MessageEvent<EyeAnswer>) => {
+        this.helperBusy = 0;
+        if (this.stream && data.type === "look") this.fresh = { ...data.look, only: "hands" };
+      };
+    } finally {
+      URL.revokeObjectURL(wasmUrl);
+    }
+  }
+
   pause(): void {
     this.run++;
     this.watched = [];
@@ -145,6 +180,8 @@ class Camera implements Source {
     this.video.srcObject = null;
     this.busy = 0;
     this.flowBusy = 0;
+    this.helperBusy = 0;
+    this.wanted = -Infinity;
     this.fresh = null;
   }
 
@@ -153,6 +190,8 @@ class Camera implements Source {
     this.pause();
     this.eye?.terminate();
     this.eye = null;
+    this.helper?.terminate();
+    this.helper = null;
     this.dropFlow();
   }
 
@@ -166,7 +205,7 @@ class Camera implements Source {
 
   private async open(progress: (part: number) => void): Promise<void> {
     const hands = ONLY_HANDS.includes(this.practice);
-    const names = ["vision_wasm_module_internal.wasm", hands ? "hands.task" : "pose_lite.task"];
+    const names = [WASM, hands ? "hands.task" : "pose_lite.task"];
     const [wasm, model] = await loadFiles(names, (part) => progress(part * 0.9));
     const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
     const order = (delegate: "GPU" | "CPU"): EyeOrder => ({
@@ -264,13 +303,20 @@ class Camera implements Source {
       void move(now, t);
       if (!this.eye || (this.busy && now - this.busy < LOST_LONG)) return;
       if (byMovement && now - this.eyeAt < (this.usual > TIGHT ? REST : onlyHands ? HANDS : 0)) return;
-      this.eyeAt = this.busy = now;
+      this.eyeAt = now;
+      // Both take turns, so that a second model does not cost a weak device more than one.
+      const { helper } = this;
+      const helps = helper !== null && now - this.wanted < WISHED && !(this.helperBusy && now - this.helperBusy < LOST_LONG);
+      this.turn = helps ? (this.turn + 1) % (this.mostly ? 4 : 2) : 0;
+      const eye = this.turn ? helper! : this.eye;
+      if (this.turn) this.helperBusy = now;
+      else this.busy = now;
       try {
         const picture = await createImageBitmap(video, { resizeWidth: width, resizeHeight: height, resizeQuality: "low" });
         const order: EyeOrder = { type: "look", picture, t, watch: this.watched };
-        this.eye.postMessage(order, [picture]);
+        eye.postMessage(order, [picture]);
       } catch {
-        this.busy = 0;
+        this.busy = this.helperBusy = 0;
       }
     };
     this.frame = video.requestVideoFrameCallback(next);

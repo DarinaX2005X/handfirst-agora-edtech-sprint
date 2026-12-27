@@ -38,10 +38,16 @@ show: a back, two arms, a cushion that gives way. The first three or four even p
 strongly and how fast this person presses in this picture. The rest is measured against them and
 keeps adapting, and the pushes from before are added.
 
-**The model is the witness.** It finds the points of the body and says whose movement it is, where
-the hands are, and whether the arms are straight. Somebody who waves or claps in the rhythm of
-compressions is not counted. When four pushes follow each other evenly and with the same strength, they
-are believed even if the model doubts one of them.
+**The model is the witness.** A fan, a lamp and a cat go up and down as well, so nothing is counted, praised
+or kept before somebody has been seen making the movement: the arms or the hands of a person go up and
+down just like the parts of the picture that made the pushes, at the same place, with the hands below the
+shoulders, in several looks one after another. The tracker runs ahead meanwhile, and its pushes come in
+together as soon as that is known, also those from before the model had arrived. When no body can be seen,
+hands are looked for alone, so the close view counts too. While nobody is there, the screen says how to sit
+down, and goes on by itself when somebody comes.
+
+The model also says whether the arms are straight, and it speaks against a push when the hands are too high
+or apart: somebody who waves or claps in the rhythm of compressions is not counted.
 
 **On a slow or busy device** nothing holds up the camera: the model works on the processor, beside the
 page, and the graphics stay free for the picture. When it answers only a few times a second, each answer
@@ -89,14 +95,18 @@ stretch of at least seven pushes:
 | The model answers | Counted of 230 | Invented |
 | --- | --- | --- |
 | at every picture | 219 | 0 |
-| five times a second | 212 | 0 |
-| three times a second | 215 | 0 |
+| ten times a second | 213 | 0 |
+| five times a second | 216 | 0 |
 
-**Nobody presses.** In nearly nine minutes of people who treat a wound, bandage, talk, wave and walk
-past nothing is invented, whether the model answers thirty times a second or twice.
+**Nobody presses.** In more than seven minutes of people who treat a wound, bandage, talk and walk past
+nothing is counted. The same for the test picture of a browser without a camera, a fan, a curtain, a lamp, a
+cat and a film on a screen, all in the rhythm of compressions, in an empty room and beside people who talk:
+21 films, in the practices with an adult, a child and a baby, with a model that looks thirty times a second
+or twice.
 
-`films/` holds the numbers of fourteen people, and `films.test.ts` counts them again, also with a
-model that answers ten, five, three and two times a second.
+`films/` holds the numbers of fourteen people, and `films.test.ts` counts them again, also with a model that
+answers ten, seven and five times a second. `films/nobody` holds eight of the films without anybody, and
+`nobody.test.ts` counts nothing in them. `npm run check:nobody` shows the finished site the test picture.
 
 **Straight arms.** From the front, straight arms measure 163 to 173 degrees in four films. From the
 side an elbow cannot be read, and the answer there is "not sure". A test with computed movements

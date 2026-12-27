@@ -20,6 +20,9 @@ marked by hand.
 | `beside-the-doll` | [Temeljni postopki oživljanja in uporaba defibrilatorja](https://commons.wikimedia.org/wiki/File:Temeljni_postopki_o%C5%BEivljanja_in_uporaba_defibrilatorja_(HQ).webm) | Robert Jensterle | CC BY 3.0 |
 | `talking` | [Hoe moet je reanimeren](https://commons.wikimedia.org/wiki/File:Hoe_moet_je_reanimeren_-_EHBO.webm) | Universiteit van Nederland | CC BY-SA 4.0 |
 
+`films/nobody` was drawn for the tests, apart from `test-picture`, which is the stand-in camera of Chromium.
+The two films with somebody in them are drawn into two of the U.S. Army films of `treating-a-wound`.
+
 The numbers made from the CC BY-SA film are under the same licence, CC BY-SA 4.0. The appearance of
 U.S. Department of Defense visual information does not imply or constitute an endorsement.
 

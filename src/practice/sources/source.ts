@@ -6,6 +6,8 @@ export interface Source {
   start(tell: (news: SourceNews) => void): Promise<void>;
   /** The judge wants to know the colour at these places from now on. */
   watch?(places: [number, number, number][]): void;
+  /** Nobody is seen making the movement: look for hands alone as well, for as long as this is asked for. */
+  hands?(mostly: boolean): void;
   /** Stops giving numbers and lets the camera go; what has been loaded stays. */
   pause(): void;
   close(): void;

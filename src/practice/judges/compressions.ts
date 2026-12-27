@@ -1,9 +1,9 @@
-import { type Arm, SIDES, WRIST, arm, far, inside, median, sightOf, spot } from "../body";
+import { type Arm, SHOULDER, SIDES, WRIST, arm, far, inside, median, sightOf, spot } from "../body";
 import type { Finding, HintCode, Look, PracticeEvent, PracticeId, PracticeResult, TroubleCode } from "../types";
 import { type Judge, type JudgeNow, type JudgeSettings, Latest, Pace, Steady } from "./judge";
 import { Pushes, type Tuning } from "./pushes";
 import { Rhythm } from "./rhythm";
-import { type BodyTuning, BodyWitness, type Refusal } from "./witness";
+import { type BodyTuning, BodyWitness, HandsWitness, type Refusal } from "./witness";
 
 /** Milliseconds after a push in which it is taken for granted that the person is still there. */
 const GOING = 1200;
@@ -55,7 +55,7 @@ export class CompressionsJudge implements Judge {
     tuning: Partial<Tuning & BodyTuning> = {},
   ) {
     this.oneHand = practice === "child-compressions";
-    this.pushes = new Pushes(new BodyWitness(settings.aspect, this.oneHand, tuning), tuning);
+    this.pushes = new Pushes(new BodyWitness(settings.aspect, this.oneHand, tuning), tuning, new HandsWitness(settings.aspect));
   }
 
   look(raw: Look): void {
@@ -92,6 +92,8 @@ export class CompressionsJudge implements Judge {
     const all = this.pushes.push(raw);
     const found = unseen ? [] : all;
     for (const { at, drop } of found) {
+      // Pushes that have been waiting come together, and a pause between them was a pause.
+      this.rhythm.tick(at);
       this.rhythm.beat(at, drop);
       if (this.bendNow !== null) this.bends.push(this.bendNow);
       if (this.oneHand) this.handsUsed.push(this.together(arms) ? 2 : 1);
@@ -132,6 +134,7 @@ export class CompressionsJudge implements Judge {
         },
       ],
       step: "compress",
+      hands: this.pushes.lonely ?? undefined,
       began,
       over:
         this.rhythm.began !== null &&
@@ -213,7 +216,8 @@ export class CompressionsJudge implements Judge {
 
   private trouble(look: Look, arms: Arm[]): TroubleCode[] {
     if (look.light !== undefined && look.light < 0.12) return ["too-dark"];
-    if (!look.pose) return ["nobody"];
+    // Without a shoulder it is a pattern on the wall that looked like somebody.
+    if (!SIDES.some((s) => (spot(look, SHOULDER[s])?.sure ?? 0) >= 0.5)) return ["nobody"];
     if (!arms.length) return ["arms-hidden"];
     if (arms.every((a) => a.length < 0.16)) return ["too-far"];
     return [];

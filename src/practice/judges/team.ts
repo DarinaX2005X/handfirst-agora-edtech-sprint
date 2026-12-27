@@ -20,6 +20,9 @@ const MIDDLE = 0.04;
  * where the picture moves: pushes stay on one place, somebody who walks past does not.
  */
 class PlaceWitness implements Witness {
+  readonly one = 1;
+  seenAt = 0;
+  readonly missed = 0;
   private readonly past: { t: number; x: number; weight: number }[] = [];
 
   push(look: Look): number | null {
@@ -44,6 +47,12 @@ class PlaceWitness implements Witness {
   apart(moments: number[]): number | null {
     const places = moments.flatMap((t) => this.at(t) ?? []);
     return places.length ? Math.max(...places) - Math.min(...places) : null;
+  }
+
+  /** Nobody is looked for here. */
+  alike(to: number): number | null {
+    this.seenAt = to;
+    return 1;
   }
 
   forget(): void {}

@@ -54,7 +54,10 @@ export class BabyJudge implements Judge {
       this.pushes.lose();
     }
     const found = this.pushes.push(raw);
-    for (const { at, drop } of found) this.rhythm.beat(at, drop);
+    for (const { at, drop } of found) {
+      this.rhythm.tick(at);
+      this.rhythm.beat(at, drop);
+    }
     if (found.length > 1) this.rhythm.correct();
     else if (!this.pushes.learned) this.rhythm.guess(this.pushes.maybe);
     // While pushes are being seen nothing is wrong, even if the model has lost the hands.

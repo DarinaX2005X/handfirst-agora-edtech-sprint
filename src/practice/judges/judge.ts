@@ -26,6 +26,11 @@ export interface JudgeNow {
   /** The practice has reached its end by itself. */
   over: boolean;
   sight: Sight | null;
+  /**
+   * Nobody is seen making the movement: maybe only hands are in the picture, so they should be looked for.
+   * "mostly" when there is no body at all, "too" when there is one that does something else.
+   */
+  hands?: "mostly" | "too";
   /** Places whose colour the next looks should bring: x, y and radius, all from 0 to 1 (radius in heights). */
   watch?: [number, number, number][];
 }
@@ -36,6 +41,9 @@ export interface JudgeSettings {
   length: number | null;
 }
 
+/** Milliseconds for which the last answer about hands alone holds. */
+const HANDS_HOLD = 1000;
+
 /**
  * The models see fewer pictures than the camera gives. In between, what they saw last still holds;
  * before they have seen anything, nothing can be said about the person at all.
@@ -43,15 +51,22 @@ export interface JudgeSettings {
 export class Latest {
   /** No model has looked yet. */
   early = true;
-  private last: Look | null = null;
+  private pose: Look["pose"] = null;
+  private hands: Look["hands"] = [];
+  /** When only hands were last looked for. */
+  private handsAt = -Infinity;
 
   of(look: Look): Look {
     if (look.looked !== false) {
-      this.last = look;
       this.early = false;
-      return look;
+      if (!look.only) this.pose = look.pose;
+      // While bodies and hands are looked for in turn, an empty answer of one says nothing about the other.
+      if (look.only || look.hands.length || look.t - this.handsAt > HANDS_HOLD) {
+        this.hands = look.hands;
+        this.handsAt = look.only ? look.t : -Infinity;
+      }
     }
-    return this.last ? { ...look, pose: this.last.pose, hands: this.last.hands } : look;
+    return this.early ? look : { ...look, pose: this.pose, hands: this.hands };
   }
 }
 

@@ -48,6 +48,28 @@ const SURELY = 0.65;
 /** Somebody who gets up or moves the camera goes further than any push of this person. */
 const MOST = 3;
 
+/** Heights of the picture between two places that are still the same one. A picture is about so much wider than high. */
+const THERE = 0.22;
+const WIDE = 1.6;
+/** With less likeness than this somebody is there and does something else. */
+const STRANGE = 0.2;
+/** Milliseconds from one question to the witness to the next, while pushes wait. */
+const ASKED = 90;
+/** So many looks have to agree, and so many milliseconds lie between the first of them and the last. */
+const AGAIN = 3;
+const TWICE = 300;
+/** Milliseconds for which that holds. The model loses somebody for a moment now and then. */
+const TRUSTED = 3000;
+/** Milliseconds after which the second witness is called: with pushes that wait, and with nobody in sight. */
+const LONELY = 1500;
+const NOBODY = 1000;
+/** So many looks in a row that have found nobody. */
+const MISSED = 5;
+/** So long a push waits for somebody to be seen: on a busy laptop a model takes ten seconds to open. */
+const WAITS = 14000;
+/** After a longer break it may have been somebody else, or something else, and that is not vouched for. */
+const UNBROKEN = 3000;
+
 export interface Push {
   at: number;
   drop: number;
@@ -70,6 +92,21 @@ export class Pushes {
   refused: Refusal | null = null;
   /** A movement that may be one of the first pushes, while the person is still being learned. */
   maybe: number | null = null;
+  /** Pushes that nobody has been seen making yet. */
+  private held: (Push & { parts: Float32Array; where: Point })[] = [];
+  /** When somebody was last seen going up and down with the picture. */
+  private vouched = -Infinity;
+  /** The looks in which somebody has been seen doing so, without a doubt in between. */
+  private agreed: { first: number; last: number; looks: number } | null = null;
+  private askedAt = -Infinity;
+  /** There is a body, it has been looked at often enough, and it does something else. */
+  private doubted = false;
+  /** Somebody has been seen making several in a row. */
+  private presses = false;
+  /** When a model looked for the first time. */
+  private looked: number | null = null;
+  /** The same for the first witness alone. */
+  private known = -Infinity;
   private readonly drift = new Drift();
   private readonly tuning: Tuning;
   private readonly beats: Beats;
@@ -83,6 +120,8 @@ export class Pushes {
   constructor(
     private readonly witness: Witness,
     tuning: Partial<Tuning> = {},
+    /** Sees somebody whom the first one cannot see: hands from close by, without a body. */
+    private readonly second: Witness | null = null,
   ) {
     this.tuning = { ...TUNING, ...tuning };
     this.beats = this.turns();
@@ -91,6 +130,15 @@ export class Pushes {
   /** The common height, for a drawing that moves with the hands. */
   get height(): number {
     return -this.y;
+  }
+
+  /** Nobody can be seen, or pushes have been waiting for a while, or it is only the second witness who knows somebody. */
+  get lonely(): "mostly" | "too" | null {
+    const now = this.past[this.past.length - 1]?.t ?? 0;
+    if (this.looked === null || now - this.known < LONELY) return null;
+    // On a slow device there is a long time between two looks, and that alone does not mean that nobody is there.
+    if (this.witness.missed >= MISSED && now - Math.max(this.looked, this.witness.seenAt) > NOBODY) return "mostly";
+    return now - this.vouched < TRUSTED || (this.doubted && this.held.length > 1 && now - this.held[0].at > LONELY) ? "too" : null;
   }
 
   /** See Drift. */
@@ -102,9 +150,66 @@ export class Pushes {
     return this.drift.where;
   }
 
-  /** Gives pushes that are now believed: none, one, or the first few at once. */
+  /**
+   * Gives pushes that are now believed: none, one, or the first few at once. The movement of the picture runs
+   * ahead, but a fan and a lamp go up and down as well. So its pushes wait until somebody has been seen making
+   * them, and come out together as soon as that is known.
+   */
   push(look: Look): Push[] {
-    const told = look.looked === false ? null : this.witness.push(look);
+    const found = this.find(look);
+    if (found.length) {
+      const parts = this.drift.aimed;
+      const where = this.drift.middle(parts);
+      this.held.push(...found.map((push) => ({ ...push, parts, where })));
+    }
+    while (this.held.length && look.t - this.held[0].at > WAITS) this.held.shift();
+    const newest = this.held[this.held.length - 1];
+    if (found.length || this.maybe !== null || (newest && look.looked !== false && look.t - this.askedAt >= ASKED)) {
+      this.askedAt = look.t;
+      this.ask(look, newest?.parts ?? this.drift.aimed);
+    }
+    if (look.t - this.vouched > TRUSTED) this.maybe = null;
+    if (!newest || look.t - this.vouched > TRUSTED) return [];
+    const own: Push[] = [];
+    const others: typeof this.held = [];
+    for (const push of [...this.held].reverse()) {
+      // Whoever is seen moving a hand here has not made what went up and down over there.
+      const here = Math.hypot((push.where.x - newest.where.x) * WIDE, push.where.y - newest.where.y) < THERE;
+      if (here && (!own.length || own[0].at - push.at < UNBROKEN)) own.unshift({ at: push.at, drop: push.drop });
+      else others.unshift(push);
+    }
+    // One hand that is waved is not yet somebody who presses. After a few in a row every single one counts.
+    if (!this.presses && own.length < this.tuning.lessons) return [];
+    this.presses = true;
+    this.held = others;
+    return own;
+  }
+
+  /** Has somebody gone up and down just like these parts of the picture? */
+  private ask(look: Look, parts: Float32Array): void {
+    // Calculated examples have no picture that could move without somebody.
+    const steps = look.flow ? this.drift.again(parts) : this.past;
+    const where = this.drift.middle(parts);
+    const first = this.witness.alike(look.t, steps, where);
+    const second = this.second?.alike(look.t, steps, where) ?? null;
+    const one = (first !== null && first >= this.witness.one) || (second !== null && second >= this.second!.one);
+    const seen = Math.max(this.witness.seenAt, this.second?.seenAt ?? -Infinity);
+    // Once may be a jump of the model. Somebody who presses is seen doing it again and again, in new looks.
+    if (!one) this.agreed = null;
+    else if (!this.agreed) this.agreed = { first: seen, last: seen, looks: 1 };
+    else if (seen !== this.agreed.last) this.agreed = { ...this.agreed, last: seen, looks: this.agreed.looks + 1 };
+    const sure = this.agreed !== null && this.agreed.looks >= AGAIN && seen - this.agreed.first >= TWICE;
+    if (sure || (one && this.vouched > -Infinity)) this.vouched = look.t;
+    if (first !== null && first >= this.witness.one) this.known = look.t;
+    this.doubted = first !== null && first < this.witness.one;
+    // Somebody is there, and something else moves.
+    if (!one && (first !== null || second !== null) && Math.max(first ?? -1, second ?? -1) < STRANGE) this.vouched = -Infinity;
+  }
+
+  private find(look: Look): Push[] {
+    const told = look.looked === false || look.only ? null : this.witness.push(look);
+    if (look.only) this.second?.push(look);
+    if (look.looked !== false) this.looked ??= look.t;
     const common = this.drift.push(look.t, look.flow);
     // Calculated examples have no picture that could drift, only the points of the body.
     const step = common ?? (look.flow ? 0 : (told ?? 0));
@@ -115,14 +220,14 @@ export class Pushes {
     this.maybe = null;
     if (!beat) return [];
     if (this.learned) {
-      const found = this.compare(this.ask(beat, this.past));
+      const found = this.compare(this.weigh(beat, this.past));
       this.misfits = found.length ? 0 : this.refused && MISFITS.includes(this.refused) ? this.misfits + 1 : this.misfits;
       if (this.misfits < MISTAKEN) return found;
       // So many movements in a row that do not fit: the person was learned wrongly, from the first
       // jerky pictures for example, or has changed. Everything since the last push is looked at again.
       this.relearn(this.last);
     }
-    const push = this.ask(beat, this.past);
+    const push = this.weigh(beat, this.past);
     this.refused = push.drop < this.tuning.least ? "small" : push.against;
     const first = this.learn(look.flow ? this.drift.again() : this.past);
     // Looked at again, the last push may not have come up far enough yet to be one. It belongs to them all the same.
@@ -148,7 +253,7 @@ export class Pushes {
   }
 
   /** Only the last moments of the way down count: hands that are laid down sink slowly and then rest. */
-  private ask({ at }: Beat, way: { t: number; step: number }[]): Asked {
+  private weigh({ at }: Beat, way: { t: number; step: number }[]): Asked {
     let y = 0;
     let top = 0;
     let drop = 0;
@@ -175,7 +280,7 @@ export class Pushes {
       y += step;
       if (t <= this.lost) continue;
       const beat = beats.push(t, -y);
-      const push = beat && this.ask(beat, way);
+      const push = beat && this.weigh(beat, way);
       if (push && push.drop >= least) all.push(push);
     }
     for (const n of [lessons, alone]) {
