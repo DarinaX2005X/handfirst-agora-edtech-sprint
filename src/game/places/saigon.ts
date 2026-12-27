@@ -4,7 +4,7 @@ import { Mason } from "../engine/mason";
 import { dice, GROUND_FLOOR, house, lines, pole, tree, wall, type HouseSpec } from "./houses";
 import { CAST, RIDERS } from "./saigon.cast";
 import { SAIGON_ADDRESS } from "./address";
-import { SECOND, type Place, type Rect } from "./place";
+import { ADDRESSES, SECOND, type Place, type Rect } from "./place";
 import { Signs } from "./signs";
 import { bowl, breadCart, cat, grill, motorbike, OWN, plant, served, shrine, stool, table, toolbox, tyre } from "./things";
 
@@ -120,7 +120,7 @@ function awning(m: Mason, x: number, w: number, y: number, a: string, b: string,
   for (const s2 of [-1, 1]) m.tube([[x + (s2 * w) / 2, y - drop, out], [x + (s2 * w) / 2, y - drop - 0.35, 0.02]], 0.014, 5);
 }
 
-function pharmacy(m: Mason, g: Signs) {
+function pharmacy(m: Mason, g: Signs, told: Signs) {
   const x = SHOPS.pharmacy;
   room(m, x, 3.95, "#CFEFE6", "#B9D8D6", 0.1);
   // A glass counter over the whole width, and a wall of small boxes behind it.
@@ -156,12 +156,12 @@ function pharmacy(m: Mason, g: Signs) {
   m.use({ color: "#5B6488" });
   m.tube([[x + 1.5, 3.9, 0], [x + 1.5, 3.9, 0.34]], 0.02, 5);
   awning(m, x, 4.1, 3.06, "#2FB59B", "#E6FFF6");
-  g.shop("Nhà thuốc", "#15907F", "#FFF6F0", { edge: "#FFF6F0" }, own("90"), x - 0.3, 3.4, 0.24, 3.0, 0.62, 1.0);
+  g.shop(told, "Nhà thuốc", "#15907F", "#FFF6F0", { edge: "#FFF6F0" }, own("90"), x - 0.3, 3.4, 0.24, 3.0, 0.62, 1.0);
   m.use({ color: "#E6FFF6", foot: 0.2 });
   m.box(x - 1.45, 0, 0.55, 0.5, 0.42, 0.34, 0.02);
 }
 
-function kitchen(m: Mason, g: Signs) {
+function kitchen(m: Mason, g: Signs, told: Signs) {
   const x = SHOPS.kitchen;
   room(m, x, 3.95, "#FFCF8A", "#B0714E", 0.4);
   m.use({ color: "#F3A24A" });
@@ -196,7 +196,7 @@ function kitchen(m: Mason, g: Signs) {
   tube(m, x, 2.86, -1.5, 1.4, "#FFE7B8");
   m.in(x + 1.6, 0, -0.8, -0.4, () => shrine(m));
   awning(m, x, 4.1, 3.06, "#FF5B5C", "#FFE9DF", 1.7, 0.6);
-  g.shop("Cơm tấm Sườn", "#B3173E", "#FFE9DF", { edge: "#FFC46B" }, own("88"), x, 3.4, 0.24, 3.5, 0.62, 1.15);
+  g.shop(told, "Cơm tấm Sườn", "#B3173E", "#FFE9DF", { edge: "#FFC46B" }, own("88"), x, 3.4, 0.24, 3.5, 0.62, 1.15);
 
   // Out on the pavement: the grill and the low tables.
   m.in(x + 0.9, 0, 0.95, 0, () => grill(m));
@@ -204,7 +204,7 @@ function kitchen(m: Mason, g: Signs) {
   block(x - 1.9, -0.8, x - 0.4, 0.2);
 }
 
-function bikes(m: Mason, g: Signs) {
+function bikes(m: Mason, g: Signs, told: Signs) {
   const x = SHOPS.bikes;
   room(m, x, 3.95, "#A9B5DA", "#6E7694", 0.7);
   m.use({ color: "#6E3A4A", surface: "planks" });
@@ -223,7 +223,7 @@ function bikes(m: Mason, g: Signs) {
   m.use({ color: "#2A2440" });
   m.box(x + 1.5, 0.45, -1.3, 0.3, 0.22, 0.22, 0.02);
   tube(m, x - 0.6, 2.86, -1.5, 1.4);
-  g.shop("Sửa xe  Vá ép  Thay nhớt", "#FFB13D", "#3A0A1E", { w: 900 }, own("86"), x, 3.34, 0.24, 3.6, 0.6, 0.5);
+  g.shop(told, "Sửa xe  Vá ép  Thay nhớt", "#FFB13D", "#3A0A1E", { w: 900 }, own("86"), x, 3.34, 0.24, 3.6, 0.6, 0.5);
   // The bike under repair, its wheel off, on the pavement in front.
   m.in(x - 0.25, 0.1, 0.85, 1.35, () => {
     m.use({ color: "#8A93B4" });
@@ -237,7 +237,7 @@ function bikes(m: Mason, g: Signs) {
   block(x + 0.4, 0.85, x + 1.6, 1.8);
 }
 
-function cafe(m: Mason, g: Signs) {
+function cafe(m: Mason, g: Signs, told: Signs) {
   const x = SHOPS.cafe;
   room(m, x, 4.1, "#8A4A52", "#7A4A5A", 0.9);
   m.use({ color: "#5A2A3A", surface: "planks", foot: 0.2 });
@@ -266,7 +266,7 @@ function cafe(m: Mason, g: Signs) {
     m.use({ color: "#FFD99A", glow: 0.95 });
     m.ball(x + dx, 2.13, dz, 0.07, 0.07, 0.07, 10, 7);
   }
-  g.shop("Cà phê Góc Phố", "#4A1430", "#FFC46B", { edge: "#FFC46B" }, own("84"), x, 3.4, 0.24, 3.4, 0.62, 1.0);
+  g.shop(told, "Cà phê Góc Phố", "#4A1430", "#FFC46B", { edge: "#FFC46B" }, own("84"), x, 3.4, 0.24, 3.4, 0.62, 1.0);
   awning(m, x, 4.4, 3.06, "#4B2A46", "#FFC46B", 1.5, 0.5);
   // The side of the house towards the alley: a wall with an old advertisement and a small window.
   m.in(ALLEY[0], 0, 0, Math.PI / 2, () => {
@@ -423,6 +423,10 @@ export const saigon: Place = {
 
   build(to, paint, air) {
     const g = new Signs();
+    // What tells the address has a sheet of its own, so that it can be taken away.
+    const told = new Signs(1024), addresses = new THREE.Group();
+    addresses.name = ADDRESSES;
+    to.add(addresses);
     // Pieces of street, so that only what is in view has to be drawn.
     const pieces = new Map<number, Mason>();
     const chunk = (x: number) => {
@@ -433,10 +437,10 @@ export const saigon: Place = {
     };
     const near = new Mason(32768);
     for (const [spec, x] of FRONTS.map((f, i) => [f, Object.values(SHOPS)[i]] as const)) near.in(x, 0, 0, 0, () => house(near, { ...spec, width: x === SHOPS.cafe ? 4.8 : 4.3 }));
-    pharmacy(near, g);
-    kitchen(near, g);
-    bikes(near, g);
-    cafe(near, g);
+    pharmacy(near, g, told);
+    kitchen(near, g, told);
+    bikes(near, g, told);
+    cafe(near, g, told);
 
     row(chunk, -61, -7.6, 21, 0, false, false);
     row(chunk, ALLEY[1], 60, 5, 0, false, false);
@@ -551,7 +555,7 @@ export const saigon: Place = {
     second.hang(plate("NGUYỄN CƯ TRINH", "Số 1 – 27, Phường Cầu Ông Lãnh", second), 9.7, 2.26, 3.44, 1.32, 0.46, Math.PI / 2, 0.3, true);
     second.place(more, air);
     to.add(more);
-    const number = (n: string) => g.draw(160, 110, (p, w, h) => {
+    const number = (n: string) => told.draw(160, 110, (p, w, h) => {
       p.fillStyle = "#1F4FA8";
       p.fillRect(0, 0, w, h);
       p.strokeStyle = "#FFFFFF";
@@ -564,13 +568,14 @@ export const saigon: Place = {
       p.fillText(n, w / 2, h * 0.54);
     });
     // Over the middle of every door, so that nobody has to guess to which house it belongs.
-    for (const h of SAIGON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.5, 0.34, 0, 0.3, true, true);
+    for (const h of SAIGON_ADDRESS.houses) told.hang(number(h.number), ...h.plate, 0.5, 0.34, 0, 0.3, true);
 
     towers(back);
     const front = paint.place(to, near, { shadow: true, mirror: true });
     front.frustumCulled = false;
     for (const m of pieces.values()) paint.place(to, m, { mirror: true });
     g.place(to, air);
+    told.place(addresses, air);
 
     // Motorbikes stand wherever there is room.
     const bike = new Mason(8192);

@@ -16,8 +16,7 @@ import { hold } from "../people/moves";
 import { ends } from "../people/poses";
 import { Ways } from "../people/ways";
 import { Wardrobe, type Worn } from "../people/worn";
-import { SECOND, type Place } from "../places/place";
-import { SIGNS } from "../places/signs";
+import { ADDRESSES, SECOND, type Place } from "../places/place";
 import type { Part } from "../places/saigon.cast";
 import { defibrillator, OWN } from "../places/things";
 import { Traffic, Tram } from "../places/traffic";
@@ -34,7 +33,7 @@ const FONTS = [
 
 /** Lets the browser breathe between two heavy pieces of work, so that the loading screen keeps moving. */
 /** The empty street: its air, its colours and the scene in which everything is put. */
-function settingOf(place: Place) {
+export function settingOf(place: Place) {
   const air = new Air(place.mood);
   return { scene: new THREE.Scene(), air, paint: new WorldPaint(air) };
 }
@@ -392,9 +391,8 @@ export class Theatre {
 
   /** Whether the boards and doors tell the address. On the entrance they do not: finding it is the task. */
   set addresses(on: boolean) {
-    this.scene.traverse((o) => {
-      if (o.name === SIGNS && o instanceof THREE.Mesh) o.geometry.setDrawRange(0, on ? o.userData.all : o.userData.plain);
-    });
+    const boards = this.scene.getObjectByName(ADDRESSES);
+    if (boards) boards.visible = on;
   }
 
   /** What is left out on a slow machine: 0 nothing, 1 mirrors and blur, 2 also fine bodies and those far away. */

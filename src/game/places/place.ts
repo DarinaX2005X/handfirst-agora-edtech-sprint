@@ -12,6 +12,8 @@ import type { Part } from "./saigon.cast";
 
 /** The name of what is only in sight on hard. */
 export const SECOND = "second plate";
+/** Whatever tells the address. It hangs there only while somebody plays: finding it is the task. */
+export const ADDRESSES = "addresses";
 
 export type Rect = { x0: number; z0: number; x1: number; z1: number };
 

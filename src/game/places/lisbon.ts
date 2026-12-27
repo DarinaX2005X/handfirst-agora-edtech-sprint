@@ -6,7 +6,7 @@ import { dice } from "./houses";
 import { CAST, RIDERS } from "./lisbon.cast";
 import { LISBON } from "./lisbon.words";
 import { LISBON_ADDRESS } from "./address";
-import { SECOND, type Place, type Rect } from "./place";
+import { ADDRESSES, SECOND, type Place, type Rect } from "./place";
 import { Signs } from "./signs";
 import { cat, motorbike, plant } from "./things";
 import { cabinet, chairOf, counter, crate, cup, flowers, oven, parasol, tableOf, tramStop } from "./rua.things";
@@ -371,6 +371,10 @@ export const lisbon: Place = {
 
   build(to, paint, air) {
     const g = new Signs();
+    // What tells the address has a sheet of its own, so that it can be taken away.
+    const told = new Signs(512), addresses = new THREE.Group();
+    addresses.name = ADDRESSES;
+    to.add(addresses);
     const pieces = new Map<number, Mason>();
     const chunk = (x: number) => {
       const k = Math.floor((x + 4) / 18);
@@ -555,7 +559,7 @@ export const lisbon: Place = {
     second.hang(plate("Calçada do Monte", "N.º 1 a 23", second), 9.86, 2.86, 0.28, 1.15, 0.44);
     second.place(more, air);
     to.add(more);
-    const number = (n: string) => g.draw(160, 130, (p, w, h) => {
+    const number = (n: string) => told.draw(160, 130, (p, w, h) => {
       p.fillStyle = "#2F6FC0";
       p.fillRect(0, 0, w, h);
       p.strokeStyle = "#FFFFFF";
@@ -567,7 +571,7 @@ export const lisbon: Place = {
       p.font = "700 72px 'Signika Variable', sans-serif";
       p.fillText(n, w / 2, h * 0.55);
     });
-    for (const h of LISBON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.52, 0.42, 0, 0, false, true);
+    for (const h of LISBON_ADDRESS.houses) told.hang(number(h.number), ...h.plate, 0.52, 0.42);
 
     for (const [x, z, s] of [[-7.35, 0.4, 12], [5.35, 0.45, 31], [5.0, 0.4, 60]] as const) near.in(x, 0, z, 0, () => plant(near, s, 1.35, "#C9714A"));
     near.in(8.95, 0, 0.55, -0.6, () => cat(near, "#4A4048"));
@@ -580,6 +584,7 @@ export const lisbon: Place = {
     front.frustumCulled = false;
     for (const m of pieces.values()) paint.place(to, m, {}).frustumCulled = m === back ? false : true;
     g.place(to, air);
+    told.place(addresses, air);
 
     const moped = new Mason(8192);
     motorbike(moped);
