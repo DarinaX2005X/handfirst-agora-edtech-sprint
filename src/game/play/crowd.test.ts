@@ -82,10 +82,11 @@ for (const place of [saigon, lisbon])
       if (level === "medium") await take(r, "go");
       await send(r, "mechanic", "ask-call");
       await pass(r, 7);
-      expect(said.join(" ")).toMatch(/Look over the door/);
+      expect(said.join(" ")).toMatch(/Look above the door/);
       expect(coming(r)).toBeNull();
       // Four numbers, and nothing but the plate tells which.
       const numbers = r.view.options.filter((o) => o.id.startsWith("correct"));
+      expect(r.view.options.some((o) => o.next), "nothing else calls for attention").toBe(false);
       expect(numbers).toHaveLength(4);
       for (const o of numbers) expect(o.label.en).toMatch(/^Number \d+!$/);
       offer(r, "correct")!.run();
@@ -190,6 +191,22 @@ for (const place of [saigon, lisbon])
       await pass(r, 2.5);
       expect(away()).toBeLessThan(20);
       expect(offer(r, "go")?.next, r.view.options.map((o) => `${o.id}${o.next ? "*" : ""}`).join(" ")).toBe(true);
+      r.end();
+    }, 120000);
+
+    it("the head goes back to him after the motorbike has torn past", async () => {
+      const r = make.easy();
+      await down(r);
+      for (let i = 0; i < 80 && !offer(r, "go"); i++) await pass(r, 0.25);
+      offer(r, "go")!.run();
+      // Nobody has looked around, and nobody stops the rider.
+      for (let i = 0; i < 120 && !r.log.some((e) => e.act === "check-safety"); i++) await pass(r, 0.25);
+      expect(r.log.some((e) => e.verdict === "missed")).toBe(true);
+      await pass(r, 5);
+      const { ahead, camera } = stage.eyes, [he] = r.inNeed();
+      const dx = he.x - camera.position.x, dz = he.z - camera.position.z;
+      expect((dx * ahead.x + dz * ahead.z) / (Math.hypot(dx, dz) * Math.hypot(ahead.x, ahead.z))).toBeGreaterThan(0.8);
+      expect(ahead.y).toBeLessThan(-0.4);
       r.end();
     }, 120000);
 

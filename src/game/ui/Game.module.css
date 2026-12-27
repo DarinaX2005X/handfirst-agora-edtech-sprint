@@ -636,11 +636,14 @@
 .over[data-pushing] .tray {
   transform: scale(0.86);
   transform-origin: 50% 100%;
+}
+
+.over[data-pushing] .tray .slab:not([data-next]) {
   opacity: 0.72;
   transition: opacity 0.2s;
 }
 
-.over[data-pushing] .tray:hover {
+.over[data-pushing] .tray:hover .slab {
   opacity: 1;
 }
 

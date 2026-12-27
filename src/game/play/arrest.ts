@@ -119,7 +119,10 @@ export class Arrest extends Run {
     this.noise?.("rush");
     for (let i = 0; i < 8; i++) this.stage.puff("dust", x + 1.4 - i * 0.35, 0.05, 4.1, 0.25);
     this.jerk = Math.max(this.jerk, 0.5);
-    this.later(1.1, () => this.speak("daughter", W.daughterScream, 3, "shout"));
+    this.later(1.1, () => {
+      this.speak("daughter", W.daughterScream, 3, "shout");
+      this.backToHim();
+    });
   }
 
   protected kinRests() {

@@ -245,7 +245,7 @@ function Line({ phone }: { phone: PhoneView }) {
   const text = useText();
   if (!phone.line) return null;
   return (
-    <div className={styles.afar}>
+    <div id={LINE} className={styles.afar}>
       <p key={`${phone.line.en} ${phone.saying}`} className={styles.fromFar} aria-live="polite">
         {!phone.speaker ? text(UI.listening) : (phone.says[phone.saying] ?? phone.says.at(-1) ?? text(phone.line))}
       </p>
@@ -259,6 +259,8 @@ function Line({ phone }: { phone: PhoneView }) {
 export const HEAD = "game-head";
 /** The phone. What hangs in the picture does not go under it. */
 export const PANEL = "game-phone";
+/** The same while the hands are busy: only the sentence and the answers. */
+export const LINE = "game-line";
 
 /** Buttons in the order in which the number keys choose them. */
 export function inOrder(options: Option[]) {

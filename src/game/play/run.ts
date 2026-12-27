@@ -1104,7 +1104,13 @@ export abstract class Run {
     if (!what || this.level !== "easy" || waited < 5) return;
     const at = plateOf(this.stage.place.address, houseAt(this.stage.place.address, this.whereX), what);
     this.stage.lit = at;
-    if (waited >= 9 && waited - dt < 9) this.stage.eyes.attend([...at], 1.6, 0.55);
+    if (waited < 9 || waited - dt >= 9) return;
+    // On a narrow screen the phone covers the lower half: there the plate has to stand higher up in the picture.
+    const [x, y, z] = at, e = this.stage.eyes.camera.position, far = Math.hypot(x - e.x, z - e.z);
+    const aim = own && !this.stage.wide ? e.y + far * Math.tan(Math.atan2(y - e.y, far) - 0.23) : y;
+    this.stage.eyes.attend([x, aim, z], 1.6, 0.55);
+    // With both hands on the chest it is a look up, and back again.
+    if (this.mode === "push") this.later(3.6, () => this.mode === "push" && this.backToHim());
   }
 
   private read = false;
@@ -1113,10 +1119,15 @@ export abstract class Run {
   private turnBack() {
     const reads = !!this.reads, done = this.read && !reads;
     this.read = reads;
-    if (!done || this.phase !== "down" || this.over) return;
+    if (done) this.backToHim();
+  }
+
+  /** Whatever has drawn the eyes away: it is all about him. */
+  protected backToHim() {
+    if (this.phase !== "down" || this.over) return;
     const e = this.stage.eyes, yaw = this.frame.yaw;
     if (this.mode === "phone") e.face(yaw - 0.3, -0.78, 1.2);
-    else if (this.mode === "kneel") e.face(yaw - 0.1, this.pusher?.on ? -0.46 : -0.96, 1.2);
+    else if (this.mode === "kneel" || this.mode === "busy") e.face(yaw - 0.1, this.pusher?.on ? -0.46 : -0.96, 1.2);
     else if (this.mode === "push") e.face(yaw - 0.1, -1.08, 0.9);
     else if (this.mode === "free") e.attend(this.whereHeIs, 1.8, 0.8);
   }
@@ -1709,7 +1720,9 @@ export abstract class Run {
   protected sheet() {
     const list: Option[] = [];
     const easy = this.level === "easy";
-    const add = (id: string, label: Text, run: () => void, at?: Option["at"], next = false, person?: string) => list.push({ id, label, at, run, next: easy && next, person });
+    // As long as the address is missing, looking for it comes first, and nothing else calls for attention.
+    const shows = easy && !this.reads;
+    const add = (id: string, label: Text, run: () => void, at?: Option["at"], next = false, person?: string) => list.push({ id, label, at, run, next: shows && next, person });
     return { list, add };
   }
 
