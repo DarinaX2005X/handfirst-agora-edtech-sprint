@@ -8,6 +8,8 @@ export interface Source {
   watch?(places: [number, number, number][]): void;
   /** Nobody is seen making the movement: look for hands alone as well, for as long as this is asked for. */
   hands?(mostly: boolean): void;
+  /** No more looks of the models in this run. */
+  rest?(): void;
   /** Stops giving numbers and lets the camera go; what has been loaded stays. */
   pause(): void;
   close(): void;

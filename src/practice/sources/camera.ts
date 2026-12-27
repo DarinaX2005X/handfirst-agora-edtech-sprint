@@ -77,6 +77,7 @@ class Camera implements Source {
   private wanted = -Infinity;
   private helperBusy = 0;
   private mostly = false;
+  private resting = false;
   private turn = 0;
 
   constructor(
@@ -146,6 +147,10 @@ class Camera implements Source {
     this.watched = places;
   }
 
+  rest(): void {
+    this.resting = true;
+  }
+
   hands(mostly: boolean): void {
     this.wanted = performance.now();
     this.mostly = mostly;
@@ -182,6 +187,7 @@ class Camera implements Source {
     this.flowBusy = 0;
     this.helperBusy = 0;
     this.wanted = -Infinity;
+    this.resting = false;
     this.fresh = null;
   }
 
@@ -301,7 +307,7 @@ class Camera implements Source {
       taken = Math.max(taken + 1, (captureTime && captureTime <= now && now - captureTime < LOST ? captureTime : now) - began);
       const t = taken;
       void move(now, t);
-      if (!this.eye || (this.busy && now - this.busy < LOST_LONG)) return;
+      if (!this.eye || this.resting || (this.busy && now - this.busy < LOST_LONG)) return;
       if (byMovement && now - this.eyeAt < (this.usual > TIGHT ? REST : onlyHands ? HANDS : 0)) return;
       this.eyeAt = now;
       // Both take turns, so that a second model does not cost a weak device more than one.

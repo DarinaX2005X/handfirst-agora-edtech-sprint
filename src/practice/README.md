@@ -142,8 +142,9 @@ one film a man rests his for 38 seconds without a break, and in another a woman 
 centimetres, and the moment is right to a tenth of a second. Letting go, coming back and one hand are tested with computed movements. The practice says
 that the hands stay, and asks the learner whether he leaned on them.
 
-**Several people around one cushion** (`createTeam`). It counts by the movement of the picture alone,
-so it does not matter who pushes. In a change between two helpers that was put together from two
+**Several people around one cushion** (`createTeam`). The first one who is seen pushing opens the round,
+and the fan, the lamp and the others above do not. From then on it counts by the movement of the picture
+alone and lets the models rest, so it does not matter who pushes. In a change between two helpers that was put together from two
 films, all 36 pushes are counted and one is added, 2.40 seconds without a push are measured as
 2.43, and every side is right. In 467 seconds of people who talk, bandage and walk about nothing is
 invented.

@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { judgeFor } from "./judges";
+import { TeamJudge } from "./judges/team";
 import type { Look, PracticeId } from "./types";
 
 /**
@@ -14,9 +15,10 @@ const films = readdirSync(folder);
 const read = (name: string) => JSON.parse(gunzipSync(readFileSync(new URL(name, folder))).toString()) as { aspect: number; looks: Look[] };
 
 /** Plays a film with so many looks of the model a second, and gives what a learner would have been shown. */
-function shown(practice: PracticeId, name: string, answers: number) {
+function shown(practice: PracticeId | "team", name: string, answers: number) {
   const { aspect, looks } = read(name);
-  const judge = judgeFor(practice, "camera", { aspect, target: null, length: null });
+  const settings = { aspect, target: null, length: null };
+  const judge = practice === "team" ? new TeamJudge(settings) : judgeFor(practice, "camera", settings);
   let most = 0;
   let praised = false;
   let nobody = 0;
@@ -40,7 +42,7 @@ function shown(practice: PracticeId, name: string, answers: number) {
 }
 
 describe("a camera in front of which nobody presses", () => {
-  it.each(films.flatMap((name) => (["compressions", "child-compressions", "baby-compressions"] as const).map((practice) => [name, practice] as const)))(
+  it.each(films.flatMap((name) => (["compressions", "child-compressions", "baby-compressions", "team"] as const).map((practice) => [name, practice] as const)))(
     "counts nothing in %s, %s",
     (name, practice) => {
       for (const answers of [30, 10, 5, 3, 2]) expect(shown(practice, name, answers)).toMatchObject({ most: 0, praised: false, began: null, reps: 0 });

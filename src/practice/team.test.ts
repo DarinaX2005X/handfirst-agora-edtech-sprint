@@ -5,7 +5,7 @@ import { createTeam } from "./team";
 import type { PracticeEvent, Recording } from "./types";
 
 function run(recording: Recording) {
-  const judge = new TeamJudge({ aspect: recording.aspect, target: null, length: null });
+  const judge = new TeamJudge({ aspect: recording.aspect, target: null, length: null }, true);
   const events: PracticeEvent[] = [];
   for (const look of recording.looks!) {
     judge.look(look);
@@ -43,7 +43,15 @@ describe("several people around one cushion, calculated movements", () => {
     for (let seed = 1; seed < 6; seed++) expect(run(computedTeam([{ nobody: 30 }, { side: "left", seconds: 6, rate: 110 }], [...others], { seed })).result.reps.filter((r) => r.at < 32000)).toHaveLength(0);
   });
 
-  it("runs as a practice that nobody has to end and that loads nothing", async () => {
+  it("waits until somebody has been seen pushing, when it does not know that somebody is there", () => {
+    const recording = computedTeam();
+    const judge = new TeamJudge({ aspect: recording.aspect, target: null, length: null });
+    for (const look of recording.looks!) judge.look(look);
+    expect(judge.now).toMatchObject({ began: null, rest: false });
+    expect(judge.finish().reps).toHaveLength(0);
+  });
+
+  it("runs as a practice that nobody has to end", async () => {
     const practice = createTeam({ replay: computedTeam([{ side: "left", seconds: 12, rate: 110 }]), replaySpeed: 40 });
     const stages = new Set<string>();
     practice.onState((s) => stages.add(s.stage));

@@ -31,6 +31,8 @@ export interface JudgeNow {
    * "mostly" when there is no body at all, "too" when there is one that does something else.
    */
   hands?: "mostly" | "too";
+  /** The models are not needed any more: from here on only the movement of the picture is asked. */
+  rest?: boolean;
   /** Places whose colour the next looks should bring: x, y and radius, all from 0 to 1 (radius in heights). */
   watch?: [number, number, number][];
 }

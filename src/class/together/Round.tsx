@@ -367,7 +367,7 @@ function Live({ stage, scene, people, cards, placed, begin, over, leave }: LiveP
                 <Action size="large" wide disabled={blind} onClick={() => press("begin")}>
                   {t.buttons.begin}
                 </Action>
-                {blind && <p className={styles.wait}>{words.practice.asking}</p>}
+                {blind && <p className={styles.wait}>{eye === "loading" ? words.practice.loading : words.practice.asking}</p>}
               </div>
             ) : (
               <div key={b.cue} className={styles.task} data-cue={b.cue}>

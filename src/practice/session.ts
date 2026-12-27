@@ -168,6 +168,7 @@ export class Session implements Practice {
   private show(): void {
     const { now } = this.judge!;
     this.source?.watch?.(now.watch ?? []);
+    if (now.rest) this.source?.rest?.();
     if (now.hands && this.other.models !== false) this.source?.hands?.(now.hands === "mostly");
     if (now.sight) for (const l of this.sights) l(now.sight);
     for (const e of this.judge!.takeEvents()) for (const l of this.happenings) l(e);
