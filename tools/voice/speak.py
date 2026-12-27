@@ -156,7 +156,7 @@ def ffmpeg(*what):
     # and then the filter for the pace itself never comes back: then it simply gets another go.
     for again in range(4):
         try:
-            return subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=30)
+            return subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *what], stdin=subprocess.DEVNULL, check=True, timeout=180)
         except subprocess.TimeoutExpired:
             if again == 3:
                 raise
