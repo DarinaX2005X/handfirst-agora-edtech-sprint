@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { besideOf, leadsTo } from "./address";
 import type { Topic } from "./answers";
 import { createCall, type Call, type CallEvent } from "./call";
 import { SITUATIONS, type Situation } from "./situations";
@@ -201,4 +202,41 @@ describe("the shaking has stopped, and nobody has said it", () => {
     press(/does not react/);
     expect(call.state.asks).toBe("breathing");
   });
+});
+
+/** Nobody sees a number, so the caller tells what stands there. The street he has told before stays. */
+describe("what stands beside the caller", () => {
+  it.each([
+    ["en", "in front of the motorbike repair shop", "in front of the motorbike repair shop"],
+    ["en", "It is in front of the Bakery, hurry", "in front of the Bakery"],
+    ["en", "next to the pharmacy and he is not breathing", "next to the pharmacy"],
+    ["en", "i am beside him", null],
+    ["en", "he lies next to the table", null],
+    ["vi", "kế bên tiệm thuốc tây, ảnh không thở", "kế bên tiệm thuốc tây"],
+    ["vi", "truoc tiem sua xe", "truoc tiem sua xe"],
+    ["vi", "em ở cạnh ảnh", null],
+    ["vi", "trước đó ảnh kêu đau", null],
+  ] as const)("%s: %s", (lang, text, beside) => expect(besideOf(text, lang)).toBe(beside));
+
+  it.each([
+    ["en", ["nguyen trai street", "in front of the motorbike repair shop"], "Nguyen Trai Street, in front of the motorbike repair shop"],
+    ["en", ["nguyen trai street, in front of the motorbike repair shop"], "Nguyen Trai Street, in front of the motorbike repair shop"],
+    ["en", ["Station Road", "It is in front of the bakery", "no, next to the pharmacy"], "Station Road, next to the pharmacy"],
+    ["vi", ["đường nguyễn trãi", "đối diện ngân hàng"], "Đường Nguyễn Trãi, đối diện ngân hàng"],
+  ] as const)("the street stays (%s: %j)", async (lang, texts, place) => {
+    const call = createCall({ lang, situation: null, now: () => 0, random: () => 0.3 });
+    call.start();
+    for (const text of texts) await call.say(text, "typed");
+    expect(call.state.now!.text).toContain(place);
+    expect(call.state.asks).toBe("confirm");
+  });
+
+  const workshop = { street: { en: "Nguyễn Trãi Street", vi: "đường Nguyễn Trãi" }, number: { en: "86", vi: "86" }, near: { en: "in front of the motorbike workshop", vi: "trước tiệm sửa xe" } };
+  it.each([
+    ["Nguyễn Trãi Street, in front of the motorbike repair shop", true],
+    ["Nguyen Trai street, next to the workshop", true],
+    ["Nguyễn Trãi Street, in front of the hotel", false],
+    ["Trần Hưng Đạo Street, in front of the workshop", false],
+    ["Nguyễn Trãi Street", false],
+  ] as const)("the crew finds it: %s", (says, found) => expect(leadsTo(workshop, says, "en")).toBe(found));
 });

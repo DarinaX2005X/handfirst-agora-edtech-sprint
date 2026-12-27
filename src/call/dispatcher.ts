@@ -1,4 +1,4 @@
-import { apart, join, NO_HALVES, placeOf, type Halves, type Part } from "./address";
+import { apart, besideOf, join, NO_HALVES, placeOf, type Halves, type Part } from "./address";
 import { clean, inContext } from "./context";
 import { lineText, type Form, type LineId } from "./lines";
 import { group } from "./understand/en";
@@ -442,7 +442,18 @@ function halfAddress(m: Mind, u: Understanding): Understanding {
   // The number is known, and now the street comes: it completes the address instead of taking its place.
   const told = u.facts.place?.value;
   const street = !u.sure && !u.part && !u.parts?.length && !house && told && !told.enough && told.lacks === "number" && (m.halves.number || m.halves.near) && !m.halves.street ? told.says : undefined;
-  const parts: Part[] = u.parts?.length ? u.parts : u.part ? [u.part] : house ? [{ kind: "number", says: house }] : street ? [{ kind: "street", says: street }] : [];
+  let parts: Part[] = u.parts?.length ? u.parts : u.part ? [u.part] : house ? [{ kind: "number", says: house }] : street ? [{ kind: "street", says: street }] : [];
+  // The street is known, and now comes what stands there: "in front of the repair shop" completes the address.
+  const has = (kind: Part["kind"]) => parts.some((p) => p.kind === kind);
+  const both = !!told && !told.enough && told.lacks === "number" && !house;
+  if (!u.sure && !u.part && !has("number") && !has("near") && (has("street") || both || (m.halves.street && !place?.enough) || (m.halves.street && readBack))) {
+    // Near the school of a village is still a wide field: there the house is wanted.
+    const wide = AREA.test(both ? told.says : (m.halves.street ?? ""));
+    const beside = wide ? null : besideOf(said, m.lang);
+    // Street and shop in one breath.
+    if (beside && both && !has("street") && !beside.toLowerCase().includes(told.says.toLowerCase())) parts = [{ kind: "street", says: told.says }, { kind: "near", says: beside }];
+    else if (beside && (has("street") || !told || beside.toLowerCase().includes(told.says.toLowerCase()) || told.says.toLowerCase().includes(beside.toLowerCase()))) parts = [...parts, { kind: "near", says: beside }];
+  }
   if (!parts.length) {
     // A whole address in one breath replaces both halves.
     if (u.facts.place) m.halves = { ...NO_HALVES };

@@ -47,14 +47,23 @@ export function apart(says: string, lang: Lang): Halves {
   return m ? { street: m[2], number: m[1], near: null } : { ...NO_HALVES, street: says.trim() || null };
 }
 
+/** One shop with several names. The crew finds it under each of them. */
+const SAME: [RegExp, string][] = [
+  [/\b(?:repair (?:shop|garage)|garage|mechanics?)\b/g, "workshop"],
+  [/\b(?:drugstore|drug store|chemists?|chemist s)\b/g, "pharmacy"],
+  [/\b(?:cafe|coffee ?house)\b/g, "coffee shop"],
+  [/\b(?:barber(?: ?shop)?|hair ?(?:salon|cutter)|hairdressers)\b/g, "hairdresser"],
+  [/\bmotorcycles?\b/g, "motorbike"],
+  [/\b(?:tiem thuoc|hieu thuoc|nha thuoc)(?: tay)?\b/g, "nha thuoc"],
+];
 const plain = (s: string) =>
-  s
+  SAME.reduce((t, [names, one]) => t.replace(names, one), s
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/đ/gi, "d")
-    .toLowerCase()
+    .toLowerCase())
     .split(/[^a-z0-9]+/)
-    .filter((w) => w && !/^(?:the|a|at|in|on|of|and|so|nha|duong|pho|street|st|road|number|no|o|tai|quan|toa|building|where|crosses|it|cho|nga|tu|crossing|with|voi)$/.test(w));
+    .filter((w) => w && !/^(?:the|front|next|to|beside|opposite|behind|near|truoc|doi|dien|ke|ben|canh|gan|sau|a|at|in|on|of|and|so|nha|duong|pho|street|st|road|number|no|o|tai|quan|toa|building|where|crosses|it|cho|nga|tu|crossing|with|voi)$/.test(w));
 const holds = (all: string[], part: string[]) => part.length > 0 && part.every((w) => all.includes(w));
 
 /** Whether a crew with these words comes to this address. A wrong number leads to another door. */
@@ -70,12 +79,39 @@ export function leadsTo(a: Address, says: string, lang: Lang): boolean {
     if (rest.length || !a.near || !(holds(said, plain(a.near[lang])) || holds(said, plain(a.near.en)))) return false;
   }
   const door = [a.number, a.near].filter((t): t is Text => !!t);
+  // "In front of the workshop" is the motorbike workshop, as long as no other word leads somewhere else.
+  const streets = [...plain(a.street.en), ...plain(a.street.vi)];
+  const shop = said.filter((w) => !streets.includes(w) && !/^\d/.test(w));
+  if (a.near && shop.length && (["en", "vi"] as const).some((l) => shop.every((w) => plain(a.near![l]).includes(w)))) return true;
   return !door.length || door.some((t) => holds(said, plain(t[lang])) || holds(said, plain(t.en)) || holds(said, plain(t.vi)));
 }
 
 const letters = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 /** Words that every street, school or shop has. What is left is the name. */
-const KIND = /^(?:the|on|street|st|road|crossing|with|class|primary|school|alley|number|duong|pho|nga|tu|voi|lop|truong|tieu|hoc|quan|hem|so|nha)$/;
+const KIND = /^(?:the|on|in|front|of|next|to|beside|opposite|truoc|doi|dien|ke|ben|canh|street|st|road|crossing|with|class|primary|school|alley|number|duong|pho|nga|tu|voi|lop|truong|tieu|hoc|quan|hem|so|nha)$/;
+const BESIDE: Record<Lang, RegExp> = {
+  en: /(?:^|[^a-z])((?:in front of|next to|right by|beside|opposite(?: to)?|across (?:the (?:street|road) )?from|behind|near(?: to)?|close to|outside(?: of)?) (?:(?!(?:and|but|he|she|they|we|i|it|there|please|hurry|come|where|my|his|her|him|me|us|you|them) )[a-z0-9'-]+ ?){1,7})/,
+  vi: /(?:^|[^a-z])((?:truoc(?: mat| cua)?|doi dien|ke ben|sat ben|ben canh|canh|gan|sau lung|phia sau|ben hong|sau(?= (?:cho|nha|truong|benh vien|cong vien|chua))) (?:(?!(?:va|ma|nhung|nha(?=\s*$)|nhe|a(?=\s*$)|do|day|ne|roi|em|toi|tui|minh|anh|chi|ba|chu|co (?:nguoi|anh|chi|chu|ba)|nguoi|khi|gio|mau|giup|xe cap cuu|nan nhan) ?)[a-z0-9'-]+ ?){1,7})/,
+};
+/** Who or what lies there says nothing to a driver. */
+const NO_LANDMARK = /^(?:.*? )?(?:the |a |this |that )?(?:man|woman|patient|person|people|boy|girl|child|baby|body|phone|table|chair|bed|sofa|floor|kitchen|bathroom|door|ban|ghe|giuong|dien thoai|be|chau)$/;
+/** One letter for one letter, so that a place in the result is the same place in the sentence. */
+const flat = (s: string) => Array.from(s, (c) => c.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/i, "d").toLowerCase()[0] ?? " ").join("");
+
+/** "It is in front of the motorbike repair shop": what stands beside the caller, in his own words. */
+export function besideOf(text: string, lang: Lang): string | null {
+  const said = text.normalize("NFC");
+  for (const part of said.split(/[,.;!?\n]/)) {
+    const m = BESIDE[lang].exec(`${flat(part)} `);
+    if (!m) continue;
+    const at = m.index + m[0].length - m[1].length;
+    const words = Array.from(part).slice(at, at + m[1].trimEnd().length).join("");
+    if (NO_LANDMARK.test(flat(words))) continue;
+    return words[0].toLowerCase() + words.slice(1);
+  }
+  return null;
+}
+
 /** Where these words stand in the sentence, one after another. */
 const runs = (all: string[], part: string[]) => (part.length ? all.findIndex((_, i) => part.every((w, k) => all[i + k] === w)) : -1);
 
