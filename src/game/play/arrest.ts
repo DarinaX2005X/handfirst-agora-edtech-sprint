@@ -221,7 +221,7 @@ export class Arrest extends Run {
     }
     this.replyOffers(add);
     this.bodyOffers(add, step);
-    this.pushOffers(add);
+    this.pushOffers(add, step);
     this.voiceOffers(add, step);
     this.personOffers(add, step);
     return list;
@@ -266,14 +266,14 @@ export class Arrest extends Run {
     if (this.aed === "here" && (other || this.bared)) return "machine";
     if (this.aed === "analysing" || this.aed === "shock-advised") return "clear";
     if (this.mode !== "push" && !other) return "push";
-    if (this.hands.pushes.length > 20 && !this.errands.has("aed") && this.aed === "none") return "aed";
+    if (this.hands.pushes.length > 20 && this.wantsRunner) return "aed";
     if (this.tired > 0.5 && !this.pusher) return "swap";
     return "keep";
   }
 
   protected guide(): Text | null {
     if (this.phase !== "down" || this.now - this.fallAt < 3 || this.question || this.mode === "busy") return null;
-    if (this.call?.wantsPlace && this.phoneNear) return W.gPlace;
+    if (this.reads) return W.gPlace;
     switch (this.step()) {
       case "look": return W.gLook;
       case "halt": return W.gStop;
@@ -284,7 +284,7 @@ export class Arrest extends Run {
       case "side": return W.gSide;
       case "stay": return W.gStay;
       case "push": return this.aed === "here" ? W.gMachine : W.gPush;
-      case "aed": return W.gAed;
+      case "aed": return this.mode === "push" ? W.gAedNow : W.gAed;
       case "swap": return W.gSwap;
       case "machine": return W.gMachine;
       case "clear": return W.gClear;

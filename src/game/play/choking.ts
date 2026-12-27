@@ -514,7 +514,7 @@ export class Choking extends Run {
     } else {
       if (free) add("go", C.go, () => this.approach(), this.spot(0, 0.34, 0), true);
       this.bodyOffers(add, step);
-      this.pushOffers(add);
+      this.pushOffers(add, step);
     }
     if (b.plug > 0 || !b.awake) {
       this.voiceOffers(add, step);

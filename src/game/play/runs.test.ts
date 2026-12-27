@@ -58,7 +58,7 @@ const knows: Record<"arrest" | "choking" | "accident", Hands> = {
     if (!every(r, 0.8) || answers(r)) return;
     if (r.log.some((e) => e.act === "shake-and-shout")) ask(r, "cook", "ask-call");
     if (r.hands.pushes.length > 20) ask(r, "driver", "ask-aed");
-    const o = offer(r, "clear", "stop-it", "bare", "pads", "everybody", "shock") ?? r.view.options.find((x) => x.next && !["call", "keep"].includes(x.id)) ?? offer(r, "push");
+    const o = offer(r, "correct", "clear", "stop-it", "bare", "pads", "everybody", "shock") ?? r.view.options.find((x) => x.next && !["call", "keep"].includes(x.id)) ?? offer(r, "push");
     if (o && !(r.view.push && !r.view.push.other && o.id === "push")) o.run();
   },
   choking: (r) => {

@@ -18,6 +18,8 @@ export type CallWorld = {
   log(what: "called" | "speaker"): void;
   /** The crew has an address, or a new one. `right`: it leads to this door. */
   dispatched(right: boolean): void;
+  /** The player tells that somebody is running for the defibrillator. */
+  runs(): void;
   changed(): void;
 };
 
@@ -53,6 +55,7 @@ export class Call {
       this.talk.call.onState(() => world.changed()),
       this.talk.call.onEvent((e) => {
         if (e.type === "dispatcher") this.hears(both(e.utterance.text));
+        if (e.type === "act" && e.act === "aed-coming") world.runs();
         if (e.type === "fact" && e.fact === "place") world.dispatched(leadsTo(world.address, world.x, (e.value as { says: string }).says));
       }),
     );
@@ -101,9 +104,14 @@ export class Call {
     if (this.stage === "talk") this.talk.call.change(change);
   }
 
-  /** The player has found out what one cannot know from a distance. */
+  /** Somebody is on the way to the defibrillator, so the dispatcher need not ask for it. */
+  fetches() {
+    if (this.stage !== "ended") this.talk.call.fetching();
+  }
+
+  /** The player has found out what one cannot know from a distance. What he saw before he called counts as soon as somebody answers. */
   sees(what: "awake" | "breathing") {
-    if (this.known.has(what)) return;
+    if (this.stage !== "talk" || this.known.has(what)) return;
     this.known.add(what);
     this.talk.call.look(what);
   }

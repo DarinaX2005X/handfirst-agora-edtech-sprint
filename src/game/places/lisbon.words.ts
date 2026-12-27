@@ -7,11 +7,7 @@ export const LISBON = {
   W: {
     askAed: t("Fetch the defibrillator from the wall", "Lấy máy sốc tim treo trên tường"),
     yesMetro: t("The one beside the pharmacy, I see it!", "Cái cạnh nhà thuốc đó hả, thấy rồi!"),
-    pharmacyNo: t("It hangs outside on our wall! Take it!", "Nó treo ngoài tường đó! Lấy đi!"),
     callerWrong: t("Hello, 112? Rua da Graça, number 69...", "Alô, 112 hả? Đường Rua da Graça, số 69..."),
-    callerRight: t("Rua da Graça, number 96, in front of the grocer. They are coming!", "Rua da Graça, số 96, trước tiệm tạp hóa. Họ tới liền!"),
-    callerLate: t("They cannot find us! What is the number? 96! Ninety-six!", "Họ kiếm không ra! Số mấy? 96! Chín mươi sáu!"),
-    correct: t("No! Number 96!", "Không phải! Số 96!"),
     meGrill: t("The tram is on the other side, and nothing is loose here. I can go to him.", "Xe điện ở phía bên kia, ở đây không có gì hở. Tới được."),
     daughterHistory: t("High blood pressure. He takes pills for it. This morning his chest hurt.", "Ba em cao huyết áp, có uống thuốc. Hồi sáng ba kêu đau ngực."),
   },
