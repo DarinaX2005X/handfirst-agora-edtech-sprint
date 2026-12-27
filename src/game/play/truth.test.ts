@@ -144,7 +144,7 @@ for (const place of [saigon, lisbon])
       expect(r.log.filter((e) => e.act === "hand-over").map((e) => e.verdict), `${asked.join(" | ")}, ${told(r)}`).toEqual(["right", "right"]);
       // The dot on the line of time, the number and the graph name the same moment.
       const e = r.log.find((x) => x.act === "compress")!, [m, s] = figure(r, W.fFirstPush).split(":").map(Number);
-      expect(Math.abs(e.at - (m * 60 + s))).toBeLessThan(1.1);
+      expect(Math.floor(e.at)).toBe(m * 60 + s);
       expect(e.at + r.fallAt).toBeGreaterThan(first - 1);
       expect(Number(figure(r, W.fPushes))).toBe(r.hands.own.length);
       const longest = Math.max(0, ...r.hands.pauses.map((x) => x.seconds));

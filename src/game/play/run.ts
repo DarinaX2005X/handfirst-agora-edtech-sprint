@@ -1052,7 +1052,7 @@ export abstract class Run {
     this.low = 1;
     // Pushing begins with the first push, and not when the hands are laid on the chest.
     const begins = this.hands.own.length ? null : this.log.findLast((e) => e.act === "compress");
-    if (begins) begins.at = this.clock;
+    if (begins) begins.at = at - this.fallAt;
     const { rate } = this.hands.add(at, this.peak, up);
     const good = this.body.push(this.peak, up, gap);
     let note: Text = W.good;
