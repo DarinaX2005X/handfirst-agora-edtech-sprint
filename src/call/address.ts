@@ -72,3 +72,42 @@ export function leadsTo(a: Address, says: string, lang: Lang): boolean {
   const door = [a.number, a.near].filter((t): t is Text => !!t);
   return !door.length || door.some((t) => holds(said, plain(t[lang])) || holds(said, plain(t.en)) || holds(said, plain(t.vi)));
 }
+
+const letters = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/** Words that every street, school or shop has. What is left is the name. */
+const KIND = /^(?:the|on|street|st|road|crossing|with|class|primary|school|alley|number|duong|pho|nga|tu|voi|lop|truong|tieu|hoc|quan|hem|so|nha)$/;
+/** Where these words stand in the sentence, one after another. */
+const runs = (all: string[], part: string[]) => (part.length ? all.findIndex((_, i) => part.every((w, k) => all[i + k] === w)) : -1);
+
+/**
+ * A scene knows the names around it. Whoever types "hu tieu co ba on le van sy" or "hoa binh school, class 4a"
+ * on a keyboard without tone marks means the street and the shop that are there, or one of those beside them.
+ */
+export function heardAmong(text: string, names: { kind: PartKind; says: string }[]): Part[] {
+  // Without the words that every street and every school has: "88 đường Nguyễn Trãi" is "88 nguyen trai".
+  const all = letters(text).filter((w) => !KIND.test(w));
+  const best = (kind: PartKind): (Part & { at: number }) | null => {
+    const found = names
+      .filter((n) => n.kind === kind)
+      .map((n) => {
+        const words = letters(n.says);
+        const digits = words.filter((w) => /^\d/.test(w));
+        // A number may stand anywhere, "25 alley 118" as well as "alley 118, number 25".
+        if (kind === "number") return { ...n, size: digits.every((d) => all.includes(d)) ? digits.length : 0, at: all.indexOf(digits[0]) };
+        // "Quán Hủ Tiếu Cô Ba": what a shop sells belongs to its name.
+        const name = words.filter((w) => !KIND.test(w));
+        const at = runs(all, name);
+        return { ...n, size: at < 0 ? 0 : name.length, at };
+      })
+      .filter((n) => n.size > 0)
+      .sort((a, b) => b.size - a.size);
+    // Two of them in one sentence: then the words do not tell which is meant.
+    return !found.length || (found[1] && found[1].size === found[0].size && found[1].says !== found[0].says) ? null : { kind, says: found[0].says, at: found[0].at };
+  };
+  const street = best("street");
+  const near = best("near");
+  let number = best("number");
+  // "90 Nguyen Trai": a number that is not among the ones around here is still the number that was said.
+  if (street && !number && street.at > 0 && /^\d{1,4}[a-z]?$/.test(all[street.at - 1])) number = { kind: "number", says: all[street.at - 1], at: street.at - 1 };
+  return [street, number ?? near].flatMap((p) => (p ? [{ kind: p.kind, says: p.says }] : []));
+}

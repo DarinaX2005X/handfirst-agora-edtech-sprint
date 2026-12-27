@@ -822,6 +822,7 @@ const ACTS: [ActId, string][] = [
   ["aed-shock", "shock (?:is )?(?:advised|needed|recommended|required)|(?:charging|charged|(?:says|said|tells (?:me|us)|wants) (?:me )?(?:to )?(?:press|push|shock)(?! (?:the pads|pads|hard|down|the chest|on)))|(?:press|push) the (?:shock |orange |red |green |flashing |blinking )*button|(?:button|it) (?:is )?(?:flashing|blinking)|(?:needs?|wants?) (?:to (?:give )?)?(?:a )?shock"],
   ["aed-clear", "analy[sz]ing|stand (?:clear|back)|(?:says|said|machine) ~4 not touch|do not touch the patient"],
   ["ask-drink", "(?:can|should|shall|may|could|must|do|is it (?:ok|okay|good|safe) (?:if|to)) (?:(?:i|we|he|she|they) )?(?:{adv} )*(?:give|drink|eat|have|offer|let) (?:(?:him|her|them|my \\w+|some|a|an|one|any|the|his|her|to|drink|eat|have|take|sip|of|something|anything) )*(?:water|drink|food|eat|pill|pills|medicine|medication|(?:(?:cup|glass|bit|spoon|spoonful|sip|drop) of |hot |cold |sweet |warm )*(?:water|tea|coffee|milk|juice|sugar|brandy|whisky|alcohol|soup|food)|aspirin|ibuprofen|tea|coffee|tablet|tablets|paracetamol|painkillers?|milk|juice|something|anything)|what about (?:water|food|medicine)"],
+  ["aed-coming", "(?:sent|send|asked|told|got) (?:[^ |]+ ){1,3}(?:to )?(?:get|fetch|look for|find|bring|for) (?:{adv} |the |a |an |one of the )*(?:defibrillator|machine)|(?:somebody|someone|he|she|they|a man|a woman|my \\w+|\\w+) (?:is |are |has |went |has gone |{adv} )*(?:running|gone|going|went|looking|on the way) ~5 (?:defibrillator|machine)"],
   ["ask-drive", "(?:can|should|shall|may|could|must|do) (?:i|we) (?:{adv} )*(?:drive|take|bring|rush|carry|get) (?:(?:him|her|them|my \\w+|it) )?(?:{adv} )*(?:to )?(?:(?:the|a) )?(?:hospital|doctor|clinic|emergency room|er)|drive (?:him|her|them) (?:myself|ourselves|there)|(?:faster|quicker) (?:if (?:i|we)|by car|with my car)"],
   ["ask-move", "(?:can|should|shall|may|could|must|do) (?:i|we) (?:{adv} |try to )*(?:keep|make|get) (?:him|her|them|my \\w+) (?:to )?(?:walk|walking|moving|up|standing|on (?:his|her) feet)|(?:can|should|shall|may|could|must|do) (?:i|we) (?:{adv} |try to |try and |help )*(?:him |her |them |my \\w+ )?(?:to )?(?:stand up|get up|walk|sit up|get to (?:his|her|their) feet|onto (?:the |a )?(?:bed|sofa|couch|chair))|(?:can|should|shall|may|could|must|do) (?:i|we) (?:{adv} |try to |try and |help )*(?:move|carry|lift|pick|drag|pull|sit|stand|get|put|bring|lay) (?:him|her|them|my \\w+)(?! (?:to (?:the |a )?(?:hospital|doctor)|on (?:his|her|their|the) (?:side|back)))"],
   ["despair", "(?:not|no longer) (?:{adv} )*want to (?:live|be here|go on)|want(?:s|ed)? to (?:die|end it|be dead|kill (?:myself|himself|herself))|(?:kill|killed|killing|hurt|hurting) (?:myself|himself|herself)|suicid\\w*|end (?:my|it all|his|her) life|took ~4 on purpose"],
@@ -879,6 +880,12 @@ function actsEn(line: Line, asked: FactId | null, acts: Set<ActId>, out: Underst
   if (acts.has("thing-out") && line.has(w("(?:blood|water|bone|smoke|it is|he is|she is) (?:just |has |have |finally |now )*(?:came|come|comes|is)? ?out|time out|passed out|(?:is|are) out"))) acts.delete("thing-out");
   if (acts.has("thing-out") && !line.has(w("throat|sweet|piece|meat|coin|food|bone|grape|apple|toy|candy|it (?:just |has |finally )*(?:came|popped|flew)|spat|coughed|spit"))) acts.delete("thing-out");
   if (acts.has("helper-here") && line.has(w("(?:need|needs|please|can you|somebody|someone|cannot|can not) (?:help|come|help me)(?! (?:is|has))"))) acts.delete("helper-here");
+  if (acts.has("aed-coming")) {
+    // "Should I send somebody for one?" and "is there one?" are no news.
+    if (line.has(w("(?:should|shall|can|do) (?:i|we)")) || acts.has("aed-here") || acts.has("no-aed")) acts.delete("aed-coming");
+    acts.delete("help");
+    acts.delete("helper-here");
+  }
   if (acts.has("helper-here") && acts.has("ask-move")) acts.delete("helper-here");
   if (acts.has("helper-here") && (acts.has("crew-here") || acts.has("doctor-here"))) acts.delete("helper-here");
   if (acts.has("doctor-here") && line.has(w("(?:need|want|get|send|is there|any|call) (?:a |the |me )*(?:doctor|nurse)|(?:no|not a) (?:doctor|nurse|medic)"))) acts.delete("doctor-here");

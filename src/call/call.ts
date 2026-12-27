@@ -1,4 +1,4 @@
-import { leadsTo, type Address } from "./address";
+import { heardAmong, leadsTo, type Address } from "./address";
 import { answersTo, QUESTION_OF, shuffled, type Means, type Random, type Topic } from "./answers";
 import { hangsUp, hear, lost, mind, missing, open, quiet, type Known, type Mind, type Say } from "./dispatcher";
 import { spoken, type Form, type MoodId, type Spoken } from "./lines";
@@ -91,6 +91,8 @@ export type CallEvent =
   | { type: "dispatcher"; utterance: Utterance }
   /** `right`: null where nobody can tell, in a call of the learner's own. */
   | { type: "fact"; fact: FactId; value: unknown; right: boolean | null }
+  /** The caller has told that somebody runs for a defibrillator. */
+  | { type: "act"; act: "aed-coming" }
   | { type: "scene"; id: string; text: string }
   | { type: "ended"; review: Review };
 
@@ -111,6 +113,11 @@ export interface Call {
   look(topic: Topic): void;
   /** Offers the answers anew, because the caller has seen something. Nobody speaks and no turn passes. */
   again(): void;
+  /**
+   * Somebody has been sent for a defibrillator in the scene. The dispatcher does not ask for one any more. If he is
+   * just asking, that is the answer.
+   */
+  fetching(): void;
   /** The crew stands at the address that was told, and nobody is there: the dispatcher asks once more. */
   lost(): void;
   /** The learner ends the call. Before the dispatcher allows it, he is asked once to stay. */
@@ -124,6 +131,7 @@ export function createCall(options: CallOptions): Call {
 }
 
 const isSomewhere = (p: FactValues["place"]) => p.enough || p.lacks !== "all" || /home|house|flat|kitchen|garden|nhà|bếp|\bnha\b/iu.test(p.says);
+const FETCHING = { en: "Somebody runs to look for one", vi: "Có người chạy đi kiếm rồi" };
 const WORSE: ActId[] = ["passed-out", "stopped-breathing", "got-worse"];
 const nothing = (): Understanding => ({ facts: {}, unknown: [], acts: [], who: null, body: { pregnant: null, large: null, wheelchair: null, cough: null }, self: null, panic: 0 });
 
@@ -139,6 +147,8 @@ class OneCall implements Call {
   private placeAt: number | null = null;
   private sureAt: number | null = null;
   private random: Random;
+  /** What the scene itself has told is no news for the scene. */
+  private silent = false;
   private looks: "self" | "told";
   private topic: Topic | null = null;
   /** What the caller has looked at more closely. */
@@ -214,8 +224,9 @@ class OneCall implements Call {
     const u = await understandWith({ text: clean, others, lang: this.lang, asked, self: this.mind.self ? true : this.mind.turn ? false : null });
     // Whoever speaks twice quickly is heard twice; an answer of a slow model that comes too late is dropped.
     if (ticket !== this.ticket || this.state.stage !== "talking") return u;
-    this.take(clean, way, u);
-    return u;
+    const here = this.inScene(clean, u);
+    this.take(clean, way, here);
+    return here;
   }
 
   async choose(id: string): Promise<Understanding> {
@@ -281,6 +292,7 @@ class OneCall implements Call {
     this.set({
       log: [...this.state.log, { by: "learner", at, text, way, understood: Object.keys(u.facts) as FactId[], acts: u.acts }],
     });
+    if (u.acts.includes("aed-coming") && !this.silent) this.emit({ type: "act", act: "aed-coming" });
     this.speak(answer.say, answer.fresh);
     const unsure = u.acts.includes("dont-know") || u.unknown.length > 0 || (looks === "confirm" && u.acts.includes("hold-on"));
     // Somebody was told to stop the cars: whatever the caller answers, he sees now what has come of it.
@@ -295,6 +307,8 @@ class OneCall implements Call {
     return (
       this.untold.find((c) => {
         if (c.tells.some((t) => u.acts.includes(t))) return true;
+        // "It comes through the cloth" is told as blood once more, and not as "worse".
+        if (c.tells.includes("got-worse") && u.facts.bleeding?.value === "heavy" && known.bleeding?.value === "heavy") return true;
         if (c.truth.awake === "no" && u.facts.happened?.value.includes("collapse") && known.happened) return true;
         return (Object.keys(c.truth) as FactId[]).some((f) => {
           const v = u.facts[f]?.value;
@@ -330,12 +344,15 @@ class OneCall implements Call {
   private goOn() {
     if (!this.situation || this.untold.some((c) => c.id === ARRIVAL.id)) return;
     // Whoever does not tell what has happened is given some time. Then the scene goes on without it.
-    if (this.untold.length && ++this.ignored < 6) return;
+    if (this.untold.length && ++this.ignored < 6) {
+      this.turnsSince++;
+      return;
+    }
     const next = this.waiting[0];
     // After a wrong answer the dispatcher may have nothing left to tell. The scene goes on all the same.
     const idle = (this.mind.said["end.wait"] ?? 0) > 0 && this.mind.asking === null ? ++this.idle : 0;
     // Nor does it wait for ever for somebody who has told something else than there is to see.
-    const long = this.mind.placeSure && ++this.turnsSince >= 18;
+    const long = this.mind.placeSure && ++this.turnsSince >= 14;
     if (next && this.mind.placeSure && (this.mind.told >= next.after || idle >= 2 || long)) {
       this.waiting.shift();
       this.turnsSince = 0;
@@ -357,6 +374,35 @@ class OneCall implements Call {
     this.turnsAfterAll = this.turnsSince = 0;
     this.placeAt = null;
     this.speak(lost(this.mind));
+  }
+
+  fetching() {
+    const m = this.mind;
+    if (this.state.stage !== "talking" || m.over) return;
+    if (this.topic !== "aed") {
+      if (m.aed === "unknown") m.aed = "asked";
+      return;
+    }
+    const text = FETCHING[this.lang];
+    this.ticket++;
+    this.silent = true;
+    this.take(text, "chosen", { ...nothing(), acts: ["aed-coming"], said: text, sure: true });
+    this.silent = false;
+  }
+
+  /** What a sentence means in this scene: the names of the streets are known, and the caller is not the one who is ill. */
+  private inScene(text: string, u: Understanding): Understanding {
+    const s = this.situation;
+    if (!s) return u;
+    if (u.self) u = { ...u, self: false };
+    const m = this.mind;
+    const wanted = !m.known.place?.value.enough || m.check === "confirm" || m.lastSaid.includes("place.read");
+    const address = this.address();
+    if (!wanted || !address) return u;
+    const own = (x: Text | string | undefined) => (typeof x === "string" ? x : x?.[this.lang]);
+    const names = (["street", "number", "near"] as const).flatMap((kind) => [address[kind], ...(s.asks?.[kind] ?? []).map((a) => a.means[kind])].flatMap((x) => (own(x) ? [{ kind, says: own(x)! }] : [])));
+    const parts = heardAmong(text, names);
+    return parts.length ? { ...u, parts } : u;
   }
 
   look(topic: Topic) {

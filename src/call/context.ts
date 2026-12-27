@@ -67,8 +67,10 @@ const DOUBT: Both = {
 /** Something about the breathing is not as it was. */
 const CHANGED: Both = {
   en: /\bbreath\w*\b.*\b(?:chang\w+|weird\w*|strange\w*|odd\w*|different\w*|slow\w*|irregular\w*|funny|shallow\w*|worse|nois\w+|bad\w*|loud\w*|rattl\w+|snor\w+|fast\w*)\b|\b(?:chang\w+|weird\w*|strange\w*|odd|different|slower|irregular|funny|shallow\w*|worse)\b.*\bbreath|\b(?:blue|grey|gray|purple|bluish)\b/,
-  vi: /thở.*(?:khác|lạ|kỳ|kì|chậm|yếu|nhanh|gấp|không đều|rồi)|(?:môi|mặt|người|da).*(?:tím|xanh|xám|tái|nhợt)|tím (?:tái|ngắt|rồi|lại)/,
+  vi: /thở.* (?:khác|lạ|kỳ|kì|chậm|yếu|nhanh|gấp|không đều)(?= )|(?:môi|mặt|người|da).*(?:tím|xanh|xám|tái|nhợt)|tím (?:tái|ngắt|rồi|lại)/,
 };
+/** "His breathing is different now" says that something is new, and not that he breathes. */
+const DIFFERENT: Both = { en: /\bbreath\w*(?: (?:has|is|just|sounds?|looks?|seems?|got|now))* (?:chang\w+|different\w*)\b/, vi: /thở(?: (?:đã|đang|nó|nghe|bị|thấy))* khác/ };
 const GAPS: Both = { en: /\bgaps?\b|\bpaus\w+|\bgasp\w*|\bevery (?:few|ten|\d+)|\bstops and\b|\bnow and then\b|\bonly sometimes\b/, vi: /lâu lâu|ngáp|hớp|ngắt quãng|đứt quãng|một hồi mới|cách quãng/ };
 const STOPPED: Both = {
   en: /\b(?:stopped|stops|quit) breathing|\b(?:not|no longer) breathing (?:now|any ?more|at all)|\b(?:now|suddenly)\b.*\b(?:not) breath|\bbreath\w* (?:has |have |just )*(?:stopped|gone)|\bchest\b.*\b(?:not|no longer|stopped) (?:mov|ris|go)/,
@@ -187,6 +189,8 @@ export function inContext(u: Understanding, c: Context): Understanding {
       // It may be deep sleep or the last breaths. One look decides, not the word.
       delete facts.breathing;
       acts.add("breath-changed");
+    } else if (!c.breathing && facts.breathing?.value === "yes" && is(DIFFERENT)) {
+      delete facts.breathing;
     } else if (c.breathing && !c.pushing && is(CHANGED) && !facts.happened) {
       if (is(GAPS)) facts.breathing = { value: "odd", ...fact() };
       else {

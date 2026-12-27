@@ -124,6 +124,8 @@ export type ActId =
   | "pen-given"
   | "ask-second-pen"
   | "ask-cord"
+  /** "Somebody runs to look for a defibrillator." */
+  | "aed-coming"
   /** "I press on his belly to get the water out", "xốc nước". */
   | "ask-drain"
   | "ask-vomit"
@@ -196,6 +198,8 @@ export interface Understanding {
   cutNumber?: boolean;
   /** One half of the address: a button says it, or "number 86" when the street is known. */
   part?: { kind: "street" | "number" | "near"; says: string };
+  /** Both halves, when the scene knows the names that were said. */
+  parts?: { kind: "street" | "number" | "near"; says: string }[];
   /** "No, the street is another one": which half has to be told again. */
   amiss?: "street" | "number" | "all";
   /** It tells what has just changed, in the middle of a question about something else. */

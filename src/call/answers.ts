@@ -138,7 +138,7 @@ const NOW = [
   a("{He} has fallen asleep", "Ngủ mất rồi, kêu không dậy", undefined, ["passed-out"]),
 ];
 const AED = [
-  a("Somebody runs to look for one", "Có người chạy đi kiếm rồi", undefined, ["ok"]),
+  a("Somebody runs to look for one", "Có người chạy đi kiếm rồi", undefined, ["aed-coming"]),
   a("There is none anywhere near", "Gần đây không có cái nào", undefined, ["no-aed"]),
   a("I have not seen one here", "Tôi chưa thấy cái nào ở đây", undefined, ["ok"]),
   a("I am alone, nobody can go", "Có mình tôi, không ai đi được", undefined, ["alone"]),

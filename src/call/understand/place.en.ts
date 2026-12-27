@@ -1,4 +1,5 @@
 import type { FactId, Place } from "../types";
+import { VI_NAMES } from "./names.vi";
 import type { Line, Mark, Tok } from "./text";
 
 export interface PlaceFound {
@@ -35,6 +36,14 @@ const STOP = set(`i you he she it we they me him her us them my your his our the
  ambulance emergency hello hi hey sir madam doctor nurse sorry okay oh god wait number years old year months minutes minute hours hour seconds today yesterday morning night evening ago since always never maybe about around like really
  a an some any many much more most all both each every one two there here what where how why which name called big small old young little new good bad same other another something nothing everything everyone somebody someone nobody
  guy guys bloke cops ran run running gone left stabbed shot fight fighting knife is it's asthma sugar water fire smoke gas electricity wire cable electric shock pills tablets medicine allergic fever sun heat stairs ladder chair table bed floor ground wall roof door horse dog car cars bus truck lorry motorbike bike scooter van train tram phone mobile battery bedroom bathroom kitchen toilet percent address place location situation problem thing things way lot bit kind`);
+
+/** The names of streets and districts of Vietnam, without marks, by their first word, the longest first. One word alone could be anything. */
+const VIETNAMESE_NAMES = new Map<string, string[][]>();
+for (const name of VI_NAMES.replace(/\n/g, "").split("|")) {
+  const words = name.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").split(" ").filter(Boolean);
+  if (words.length < 2 || words.some((w) => /\d/.test(w))) continue;
+  VIETNAMESE_NAMES.set(words[0], [...(VIETNAMESE_NAMES.get(words[0]) ?? []), words].sort((x, y) => y.length - x.length));
+}
 
 type Tag = "num" | "street" | "land" | "unit" | "area" | "cap" | "name" | "generic" | "join" | "stop" | "end";
 
@@ -82,6 +91,13 @@ export function placeEn(line: Line, asked: FactId | null, phone: Mark<string> | 
   for (let i = 0; i < n; i++) {
     const p = tags[i - 1];
     tags.push(used(i) ? "stop" : tag(t[i], p === "cap" || p === "name" || p === "num" || p === "generic"));
+  }
+  // "Le Van Sy street": a name of Vietnam without its marks, in which "van" is no car and "ba" no sheep.
+  for (let i = 0; i < n; i++) {
+    const long = VIETNAMESE_NAMES.get(t[i].t)?.find((name) => name.every((word, k) => t[i + k]?.t === word && !used(i + k)));
+    if (!long) continue;
+    for (let k = 0; k < long.length; k++) tags[i + k] = "cap";
+    i += long.length - 1;
   }
   // "Station Road", "Church Street": the landmark is only the name of the street.
   for (let i = 0; i + 1 < n; i++) if (tags[i] === "land" && tags[i + 1] === "street" && !/^(hotel|hostel|restaurant|cafe|mall)$/.test(t[i].t)) tags[i] = "name";
