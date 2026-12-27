@@ -129,7 +129,7 @@ for (const right of [true, false]) {
     await phone.waitForFunction(() => !document.querySelector("[data-stage]"), null, { timeout: 60000 });
     await phone.waitForTimeout(400);
     const said = (await phone.locator("main").innerText()).replace(/\s+/g, " ");
-    expect(/3 of 9 lessons done/i.test(said), `the other device knows both now (${said.slice(0, 60)})`);
+    expect(/2 of 9 lessons done/i.test(said), `the other device knows both now, and a practice alone is no lesson (${said.slice(0, 60)})`);
     expect(/This device now knows what you have done on the other one/i.test(said), "and says that it has worked");
     expect(!(await phone.evaluate(() => location.hash)), "the address is clean again");
     expect(!asked.some((u) => u.includes("take-")), "no request to the server carried any of it");
