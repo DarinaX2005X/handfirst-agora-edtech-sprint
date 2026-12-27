@@ -134,7 +134,10 @@ const W_ = {
   yesSwap: t("I am here. Say when.", "Tui đây. Em nói là tui vào."),
   doctorAsk: t("Is there a doctor or a nurse here?", "Ở đây có ai là bác sĩ hay điều dưỡng không ạ?"),
   wrongNumber: t("The right number for the ambulance", "Đọc đúng số nhà cho xe cấp cứu"),
-  wrongDoor: t("The ambulance went to the wrong door: {n} seconds", "Xe cấp cứu tới nhầm chỗ, mất thêm {n} giây"),
+  wrongDoor: t("The ambulance first drove to another address: {n} seconds", "Xe cấp cứu chạy tới địa chỉ khác trước: mất {n} giây"),
+  useMachine: t("The defibrillator beside him", "Máy sốc tim ngay bên cạnh"),
+  tookForBreath: t("Took it for breathing", "Tưởng là còn thở"),
+  missedBreath: t("Did not see that he breathes again", "Không thấy là đã thở lại"),
   gPlace: t("Look around: the number stands over the door, the street on a sign.", "Nhìn quanh đi: số nhà ở phía trên cửa, tên đường ở trên bảng."),
   callsAtLast: t("Has anybody called? Nobody? Then I am calling now!", "Có ai gọi cấp cứu chưa? Chưa hả? Vậy để tui gọi!"),
   nobodyCalled: t("Somebody has to be asked to call", "Phải chỉ đích danh một người gọi"),
@@ -373,6 +376,41 @@ export const WHY = {
       "Không ai chặn xe. Đường ướt, một chiếc xe máy suýt lao vào chỗ tai nạn.",
     ),
     sources: ["sja-traffic"],
+  } satisfies Said,
+  unused: {
+    ...t(
+      "It stood beside him, and nobody switched it on. Let somebody else push, open his shirt and put the pads on: the machine says the rest.",
+      "Máy đã ở ngay bên cạnh mà không ai bật. Nhờ người khác ép, mở áo ra, dán miếng dán: máy sẽ hướng dẫn tiếp.",
+    ),
+    sources: ["rcuk-bls", "sja-defibrillator"],
+  } satisfies Said,
+  gasp: {
+    ...t(
+      "He gasped once, and then his chest lay still. A gasp now and then is not breathing: push.",
+      "Người bệnh hớp một hơi rồi ngực im luôn. Lâu lâu hớp một hơi không phải là thở: ép tim liền.",
+    ),
+    sources: ["rcuk-bls"],
+  } satisfies Said,
+  still: {
+    ...t(
+      "His chest did not move. Whoever does not answer and does not breathe normally needs hands on his chest.",
+      "Ngực không nhúc nhích. Ai không trả lời và thở không bình thường là cần được ép tim.",
+    ),
+    sources: ["rcuk-bls"],
+  } satisfies Said,
+  breathesAgain: {
+    ...t(
+      "His chest rose and fell evenly. Whoever breathes and does not answer is turned on the side and watched.",
+      "Ngực lên xuống đều. Ai còn thở mà không trả lời thì đặt nằm nghiêng và theo dõi.",
+    ),
+    sources: ["sja-recovery"],
+  } satisfies Said,
+  ownAddress: {
+    ...t(
+      "The address you gave was not this one, and the ambulance went there first. Read the sign aloud, and listen when the operator reads it back.",
+      "Địa chỉ bạn đọc không phải chỗ này, nên xe cấp cứu tới đó trước. Đọc to bảng tên đường và số nhà, và nghe kỹ khi tổng đài đọc lại.",
+    ),
+    sources: ["nhs-call", "rcuk-bls"],
   } satisfies Said,
   calledAtOnce: {
     ...t(

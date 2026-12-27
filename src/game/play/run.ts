@@ -35,12 +35,16 @@ const AT_ONCE = { "cardiac-arrest": "calledAtOnce", choking: "calledWithBlows", 
 const SKILL = { "cardiac-arrest": "compressions", choking: "back-blows", bleeding: "wound-pressure" } as const;
 
 /** "We began to push after 40 seconds. The machine has shocked once." */
-function pushedAfter(s: number, n: number): Text {
+function pushedAfter(s: number, n: number, machine: "none" | "unused" | "used" = "none"): Text {
   const [en, vi] = s < 60 ? [`${s} seconds`, `${s} giây`] : [`${Math.round(s / 60)} minute${s < 90 ? "" : "s"}`, `${Math.round(s / 60)} phút`];
-  return {
-    en: `We began to push after ${en}. ${n ? `The machine has shocked ${n === 1 ? "once" : `${n} times`}.` : "We had no defibrillator."}`,
-    vi: `Tụi em bắt đầu ép tim sau ${vi}. ${n ? `Máy đã sốc ${n} lần.` : "Không có máy sốc tim."}`,
-  };
+  const it = n
+    ? { en: `The machine has shocked ${n === 1 ? "once" : `${n} times`}.`, vi: `Máy đã sốc ${n} lần.` }
+    : machine === "unused"
+      ? { en: "The defibrillator is here, but nobody has switched it on.", vi: "Có máy sốc tim ở đây mà chưa ai bật." }
+      : machine === "used"
+        ? { en: "The machine has given no shock.", vi: "Máy chưa sốc lần nào." }
+        : { en: "We had no defibrillator.", vi: "Không có máy sốc tim." };
+  return { en: `We began to push after ${en}. ${it.en}`, vi: `Tụi em bắt đầu ép tim sau ${vi}. ${it.vi}` };
 }
 
 /** In another order each time, so that nobody learns where the right one stands. */
@@ -149,6 +153,8 @@ export abstract class Run {
   protected crewAt: number | null = null;
   protected crewStage = 0;
   protected wantsClear = false;
+  /** When it stood beside him. */
+  private crewCame = 0;
   protected ambulance: Theatre["visitors"][number] | null = null;
   protected aed: NonNullable<Facts["aed"]> = "none";
   protected aedBack: number | null = null;
@@ -477,6 +483,9 @@ export abstract class Run {
     return {};
   }
 
+  /** The screen asks for what is being done right now. Then the look back does not call it no help. */
+  private wished = false;
+
   protected act(act: ActId, by?: string, who?: string) {
     if (!by) this.acted = this.now;
     const j = judge(this.emergency, this.state(), act, {
@@ -492,7 +501,8 @@ export abstract class Run {
     });
     // Whoever calls at once does right. The look back only tells what goes together with it.
     const early = j?.verdict === "too-early" && (act === "call-ambulance" || act === "send-someone-to-call");
-    this.log.push({ act, at: this.clock, verdict: early ? "right" : (j?.verdict ?? "useless"), why: early ? WHY[AT_ONCE[this.emergency]] : (j?.why ?? null), skill: j?.skill ?? "compressions", by, who, ...(by && act === "shock" && { label: W.crewShock }) });
+    const asked = this.wished && (j?.verdict === "useless" || j?.verdict === "too-early");
+    this.log.push({ act, at: this.clock, verdict: early || asked ? "right" : (j?.verdict ?? "useless"), why: early ? WHY[AT_ONCE[this.emergency]] : (j?.why ?? null), skill: j?.skill ?? "compressions", by, who, ...(by && act === "shock" && { label: W.crewShock }) });
   }
   /** Something that was left undone and has had its price. */
   protected missed(act: ActId, why: Said, label?: Text) {
@@ -897,7 +907,7 @@ export abstract class Run {
 
   protected check() {
     this.act("check-breathing");
-    const s = this.stage;
+    const s = this.stage, look = this.log[this.log.length - 1];
     this.mode = "busy";
     this.tilted = true;
     s.me.play(hold("bowing", 0.3), 0.6);
@@ -911,7 +921,12 @@ export abstract class Run {
       // The operator hears it as well: nobody has to say it twice.
       if (this.phoneNear) this.call?.tells(seen);
       // A gasp taken for nothing leads to the same help. Taken for breathing it costs a life.
-      if ((seen === "breathes") !== (this.body.heart === "beats")) this.mistook++;
+      const lives = this.body.heart === "beats";
+      if ((seen === "breathes") !== lives) {
+        this.mistook++;
+        // The look was right, and what was seen in it was not.
+        Object.assign(look, { verdict: "useless", label: lives ? W.missedBreath : W.tookForBreath, why: lives ? WHY.breathesAgain : this.body.breath === "gasping" ? WHY.gasp : WHY.still });
+      }
       this.doing = null;
       s.eyes.face(this.frame.yaw - this.toFace, -0.96, 0.8);
       s.me.play(hold("kneeling", 0.25), 0.6);
@@ -1287,7 +1302,7 @@ export abstract class Run {
   private tellCost(seconds: number) {
     const n = Math.round(seconds);
     if (n < 5) return;
-    this.log.push({ act: "call-ambulance", at: this.clock, verdict: "missed", why: WHY.address, skill: "compressions", label: fill(W.wrongDoor, { n: String(n) }) });
+    this.log.push({ act: "call-ambulance", at: this.clock, verdict: "missed", why: WHY.ownAddress, skill: "compressions", label: fill(W.wrongDoor, { n: String(n) }) });
   }
 
   protected dispatch() {
@@ -1607,6 +1622,7 @@ export abstract class Run {
     if (a.x - goal > 0.08) return;
     this.crewStage = 2;
     this.phase = "crew";
+    this.crewCame = this.clock;
     this.call?.end();
     const beside = this.pusher?.on ? 0.62 : 0;
     for (const [m, x, z] of [[one, -0.8, 0.98], [two, beside + 0.05, 0.98]] as const) {
@@ -1746,7 +1762,8 @@ export abstract class Run {
     const pushes = this.hands.ours, n = this.ownShocks;
     if (!pushes.length) return { right: W.toldWatched, wrong: [pushedAfter(20, 0), pushedAfter(60, 1)] };
     const s = Math.max(10, Math.round((pushes[0].at - this.fallAt) / 10) * 10);
-    return { right: pushedAfter(s, n), wrong: [pushedAfter(s < 70 ? s + 120 : 20, n), pushedAfter(s, n ? 0 : 1)] };
+    const machine = this.machineAt === undefined ? "none" : this.log.some((e) => e.act === "place-pads" && !e.by) ? "used" : "unused";
+    return { right: pushedAfter(s, n, machine), wrong: [pushedAfter(s < 70 ? s + 120 : 20, n, machine), pushedAfter(s, n ? 0 : 1)] };
   }
 
   protected outcome() {
@@ -1772,6 +1789,9 @@ export abstract class Run {
     const rates = this.hands.own.map((p) => p.rate).filter((r) => r !== null).sort((a, b) => a - b);
     const log: Log = { acts: this.acts, longestPause: pushes.length ? longest : undefined, rate: rates.length ? rates[rates.length >> 1] : undefined, aedHereAt: this.machineAt, ...more };
     const m = MATTERS[this.emergency].find((x) => x.met(log) === false && this.counts(x.id));
+    // It stood beside him, and nobody has switched it on: only no hands on the chest and no call weigh more.
+    const lay = this.machineAt !== undefined && this.crewCame - this.machineAt > 20 && !this.log.some((e) => e.act === "place-pads" && !e.by);
+    if (lay && m?.id !== "push-soon" && m?.id !== "call-soon") return { what: W.useMachine, missed: WHY.unused, skill: "defibrillator-round" };
     // Late is something else than never.
     const none = m && NEVER[m.id];
     const never = none && !log.acts.some((a) => none.acts.includes(a.act)) ? none.why : null;
@@ -1868,7 +1888,11 @@ export abstract class Run {
     const easy = this.level === "easy";
     // As long as the address is missing, looking for it comes first, and nothing else calls for attention.
     const shows = easy && !this.reads;
-    const add = (id: string, label: Text, run: () => void, at?: Option["at"], next = false, person?: string) => list.push({ id, label, at, run, next: shows && next, person });
+    const add = (id: string, label: Text, run: () => void, at?: Option["at"], next = false, person?: string) => list.push({ id, label, at, next: shows && next, person, run: () => {
+      this.wished = shows && next;
+      run();
+      this.wished = false;
+    } });
     return { list, add };
   }
 

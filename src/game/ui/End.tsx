@@ -45,7 +45,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   const gaps = useMemo(() => {
     if (run.emergency !== "cardiac-arrest") return [];
     const { ours, pauses } = run.hands, first = ours[0]?.at;
-    const all = [...(first === undefined ? [] : [{ from: run.fallAt, to: first, seconds: first - run.fallAt }]), ...pauses];
+    const all = [...(first === undefined ? [] : [{ from: run.fallAt, to: first, seconds: Math.floor(first - run.fallAt) }]), ...pauses];
     // What is too narrow for its number is seen without one.
     return all.filter((g) => g.seconds > 5 && (g.to - g.from) / long > 0.055).map((g) => ({ ...g, from: g.from - run.fallAt, to: g.to - run.fallAt }));
   }, [run, long]);

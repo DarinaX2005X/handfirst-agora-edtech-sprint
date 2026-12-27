@@ -65,7 +65,7 @@ for (const place of [saigon, lisbon])
       expect(r.call!.line!.en, "is read back").toMatch(know[name]);
       expect(r.call!.asks).toBe("confirm");
       await press(r, /^Yes/);
-      expect(r.log.some((e) => e.verdict === "missed" && /wrong door/.test(e.label?.en ?? ""))).toBe(false);
+      expect(r.log.some((e) => e.verdict === "missed" && /another address/.test(e.label?.en ?? ""))).toBe(false);
       r.end();
     }, 120000);
 
@@ -114,9 +114,11 @@ for (const place of [saigon, lisbon])
       await press(r, /^Yes/);
       r.call!.setSpeaker();
       await pass(r, 260);
-      const cost = r.log.find((e) => /wrong door/.test(e.label?.en ?? ""));
+      const cost = r.log.find((e) => /another address/.test(e.label?.en ?? ""));
       expect(cost, r.log.map((e) => e.act).join(", ")).toBeTruthy();
       expect(Number(/\d+/.exec(cost!.label!.en)![0])).toBeGreaterThan(30);
+      // It was his own call, so nobody tells him to listen to somebody else's.
+      expect(cost!.why!.en).toMatch(/^The address you gave/);
       r.end();
     }, 120000);
   });

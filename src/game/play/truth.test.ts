@@ -68,6 +68,42 @@ for (const place of [saigon, lisbon])
       expect(new Set(names).size, told(r)).toBe(names.length);
     }, 60000);
 
+    it("a gasp taken for breathing is told, and what the red button asked for is never no help", () => {
+      const r = easy();
+      for (const id of ["look", "go", "breath"]) take(r, id);
+      pass(r, 12, () => undefined, () => !!r.view.question);
+      r.view.question!.answers.find((a) => /rises and falls evenly/.test(a.label.en))!.run();
+      pass(r, 1);
+      const look = r.log.find((e) => e.act === "check-breathing")!;
+      expect(look.verdict).toBe("useless");
+      expect(look.label!.en).toBe(W.tookForBreath.en);
+      // He has listened before he shook him, and the screen asks for the shaking all the same.
+      expect(offer(r, "shake")!.next).toBe(true);
+      take(r, "shake");
+      expect(r.log.find((e) => e.act === "shake-and-shout")!.verdict).toBe("right");
+      r.end();
+    }, 60000);
+
+    it("a machine that stood there unused is what would have helped most", () => {
+      const r = easy();
+      for (const id of ["look", "go", "shake"]) take(r, id);
+      pass(r, 4);
+      r.select("cook");
+      take(r, "ask-call");
+      for (const id of ["correct", "breath", "push"]) take(r, id);
+      pass(r, 14, push);
+      take(r, "send-aed");
+      const asked = crew(r, (a) => /did not breathe normally|nobody has switched it on/.test(a), (x) => {
+        push(x);
+        offer(x, "clear")?.run();
+      });
+      // It was there, so nobody says that there was none.
+      expect(asked.at(-1)!.join(" ")).toMatch(/The defibrillator is here, but nobody has switched it on/);
+      expect(asked.at(-1)!.join(" ")).not.toMatch(/had no defibrillator/);
+      expect(r.machineAt).toBeDefined();
+      expect(r.account().most!.what.en, told(r)).toBe(W.useMachine.en);
+    }, 60000);
+
     it("calling at once is right", () => {
       for (const begin of [easy, () => new Choking(stage, "medium"), () => new Accident(stage, "hard")]) {
         const r = begin();
