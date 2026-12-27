@@ -17,6 +17,7 @@ import { ends } from "../people/poses";
 import { Ways } from "../people/ways";
 import { Wardrobe, type Worn } from "../people/worn";
 import { SECOND, type Place } from "../places/place";
+import { SIGNS } from "../places/signs";
 import type { Part } from "../places/saigon.cast";
 import { defibrillator, OWN } from "../places/things";
 import { Traffic, Tram } from "../places/traffic";
@@ -195,6 +196,7 @@ export class Theatre {
   /** Everybody back to where the evening began. */
   reset() {
     this.ways.lay([]);
+    this.addresses = false;
     for (const p of this.cast) this.actors.get(p.id)!.figure = this.figures.get(p.figure)!;
     for (const p of this.cast) this.actors.get(p.id)!.reset(p.at, p.rest?.(), p.cheer ?? 0.2, !p.waits);
     this.me.reset({ x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, hold("stand", 0.2), 0, true);
@@ -386,6 +388,13 @@ export class Theatre {
   set secondPlate(on: boolean) {
     const plate = this.scene.getObjectByName(SECOND);
     if (plate) plate.visible = on;
+  }
+
+  /** Whether the boards and doors tell the address. On the entrance they do not: finding it is the task. */
+  set addresses(on: boolean) {
+    this.scene.traverse((o) => {
+      if (o.name === SIGNS && o instanceof THREE.Mesh) o.geometry.setDrawRange(0, on ? o.userData.all : o.userData.plain);
+    });
   }
 
   /** What is left out on a slow machine: 0 nothing, 1 mirrors and blur, 2 also fine bodies and those far away. */

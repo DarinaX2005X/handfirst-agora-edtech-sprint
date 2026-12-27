@@ -445,8 +445,9 @@ export const POSES = {
   held: (t: number) =>
     upright({
       hips: [0, 0.91 + t * 0.02, 0.03 - t * 0.03], turn: [0, 0.2 + t * 0.1, 0], spine: [0, 0.12 + t * 0.1, 0], chest: [0, 0.06 + t * 0.05, 0], neck: [0, -0.02 - t * 0.14, 0], head: [0, 0.02 - t * 0.14, 0], shoulders: [0.22, 0.22],
-      handL: hand([0.32, 1.12 + t * 0.06, 0.34], [0.3, 0.25, 0.8], [0.1, -1, 0.1], [1, -0.4, -0.3], EASY, 0.9),
-      handR: hand([-0.32, 1.12 + t * 0.06, 0.34], [-0.3, 0.25, 0.8], [-0.1, -1, 0.1], [-1, -0.4, -0.3], EASY, 0.9),
+      // His own hands hold on to the arms around his belly.
+      handL: hand([0.12, 1.1 + t * 0.05, 0.3], [-0.6, -0.5, 0.2], [-0.2, -0.3, -1], [1, -0.5, -0.2], [0.3, 0.4, 0.42, 0.44, 0.48], 0.4),
+      handR: hand([-0.12, 1.08 + t * 0.05, 0.3], [0.6, -0.5, 0.2], [0.2, -0.3, -1], [-1, -0.5, -0.2], [0.3, 0.4, 0.42, 0.44, 0.48], 0.4),
       footL: foot(0.13, 0.05), footR: foot(-0.13, 0),
     }),
   /** Beside and a little behind somebody who is bent forward: one hand holds the chest, the other one is raised (0) or lands (1). */

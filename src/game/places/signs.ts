@@ -3,6 +3,9 @@ import type { Air } from "../engine/air";
 import { LAYER } from "../engine/layers";
 import { signPaint } from "../engine/world";
 
+/** The boards of a place, found again by this name. */
+export const SIGNS = "signs";
+
 type Draw = (pen: CanvasRenderingContext2D, w: number, h: number) => void;
 type Area = { u0: number; v0: number; u1: number; v1: number };
 
@@ -18,6 +21,8 @@ export class Signs {
   private readonly uv: number[] = [];
   private readonly glow: number[] = [];
   private readonly idx: number[] = [];
+  /** What tells the address. It is drawn only while somebody plays. */
+  private readonly told: number[] = [];
 
   /** `side`: how many points the sheet is wide and high. */
   constructor(private readonly side = 2048) {
@@ -72,6 +77,12 @@ export class Signs {
     });
   }
 
+  /** The board of a shop, and the same one with its address on it in front, for whoever has to read it. */
+  shop(text: string, back: string, ink: string, look: Parameters<Signs["words"]>[3], address: Parameters<Signs["words"]>[3], x: number, y: number, z: number, w: number, h: number, glow = 0) {
+    this.hang(this.words(text, back, ink, look), x, y, z, w, h, 0, glow);
+    this.hang(this.words(text, back, ink, { ...look, ...address }), x, y, z + 0.006, w, h, 0, glow, false, true);
+  }
+
   /** Words written downwards, as on the boards that stand out from a wall. */
   down(text: string, back: string, ink: string, { w = 112, h = 512 } = {}) {
     return this.draw(w, h, (p) => {
@@ -88,7 +99,7 @@ export class Signs {
   }
 
   /** Hangs a board with its middle at a point, looking to `yaw`. */
-  hang(a: Area, x: number, y: number, z: number, w: number, h: number, yaw = 0, glow = 0, both = false) {
+  hang(a: Area, x: number, y: number, z: number, w: number, h: number, yaw = 0, glow = 0, both = false, tells = false) {
     const side = (turn: number) => {
       const c = Math.cos(turn), s = Math.sin(turn);
       const i = this.pos.length / 3;
@@ -98,7 +109,7 @@ export class Signs {
         this.uv.push(u, v);
         this.glow.push(glow);
       }
-      this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+      (tells ? this.told : this.idx).push(i, i + 1, i + 2, i, i + 2, i + 3);
     };
     side(yaw);
     if (both) side(yaw + Math.PI);
@@ -113,10 +124,12 @@ export class Signs {
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute("glow", new THREE.Float32BufferAttribute(this.glow, 1));
-    g.setIndex(this.idx);
+    g.setIndex([...this.idx, ...this.told]);
     const mesh = new THREE.Mesh(g, signPaint(air, map));
     mesh.layers.enable(LAYER.mirror);
     mesh.frustumCulled = false;
+    mesh.name = SIGNS;
+    mesh.userData = { plain: this.idx.length, all: this.idx.length + this.told.length };
     to.add(mesh);
     return map;
   }

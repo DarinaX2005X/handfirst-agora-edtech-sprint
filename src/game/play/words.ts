@@ -1,3 +1,4 @@
+import type { ActId } from "@/lessons/rules";
 import type { Said, Text } from "@/lessons/types";
 
 const t = (en: string, vi: string): Text => ({ en, vi });
@@ -46,7 +47,7 @@ const W_ = {
   meSafe: t("No traffic here, nothing hot, nothing loose. I can go to him.", "Không có xe, không có gì nóng hay hở điện. Tới được."),
   sinceFall: t("since he collapsed", "từ lúc chú ấy ngã"),
   fFirstPush: t("until the first push", "tới lần ép đầu tiên"),
-  fPushes: t("pushes", "lần ép"),
+  fPushes: t("pushes of your own", "lần bạn tự ép"),
   fSpeed: t("at the right speed", "đúng tốc độ"),
   fPause: t("longest pause", "lần ngưng lâu nhất"),
   bandBlood: t("Blood that moved through his body, as the game calculates it. When it stands still, the street loses its colour.", "Lượng máu chảy trong người chú ấy, theo tính toán của trò chơi. Máu ngưng chảy thì con phố mất màu."),
@@ -92,6 +93,10 @@ const W_ = {
   tired: t("Your arms get weak. Let somebody take over.", "Tay bạn yếu dần rồi. Để người khác vào thay."),
 
   /* the guide on the easy level */
+  gPeople: t("Click on the people around you to give them a task.", "Bấm vào người xung quanh để nhờ họ giúp một việc."),
+  gPeopleTouch: t("Tap the people around you to give them a task.", "Chạm vào người xung quanh để nhờ họ giúp một việc."),
+  giveTask: t("Give a task", "Nhờ giúp một việc"),
+  offersHelp: t("Can I help? Tell me what to do!", "Tui giúp được gì không? Cần gì cứ nói!"),
   gWait: t("Somebody near you will need help. Click on the lit stones to walk on, drag to look around.", "Sắp có người gần bạn cần giúp. Bấm vào mấy viên gạch đang sáng để đi tiếp, kéo để nhìn quanh."),
   gWaitTouch: t("Somebody near you will need help. Tap the lit stones to walk on, drag to look around.", "Sắp có người gần bạn cần giúp. Chạm vào mấy viên gạch đang sáng để đi tiếp, kéo để nhìn quanh."),
   gRhythmTouch: t("Tap anywhere with the beat, almost twice a second.", "Chạm vào màn hình theo nhịp, gần hai lần mỗi giây."),
@@ -148,7 +153,7 @@ const W_ = {
   crewDone: t("Good. What has been done?", "Được rồi. Đã làm gì cho người bệnh?"),
   crewPrecise: t("That does not fit. Once more, please.", "Nghe không khớp. Bạn nói lại giùm."),
   qFirst: t("What do you tell the crew?", "Bạn nói gì với nhân viên cấp cứu?"),
-  qDone: t("And what has been done?", "Đã làm được những gì?"),
+  qDone: t("What did you do before we came?", "Trước khi tụi tôi tới, bạn đã làm gì?"),
   toldFirst: t("Told the crew what happened, and when", "Kể cho cấp cứu chuyện gì xảy ra, lúc nào"),
   toldDone: t("Told the crew what was done", "Kể cho cấp cứu đã làm những gì"),
   toldVague: t("Told the crew something that was not so", "Kể cho cấp cứu một điều không đúng"),
@@ -159,8 +164,10 @@ const W_ = {
   numberIs: t("No! Number {n}!", "Không phải! Số {n}!"),
   numberRight: t("Yes, that is right", "Đúng rồi đó"),
   numberTold: t("Number {n}!", "Số {n}!"),
+  crewShock: t("The crew gave a shock", "Nhân viên cấp cứu sốc điện"),
+  crewListens: t("The crew listens", "Nhân viên cấp cứu đang nghe"),
   toldNothing: t("The crew asked and got no answer", "Cấp cứu hỏi mà không ai trả lời"),
-  toldWatched: t("We have called you and watched his breathing.", "Tụi em đã gọi cấp cứu và theo dõi hơi thở."),
+  toldWatched: t("We have called you and stayed with him.", "Tụi em đã gọi cấp cứu và ở cạnh chú ấy."),
   crewClear: t("Stand clear, shocking!", "Tránh ra, sốc điện!"),
   crewBeat: t("We have a pulse. He is breathing.", "Có mạch rồi. Chú ấy thở lại."),
   crewOn: t("The heart does not beat yet. We go on and take him with us.", "Tim chưa đập lại. Tụi tôi làm tiếp và đưa đi."),
@@ -229,6 +236,7 @@ const C_ = {
 /** An accident in the rain, with two people on the ground. */
 const A_ = {
   goRider: t("Go to the quiet man", "Tới chỗ anh nằm im"),
+  kneelHer: t("Kneel down beside her", "Quỳ xuống cạnh cô"),
   goSeller: t("Go to the fruit seller", "Tới chỗ cô bán trái cây"),
   press: t("Press on the wound", "Đè vết thương"),
   askSeller: t("Ask her where it hurts", "Hỏi cô đau ở đâu"),
@@ -298,6 +306,7 @@ const A_ = {
   lookedHer: t("Looked after the one who had fallen silent", "Lo cho người vừa im bặt"),
   shakeSaid: t("Asked the woman who had fallen silent", "Hỏi cô vừa im bặt"),
   breathSaid: t("Checked her breathing", "Coi hơi thở của cô"),
+  sideMissed: t("Turn her on her side", "Lật cô nằm nghiêng"),
   silentMissed: t("Look again at whoever falls silent", "Ai đột nhiên im bặt thì coi lại liền"),
   coveredHim: t("Covered him", "Đắp ấm cho anh ấy"),
   since: t("since the accident", "từ lúc tai nạn"),
@@ -308,7 +317,7 @@ const A_ = {
   bandLeft: t("Blood he has left, as the game calculates it. The less there is, the greyer the street.", "Lượng máu còn lại, theo tính toán của trò chơi. Càng ít thì con phố càng xám."),
   crash: t("The motorbike skids", "Xe máy trượt ngã"),
   held: t("The bleeding has stopped", "Máu đã cầm"),
-  heldLine: t("He is awake when they lift him into the ambulance. The fruit seller has a broken ankle, and she can tell everybody about it.", "Lúc lên xe cấp cứu anh ấy còn tỉnh. Cô bán trái cây bị gãy mắt cá, và cô kể được cho mọi người nghe."),
+  heldLine: t("He is awake when they lift him into the ambulance. The fruit seller has twisted her ankle, and she can tell everybody about it.", "Lúc lên xe cấp cứu anh ấy còn tỉnh. Cô bán trái cây bị trẹo mắt cá, và cô kể được cho mọi người nghe."),
   weak: t("He is alive, and very weak", "Anh ấy còn sống, nhưng rất yếu"),
   weakLine: t("He lost much of his blood. The crew gives him fluid and drives at once.", "Anh ấy mất nhiều máu. Nhân viên cấp cứu truyền dịch và chạy ngay."),
   loudFirst: t("Went to the one who screams", "Tới chỗ người la to trước"),
@@ -364,6 +373,41 @@ export const WHY = {
       "Không ai chặn xe. Đường ướt, một chiếc xe máy suýt lao vào chỗ tai nạn.",
     ),
     sources: ["sja-traffic"],
+  } satisfies Said,
+  calledAtOnce: {
+    ...t(
+      "The call went out at once. With the phone on speaker you can shake him and look at his chest while you talk.",
+      "Gọi cấp cứu liền. Bật loa ngoài thì vừa nói vừa lay, vừa nhìn ngực chú ấy được.",
+    ),
+    sources: ["rcuk-bls"],
+  } satisfies Said,
+  calledWithBlows: {
+    ...t(
+      "The call went out at once. With the phone on speaker both hands are free for the blows.",
+      "Gọi cấp cứu liền. Bật loa ngoài thì hai tay vẫn rảnh để vỗ lưng.",
+    ),
+    sources: ["rcuk-first-aid", "msd-choking"],
+  } satisfies Said,
+  calledWithPressure: {
+    ...t(
+      "The call went out at once. With the phone on speaker both hands can press on the wound.",
+      "Gọi cấp cứu liền. Bật loa ngoài thì hai tay vẫn đè vết thương được.",
+    ),
+    sources: ["sja-bleeding", "brc-bleeding"],
+  } satisfies Said,
+  herAsked: {
+    ...t(
+      "Whoever falls silent is asked once more. She did not answer, so her breathing comes next.",
+      "Ai im bặt thì phải hỏi lại. Cô không trả lời, nên kế tiếp là coi hơi thở.",
+    ),
+    sources: ["sja-traffic", "sja-recovery"],
+  } satisfies Said,
+  herBreath: {
+    ...t(
+      "She breathes and does not answer. On her side her airway stays open.",
+      "Cô còn thở mà không trả lời. Nằm nghiêng thì đường thở được thông.",
+    ),
+    sources: ["sja-recovery"],
   } satisfies Said,
   silent: {
     ...t(
@@ -429,4 +473,48 @@ export function speakAs(t: Tongue) {
 export const fill = (x: Text, values: Record<string, string>): Text => {
   const put = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
   return { en: put(x.en), vi: put(x.vi) };
+};
+
+/** The answer to "What would have helped most", where the list of the rules says it as a rule. */
+export const HELPS: Record<string, Text> = {
+  "push-soon": t("Pushing sooner", "Ép tim sớm hơn"),
+  "call-soon": t("Calling sooner", "Gọi cấp cứu sớm hơn"),
+  "short-pauses": t("Shorter pauses", "Ngưng ngắn hơn"),
+  "shock-soon": t("A defibrillator sooner", "Có máy sốc tim sớm hơn"),
+  swap: t("Somebody who takes over", "Có người vào thay"),
+  "blows-soon": t("Blows on the back sooner", "Vỗ lưng sớm hơn"),
+  "press-soon": t("Pressure on the wound sooner", "Đè vết thương sớm hơn"),
+  "never-let-go": t("Hands that stay on the wound", "Tay đè yên, không buông"),
+};
+
+/** What was never done is no matter of being late. */
+export const NEVER: Record<string, { acts: ActId[]; why: Said }> = {
+  "push-soon": {
+    acts: ["compress", "resume-compressions"],
+    why: {
+      ...t("Nobody pushed on his chest before the crew came. As soon as somebody does not answer and does not breathe normally, push.", "Trước khi cấp cứu tới, không ai ép tim. Hễ ai không trả lời và thở không bình thường là ép tim liền."),
+      sources: ["rcuk-bls", "msd-cpr"],
+    },
+  },
+  "call-soon": {
+    acts: ["call-ambulance", "send-someone-to-call"],
+    why: {
+      ...t("You did not call, and you asked nobody to call. Say it to one person, or call yourself with the phone on speaker.", "Bạn không gọi, cũng không nhờ ai gọi. Nhờ thẳng một người, hoặc tự gọi và bật loa ngoài."),
+      sources: ["skds-street", "rcuk-bls"],
+    },
+  },
+  "blows-soon": {
+    acts: ["back-blows"],
+    why: {
+      ...t("Nobody hit him on the back. When somebody can neither speak nor cough, hit between the shoulder blades at once.", "Không ai vỗ lưng cho người bệnh. Ai không nói, không ho được là phải vỗ giữa hai bả vai liền."),
+      sources: ["rcuk-first-aid"],
+    },
+  },
+  "press-soon": {
+    acts: ["press-wound", "pack-wound"],
+    why: {
+      ...t("Nobody pressed on the wound before the crew came. Bare hands are enough for the first seconds.", "Trước khi cấp cứu tới, không ai đè vết thương. Mấy giây đầu dùng tay không cũng được."),
+      sources: ["skds-bleeding", "acs-bleeding"],
+    },
+  },
 };

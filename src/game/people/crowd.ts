@@ -378,7 +378,7 @@ export class Crowd {
       vertex: shadow ? shadowVertex : vertex,
       fragment: shadow ? "void main() {}" : fragment,
       uniforms: shadow ? own : { ...this.air.uniforms, ...own },
-      side: shadow ? THREE.DoubleSide : THREE.FrontSide,
+      side: shadow || figure.name === "me" ? THREE.DoubleSide : THREE.FrontSide,
       colorWrite: !shadow,
     });
     const mesh = new THREE.Mesh(geometry, material);

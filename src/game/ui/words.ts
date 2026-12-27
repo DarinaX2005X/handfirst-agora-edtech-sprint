@@ -36,6 +36,8 @@ export const UI = {
   dialButton: t("Call", "Gọi"),
   wipe: t("Delete", "Xóa"),
   putAway: t("Put it down", "Để máy xuống"),
+  answer: t("Answer", "Trả lời"),
+  fold: t("Make it small", "Thu nhỏ lại"),
   speakerOn: t("Turn on the speaker", "Bật loa ngoài"),
   speakerIsOn: t("On speaker", "Đang bật loa"),
   listening: t("The operator waits", "Tổng đài đang chờ"),

@@ -30,7 +30,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
   const part = (at: number) => ((run.fallAt + at - back.from) / long) * 100;
 
   // Blood that moved, moment by moment. Every push of the hands is a step in it.
-  const { area, gaps } = useMemo(() => {
+  const area = useMemo(() => {
     const f = run.stage.film;
     const n = 420;
     let d = "M0 100";
@@ -38,18 +38,17 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
       const a = Math.floor((i / n) * (f.length - 1));
       d += `L${((i / n) * 1000).toFixed(1)} ${(100 - Math.min(1, f.flow[a]) * 96).toFixed(1)}`;
     }
-    const empty: { from: number; to: number }[] = [];
-    let since = -1;
-    for (let i = 0; i < f.length; i++) {
-      const still = f.flow[i] < 0.06;
-      if (still && since < 0) since = f.times[i];
-      if ((!still || i === f.length - 1) && since >= 0) {
-        if (f.times[i] - since > 5) empty.push({ from: since - run.fallAt, to: f.times[i] - run.fallAt });
-        since = -1;
-      }
-    }
-    return { area: `${d}L1000 100Z`, gaps: empty };
+    return `${d}L1000 100Z`;
   }, [run]);
+
+  // The same seconds as in the numbers above: until the first push, and between two pushes.
+  const gaps = useMemo(() => {
+    if (run.emergency !== "cardiac-arrest") return [];
+    const { ours, pauses } = run.hands, first = ours[0]?.at;
+    const all = [...(first === undefined ? [] : [{ from: run.fallAt, to: first, seconds: first - run.fallAt }]), ...pauses];
+    // What is too narrow for its number is seen without one.
+    return all.filter((g) => g.seconds > 5 && (g.to - g.from) / long > 0.055).map((g) => ({ ...g, from: g.from - run.fallAt, to: g.to - run.fallAt }));
+  }, [run, long]);
 
   const entries = useMemo(() => {
     const seen = new Set<string>();
@@ -118,9 +117,14 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
 
       <section className={styles.most} data-good={!m || undefined}>
         <h2>{text(m ? UI.most : UI.nothing)}</h2>
+        {m && <h3>{text(m.what)}</h3>}
+        {/* They stand above the long text, so that they do not move when it comes. */}
+        <div className={styles.ways}>
+          {harder && !m ? <Action small onClick={harder}>{text(UI.harder)}</Action> : <Action small onClick={again}>{text(UI.again)}</Action>}
+          <Action small tone="paper" onClick={choose}>{text(UI.other)}</Action>
+        </div>
         {m ? (
           <>
-            <h3>{text(m.what)}</h3>
             <p>{text(m.missed)}</p>
             <SourceLine of={m.missed.sources} />
             {lesson && <Way className={styles.lesson} href={lesson}>{text(UI.lesson)}</Way>}
@@ -128,10 +132,6 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
         ) : (
           <p>{text(UI.nothingLine)}</p>
         )}
-        <div className={styles.ways}>
-          {harder && !m ? <Action small onClick={harder}>{text(UI.harder)}</Action> : <Action small onClick={again}>{text(UI.again)}</Action>}
-          <Action small tone="paper" onClick={choose}>{text(UI.other)}</Action>
-        </div>
       </section>
 
       <section className={styles.way}>
@@ -200,7 +200,7 @@ export function End({ back, again, harder, choose }: { back: LookBack; again: ()
               </svg>
               {gaps.map((g) => (
                 <span key={g.from} className={styles.gap} style={{ left: `${part(g.from)}%`, width: `${part(g.to) - part(g.from)}%` }}>
-                  {Math.round(g.to - g.from)} {text(UI.seconds)}
+                  {Math.round(g.seconds)} {text(UI.seconds)}
                 </span>
               ))}
               <div ref={head} className={styles.head} />

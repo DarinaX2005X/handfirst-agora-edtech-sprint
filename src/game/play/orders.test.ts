@@ -21,7 +21,7 @@ const offer = (r: Run, ...want: string[]) => want.map((id) => r.view.options.fin
 const NAMED = new Map([
   [W.gLook, ["look"]], [W.gStop, ["stop-it"]], [W.gGo, ["go"]], [W.gShake, ["shake"]], [W.gHelp, ["call", "send-call"]],
   [W.gBreath, ["breath"]], [W.gAgain, ["breath"]], [W.gOnceMore, ["breath"]], [W.gSide, ["side"]], [W.gPush, ["push"]],
-  [W.gAed, ["send-aed"]], [W.gAedNow, ["send-aed"]], [W.gSwap, ["send-swap", "swap"]], [W.gMachine, ["bare", "pads", "push"]],
+  [W.gAed, ["send-aed"]], [W.gAedNow, ["send-aed"]], [W.gSwap, ["send-swap", "swap"]], [W.gMachine, ["bare", "pads", "push", "send-swap", "swap"]],
 ]);
 function hintHolds(r: Run) {
   const g = r.view.guide;

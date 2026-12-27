@@ -14,7 +14,7 @@ import { houseAt, leadsTo, plateOf } from "../places/address";
 import type { Account, ActId, Bubble, EmergencyId, Entry, Level, Option, Question, Report, Text, Told, View } from "./types";
 import { CHANGES } from "./situations";
 import type { Noise } from "./sound";
-import { CALL, fill, NAMES, speakAs, W, WHY } from "./words";
+import { CALL, fill, HELPS, NAMES, NEVER, speakAs, W, WHY } from "./words";
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Seconds after which somebody calls without having been asked, and after which a call without an address counts as lost. */
@@ -31,6 +31,7 @@ const LOST = 130;
 /** 0 up to `a`, 1 from `b` on, and softly in between. */
 export const ramp = (v: number, a: number, b: number) => smooth((v - a) / (b - a));
 /** The lesson that belongs to what has happened. */
+const AT_ONCE = { "cardiac-arrest": "calledAtOnce", choking: "calledWithBlows", bleeding: "calledWithPressure" } as const;
 const SKILL = { "cardiac-arrest": "compressions", choking: "back-blows", bleeding: "wound-pressure" } as const;
 
 /** "We began to push after 40 seconds. The machine has shocked once." */
@@ -134,6 +135,8 @@ export abstract class Run {
   protected pusher: Pusher | null = null;
   protected readonly errands = new Map<string, string>();
   protected advice: { who: string; shout: Shout } | null = null;
+  /** The bubble in which it is said. */
+  private adviceIn = 0;
   answered = 0;
   protected nurse = false;
   protected asking = false;
@@ -151,6 +154,8 @@ export abstract class Run {
   protected aedBack: number | null = null;
   machineAt: number | undefined;
   shocks = 0;
+  /** Those of the machine that somebody had fetched. The crew has its own. */
+  private ownShocks = 0;
   bared = false;
   /** When things on the scene changed: the machine, the pads, the shirt, the phone on the ground. */
   readonly changes: Scenery[] = [];
@@ -188,6 +193,7 @@ export abstract class Run {
     this.body = new Body(seed);
     stage.reset();
     stage.secondPlate = level === "hard";
+    stage.addresses = true;
     stage.film.begin();
     this.him = stage.actors.get(who)!;
     this.view = this.draw();
@@ -248,8 +254,21 @@ export abstract class Run {
     this.plans.length = 0;
     if (this.over) return;
     if (result) this.result = result;
+    this.tidy();
     this.moment = "over";
     this.show();
+  }
+
+  /** The look back tells only what was so: what was made good was late and not missed, and nobody has pushed who never pushed. */
+  private tidy() {
+    const { log } = this, drop = (e: Entry) => log.splice(log.indexOf(e), 1);
+    for (const m of log.filter((e) => e.verdict === "missed")) {
+      const done = log.find((e) => e.verdict !== "missed" && e.act === m.act && (e.label?.en ?? "") === (m.label?.en ?? ""));
+      if (!done) continue;
+      drop(m);
+      if (done.at > m.at) Object.assign(done, { verdict: "too-late", why: m.why });
+    }
+    if (!this.hands.own.length) for (const e of log.filter((x) => x.act === "compress" || x.act === "resume-compressions")) drop(e);
   }
 
   /** Hands the state of things to the screen. */
@@ -290,6 +309,7 @@ export abstract class Run {
     this.find(dt);
     this.openView(dt);
     this.clearGround();
+    this.volunteers();
     this.showPlate(dt);
     this.turnBack();
     this.move(dt);
@@ -327,6 +347,7 @@ export abstract class Run {
 
     const n = this.bubbles.length;
     this.bubbles = this.bubbles.filter((b) => b.until > this.now);
+    if (this.advice && !this.bubbles.some((b) => b.id === this.adviceIn)) this.advice = null;
     if (n !== this.bubbles.length) this.touch();
     if (this.dirty || this.now - this.painted > 0.25) this.show();
   }
@@ -385,7 +406,7 @@ export abstract class Run {
   protected readonly seenAs: Stance = stance();
 
   protected draw(): View {
-    const other = !!this.pusher?.on;
+    const other = !!this.pusher?.on, rate = this.hands.rate(this.now);
     return {
       phase: this.phase,
       clock: this.noticed && this.phase !== "before" ? this.clock : null,
@@ -394,12 +415,13 @@ export abstract class Run {
       options: this.offers(),
       bubbles: this.bubbles,
       question: this.question,
-      guide: this.phase === "before" ? (this.begun ? null : this.stage.fingers ? W.gWaitTouch : W.gWait) : this.level === "easy" ? this.guide() : null,
+      guide: this.phase === "before" ? (this.begun ? null : this.stage.fingers ? W.gWaitTouch : W.gWait) : this.level === "easy" ? this.guide() : this.first(),
       doing: this.doing,
       phone: this.call && this.call.stage !== "ended" ? this.call.view(this.mode === "phone" || this.stage.phoneInHand) : null,
-      push: (this.mode === "push" && !this.wantsClear) || other ? { count: this.hands.pushes.length, rate: this.hands.rate(this.now), note: this.mode === "push" ? this.note : null, tired: this.tired > 0.55, other: this.mode !== "push" } : null,
+      push: (this.mode === "push" && !this.wantsClear) || other ? { count: this.hands.pushes.length, rate: rate === null ? null : Math.min(199, rate), note: this.mode === "push" ? this.note : null, tired: this.tired > 0.55, other: this.mode !== "push" } : null,
       strike: this.strikes,
       selected: this.selected,
+      kneels: ["kneel", "busy", "aside", "phone"].includes(this.mode) && this.phase === "down" && !this.reads,
     };
   }
 
@@ -455,8 +477,10 @@ export abstract class Run {
   }
 
   protected act(act: ActId, by?: string, who?: string) {
+    if (!by) this.acted = this.now;
     const j = judge(this.emergency, this.state(), act, {
-      done: this.log.map((e) => e.act),
+      // What nobody did is in the list as well, and has not been done.
+      done: this.log.filter((e) => e.verdict !== "missed").map((e) => e.act),
       seconds: this.clock - this.stateSince,
       danger: this.danger,
       aed: this.aed,
@@ -465,7 +489,9 @@ export abstract class Run {
       crew: this.crewStage > 1,
       ...this.facts,
     });
-    this.log.push({ act, at: this.clock, verdict: j?.verdict ?? "useless", why: j?.why ?? null, skill: j?.skill ?? "compressions", by, who });
+    // Whoever calls at once does right. The look back only tells what goes together with it.
+    const early = j?.verdict === "too-early" && (act === "call-ambulance" || act === "send-someone-to-call");
+    this.log.push({ act, at: this.clock, verdict: early ? "right" : (j?.verdict ?? "useless"), why: early ? WHY[AT_ONCE[this.emergency]] : (j?.why ?? null), skill: j?.skill ?? "compressions", by, who, ...(by && act === "shock" && { label: W.crewShock }) });
   }
   /** Something that was left undone and has had its price. */
   protected missed(act: ActId, why: Said, label?: Text) {
@@ -481,11 +507,9 @@ export abstract class Run {
     if (this.phase !== "down" || !a.visible || this.pusher?.id === who || this.revived) return;
     this.advice = { who, shout };
     a.play(hold("shouting", 1.1), 0.3);
-    this.speak(who, shout.shout, 6, "shout");
-    this.later(9, () => {
-      if (this.advice?.shout === shout) this.advice = null;
-      this.touch();
-    });
+    // The answers stand there for as long as the words do.
+    this.speak(who, shout.shout, 9, "shout");
+    this.adviceIn = this.bubble;
   }
 
   /* ------------------------------------------------------------- the ill body */
@@ -787,7 +811,7 @@ export abstract class Run {
     const s = this.stage;
     this.sit(0.8);
     s.eyes.bend(true);
-    s.eyes.face(this.frame.yaw - 0.1, -0.96, 1.2);
+    s.eyes.face(this.frame.yaw - this.toFace, -0.96, 1.2);
     this.mode = "kneel";
     this.touch();
   }
@@ -838,7 +862,8 @@ export abstract class Run {
       this.doing = null;
       this.mode = "free";
       this.safe = true;
-      this.later(1.3, () => this.mode === "free" && e.attend([this.him.root.x, 0.5, this.him.root.z], 1.2, 0.8));
+      // Whatever has been found, he is what it is about.
+      e.attend(this.whereHeIs, 1.2, 0.9);
       found();
       this.touch();
     });
@@ -873,10 +898,12 @@ export abstract class Run {
     const answer = (seen: "gasps" | "nothing" | "breathes") => {
       this.question = null;
       this.seen = seen;
+      // The operator hears it as well: nobody has to say it twice.
+      if (this.phoneNear) this.call?.tells(seen);
       // A gasp taken for nothing leads to the same help. Taken for breathing it costs a life.
       if ((seen === "breathes") !== (this.body.heart === "beats")) this.mistook++;
       this.doing = null;
-      s.eyes.face(this.frame.yaw - 0.1, -0.96, 0.8);
+      s.eyes.face(this.frame.yaw - this.toFace, -0.96, 0.8);
       s.me.play(hold("kneeling", 0.25), 0.6);
       this.mode = "kneel";
       this.touch();
@@ -929,10 +956,20 @@ export abstract class Run {
     this.selected = null;
     this.tilted = false;
     this.stage.me.play(between("pushing", () => this.deep), 0.45);
-    this.stage.eyes.face(this.frame.yaw - 0.1, -1.08, 0.9);
+    this.stage.eyes.face(...this.overChest, 0.9);
     this.note = W.begin;
     this.noted = this.now;
     this.touch();
+  }
+
+  /** How far one turns to his face while one kneels beside his chest. On a narrow screen it would be cut off else. */
+  private get toFace() {
+    return this.stage.wide ? 0.1 : 0.3;
+  }
+
+  /** Where one looks while one pushes. A narrow screen is turned a little to his face, which would be cut off else. */
+  private get overChest(): [yaw: number, pitch: number] {
+    return this.stage.wide ? [this.frame.yaw - 0.1, -1.08] : this.towards(this.spot(-0.02, 0.98, -0.21), this.spot(-0.2, 0.16, 0.06));
   }
 
   protected stopPushing() {
@@ -988,6 +1025,9 @@ export abstract class Run {
     this.lastPush = at;
     const up = 1 - Math.max(0, this.low);
     this.low = 1;
+    // Pushing begins with the first push, and not when the hands are laid on the chest.
+    const begins = this.hands.own.length ? null : this.log.findLast((e) => e.act === "compress");
+    if (begins) begins.at = this.clock;
     const { rate } = this.hands.add(at, this.peak, up);
     const good = this.body.push(this.peak, up, gap);
     let note: Text = W.good;
@@ -1020,7 +1060,7 @@ export abstract class Run {
     if (p.up < 1) p.clock = Math.max(p.clock, 0.35);
     if (Math.floor(p.beat - 0.36) > p.done) {
       p.done = Math.floor(p.beat - 0.36);
-      this.hands.add(this.now, p.depth, p.up);
+      this.hands.add(this.now, p.depth, p.up, p.id.startsWith("crew") ? "crew" : "other");
       const good = this.body.push(p.depth, p.up, 60 / p.rate);
       this.stage.wave(this.frame.x, this.frame.z, 0.2 + good * 0.35);
       this.touch();
@@ -1159,8 +1199,8 @@ export abstract class Run {
     if ((this.phase !== "down" && this.phase !== "crew") || this.over) return;
     const e = this.stage.eyes, yaw = this.frame.yaw;
     if (this.mode === "phone") e.face(yaw - 0.3, -0.78, 1.2);
-    else if (this.mode === "kneel" || this.mode === "busy") e.face(yaw - 0.1, this.pusher?.on ? -0.46 : -0.96, 1.2);
-    else if (this.mode === "push") e.face(yaw - 0.1, -1.08, 0.9);
+    else if (this.mode === "kneel" || this.mode === "busy") e.face(yaw - this.toFace, this.pusher?.on ? -0.46 : -0.96, 1.2);
+    else if (this.mode === "push") e.face(...this.overChest, 0.9);
     else if (this.mode === "free") e.attend(this.stage.phoneInHand ? this.higher(this.whereHeIs) : this.whereHeIs, 1.8, 0.8);
   }
   protected get whereHeIs(): [number, number, number] {
@@ -1491,6 +1531,7 @@ export abstract class Run {
     const s = this.stage;
     const worked = this.body.shock() === "worked";
     this.shocks++;
+    if (!by) this.ownShocks++;
     this.jerk = 1;
     s.feel.flash = 0.9;
     this.noise?.("shock");
@@ -1588,7 +1629,7 @@ export abstract class Run {
   protected crewKneels(first: boolean, beside: number) {
     const a = this.stage.actors.get(first ? "crew" : "crew2")!;
     const [x, z] = this.at(first ? -0.42 : beside, 0);
-    a.enter({ x, z, yaw: this.frame.yaw + Math.PI }, hold(first ? "padding" : "kneeling", 0.7), 0.7);
+    a.enter({ x, z, yaw: this.frame.yaw + Math.PI }, hold("kneeling", 0.5), 0.7);
     if (first) return;
     this.crewStage = 3;
     if (this.body.heart === "beats") {
@@ -1643,26 +1684,34 @@ export abstract class Run {
     if (this.mode !== "push") this.stage.eyes.attend([cx, 0.75, cz], 3.5, 0.6);
     const fact = (id: HandoverFact["id"]) => HANDOVER.find((f) => f.id === id)!;
     const ask = (title: Text, { right, wrong }: Told, id: HandoverFact["id"], next: () => void) => {
-      const since = this.now;
+      let wrongs = wrong;
       let closed = false;
       const close = (said: Text | null) => {
         if (closed || this.over) return;
         closed = true;
-        this.question = null;
+        this.question = this.doing = null;
         const well = said === right;
         this.log.push({ act: "hand-over", at: this.clock, verdict: well ? "right" : said ? "useless" : "missed", why: fact(well || id === "done" ? id : "found").why, skill: "compressions", label: well ? (id === "done" ? W.toldDone : W.toldFirst) : said ? W.toldVague : W.toldNothing });
         if (said) this.speak("me", said, 4.6, "me");
-        if (!well) {
-          this.later(said ? 2.4 : 0.2, () => this.speak("crew", W.crewPrecise, 3));
-          this.later(said ? 5 : 2.8, () => this.speak("me", right, 5, "me"));
-        }
-        this.later(well ? 3.4 : 8.4, next);
+        // What does not fit is asked once more. Nobody else gives the answer for the player.
+        const again = said && !well && wrongs.length > 1;
+        if (again) {
+          wrongs = wrongs.filter((w) => w !== said);
+          this.later(2.4, () => this.speak("crew", W.crewPrecise, 3));
+          this.later(3.6, open);
+        } else this.later(said ? 3.4 : 1.2, next);
         this.touch();
       };
-      const answers = mixed([right, ...wrong].map((label) => ({ label, run: () => close(label) })));
-      this.question = { title, since, seconds: 14, tall: true, answers };
-      this.later(14, () => close(null));
-      this.touch();
+      const open = () => {
+        if (this.over) return;
+        closed = false;
+        const since = this.now, seconds = 30;
+        this.question = { title, since, seconds, tall: true, answers: mixed([right, ...wrongs].map((label) => ({ label, run: () => close(label) }))) };
+        this.doing = { label: W.crewListens, from: since, seconds };
+        this.later(seconds, () => this.question?.since === since && close(null));
+        this.touch();
+      };
+      open();
     };
     this.later(1.6, () =>
       ask(W.qFirst, first, "what", () => {
@@ -1684,7 +1733,7 @@ export abstract class Run {
 
   /** What was done at the chest, in words: the truth, and two others that differ only in what they tell. */
   protected get pushed(): Told {
-    const { pushes } = this.hands, n = this.shocks;
+    const pushes = this.hands.ours, n = this.ownShocks;
     if (!pushes.length) return { right: W.toldWatched, wrong: [pushedAfter(20, 0), pushedAfter(60, 1)] };
     const s = Math.max(10, Math.round((pushes[0].at - this.fallAt) / 10) * 10);
     return { right: pushedAfter(s, n), wrong: [pushedAfter(s < 70 ? s + 120 : 20, n), pushedAfter(s, n ? 0 : 1)] };
@@ -1709,11 +1758,14 @@ export abstract class Run {
 
   /** The one thing that would have helped most: first what the rules say, then what had its price here. */
   protected most(more: Partial<Log> = {}): Account["most"] {
-    const { pushes, longest } = this.hands;
-    const rates = pushes.map((p) => p.rate).filter((r) => r !== null).sort((a, b) => a - b);
+    const { longest } = this.hands, pushes = this.hands.ours;
+    const rates = this.hands.own.map((p) => p.rate).filter((r) => r !== null).sort((a, b) => a - b);
     const log: Log = { acts: this.acts, longestPause: pushes.length ? longest : undefined, rate: rates.length ? rates[rates.length >> 1] : undefined, aedHereAt: this.machineAt, ...more };
     const m = MATTERS[this.emergency].find((x) => x.met(log) === false && this.counts(x.id));
-    if (m) return { what: m.what, missed: m.missed, skill: m.skill };
+    // Late is something else than never.
+    const none = m && NEVER[m.id];
+    const never = none && !log.acts.some((a) => none.acts.includes(a.act)) ? none.why : null;
+    if (m) return { what: HELPS[m.id] ?? m.what, missed: never ?? m.missed, skill: m.skill };
     const undone = this.log.find((e) => e.verdict === "missed" && e.why);
     return undone ? { what: undone.label ?? W.lookFirst, missed: undone.why!, skill: undone.skill } : null;
   }
@@ -1736,12 +1788,12 @@ export abstract class Run {
   }
 
   protected pushFigures(): Account["figures"] {
-    const { pushes, longest } = this.hands;
+    const { ours, own, longest } = this.hands;
     return [
-      { value: pushes.length ? this.minutes(pushes[0].at - this.fallAt) : "–", label: W.fFirstPush },
-      { value: String(pushes.length), label: W.fPushes },
-      { value: `${Math.round(this.hands.shares().speed * 100)}%`, label: W.fSpeed },
-      { value: `${Math.round(longest)} s`, label: W.fPause },
+      { value: ours.length ? this.minutes(ours[0].at - this.fallAt) : "–", label: W.fFirstPush },
+      { value: String(own.length), label: W.fPushes },
+      { value: own.length ? `${Math.round(this.hands.shares().speed * 100)}%` : "–", label: W.fSpeed },
+      { value: ours.length ? `${Math.round(longest)} s` : "–", label: W.fPause },
     ];
   }
 
@@ -1753,8 +1805,43 @@ export abstract class Run {
 
   /* ------------------------------------------------------------ what is possible now */
 
+  /** Without a hint on every step one thing has to be known: the others can be asked. */
+  private first(): Text | null {
+    if (this.phase !== "down" || !this.noticed || this.turned || this.question || this.reads) return null;
+    this.noticedAt ??= this.now;
+    const t = this.now - this.noticedAt;
+    return t > 2.5 && t < 14 ? (this.stage.fingers ? W.gPeopleTouch : W.gPeople) : null;
+  }
+  private noticedAt: number | null = null;
+  /** The player has turned to somebody at least once. */
+  private turned = false;
+
+  /** When the player has last done something, and who offers himself because nothing happens. */
+  private acted = 0;
+  protected volunteer: string | null = null;
+  private offered = 0;
+
+  /** On medium and hard nobody is told what to do. But whoever could help says so when one hesitates. */
+  private volunteers() {
+    if (this.level === "easy" || this.phase !== "down" || !this.noticed || this.body.heart === "beats" && this.revived) return;
+    const id = this.volunteer;
+    if (id && (!this.hasTime.includes(id) || this.now > this.offered + 16)) this.volunteer = null;
+    if (id || this.advice || this.misled || this.question || this.offered > this.now - 32 || this.now - this.acted < 11 || this.clock < 14) return;
+    const who = this.nearest();
+    if (!who) return;
+    this.volunteer = who;
+    this.offered = this.now;
+    this.stage.actors.get(who)!.play(hold("asking", 0.6), 0.4);
+    this.speak(who, W.offersHelp, 5);
+    this.touch();
+  }
+
   select(id: string | null) {
     if (this.phase !== "down") return;
+    if (id) {
+      this.turned = true;
+      this.acted = this.now;
+    }
     this.selected = id && ABLE.includes(id) ? id : null;
     this.touch();
   }
@@ -1876,6 +1963,11 @@ export abstract class Run {
     if (!easy && !this.hands.pushes.length) add("pulse", W.pulse, () => this.feelPulse(), this.spot(-0.62, 0.22, 0.2));
   }
 
+  /** Somebody kneels opposite and can take over, or can be asked to. */
+  protected get canSwap() {
+    return this.pusher ? this.pusher.ready : !!this.nearest();
+  }
+
   /** Hands on the chest, the own ones or those of others. */
   protected pushOffers(add: Add, step = "") {
     const p = this.pusher;
@@ -1894,8 +1986,8 @@ export abstract class Run {
     if ((this.mode !== "push" && this.mode !== "kneel") || this.selected) return;
     // Bent over him nobody is in sight to be clicked on, but everybody hears it.
     if (this.wantsRunner && this.hands.pushes.length > 6 && this.runner) add("send-aed", W.askAed, () => this.sendsRunner(), undefined, step === "aed");
-    const other = !p && this.hands.pushes.length > 40 && this.body.heart !== "beats" ? this.nearest() : null;
-    if (other && this.mode === "push") add("send-swap", W.askSwap, () => this.seatHelper(other), undefined, step === "swap");
+    const other = !p && (this.aed === "here" || this.hands.pushes.length > 40) && this.body.heart !== "beats" ? this.nearest() : null;
+    if (other && this.mode === "push") add("send-swap", W.askSwap, () => this.seatHelper(other), undefined, step === "swap" || step === "machine");
   }
 
   /** The voice and the phone are always there. */
@@ -1913,7 +2005,8 @@ export abstract class Run {
 
   /** What one can ask of the person one has turned to. */
   protected personOffers(add: Add, step: string) {
-    const id = this.selected;
+    const id = this.selected, v = this.volunteer;
+    if (v && !id && this.mode !== "busy") add("turn-to", W.giveTask, () => this.select(v), this.above(v), false, v);
     if (!id || this.mode === "busy") return;
     const at = this.above(id);
     const n = { number: this.number };

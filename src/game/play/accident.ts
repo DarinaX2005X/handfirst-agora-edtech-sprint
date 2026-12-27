@@ -405,6 +405,8 @@ export class Accident extends Run {
   /** Above the wound, never on the joint, and the stick is turned until it stops. */
   private bindArm() {
     this.act("tourniquet");
+    // Whoever has asked to lift the cloth has his answer now.
+    if (this.advice) this.bubbles = this.bubbles.filter((b) => b.who !== this.advice!.who);
     this.speak("me", A.meBand, 3.6, "me");
     const held = !!this.presser?.on;
     if (this.mode === "hit") {
@@ -499,6 +501,11 @@ export class Accident extends Run {
     this.touch();
   }
 
+  /** Whoever has fainted says nothing. */
+  speak(who: string, ...rest: Parameters<Run["speak"]> extends [string, ...infer R] ? R : never) {
+    if (who !== "seller" || this.silentAt < 0 || this.her.awake) super.speak(who, ...rest);
+  }
+
   private stayWithSeller(id: string) {
     const a = this.stage.actors.get(id)!;
     this.errands.set("seller", id);
@@ -549,7 +556,11 @@ export class Accident extends Run {
     const { her } = this;
     this.about = her.awake ? "answers-again" : her.breathes ? "unresponsive-breathing" : "unresponsive-unchecked";
     this.act(act, undefined, who);
-    this.log[this.log.length - 1].label = label;
+    const e = this.log[this.log.length - 1];
+    e.label = label;
+    // The rules speak of him. She is somebody else.
+    if (act === "shake-and-shout") e.why = WHY.herAsked;
+    if (act === "check-breathing" || (act === "recovery-position" && e.verdict === "right")) e.why = WHY.herBreath;
     this.about = null;
   }
 
@@ -567,12 +578,17 @@ export class Accident extends Run {
     const helper = this.errands.get("seller");
     if (helper) this.stage.actors.get(helper)!.fear = 0.8;
     this.later(helper ? 5 : SEEN, () => this.nobodyWithHer && this.speak(helper ?? "cook", A.sheIsSilent, 3.6, "shout"));
-    this.later(OVERLOOKED, () => {
-      if (!this.nobodyWithHer) return;
-      this.log.push({ act: "recovery-position", at: this.clock, verdict: "missed", why: WHY.silent, skill: "recovery-position", label: A.silentMissed, who: "seller" });
-      this.send(helper ?? "cook");
-    });
+    this.later(OVERLOOKED, () => this.overlooked());
     this.touch();
+  }
+
+  /** Nobody has gone to her, or nobody has done what she needs. Then somebody from the street does. */
+  private overlooked() {
+    if (!this.nobodyWithHer) return;
+    // Whoever has been with her knows that she is silent. Then it is the turn onto her side that is missing.
+    const been = this.her.asked || this.log.some((e) => e.label === A.breathSaid);
+    this.log.push({ act: "recovery-position", at: this.clock, verdict: "missed", why: been ? WHY.herBreath : WHY.silent, skill: "recovery-position", label: been ? A.sideMissed : A.silentMissed, who: "seller" });
+    this.send(this.errands.get("seller") ?? (this.hasTime.includes("cook") ? "cook" : (this.nearest() ?? "cook")));
   }
 
   /** Her hat rolls away when she falls, and one sees her face. */
@@ -583,8 +599,10 @@ export class Accident extends Run {
     if (off) lying.push({ what: "palmHat", at: HAT });
   }
 
+  /** The player kneels beside her, or is on the way there. */
+  private withHer = false;
   private get nobodyWithHer() {
-    return this.silentAt >= 0 && !this.her.side && !this.her.helper && this.mode !== "aside" && !this.over;
+    return this.silentAt >= 0 && !this.her.side && !this.her.helper && !this.withHer && !this.over;
   }
 
   /** Whether she can be left out of sight: he is held, and there has been time to breathe. */
@@ -597,6 +615,7 @@ export class Accident extends Run {
     if (this.mode === "hit") this.stopPress();
     if (this.mode === "kneel") this.rise();
     this.mode = "going";
+    this.withHer = true;
     const s = this.stage;
     s.eyes.attend([FAINTS.x, 0.4, FAINTS.z], 2.6, 0.8);
     s.me.order({ go: [FAINTS.x + 0.05, FAINTS.z - 0.95], speed: WALK }, {
@@ -796,8 +815,8 @@ export class Accident extends Run {
     if (free) {
       if (!this.safe) add("look", W.look, () => this.lookAround(() => this.speak("me", A.meTraffic, 3.4, "me")));
       add("go", A.goRider, () => this.approach(), this.before());
-      if (!this.sellerAsked && !this.atSeller) add("go-seller", A.goSeller, () => this.goToSeller(), [SELLER.x, 1.05, SELLER.z]);
-      if (this.atSeller && !this.sellerAsked) add("ask-seller", A.askSeller, () => {
+      if (!this.sellerAsked && !this.atSeller && this.silentAt < 0) add("go-seller", A.goSeller, () => this.goToSeller(), [SELLER.x, 1.05, SELLER.z]);
+      if (this.atSeller && !this.sellerAsked && this.silentAt < 0) add("ask-seller", A.askSeller, () => {
         this.sellerAsked = true;
         this.speak("me", A.meSeller, 2.4, "me");
         this.later(1.8, () => this.speak("seller", A.sellerSays, 5.4));
@@ -807,7 +826,7 @@ export class Accident extends Run {
     // She has fallen silent. Nothing points at it: only her screams are missing.
     const { her } = this;
     const lies = [FAINTS.x, 0.55, FAINTS.z] as const;
-    if (this.silentAt >= 0 && !her.side && !her.helper && (free || this.mode === "kneel" || (this.mode === "hit" && b.tourniquet))) add("go-her", A.goSeller, () => this.goToHer(), lies);
+    if (this.silentAt >= 0 && !her.side && !her.helper && (free || this.mode === "kneel" || (this.mode === "hit" && b.tourniquet))) add("go-her", free && Math.hypot(this.stage.me.root.x - FAINTS.x, this.stage.me.root.z - FAINTS.z) < 1.9 ? A.kneelHer : A.goSeller, () => this.goToHer(), lies);
     if (this.mode === "aside") {
       if (!her.asked) add("shake-her", A.shakeHer, () => this.askHer(), lies);
       if (!her.side && her.breathes !== true) add("breath-her", A.breathHer, () => this.lookAtHer(), [FAINTS.x - 0.45, 0.4, FAINTS.z]);
@@ -816,6 +835,8 @@ export class Accident extends Run {
         this.stage.me.leave(hold("stand", 0.2), 0.7);
         this.stage.eyes.bend(false);
         this.mode = "free";
+        this.withHer = false;
+        if (!this.her.side && this.clock > this.silentAt + OVERLOOKED - 6) this.later(6, () => this.overlooked());
         this.approach();
       }, her.side ? this.spot(0, 0.5, 0) : undefined);
     }

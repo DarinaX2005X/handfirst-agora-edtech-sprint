@@ -9,6 +9,7 @@ import type { Option, PhoneView, Text, View } from "../play/types";
 import { A, C, W } from "../play/words";
 import { RATE } from "../sim/hands";
 import styles from "./Game.module.css";
+import type { Digits } from "./digits";
 import { UI } from "./words";
 
 /** Everything that hangs in the world, so that the loop can carry it along without asking React. */
@@ -28,22 +29,22 @@ function useHung(hung: RefObject<Hung>, at: readonly [number, number, number] | 
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-function Slab({ option, digit }: { option: Option; digit: number }) {
+function Slab({ option, digit }: { option: Option; digit: number | null }) {
   const text = useText();
   return (
     <button type="button" className={styles.slab} data-next={option.next || undefined} onClick={option.run}>
-      {digit < 10 && <kbd aria-hidden="true">{digit}</kbd>}
+      {digit !== null && <kbd aria-hidden="true">{digit}</kbd>}
       {text(option.label)}
     </button>
   );
 }
 
-function InWorld({ options, first, hung }: { options: Option[]; first: number; hung: RefObject<Hung> }) {
+function InWorld({ options, digits, hung }: { options: Option[]; digits: Digits; hung: RefObject<Hung> }) {
   const ref = useHung(hung, options[0].at!);
   return (
     <div ref={ref} className={styles.anchor} data-slabs="">
-      {options.map((o, i) => (
-        <Slab key={o.id} option={o} digit={first + i} />
+      {options.map((o) => (
+        <Slab key={o.id} option={o} digit={digits.of(o.id)} />
       ))}
     </div>
   );
@@ -108,10 +109,24 @@ function Strike({ strike, hung }: { strike: NonNullable<View["strike"]>; hung: R
   );
 }
 
-function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
+function Phone({ phone, run, folds }: { phone: PhoneView; run: Run; folds: boolean }) {
   const text = useText();
   const call = run.call!;
   const heard = phone.speaker || phone.held;
+  const [open, setOpen] = useState(false);
+  // On a narrow screen it lies over him. While one kneels there, one line of it is enough until one wants to answer.
+  if (folds && !open && phone.stage === "talk") {
+    const news = phone.answers.find((a) => a.news);
+    return (
+      <section id={PANEL} className={styles.folded} aria-label={text(UI.phoneTitle)}>
+        {heard && news && <button type="button" className={styles.news} onClick={news.run}>{text(news.label)}</button>}
+        <button type="button" className={styles.unfold} onClick={() => (heard ? setOpen(true) : call.setSpeaker())}>
+          <span>{heard ? (phone.says[phone.saying] ?? phone.says.at(-1) ?? "…") : text(UI.listening)}</span>
+          <b>{text(heard ? UI.answer : UI.speakerOn)}</b>
+        </button>
+      </section>
+    );
+  }
   return (
     <section id={PANEL} className={styles.phone} aria-label={text(UI.phoneTitle)}>
       {phone.stage === "dial" ? (
@@ -134,7 +149,7 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
           </div>
           {heard && phone.stage === "talk" && (
             <>
-              <Answers phone={phone} />
+              <Answers phone={phone} then={() => setOpen(false)} />
               <Own phone={phone} call={call} />
             </>
           )}
@@ -142,7 +157,7 @@ function Phone({ phone, run }: { phone: PhoneView; run: Run }) {
       )}
       <div className={styles.foot}>
         {phone.stage !== "dial" && (phone.speaker ? <span>{text(UI.speakerIsOn)}</span> : <button type="button" data-next="" onClick={() => call.setSpeaker()}>{text(UI.speakerOn)}</button>)}
-        {phone.held && <button type="button" onClick={() => run.putPhoneAway()}>{text(UI.putAway)}</button>}
+        {phone.held ? <button type="button" onClick={() => run.putPhoneAway()}>{text(UI.putAway)}</button> : folds && <button type="button" onClick={() => setOpen(false)}>{text(UI.fold)}</button>}
       </div>
     </section>
   );
@@ -166,7 +181,7 @@ function Said({ phone }: { phone: PhoneView }) {
 }
 
 /** Numbers look like the plate over a door, names of streets stand two in a row, and sentences below one another. */
-function Answers({ phone }: { phone: PhoneView }) {
+function Answers({ phone, then }: { phone: PhoneView; then?: () => void }) {
   const text = useText();
   const { asks, answers } = phone;
   const news = answers.find((a) => a.news), rest = answers.filter((a) => !a.news);
@@ -174,10 +189,10 @@ function Answers({ phone }: { phone: PhoneView }) {
   return (
     <>
       {/* It has nothing to do with his question, so it does not stand among the answers. */}
-      {news && <button type="button" className={styles.news} onClick={news.run}>{text(news.label)}</button>}
+      {news && <button type="button" className={styles.news} onClick={() => (news.run(), then?.())}>{text(news.label)}</button>}
       <div className={styles.answers} data-asks={asks === "number" || asks === "street" || asks === "age" ? asks : undefined}>
         {rest.map((a) => (
-          <button key={a.label.en} type="button" onClick={a.run}>{text(a.label)}</button>
+          <button key={a.label.en} type="button" onClick={() => (a.run(), then?.())}>{text(a.label)}</button>
         ))}
       </div>
     </>
@@ -263,7 +278,7 @@ export const PANEL = "game-phone";
 /** The same while the hands are busy: only the sentence and the answers. */
 export const LINE = "game-line";
 
-/** Buttons in the order in which the number keys choose them. */
+/** Buttons as they stand on the screen: those of one person together, and the rest in the tray. */
 export function inOrder(options: Option[]) {
   const groups: Option[][] = [];
   for (const o of options) {
@@ -276,18 +291,20 @@ export function inOrder(options: Option[]) {
   return { groups, tray, all: [...groups.flat(), ...tray] };
 }
 
-export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject<Hung> }) {
+export function Hud({ run, view, hung, digits }: { run: Run; view: View; hung: RefObject<Hung>; digits: Digits }) {
   const text = useText();
   const { groups, tray, all } = inOrder(view.options);
-  const digit = (o: Option) => all.indexOf(o) + 1;
+  // The same view always gives the same numbers, so it does no harm to be drawn twice.
+  digits.update(all.map((o) => o.id), view.question?.since ?? null, view.now);
   const mine = view.bubbles.find((b) => b.who === "me");
   const pushing = (!!view.push && !view.push.other) || !!view.strike;
   const listens = !!view.phone?.ear.on && !!run.call;
   const { x, z, yaw } = run.frame;
+  const folds = view.kneels && !run.stage.wide && view.phone?.stage === "talk";
   // Just beyond the hands, over the far side of the chest.
   const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
   return (
-    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined} data-phone={!view.phone ? undefined : pushing ? "afar" : view.phone.held ? "held" : "laid"} data-reads={(view.phone?.held && ["street", "number", "near"].includes(view.phone.asks ?? "")) || undefined}>
+    <div className={styles.over} data-pushing={pushing || undefined} data-listens={listens || undefined} data-phone={!view.phone ? undefined : pushing ? "afar" : folds ? "folds" : view.phone.held ? "held" : "laid"} data-reads={(view.phone?.held && ["street", "number", "near"].includes(view.phone.asks ?? "")) || undefined}>
       {listens && <Microphone call={run.call!} />}
       {view.push && <Rhythm push={view.push} easy={run.level === "easy"} at={over} hung={hung} />}
       {view.strike && <Strike strike={view.strike} hung={hung} />}
@@ -315,7 +332,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
         )}
       </div>
       {view.bubbles.filter((b) => b.who !== "me" && b.who !== "phone").map((b) => <Voice key={b.who} bubble={b} hung={hung} />)}
-      {groups.map((g) => <InWorld key={g[0].person ?? g[0].id} options={g} first={digit(g[0])} hung={hung} />)}
+      {groups.map((g) => <InWorld key={g[0].person ?? g[0].id} options={g} digits={digits} hung={hung} />)}
       <div className={styles.bottom}>
         {mine && <p key={mine.id} className={styles.mine}>{text(mine.text)}</p>}
         {view.doing && (
@@ -326,11 +343,11 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
         )}
         {!view.question && tray.length > 0 && (
           <div className={styles.tray}>
-            {tray.map((o) => <Slab key={o.id} option={o} digit={digit(o)} />)}
+            {tray.map((o) => <Slab key={o.id} option={o} digit={digits.of(o.id)} />)}
           </div>
         )}
       </div>
-      {view.phone && (pushing ? <Line phone={view.phone} run={run} /> : <Phone phone={view.phone} run={run} />)}
+      {view.phone && (pushing ? <Line phone={view.phone} run={run} /> : <Phone phone={view.phone} run={run} folds={folds} />)}
     </div>
   );
 }

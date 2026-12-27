@@ -62,6 +62,8 @@ export type View = {
   /** Blows on a back or pulls into a belly, counted in fives, or weight held on a wound. */
   strike: { kind: "blows" | "thrusts" | "hold"; n: number; power: number; at: readonly [number, number, number]; note: Text } | null;
   selected: string | null;
+  /** The player kneels beside somebody, and what the operator says must not lie over him. */
+  kneels: boolean;
 };
 
 /** How a run ended, in words and numbers. */

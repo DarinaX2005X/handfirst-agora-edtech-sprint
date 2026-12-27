@@ -23,7 +23,8 @@ import { Theatre } from "../play/theatre";
 import type { Level } from "../play/types";
 import { End } from "./End";
 import styles from "./Game.module.css";
-import { HEAD, LINE, PANEL, Hud, inOrder, type Hung } from "./Hud";
+import { Digits } from "./digits";
+import { HEAD, LINE, PANEL, Hud, type Hung } from "./Hud";
 import { Pace } from "./pace";
 import { UI } from "./words";
 
@@ -58,6 +59,7 @@ export function Game() {
   const live = useRef<Run | null>(null);
   const [back, setBack] = useState<LookBack | null>(null);
   const seen = useRef<LookBack | null>(null);
+  const [digits] = useState(() => new Digits());
   const [level, setLevel] = useState<Level>("easy");
   const [strained, setStrained] = useState(false);
   const view = useSyncExternalStore(run?.subscribe ?? nothing, () => run?.view ?? null, () => null);
@@ -281,11 +283,16 @@ export function Game() {
       if (digit) {
         const v = run.view;
         if (run.call?.stage === "dial" && v.phone?.held) run.call.press(digit);
-        else if (v.question) v.question.answers[+digit - 1]?.run();
-        else inOrder(v.options).all[+digit - 1]?.run();
+        else if (v.question) {
+          if (digits.ready(run.now)) v.question.answers[+digit - 1]?.run();
+        } else {
+          const id = digits.id(+digit, run.now);
+          v.options.find((o) => o.id === id)?.run();
+        }
         return;
       }
-      if (e.code === "Enter" && run.call?.stage === "dial" && run.view.phone?.held && document.activeElement === frame.current) run.call.dial();
+      // Whoever has typed the number ends it with the enter key. On a button that key belongs to the button.
+      if (/Enter$/.test(e.code) && run.call?.stage === "dial" && run.view.phone?.held && !(e.target instanceof HTMLButtonElement)) run.call.dial();
       if (e.code === "Backspace" && run.call?.stage === "dial") run.call.wipe();
       if (/^(Key[WASD]|Arrow)/.test(e.code)) {
         if (e.code.startsWith("Arrow")) e.preventDefault();
@@ -311,7 +318,7 @@ export function Game() {
       removeEventListener("keyup", release);
       removeEventListener("blur", lost);
     };
-  }, [run]);
+  }, [run, digits]);
 
   return (
     <main className={styles.game}>
@@ -330,7 +337,7 @@ export function Game() {
           live.current?.press(false);
         }}
       />
-      {run && view && !over && <Hud run={run} view={view} hung={hung} />}
+      {run && view && !over && <Hud run={run} view={view} hung={hung} digits={digits} />}
       {back && <End back={back} again={() => start(level)} harder={level === "hard" ? null : () => start(level === "easy" ? "medium" : "hard")} choose={leave} />}
       {!run && stage && (
         <div className={styles.entrance}>
@@ -369,10 +376,18 @@ export function Game() {
         </div>
       )}
       <div className={styles.top} style={{ pointerEvents: "none" }}>
-        <Way href="/" className={styles.home} style={{ pointerEvents: "auto" }}>
-          <Mark size={26} />
-          {text(UI.leave)}
-        </Way>
+        {/* Out of a run one comes back to the choice of place and level, and from there to the site. */}
+        {run ? (
+          <button type="button" className={styles.home} style={{ pointerEvents: "auto" }} onClick={leave}>
+            <Mark size={26} />
+            {text(UI.leave)}
+          </button>
+        ) : (
+          <Way href="/" className={styles.home} style={{ pointerEvents: "auto" }}>
+            <Mark size={26} />
+            {text(UI.leave)}
+          </Way>
+        )}
         {run && <Sound />}
         {(!run || over) && <Way href="/lessons" className={styles.home} data-plain="" style={{ pointerEvents: "auto" }}>{words.shelf.header}</Way>}
       </div>

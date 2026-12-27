@@ -156,7 +156,7 @@ function pharmacy(m: Mason, g: Signs) {
   m.use({ color: "#5B6488" });
   m.tube([[x + 1.5, 3.9, 0], [x + 1.5, 3.9, 0.34]], 0.02, 5);
   awning(m, x, 4.1, 3.06, "#2FB59B", "#E6FFF6");
-  g.hang(g.words("Nhà thuốc", "#15907F", "#FFF6F0", { edge: "#FFF6F0", ...own("90") }), x - 0.3, 3.4, 0.24, 3.0, 0.62, 0, 1.0);
+  g.shop("Nhà thuốc", "#15907F", "#FFF6F0", { edge: "#FFF6F0" }, own("90"), x - 0.3, 3.4, 0.24, 3.0, 0.62, 1.0);
   m.use({ color: "#E6FFF6", foot: 0.2 });
   m.box(x - 1.45, 0, 0.55, 0.5, 0.42, 0.34, 0.02);
 }
@@ -196,7 +196,7 @@ function kitchen(m: Mason, g: Signs) {
   tube(m, x, 2.86, -1.5, 1.4, "#FFE7B8");
   m.in(x + 1.6, 0, -0.8, -0.4, () => shrine(m));
   awning(m, x, 4.1, 3.06, "#FF5B5C", "#FFE9DF", 1.7, 0.6);
-  g.hang(g.words("Cơm tấm Sườn", "#B3173E", "#FFE9DF", { edge: "#FFC46B", ...own("88") }), x, 3.4, 0.24, 3.5, 0.62, 0, 1.15);
+  g.shop("Cơm tấm Sườn", "#B3173E", "#FFE9DF", { edge: "#FFC46B" }, own("88"), x, 3.4, 0.24, 3.5, 0.62, 1.15);
 
   // Out on the pavement: the grill and the low tables.
   m.in(x + 0.9, 0, 0.95, 0, () => grill(m));
@@ -223,7 +223,7 @@ function bikes(m: Mason, g: Signs) {
   m.use({ color: "#2A2440" });
   m.box(x + 1.5, 0.45, -1.3, 0.3, 0.22, 0.22, 0.02);
   tube(m, x - 0.6, 2.86, -1.5, 1.4);
-  g.hang(g.words("Sửa xe  Vá ép  Thay nhớt", "#FFB13D", "#3A0A1E", { w: 900, ...own("86") }), x, 3.34, 0.24, 3.6, 0.6, 0, 0.5);
+  g.shop("Sửa xe  Vá ép  Thay nhớt", "#FFB13D", "#3A0A1E", { w: 900 }, own("86"), x, 3.34, 0.24, 3.6, 0.6, 0.5);
   // The bike under repair, its wheel off, on the pavement in front.
   m.in(x - 0.25, 0.1, 0.85, 1.35, () => {
     m.use({ color: "#8A93B4" });
@@ -266,7 +266,7 @@ function cafe(m: Mason, g: Signs) {
     m.use({ color: "#FFD99A", glow: 0.95 });
     m.ball(x + dx, 2.13, dz, 0.07, 0.07, 0.07, 10, 7);
   }
-  g.hang(g.words("Cà phê Góc Phố", "#4A1430", "#FFC46B", { edge: "#FFC46B", ...own("84") }), x, 3.4, 0.24, 3.4, 0.62, 0, 1.0);
+  g.shop("Cà phê Góc Phố", "#4A1430", "#FFC46B", { edge: "#FFC46B" }, own("84"), x, 3.4, 0.24, 3.4, 0.62, 1.0);
   awning(m, x, 4.4, 3.06, "#4B2A46", "#FFC46B", 1.5, 0.5);
   // The side of the house towards the alley: a wall with an old advertisement and a small window.
   m.in(ALLEY[0], 0, 0, Math.PI / 2, () => {
@@ -564,7 +564,7 @@ export const saigon: Place = {
       p.fillText(n, w / 2, h * 0.54);
     });
     // Over the middle of every door, so that nobody has to guess to which house it belongs.
-    for (const h of SAIGON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.5, 0.34, 0, 0.3, true);
+    for (const h of SAIGON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.5, 0.34, 0, 0.3, true, true);
 
     towers(back);
     const front = paint.place(to, near, { shadow: true, mirror: true });

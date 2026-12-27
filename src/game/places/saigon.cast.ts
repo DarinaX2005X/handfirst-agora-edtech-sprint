@@ -30,7 +30,7 @@ export const CAST: Part[] = [
   {
     id: "father",
     figure: "man",
-    look: look("tan", { top: ["#FFE9D2", "#B79FBE"], trim: ["#FFE9D2", "#A890B4"], trousers: ["#3F5F92", "#22305E"], shoe: ["#8A5A3A", "#4A2A30"] }, { kind: "buttons", ink: "#C9A08A" }),
+    look: look("tan", { top: ["#FFE9D2", "#B79FBE"], trim: ["#FFE9D2", "#A890B4"], trousers: ["#3F5F92", "#22305E"], shoe: ["#8A5A3A", "#4A2A30"], hair: HAIR.grey }, { kind: "buttons", ink: "#C9A08A" }),
     at: { x: -4.2, z: 4.0, yaw: Math.PI / 2 },
     temper: "stays",
   },

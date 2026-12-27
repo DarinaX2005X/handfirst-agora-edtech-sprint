@@ -269,7 +269,8 @@ export class Arrest extends Run {
     if (!this.seen && !pushed) return "breath";
     // A gasp taken for breathing, or a breath for nothing: look once more.
     if (this.revived || (this.seen === "breathes" && !pushed)) return this.seen === "breathes" && this.body.heart === "beats" ? "side" : "breath";
-    if (this.aed === "here" && (other || this.bared)) return "machine";
+    // With both hands on the chest he needs somebody who takes over before he can turn to the machine.
+    if (this.aed === "here" && (this.mode === "push" ? this.canSwap : other || this.bared)) return "machine";
     if (!pushed) return "push";
     if (this.hands.pushes.length > 20 && this.wantsRunner) return "aed";
     if (this.tired > 0.5 && !this.pusher) return "swap";

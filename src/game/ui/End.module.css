@@ -343,7 +343,9 @@
     flex-direction: column;
     justify-content: flex-start;
     gap: 0;
-    padding: 46svh 0 0;
+    /* What is scrolled away ends below the bar and does not show between its buttons. */
+    top: 66px;
+    padding: calc(46svh - 66px) 0 0;
     overflow-y: auto;
     pointer-events: auto;
     touch-action: pan-y;

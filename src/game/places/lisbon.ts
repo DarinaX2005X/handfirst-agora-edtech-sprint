@@ -140,7 +140,7 @@ function pastry(m: Mason, g: Signs) {
   }
   m.in(x + 1.35, 0, -2.9, 0, () => oven(m));
   marquee(m, x, 4.0, "#E8433A", "#FFF6EA", 1.7);
-  g.hang(g.words("Pastelaria da Graça", "#A8322F", "#FFF3DC", { edge: "#FFD166" }), x, 3.36, 0.2, 3.5, 0.52);
+  g.hang(g.words("Pastelaria Aurora", "#A8322F", "#FFF3DC", { edge: "#FFD166" }), x, 3.36, 0.2, 3.5, 0.52);
   // Fresh from the oven, out in the sun.
   m.in(x + 0.9, 0, 0.95, 0, () => crate(m, "pasteis"));
   block(x + 0.2, 0.55, x + 1.6, 1.3);
@@ -567,7 +567,7 @@ export const lisbon: Place = {
       p.font = "700 72px 'Signika Variable', sans-serif";
       p.fillText(n, w / 2, h * 0.55);
     });
-    for (const h of LISBON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.52, 0.42);
+    for (const h of LISBON_ADDRESS.houses) g.hang(number(h.number), ...h.plate, 0.52, 0.42, 0, 0, false, true);
 
     for (const [x, z, s] of [[-7.35, 0.4, 12], [5.35, 0.45, 31], [5.0, 0.4, 60]] as const) near.in(x, 0, z, 0, () => plant(near, s, 1.35, "#C9714A"));
     near.in(8.95, 0, 0.55, -0.6, () => cat(near, "#4A4048"));

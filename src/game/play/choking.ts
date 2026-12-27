@@ -194,7 +194,9 @@ export class Choking extends Run {
   private wentDown = false;
 
   protected get armsSeen() {
-    return this.mode === "hit" ? (this.kind === "blows" ? ("right" as const) : ("both" as const)) : super.armsSeen;
+    if (this.mode !== "hit") return super.armsSeen;
+    // Raised for the blow the arm is behind the eyes.
+    return this.kind === "thrusts" ? "both" : this.arm > 0.4 ? "right" : "none";
   }
 
   protected get vital() {
@@ -503,8 +505,7 @@ export class Choking extends Run {
         add("thrusts", C.thrusts, () => this.begin("thrusts"), side, step === "thrusts", "him");
         if (this.level !== "easy" && !this.coughing) add("finger", C.finger, () => {
           this.act("blind-finger-sweep");
-          this.body.plug = Math.min(1.25, this.body.plug + 0.2);
-          this.jolt = 0.4;
+          this.worse();
           this.speak("friend", C.friendScreams, 2.4, "shout");
         }, side, false, "him");
       }
@@ -584,10 +585,18 @@ export class Choking extends Run {
   }
 
   /** Water or fingers push the thing deeper. */
-  protected listened({ act }: Shout) {
-    if (act !== "give-water" && act !== "blind-finger-sweep") return;
+  /** It has gone down deeper: he doubles up, and one sees that it was no help. */
+  private worse() {
     this.body.plug = Math.min(1.25, this.body.plug + 0.2);
     this.jolt = 0.4;
+    if (!this.body.awake || this.mode === "hit") return;
+    this.him.play(hold("coughing", 2.4), 0.15);
+    this.later(2.2, () => this.body.awake && this.mode !== "hit" && this.him.play(hold("clutching", 1.3), 0.4));
+  }
+
+  protected listened({ act }: Shout) {
+    if (act !== "give-water" && act !== "blind-finger-sweep") return;
+    this.worse();
     this.later(1.6, () => this.body.awake && this.speak("friend", C.friendScreams, 2.4, "shout"));
   }
 

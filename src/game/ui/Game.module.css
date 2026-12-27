@@ -185,7 +185,14 @@
 
 .voice > span {
   display: block;
-  animation: come 0.3s var(--spring) backwards;
+  animation: word 0.25s var(--spring) backwards;
+}
+
+/* The words themselves are never away: a bubble without them says nothing. */
+@keyframes word {
+  from {
+    transform: translateY(6px);
+  }
 }
 
 .voice b {
@@ -413,7 +420,9 @@
     display: none;
   }
 
-  .over[data-phone="laid"] .phone {
+  .over[data-phone="laid"] .phone,
+  .over[data-phone="folds"] .phone,
+  .folded {
     bottom: 132px;
   }
 }
@@ -726,10 +735,10 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 90px;
-  height: 90px;
-  margin: -45px;
-  border: 5px solid var(--leaf);
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 4px solid var(--leaf);
   border-radius: 50%;
   animation: pulse 0.5455s ease-out infinite;
   pointer-events: none;
@@ -965,6 +974,47 @@
 .news:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #b06a12;
+}
+
+/* One line of it, so that his face and his chest are free. */
+.folded {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.folded .news {
+  margin: 0;
+}
+
+.unfold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 7px 6px 16px;
+  border-radius: 16px;
+  background: var(--deeper);
+  color: var(--paper);
+  font-size: 16px;
+  text-align: left;
+}
+
+.unfold span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.unfold b {
+  padding: 8px 14px 9px;
+  border-radius: 11px;
+  background: #ec4250;
+  color: #fff6f0;
 }
 
 .answers[data-asks] {
@@ -1219,6 +1269,14 @@
 
   .beat strong {
     font-size: 40px;
+  }
+
+  .scale span {
+    transform: translateX(-82%);
+  }
+
+  .scale span:last-of-type {
+    transform: translateX(-18%);
   }
 
   .question h2 {

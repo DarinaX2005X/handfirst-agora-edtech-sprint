@@ -27,6 +27,8 @@ export type CallWorld = {
 export type Told = { after: number | null; better: string };
 
 const RINGS = 2.2;
+/** How the answers of the call say what one can see at a chest. */
+const BREATHS = { gasps: /gasps once|^Hớp một hơi/, nothing: /does not move at all|không nhúc nhích/, breathes: /rises and falls evenly|lên xuống đều/ } as const;
 const both = (s: string): Text => ({ en: s, vi: s });
 /** On a button a number and a street stand as they hang in the street: "86", "Nguyễn Trãi". */
 const asPlate = (words: string, asks: string | null) => (asks === "number" ? words.replace(/^(?:Number|Số)\s+/, "") : asks === "street" ? words.replace(/ Street$/, "").replace(/^[Đđ]ường /, "") : words);
@@ -102,6 +104,11 @@ export class Call {
   /** Something happens beside the phone, and the player should tell it. */
   happens(change: SituationChange) {
     if (this.stage === "talk") this.talk.call.change(change);
+  }
+
+  /** What the player has just seen, when the dispatcher is asking for it right now. */
+  tells(breath: keyof typeof BREATHS) {
+    if (this.asks === "breathing") this.answers.find((a) => !a.news && BREATHS[breath].test(a.label[this.world.lang]))?.run();
   }
 
   /** Somebody is on the way to the defibrillator, so the dispatcher need not ask for it. */
