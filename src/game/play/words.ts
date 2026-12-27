@@ -136,7 +136,7 @@ const W_ = {
   nurseIs: t("I am a nurse. I can help.", "Tôi là điều dưỡng. Để tôi phụ."),
   nursePush: t("I take the chest. You see to the phone and the machine.", "Tôi ép tim. Em lo điện thoại với cái máy nha."),
   callerWrong: t("Hello, 115? Nguyễn Trãi Street, number 68...", "Alô, 115 hả? Đường Nguyễn Trãi, số 68..."),
-  callerAsks: t("They ask for the house number! I cannot see it from here. Look over the door!", "Họ hỏi số nhà! Đứng đây tui không thấy. Nhìn trên cửa đó!"),
+  callerAsks: t("They ask for the house number! I cannot see it from here. Look over the door!", "Họ hỏi số nhà! Đứng đây tui không thấy. Em coi trên cửa giùm tui!"),
   callerComing: t("They have the address. They are on their way!", "Họ ghi địa chỉ rồi. Họ tới liền!"),
   machineHere: t("Here is the machine!", "Máy sốc tim đây!"),
   crewHere: t("Ambulance! Please go on pushing, we get ready.", "Cấp cứu đây! Bạn cứ ép tiếp, tụi tôi chuẩn bị."),
@@ -345,7 +345,7 @@ export const WHY = {
   unread: {
     ...t(
       "Whoever called for you did not get the right house number, and the ambulance had to search. Read it over the door and call it out.",
-      "Người gọi giúp bạn không có đúng số nhà, nên xe cấp cứu phải đi tìm. Nhìn số ở trên cửa rồi đọc to lên.",
+      "Người gọi giúp bạn không biết đúng số nhà, nên xe cấp cứu phải đi tìm. Nhìn số ở trên cửa rồi đọc to lên.",
     ),
     sources: ["nhs-call", "rcuk-bls"],
   } satisfies Said,
