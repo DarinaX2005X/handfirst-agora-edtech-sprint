@@ -67,7 +67,7 @@ export class Actor {
   visible = true;
   /** How the own body looks to the others, when it holds itself differently for the own eyes. */
   outside: Stance | null = null;
-  /** For the body one looks out of: 1 leaves out the chest, 2 everything above the legs, 3 the left arm as well. */
+  /** For the body one looks out of: 1 shows both arms, 2 nothing, 3 the right arm. */
   hidden = 0;
   /** How far the wound on the left forearm has soaked the cloth, in metres. */
   stain = 0;
@@ -212,6 +212,12 @@ export class Actor {
     if (done) this.task = null;
   }
 
+  /** Goes on to where it was going, by a way that is free now. */
+  replan(ways: Ways) {
+    const goal = this.way.at(-1);
+    if (goal) this.way = ways.path(this.root.x, this.root.z, goal[0], goal[1]);
+  }
+
   update(dt: number, ways: Ways, others: readonly Actor[]) {
     this.think(ways, dt);
     // On the way: towards the next point, around whoever stands there.
@@ -246,8 +252,13 @@ export class Actor {
         this.speed += (this.wish * slow * (this.brisk ? 1 : Math.max(0.15, 1 - off * 0.7)) - this.speed) * Math.min(1, dt * (this.brisk ? 16 : 6));
         const to = this.brisk ? yaw : this.root.yaw;
         const nx = this.root.x + Math.sin(to) * this.speed * dt, nz = this.root.z + Math.cos(to) * this.speed * dt;
-        this.root.x = nx;
-        this.root.z = nz;
+        // Nobody steps onto somebody who lies there, however the others push him.
+        const onto = (x: number, z: number) => ways.lies(x, z) && !ways.lies(this.root.x, this.root.z);
+        if (!onto(nx, nz)) {
+          this.root.x = nx;
+          this.root.z = nz;
+        } else if (!onto(nx, this.root.z)) this.root.x = nx;
+        else if (!onto(this.root.x, nz)) this.root.z = nz;
       }
     } else {
       this.speed = Math.max(0, this.speed - dt * 5);

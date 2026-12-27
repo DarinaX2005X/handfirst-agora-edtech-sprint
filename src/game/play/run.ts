@@ -289,6 +289,7 @@ export abstract class Run {
     } else this.happen(dt);
     this.find(dt);
     this.openView(dt);
+    this.clearGround();
     this.showPlate(dt);
     this.turnBack();
     this.move(dt);
@@ -396,7 +397,7 @@ export abstract class Run {
       guide: this.phase === "before" ? (this.begun ? null : this.stage.fingers ? W.gWaitTouch : W.gWait) : this.level === "easy" ? this.guide() : null,
       doing: this.doing,
       phone: this.call && this.call.stage !== "ended" ? this.call.view(this.mode === "phone" || this.stage.phoneInHand) : null,
-      push: this.mode === "push" || other ? { count: this.hands.pushes.length, rate: this.hands.rate(this.now), note: this.mode === "push" ? this.note : null, tired: this.tired > 0.55, other: this.mode !== "push" } : null,
+      push: (this.mode === "push" && !this.wantsClear) || other ? { count: this.hands.pushes.length, rate: this.hands.rate(this.now), note: this.mode === "push" ? this.note : null, tired: this.tired > 0.55, other: this.mode !== "push" } : null,
       strike: this.strikes,
       selected: this.selected,
     };
@@ -697,6 +698,29 @@ export abstract class Run {
     }
   }
 
+  /** Whoever lies on the ground, from the moment of the fall. */
+  protected get lying(): { x: number; z: number; yaw: number }[] {
+    return this.fallAt >= 0 ? [this.frame] : [];
+  }
+  private around = "";
+
+  /** Everybody goes around those who lie there, and whoever stands where somebody falls steps aside. */
+  private clearGround() {
+    const bodies = this.lying, where = bodies.map((b) => `${b.x} ${b.z}`).join();
+    const { ways, everyone } = this.stage;
+    if (where !== this.around) {
+      this.around = where;
+      ways.lay(bodies);
+      for (const a of everyone) a.replan(ways);
+    }
+    if (!where) return;
+    for (const a of everyone) {
+      if (a === this.him || !a.visible || !a.upright || a.walking || !ways.lies(a.root.x, a.root.z)) continue;
+      const [x, z] = ways.near(a.root.x, a.root.z);
+      a.stepAside(ways, x, z, [this.frame.x, this.frame.z]);
+    }
+  }
+
   /** Before anything happens nobody gets so far away that it could happen without him. */
   private within(x: number) {
     return this.phase === "before" ? Math.min(NEAR[1], Math.max(NEAR[0], x)) : x;
@@ -883,6 +907,8 @@ export abstract class Run {
       this.stage.me.play(hold("kneeling", 0.25), 0.5);
       // Whoever does not breathe has to lie on the back again.
       if (!well) {
+        // Turned over one sees it: this was no breathing. From here on it goes the right way again.
+        this.seen = this.body.breath === "gasping" ? "gasps" : "nothing";
         this.speak("me", W.meBack, 3, "me");
         this.him.play(hold("lying"), 1.4);
         this.onSide = false;
@@ -897,6 +923,8 @@ export abstract class Run {
     if (this.pusher?.on) this.rest(this.pusher);
     this.act(this.hands.pushes.length ? "resume-compressions" : "compress");
     if (this.stage.phoneInHand) this.layPhone();
+    // Whoever begins to push no longer believes that he breathes.
+    if (this.seen === "breathes" && this.body.heart !== "beats") this.seen = "nothing";
     this.mode = "push";
     this.selected = null;
     this.tilted = false;
@@ -1105,12 +1133,16 @@ export abstract class Run {
     const at = plateOf(this.stage.place.address, houseAt(this.stage.place.address, this.whereX), what);
     this.stage.lit = at;
     if (waited < 9 || waited - dt >= 9) return;
-    // On a narrow screen the phone covers the lower half: there the plate has to stand higher up in the picture.
-    const [x, y, z] = at, e = this.stage.eyes.camera.position, far = Math.hypot(x - e.x, z - e.z);
-    const aim = own && !this.stage.wide ? e.y + far * Math.tan(Math.atan2(y - e.y, far) - 0.23) : y;
-    this.stage.eyes.attend([x, aim, z], 1.6, 0.55);
+    this.stage.eyes.attend(this.higher(at), 1.6, 0.55);
     // With both hands on the chest it is a look up, and back again.
     if (this.mode === "push") this.later(3.6, () => this.mode === "push" && this.backToHim());
+  }
+
+  /** On a narrow screen the phone and the buttons cover the lower half. What has to be seen stands higher up in the picture there. */
+  private higher([x, y, z]: readonly [number, number, number]): [number, number, number] {
+    if (this.stage.wide) return [x, y, z];
+    const e = this.stage.eyes.camera.position, far = Math.hypot(x - e.x, z - e.z);
+    return [x, e.y + far * Math.tan(Math.max(-1.35, Math.atan2(y - e.y, far) - 0.23)), z];
   }
 
   private read = false;
@@ -1124,12 +1156,12 @@ export abstract class Run {
 
   /** Whatever has drawn the eyes away: it is all about him. */
   protected backToHim() {
-    if (this.phase !== "down" || this.over) return;
+    if ((this.phase !== "down" && this.phase !== "crew") || this.over) return;
     const e = this.stage.eyes, yaw = this.frame.yaw;
     if (this.mode === "phone") e.face(yaw - 0.3, -0.78, 1.2);
     else if (this.mode === "kneel" || this.mode === "busy") e.face(yaw - 0.1, this.pusher?.on ? -0.46 : -0.96, 1.2);
     else if (this.mode === "push") e.face(yaw - 0.1, -1.08, 0.9);
-    else if (this.mode === "free") e.attend(this.whereHeIs, 1.8, 0.8);
+    else if (this.mode === "free") e.attend(this.stage.phoneInHand ? this.higher(this.whereHeIs) : this.whereHeIs, 1.8, 0.8);
   }
   protected get whereHeIs(): [number, number, number] {
     return this.body.awake && this.emergency === "choking" ? [this.him.root.x, 1.35, this.him.root.z] : [...this.spot(0, 0.3, 0)] as [number, number, number];
@@ -1302,11 +1334,22 @@ export abstract class Run {
 
   /** Who can go for the machine: the driver with his motorbike, or whoever stands nearest to the way there. */
   private get runner(): string | null {
-    const s = this.stage, wall = s.place.aed, taken = new Set([...this.errands.values(), this.pusher?.id]);
-    const free = ABLE.map((id) => [id, s.actors.get(id)!] as const).filter(([id, a]) => a.visible && a !== this.him && a !== this.kin && id !== "nurse" && !taken.has(id));
-    if (!wall && free.some(([id]) => id === "driver")) return "driver";
-    const [x, z] = wall?.stand ?? [8.3, 2.9];
-    return free.sort((p, q) => dist(p[1].root, x, z) - dist(q[1].root, x, z))[0]?.[0] ?? null;
+    const wall = this.stage.place.aed, [x, z] = wall?.stand ?? [8.3, 2.9];
+    if (!wall && this.hasTime.includes("driver")) return "driver";
+    return this.nearest(x, z);
+  }
+
+  /** Whoever can be asked for something: up, in sight, and not busy with something else for him. */
+  protected get hasTime(): string[] {
+    const taken = [...this.errands.values(), this.pusher?.id];
+    return ABLE.filter((id) => {
+      const a = this.stage.actors.get(id)!;
+      return a.visible && a !== this.him && a !== this.kin && id !== "nurse" && !taken.includes(id);
+    });
+  }
+  protected nearest(x = this.frame.x, z = this.frame.z): string | null {
+    const far = (id: string) => dist(this.stage.actors.get(id)!.root, x, z);
+    return this.hasTime.sort((a, b) => far(a) - far(b))[0] ?? null;
   }
 
   /** Somebody has to run for the machine, and nobody does so far. */
@@ -1523,7 +1566,10 @@ export abstract class Run {
     }
     this.speak("crew", this.greeting, 4);
     // Everybody has waited for them, so the eyes go there for a moment, whatever the hands do.
-    s.eyes.attend([this.frame.x + 0.6, 1.2, 4.6], this.mode === "push" ? 1.4 : 3, 0.85);
+    // Whoever has something to do there has only a glance to spare.
+    const glance = this.mode === "free" || this.mode === "going" ? 2.6 : 0.75;
+    s.eyes.attend([this.frame.x + 0.6, 1.2, 4.6], glance, 1);
+    this.later(glance, () => this.backToHim());
     const p = this.pusher;
     if (p && !p.on) {
       this.pusher = null;
@@ -1557,8 +1603,10 @@ export abstract class Run {
       this.wantsClear = true;
       this.touch();
     });
+    let asked = 0;
     const shock = () => {
-      if (this.mode === "push") {
+      // Three times they ask for it. Then they take his hands away.
+      if (this.mode === "push" && asked++ < 3) {
         this.speak("crew", W.mTouch, 2, "shout");
         this.later(1.2, shock);
         return;
@@ -1801,14 +1849,18 @@ export abstract class Run {
   }
 
   /** What the hands can do at somebody who lies there and does not answer. */
-  protected bodyOffers(add: Add, step: string) {
-    if (this.mode !== "kneel") return;
+  protected bodyOffers(put: Add, step: string) {
+    const talks = this.mode === "phone" && this.call?.stage === "talk";
+    if (this.mode !== "kneel" && !talks) return;
+    // Whoever needs both hands lays the phone beside him.
+    const add: Add = (id, label, run, at, next) => put(id, label, talks ? () => (this.putPhoneAway(), run()) : run, at, next);
     const easy = this.level === "easy";
     const p = this.pusher;
     const chest = this.spot(0, 0.34, 0);
     const waits = this.aed === "analysing" || this.aed === "shock-advised";
     if (!this.asked) add("shake", W.shake, () => this.shake(), this.spot(-0.2, 0.32, 0.3), step === "shake");
-    if ((!this.seen || (!easy && !this.hands.pushes.length)) && !this.onSide) add("breath", W.breath, () => this.check(), this.spot(-0.44, 0.3, 0.02), step === "breath");
+    // One look can be wrong, so one can always look again. Only while somebody pushes there is nothing to see.
+    if (!this.onSide && !waits && !p?.on && (!easy || !this.seen || this.seen === "breathes" || this.revived)) add("breath", W.breath, () => this.check(), this.spot(-0.44, 0.3, 0.02), step === "breath");
     if (this.aed === "here" && !this.revived) {
       if (!this.bared) add("bare", W.bare, () => this.openShirt(), this.spot(0.14, 0.34, 0.02), step === "machine");
       else add("pads", W.pads, () => this.stick(), this.spot(0.14, 0.36, 0.05), step === "machine");
@@ -1818,9 +1870,9 @@ export abstract class Run {
       const m = this.stage.aed!;
       add("shock", W.shock, () => this.fire(), [m.x, 0.25, m.z], this.cleared);
     }
-    if (!waits && !p?.on && !this.onSide && (!easy || this.seen) && !(easy && this.seen === "breathes")) add("push", this.hands.pushes.length ? W.pushOn : W.push, () => this.startPushing(), chest, step === "push");
+    if (!waits && !p?.on && !this.onSide && (!easy || (this.seen && !this.revived))) add("push", this.hands.pushes.length ? W.pushOn : W.push, () => this.startPushing(), chest, step === "push");
     if (!waits && p?.on) add("take", W.takeBack, () => this.startPushing(), chest);
-    if (!this.onSide && (this.seen === "breathes" || (!easy && !this.hands.pushes.length))) add("side", W.side, () => this.turnOver(), this.spot(0.42, 0.3, 0.02), step === "side");
+    if (!this.onSide && (this.seen === "breathes" || (!easy && !p?.on))) add("side", W.side, () => this.turnOver(), this.spot(0.42, 0.3, 0.02), step === "side");
     if (!easy && !this.hands.pushes.length) add("pulse", W.pulse, () => this.feelPulse(), this.spot(-0.62, 0.22, 0.2));
   }
 
@@ -1833,17 +1885,28 @@ export abstract class Run {
       else if (p.depth < 0.85) add("deeper", W.deeper, () => this.coach("deeper"), over, true);
       else if (p.up < 0.7) add("release", W.release, () => this.coach("release"), over, true);
     }
-    if (this.mode !== "push") return;
-    if (p?.ready && !p.on) add("swap", W.askSwapNow, () => this.swapNow(), this.spot(0, 0.95, 0.7), true);
-    add("stop", W.stopPushing, () => this.stopPushing());
-    // With both hands on the chest nobody is in sight to be clicked on, but everybody hears it.
-    if (this.wantsRunner && !this.selected && this.hands.pushes.length > 6 && this.runner) add("send-aed", W.askAed, () => this.sendsRunner(), undefined, step === "aed");
+    if (this.mode === "push" && p?.ready && !p.on) add("swap", W.askSwapNow, () => this.swapNow(), this.spot(0, 0.95, 0.7), true);
+    if (this.mode === "push" && this.revived) add("breath", W.breath, () => {
+      this.stopPushing();
+      this.check();
+    }, this.spot(-0.44, 0.3, 0.02), step === "breath");
+    if (this.mode === "push") add("stop", W.stopPushing, () => this.stopPushing());
+    if ((this.mode !== "push" && this.mode !== "kneel") || this.selected) return;
+    // Bent over him nobody is in sight to be clicked on, but everybody hears it.
+    if (this.wantsRunner && this.hands.pushes.length > 6 && this.runner) add("send-aed", W.askAed, () => this.sendsRunner(), undefined, step === "aed");
+    const other = !p && this.hands.pushes.length > 40 && this.body.heart !== "beats" ? this.nearest() : null;
+    if (other && this.mode === "push") add("send-swap", W.askSwap, () => this.seatHelper(other), undefined, step === "swap");
   }
 
   /** The voice and the phone are always there. */
   protected voiceOffers(add: Add, step: string) {
     if (this.mode === "busy" || this.mode === "phone") return;
-    if (!this.call && !this.errands.has("call") && this.mode !== "push") add("call", fill(W.call, { number: this.number }), () => this.takePhone(), undefined, step === "call");
+    const hands = this.mode === "push" || this.mode === "hit", caller = this.nearest();
+    if (!this.call && !this.errands.has("call")) {
+      // With both hands on him nobody can dial. One person is asked by name and calls.
+      if (!hands) add("call", fill(W.call, { number: this.number }), () => this.takePhone(), undefined, step === "call");
+      else if (caller && !this.selected) add("send-call", fill(W.askCall, { number: this.number }), () => this.errand(caller, "call"), undefined, step === "call");
+    }
     if (!this.asking && this.clock > 5) add("doctor", W.doctor, () => this.askDoctor());
     if (this.mode === "kneel") add("stand", W.stand, () => this.rise());
   }

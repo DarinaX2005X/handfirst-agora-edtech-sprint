@@ -241,7 +241,7 @@ function Microphone({ call }: { call: Call }) {
 }
 
 /** With both hands on the chest the call is a voice from the ground. On speaker one can still answer it. */
-function Line({ phone }: { phone: PhoneView }) {
+function Line({ phone, run }: { phone: PhoneView; run: Run }) {
   const text = useText();
   if (!phone.line) return null;
   return (
@@ -249,6 +249,7 @@ function Line({ phone }: { phone: PhoneView }) {
       <p key={`${phone.line.en} ${phone.saying}`} className={styles.fromFar} aria-live="polite">
         {!phone.speaker ? text(UI.listening) : (phone.says[phone.saying] ?? phone.says.at(-1) ?? text(phone.line))}
       </p>
+      {!phone.speaker && <button type="button" className={styles.news} onClick={() => run.call?.setSpeaker()}>{text(UI.speakerOn)}</button>}
       {phone.speaker && phone.stage === "talk" && <Answers phone={phone} />}
       {phone.speaker && phone.ear.on && <p className={styles.heard}>{phone.ear.words || text(phone.ear.open ? UI.speakNow : UI.waitTurn)}</p>}
     </div>
@@ -329,7 +330,7 @@ export function Hud({ run, view, hung }: { run: Run; view: View; hung: RefObject
           </div>
         )}
       </div>
-      {view.phone && (pushing ? <Line phone={view.phone} /> : <Phone phone={view.phone} run={run} />)}
+      {view.phone && (pushing ? <Line phone={view.phone} run={run} /> : <Phone phone={view.phone} run={run} />)}
     </div>
   );
 }

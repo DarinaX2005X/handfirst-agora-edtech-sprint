@@ -194,6 +194,7 @@ export class Theatre {
 
   /** Everybody back to where the evening began. */
   reset() {
+    this.ways.lay([]);
     for (const p of this.cast) this.actors.get(p.id)!.figure = this.figures.get(p.figure)!;
     for (const p of this.cast) this.actors.get(p.id)!.reset(p.at, p.rest?.(), p.cheer ?? 0.2, !p.waits);
     this.me.reset({ x: 5.7, z: 2.95, yaw: -Math.PI / 2 }, hold("stand", 0.2), 0, true);

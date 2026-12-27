@@ -83,6 +83,8 @@ export function Game() {
       await Promise.race([voices, new Promise((done) => setTimeout(done, 2500))]);
       void loadDispatcher(spoken.current);
       if (gone) return;
+      // Whoever comes back to the page finds the street as it was in the beginning, not as the last run has left it.
+      for (const s of made) s.reset();
       setStages(made);
       setStage(made[0]);
     });

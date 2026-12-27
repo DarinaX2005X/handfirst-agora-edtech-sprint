@@ -7,6 +7,8 @@ export class Ways {
   readonly nx: number;
   readonly nz: number;
   private readonly full: Uint8Array;
+  /** Where somebody lies on the ground. Nobody walks or stands there. */
+  private readonly laid: Uint8Array;
   private readonly cost: Float32Array;
   private readonly from: Int32Array;
   private readonly heap: number[] = [];
@@ -21,6 +23,7 @@ export class Ways {
     this.nz = Math.ceil((area.z1 - area.z0) / CELL);
     const n = this.nx * this.nz;
     this.full = new Uint8Array(n);
+    this.laid = new Uint8Array(n);
     this.cost = new Float32Array(n);
     this.from = new Int32Array(n);
     this.rank = new Float32Array(n);
@@ -32,6 +35,19 @@ export class Ways {
         }
   }
 
+  /** Whoever lies on the ground now: the chest, and the feet towards +x of each. */
+  lay(bodies: readonly { x: number; z: number; yaw: number }[]) {
+    this.laid.fill(0);
+    for (const b of bodies) {
+      const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+      for (let u = -0.95; u <= 1.25; u += CELL / 3)
+        for (let v = -0.42; v <= 0.42; v += CELL / 3) this.laid[this.col(b.x + c * u + s * v) + this.row(b.z - s * u + c * v) * this.nx] = 1;
+    }
+  }
+  lies(x: number, z: number) {
+    return this.laid[this.col(x) + this.row(z) * this.nx] === 1;
+  }
+
   private col(x: number) {
     return Math.min(this.nx - 1, Math.max(0, Math.floor((x - this.area.x0) / CELL)));
   }
@@ -41,7 +57,8 @@ export class Ways {
 
   free(x: number, z: number) {
     const a = this.area;
-    return x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && !this.full[this.col(x) + this.row(z) * this.nx];
+    const c = this.col(x) + this.row(z) * this.nx;
+    return x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && !this.full[c] && !this.laid[c];
   }
 
   /** The nearest free spot to a point. */
@@ -52,7 +69,7 @@ export class Ways {
     for (let r = 1; r < 14 && best < 0; r++)
       for (let k = ck - r; k <= ck + r; k++)
         for (let i = ci - r; i <= ci + r; i++) {
-          if (i < 0 || k < 0 || i >= this.nx || k >= this.nz || this.full[i + k * this.nx]) continue;
+          if (i < 0 || k < 0 || i >= this.nx || k >= this.nz || this.full[i + k * this.nx] || this.laid[i + k * this.nx]) continue;
           const d = (i - ci) ** 2 + (k - ck) ** 2;
           if (d < far) {
             far = d;
@@ -97,8 +114,9 @@ export class Ways {
           const i = ci + di, k = ck + dk;
           if (i < 0 || k < 0 || i >= this.nx || k >= this.nz) continue;
           const n = i + k * this.nx;
-          if (this.full[n]) continue;
-          if (di && dk && (this.full[ci + di + ck * this.nx] || this.full[ci + (ck + dk) * this.nx])) continue;
+          const shut = (c: number) => this.full[c] || this.laid[c];
+          if (shut(n)) continue;
+          if (di && dk && (shut(ci + di + ck * this.nx) || shut(ci + (ck + dk) * this.nx))) continue;
           const g = this.cost[c] + (di && dk ? 1.414 : 1);
           if (g < this.cost[n] - 1e-4) {
             this.cost[n] = g;

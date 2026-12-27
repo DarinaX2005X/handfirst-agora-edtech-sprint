@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { bone } from "@/stage/bones";
 import { AIR_GLSL, type Air } from "../engine/air";
 import { LAYER } from "../engine/layers";
 import { paint } from "../engine/paint";
@@ -102,6 +103,21 @@ const vertex = /* glsl */ `
     vec3 world = vec3(dot(a, vec4(p, 1.0)), dot(b, vec4(p, 1.0)), dot(c, vec4(p, 1.0)));
     vNormalW = vec3(dot(a.xyz, normal.xyz), dot(b.xyz, normal.xyz), dot(c.xyz, normal.xyz));
     vec4 state = person(FACE + 4);
+    #ifdef SELF
+      // With the own eyes one sees the own arms and nothing else. A sleeve never ends in the picture: from the
+      // shoulder on it is drawn out past the lower corner, behind the eyes. Whatever is not seen waits there.
+      if (state.x > 0.5) {
+        float side = p.x < 0.0 ? -1.0 : 1.0;
+        bool unseen = state.x > 1.5 && (state.x < 2.5 || side > 0.0);
+        if (unseen || abs(p.x) < 0.2) {
+          int k = (side > 0.0 ? ${bone("upperL")} : ${bone("upperR")}) * 3;
+          vec4 s = vec4(side * 0.2, 1.301, -0.012, 1.0);
+          vec3 ring = world - vec3(dot(person(k), s), dot(person(k + 1), s), dot(person(k + 2), s));
+          ring *= min(1.0, 0.055 / max(length(ring), 0.0001));
+          world = cameraPosition + transpose(mat3(viewMatrix)) * vec3(side * 0.3, -0.36, 0.3) + ring;
+        }
+      }
+    #endif
     vState = state;
     #ifdef NEAR
       if (state.y > 0.0 || state.z > 0.0) {
@@ -171,21 +187,8 @@ const fragment = /* glsl */ `
   }
 
   void main() {
-    #ifdef SELF
-      // Bent over somebody one sees the own arms, but not the own chest right below the eyes.
-      if (distance(cameraPosition, vWorld) < 0.27) discard;
-      if (vState.x > 0.5 && vRest.y > 0.5 && abs(vRest.x) < 0.2) discard;
-      if (vState.x > 1.5 && vRest.y > 0.8 && (vState.x < 2.5 || vRest.x > 0.0)) discard;
-    #endif
     vec3 n = normalize(vNormalW);
     vec3 v = normalize(cameraPosition - vWorld);
-    #ifdef SELF
-      // Where the sleeve is cut off one looks at plain cloth, not into an empty arm.
-      if (!gl_FrontFacing) {
-        color = vec4((vMat == 0 ? vDark * 1.3 : vec3(0.9, 0.09, 0.1)) * (skyLight * 0.5 + keyColor * 0.42), 1.0);
-        return;
-      }
-    #endif
     vec3 lit = vLit;
     vec3 dark = vDark;
     bool skin = vMat == 0;
@@ -375,7 +378,7 @@ export class Crowd {
       vertex: shadow ? shadowVertex : vertex,
       fragment: shadow ? "void main() {}" : fragment,
       uniforms: shadow ? own : { ...this.air.uniforms, ...own },
-      side: shadow || figure.name === "me" ? THREE.DoubleSide : THREE.FrontSide,
+      side: shadow ? THREE.DoubleSide : THREE.FrontSide,
       colorWrite: !shadow,
     });
     const mesh = new THREE.Mesh(geometry, material);

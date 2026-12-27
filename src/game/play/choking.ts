@@ -187,6 +187,12 @@ export class Choking extends Run {
     return super.state();
   }
 
+  /** He stands and fights for air until he goes down. */
+  protected get lying() {
+    return this.wentDown ? [this.frame] : [];
+  }
+  private wentDown = false;
+
   protected get armsSeen() {
     return this.mode === "hit" ? (this.kind === "blows" ? ("right" as const) : ("both" as const)) : super.armsSeen;
   }
@@ -354,6 +360,7 @@ export class Choking extends Run {
     him.order();
     const f = [Math.sin(STAND.yaw), Math.cos(STAND.yaw)];
     this.frame = { x: STAND.x - f[0] * 1.08, z: STAND.z - f[1] * 1.08, yaw: STAND.yaw - Math.PI / 2 };
+    this.wentDown = true;
     him.enter(this.frame, hold("lying"), 0.01);
     const start: Stance = stance();
     start.set(him.pose);

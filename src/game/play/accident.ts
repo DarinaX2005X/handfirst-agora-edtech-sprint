@@ -863,6 +863,14 @@ export class Accident extends Run {
     this.later(2.4, () => this.body.awake && this.speak("rogue", this.body.blood < 0.74 ? A.riderCold : A.riderThanks, 2.6));
   }
 
+  protected get hasTime() {
+    return super.hasTime.filter((id) => id !== "seller" && id !== this.presser?.id && id !== this.her.helper);
+  }
+
+  protected get lying() {
+    return this.fallAt >= 0 ? [this.frame, { x: (SELLER.x + FAINTS.x) / 2, z: FAINTS.z, yaw: FAINTS.yaw }] : [];
+  }
+
   protected errand(id: string, what: "call" | "aed" | "meet" | "space") {
     super.errand(id, what);
     if (what === "space") this.crowded = false;

@@ -6,7 +6,7 @@ import { Passer } from "./passer";
 import { Run } from "./run";
 import type { Theatre } from "./theatre";
 import type { Account, Level, Option, Text } from "./types";
-import { W, WHY } from "./words";
+import { fill, W, WHY } from "./words";
 
 const dist = (a: Actor, x: number, z: number) => Math.hypot(a.root.x - x, a.root.z - z);
 
@@ -261,14 +261,16 @@ export class Arrest extends Run {
     if (this.phase !== "down") return "";
     if (this.mode === "free" || this.mode === "going") return !this.safe ? "look" : this.passer?.open ? "halt" : "go";
     if (this.onSide) return "stay";
-    if (!this.asked) return "shake";
-    if (!this.did("call-ambulance", "send-someone-to-call")) return "call";
-    if (!this.seen) return "breath";
-    if (this.seen === "breathes" && this.body.heart === "beats") return "side";
-    const other = !!this.pusher?.on;
-    if (this.aed === "here" && (other || this.bared)) return "machine";
     if (this.aed === "analysing" || this.aed === "shock-advised") return "clear";
-    if (this.mode !== "push" && !other) return "push";
+    // As soon as somebody pushes nobody goes back to what comes before it.
+    const other = !!this.pusher?.on, pushed = other || this.mode === "push";
+    if (!this.asked && !pushed) return "shake";
+    if (!this.did("call-ambulance", "send-someone-to-call")) return "call";
+    if (!this.seen && !pushed) return "breath";
+    // A gasp taken for breathing, or a breath for nothing: look once more.
+    if (this.revived || (this.seen === "breathes" && !pushed)) return this.seen === "breathes" && this.body.heart === "beats" ? "side" : "breath";
+    if (this.aed === "here" && (other || this.bared)) return "machine";
+    if (!pushed) return "push";
     if (this.hands.pushes.length > 20 && this.wantsRunner) return "aed";
     if (this.tired > 0.5 && !this.pusher) return "swap";
     return "keep";
@@ -277,13 +279,14 @@ export class Arrest extends Run {
   protected guide(): Text | null {
     if (this.phase !== "down" || this.now - this.fallAt < 3 || this.question || this.mode === "busy") return null;
     if (this.reads) return W.gPlace;
+    if (this.call?.stage === "dial") return fill(W.gDial, { number: this.number });
     switch (this.step()) {
       case "look": return W.gLook;
       case "halt": return W.gStop;
       case "go": return W.gGo;
       case "shake": return W.gShake;
       case "call": return this.call ? null : W.gHelp;
-      case "breath": return this.revived ? W.gAgain : W.gBreath;
+      case "breath": return this.revived ? W.gAgain : this.seen ? W.gOnceMore : W.gBreath;
       case "side": return W.gSide;
       case "stay": return W.gStay;
       case "push": return this.aed === "here" ? W.gMachine : W.gPush;

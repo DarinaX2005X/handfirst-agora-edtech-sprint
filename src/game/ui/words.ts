@@ -36,7 +36,7 @@ export const UI = {
   dialButton: t("Call", "Gọi"),
   wipe: t("Delete", "Xóa"),
   putAway: t("Put it down", "Để máy xuống"),
-  speakerOn: t("Speaker on", "Bật loa"),
+  speakerOn: t("Turn on the speaker", "Bật loa ngoài"),
   speakerIsOn: t("On speaker", "Đang bật loa"),
   listening: t("The operator waits", "Tổng đài đang chờ"),
   ownWords: t("In your own words", "Nói bằng lời của bạn"),
