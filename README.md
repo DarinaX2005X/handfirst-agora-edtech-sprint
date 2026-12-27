@@ -20,7 +20,7 @@ Everything runs in the browser, in English and Vietnamese, with no account and n
 
 **In one minute.** Open [the first lesson](https://handfirst.vercel.app/lessons/cardiac-arrest), go to the step *Speed* and push on the chest with the space bar. The site shows your speed. It is right between 100 and 120 pushes a minute.
 
-**With your hands.** Put a firm cushion on the floor and the laptop in front of it. Go to the last step of the lesson, *Cushion*, and choose the camera. After a few even pushes the number begins to count, and the site says whether you are too slow, too fast or bend your arms. If you only want to watch, press *Watch an example*.
+**With your hands.** Put a firm cushion on the floor and the laptop in front of it. Go to the last step of the lesson, *Practise*, and choose the camera. After a few even pushes the number begins to count, and the site says whether you are too slow, too fast or bend your arms. If you only want to watch, press *Watch an example*.
 
 **In the street.** Open [the game](https://handfirst.vercel.app/game), choose *Easy* and walk along the lit stones. After a few seconds somebody near you needs help. The dispatcher will ask for the street and the house number, and both are on the walls around you.
 
