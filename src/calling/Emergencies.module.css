@@ -66,7 +66,7 @@
     position: absolute;
     right: var(--edge);
     bottom: 0;
-    max-width: 21rem;
+    max-width: 19.5rem;
     text-align: right;
   }
 }
