@@ -62,7 +62,8 @@ for (const right of [true, false]) {
     const all = JSON.parse(localStorage.getItem("handfirst.learned.1"));
     localStorage.setItem("handfirst.learned.1", JSON.stringify([...all, { topic: "call", at, how: "call", good: true }]));
   }, start + 1000);
-  await page.waitForTimeout(300);
+  // A tab in the background gets its news late on a busy computer. That it comes is what counts.
+  await page.waitForFunction(() => /today\s*$/.test(document.querySelector('li[data-topic="call"]')?.innerText ?? ""), null, { timeout: 8000, polling: 200 }).catch(() => undefined);
   expect((await card(page, "call")).endsWith("today"), "what a second tab does appears in the first one");
   await second.close();
 
