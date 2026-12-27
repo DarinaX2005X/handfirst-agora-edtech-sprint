@@ -60,7 +60,7 @@ let said = "";
 while (Date.now() - pressed < 60000 && count < Number(least)) {
   await page.waitForTimeout(250);
   const now = await page.evaluate(() => ({
-    count: Number(document.querySelector("main figure ~ div strong")?.textContent ?? 0),
+    count: Number(document.querySelector("main :has(> figure) ~ div strong")?.textContent ?? 0),
     says: document.querySelector("main figure p[data-on]")?.textContent ?? document.querySelector("main figure h2")?.textContent ?? "",
   }));
   if (now.says !== said || (now.count && first === null)) console.log(`${((Date.now() - pressed) / 1000).toFixed(1).padStart(6)} s  ${String(now.count).padStart(3)}  ${now.says}`);

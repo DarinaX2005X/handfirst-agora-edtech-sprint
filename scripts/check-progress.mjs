@@ -38,7 +38,7 @@ for (const right of [true, false]) {
   // Answers until the wanted kind has come; the answers are shuffled every time.
   let kind = null;
   for (let i = 0; i < 12 && kind !== right; i++) {
-    if (i) await page.getByRole("button", { name: "Another one" }).click();
+    if (i) await page.getByRole("button", { name: "Another question" }).click();
     await page.waitForTimeout(150);
     const options = page.locator("[data-now] ul button");
     await options.nth(i % (await options.count())).click();
@@ -73,7 +73,7 @@ for (const right of [true, false]) {
   await context.clock.setSystemTime(start + DAY);
   await open(page, "/lessons");
   expect(right ? (await card(page, "abdominal-thrusts")).endsWith("yesterday") : (await card(page, "abdominal-thrusts")).includes("Time to repeat"), `the next day (${await card(page, "abdominal-thrusts")})`);
-  await page.getByRole("button", { name: "Forget everything" }).click();
+  await page.getByRole("button", { name: "Delete my progress" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   expect((await card(page, "abdominal-thrusts")).endsWith("Not started") && /Begin with the heart/i.test(await panel(page)), "it can be deleted");
 
