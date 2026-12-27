@@ -58,7 +58,9 @@ for (const lesson of LESSONS) {
     const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("handfirst.runs.2") ?? "[]").length);
     if (kept) faults.push(`${kept} runs were kept`);
   } catch (error) {
-    faults.push(error.message.replace(/\s+/g, " ").slice(0, 220));
+    // The test camera itself ends now and then. Only the screen tells that apart from a fault of the page.
+    const screen = await page.evaluate(() => (document.querySelector("main [role=alert]") ?? document.querySelector("main"))?.innerText.replace(/\s+/g, " ").slice(0, 160)).catch(() => "");
+    faults.push(`${error.message.replace(/\s+/g, " ").slice(0, 120)}, and the screen says: ${screen}`);
   }
   console.log(`${faults.length ? "FAIL" : "ok  "} ${lesson}${faults.length ? `: ${faults.join(", ")}` : ""}`);
   if (faults.length) failed.push(lesson);
