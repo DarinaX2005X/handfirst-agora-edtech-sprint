@@ -738,8 +738,17 @@ export abstract class Run {
       for (const a of everyone) a.replan(ways);
     }
     if (!where) return;
+    const me = this.stage.me.root, up = this.mode === "free" || this.mode === "going";
     for (const a of everyone) {
-      if (a === this.him || !a.visible || !a.upright || a.walking || !ways.lies(a.root.x, a.root.z)) continue;
+      if (a === this.him || !a.visible || !a.upright || a.walking) continue;
+      // Nobody stands right before the eyes of somebody who gets up.
+      const d = dist(a.root, me.x, me.z);
+      if (up && d < 0.8) {
+        const [x, z] = ways.near(me.x + ((a.root.x - me.x) / (d || 1)) * 1.35, me.z + ((a.root.z - me.z) / (d || 1)) * 1.35);
+        a.stepAside(ways, x, z, [this.frame.x, this.frame.z]);
+        continue;
+      }
+      if (!ways.lies(a.root.x, a.root.z)) continue;
       const [x, z] = ways.near(a.root.x, a.root.z);
       a.stepAside(ways, x, z, [this.frame.x, this.frame.z]);
     }
@@ -1387,9 +1396,9 @@ export abstract class Run {
       return a.visible && a !== this.him && a !== this.kin && id !== "nurse" && !taken.includes(id);
     });
   }
-  protected nearest(x = this.frame.x, z = this.frame.z): string | null {
+  protected nearest(x = this.frame.x, z = this.frame.z, among: readonly string[] = ABLE): string | null {
     const far = (id: string) => dist(this.stage.actors.get(id)!.root, x, z);
-    return this.hasTime.sort((a, b) => far(a) - far(b))[0] ?? null;
+    return this.hasTime.filter((id) => among.includes(id)).sort((a, b) => far(a) - far(b))[0] ?? null;
   }
 
   /** Somebody has to run for the machine, and nobody does so far. */
@@ -1827,7 +1836,8 @@ export abstract class Run {
     const id = this.volunteer;
     if (id && (!this.hasTime.includes(id) || this.now > this.offered + 16)) this.volunteer = null;
     if (id || this.advice || this.misled || this.question || this.offered > this.now - 32 || this.now - this.acted < 11 || this.clock < 14) return;
-    const who = this.nearest();
+    // It is the voice of a man.
+    const who = this.nearest(undefined, undefined, ["mechanic", "driver", "eater", "filmer"]);
     if (!who) return;
     this.volunteer = who;
     this.offered = this.now;

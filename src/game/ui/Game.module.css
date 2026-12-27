@@ -220,6 +220,23 @@
   color: #0c655d;
 }
 
+.said {
+  max-width: min(280px, 62vw);
+  padding: 9px 14px 11px;
+  border-radius: 16px;
+  background: var(--fruit);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.24;
+}
+
+.said b {
+  display: block;
+  font-size: 15px;
+  color: #7a2a10;
+}
+
 /* Before a word has its place in the picture it is not shown at all. */
 .anchor:not([data-placed]),
 .voice:not([data-placed]),
@@ -1244,10 +1261,8 @@
 
   /* Above the buttons, over the own forearms: the guide and the rhythm keep the upper half. */
   .afar {
-    left: 12px;
-    right: 12px;
-    bottom: 112px;
-    width: auto;
+    position: static;
+    width: 100%;
     gap: 7px;
   }
 

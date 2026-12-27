@@ -39,10 +39,18 @@ function Slab({ option, digit }: { option: Option; digit: number | null }) {
   );
 }
 
-function InWorld({ options, digits, hung }: { options: Option[]; digits: Digits; hung: RefObject<Hung> }) {
+function InWorld({ options, digits, hung, said }: { options: Option[]; digits: Digits; hung: RefObject<Hung>; said?: View["bubbles"][number] }) {
+  const text = useText();
   const ref = useHung(hung, options[0].at!);
   return (
     <div ref={ref} className={styles.anchor} data-slabs="">
+      {/* What one says yes or no to stands above it, and both come and go together. */}
+      {said && (
+        <p className={styles.said} aria-live="polite">
+          {said.name && <b>{text(said.name)}</b>}
+          {text(said.text)}
+        </p>
+      )}
       {options.map((o) => (
         <Slab key={o.id} option={o} digit={digits.of(o.id)} />
       ))}
@@ -300,6 +308,10 @@ export function Hud({ run, view, hung, digits }: { run: Run; view: View; hung: R
   const pushing = (!!view.push && !view.push.other) || !!view.strike;
   const listens = !!view.phone?.ear.on && !!run.call;
   const { x, z, yaw } = run.frame;
+  // On a narrow screen it stands above the buttons, however many there are.
+  const line = view.phone && pushing ? <Line phone={view.phone} run={run} /> : null;
+  const replies = view.options.find((o) => o.id === "reply")?.person;
+  const asks = replies ? view.bubbles.find((b) => b.who === replies) : undefined;
   const folds = view.kneels && !run.stage.wide && view.phone?.stage === "talk";
   // Just beyond the hands, over the far side of the chest.
   const over = [x + Math.sin(yaw) * 0.42, 0.24, z + Math.cos(yaw) * 0.42] as const;
@@ -331,9 +343,10 @@ export function Hud({ run, view, hung, digits }: { run: Run; view: View; hung: R
           </section>
         )}
       </div>
-      {view.bubbles.filter((b) => b.who !== "me" && b.who !== "phone").map((b) => <Voice key={b.who} bubble={b} hung={hung} />)}
-      {groups.map((g) => <InWorld key={g[0].person ?? g[0].id} options={g} digits={digits} hung={hung} />)}
+      {view.bubbles.filter((b) => b.who !== "me" && b.who !== "phone" && b !== asks).map((b) => <Voice key={b.who} bubble={b} hung={hung} />)}
+      {groups.map((g) => <InWorld key={g[0].person ?? g[0].id} options={g} digits={digits} hung={hung} said={g.some((o) => o.id === "reply") ? asks : undefined} />)}
       <div className={styles.bottom}>
+        {!run.stage.wide && line}
         {mine && <p key={mine.id} className={styles.mine}>{text(mine.text)}</p>}
         {view.doing && (
           <p className={styles.doing} key={view.doing.from}>
@@ -347,7 +360,9 @@ export function Hud({ run, view, hung, digits }: { run: Run; view: View; hung: R
           </div>
         )}
       </div>
-      {view.phone && (pushing ? <Line phone={view.phone} run={run} /> : <Phone phone={view.phone} run={run} folds={folds} />)}
+      {run.stage.wide && line}
+      {/* Laid down it begins small again. */}
+      {view.phone && !pushing && <Phone key={view.phone.held ? "held" : "laid"} phone={view.phone} run={run} folds={folds} />}
     </div>
   );
 }

@@ -361,8 +361,8 @@ export class Actor {
     if (!this.visible) return;
     const dx = this.root.x - eye.x, dz = this.root.z - eye.z;
     const d = Math.hypot(dx, dz);
-    // Whoever stands well behind the eyes is not drawn.
-    if (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12) {
+    // Whoever stands well behind the eyes is not drawn, and nobody is seen from inside.
+    if ((d > 0.4 || !this.upright) && (d < 2.2 || dx * ahead.x + dz * ahead.z > d * 0.12)) {
       crowd.show(this.row, this.figure, light > 1 ? (d < 3.4 && light < 3 ? 1 : 2) : d < 3.4 ? 0 : d < 11 ? 1 : 2, LAYER.eye);
       if (d < 12 && !light) crowd.show(this.row, this.figure, 2, LAYER.mirror);
     }

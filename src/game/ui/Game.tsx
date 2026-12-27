@@ -456,8 +456,9 @@ function hang(stage: Theatre, hung: Hung, w: number, h: number) {
   const left = head ? head.offsetLeft - head.offsetWidth / 2 : 0;
   // The phone stands on the right, or on a narrow screen at the bottom.
   const panel = document.getElementById(PANEL) ?? document.getElementById(LINE);
-  const beside = panel && panel.offsetLeft > w * 0.4 ? panel.offsetLeft : w;
-  const above = panel && beside === w ? panel.offsetTop : h;
+  const box = panel?.getBoundingClientRect();
+  const beside = box && box.left > w * 0.4 ? box.left : w;
+  const above = box && beside === w ? box.top : h;
   for (const [el, t] of hung) {
     let at = t.at;
     if (t.who) {

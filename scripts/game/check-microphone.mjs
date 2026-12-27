@@ -115,7 +115,7 @@ async function speakAloud(page) {
   await live(page);
 }
 const speaker = async (page) => {
-  await press(page, "Speaker on");
+  await press(page, "Turn on the speaker");
   await press(page, "Put it down");
 };
 
@@ -219,8 +219,13 @@ await check("the button of the sign", async (page) => {
 await check("the way out of the game", async (page) => {
   await enter(page, "Easy");
   await speakAloud(page);
+  // First back to the choice of place and level, and from there to the site.
+  await page.getByRole("button", { name: "Leave" }).click();
+  await page.getByRole("button", { name: "Go out into the street" }).waitFor({ timeout: 20000 });
+  const off = await closed(page);
   await page.getByRole("link", { name: "Leave" }).click();
   await page.waitForURL(`${base}/`, { timeout: 60000 });
+  return off;
 });
 await check("back in the browser, as a visitor who came from the first page", async (page) => {
   await enter(page, "Medium", async () => {
