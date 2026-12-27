@@ -12,7 +12,8 @@ const expect = (good, what) => {
   console.log(`${good ? "ok  " : "FAIL"} ${what}`);
   if (!good) faults.push(what);
 };
-const browser = await chromium.launch({ args: ["--mute-audio"] });
+// With the graphics of the computer. Without them the processor draws every scene, and a second page waits for its pictures.
+const browser = await chromium.launch({ args: ["--mute-audio", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const start = new Date(2026, 11, 26, 13, 12).getTime();
 
 for (const right of [true, false]) {
